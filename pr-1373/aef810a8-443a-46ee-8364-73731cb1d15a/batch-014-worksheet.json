@@ -1,0 +1,308 @@
+{
+  "batch": 14,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Looting ogre coffins:",
+      "page": "Money making guide/Looting ogre coffins",
+      "version": null,
+      "pageId": 457704,
+      "wikiRevisionId": 1157747232,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Looting%20ogre%20coffins",
+      "title": "Looting ogre coffins"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mage Training Arena:",
+      "page": "Money making guide/Mage Training Arena",
+      "version": null,
+      "pageId": 912651,
+      "wikiRevisionId": 2410651857,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mage%20Training%20Arena",
+      "title": "Earning Pizazz points"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making Hunter potions:",
+      "page": "Money making guide/Making Hunter potions",
+      "version": null,
+      "pageId": 855045,
+      "wikiRevisionId": 459476867,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20Hunter%20potions",
+      "title": "Making Hunter potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making Menaphos teleport tablets:",
+      "page": "Money making guide/Making Menaphos teleport tablets",
+      "version": null,
+      "pageId": 739318,
+      "wikiRevisionId": 3494858623,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20Menaphos%20teleport%20tablets",
+      "title": "Making Imperial district teleports"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making Saradomin brew flasks:",
+      "page": "Money making guide/Making Saradomin brew flasks",
+      "version": null,
+      "pageId": 922904,
+      "wikiRevisionId": 3077162591,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20Saradomin%20brew%20flasks",
+      "title": "Making Saradomin brew flasks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making Saradomin brews:",
+      "page": "Money making guide/Making Saradomin brews",
+      "version": null,
+      "pageId": 827440,
+      "wikiRevisionId": 1849479675,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20Saradomin%20brews",
+      "title": "Making Saradomin brews"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making Sophanem Slayer Dungeon Teleports:",
+      "page": "Money making guide/Making Sophanem Slayer Dungeon Teleports",
+      "version": null,
+      "pageId": 770595,
+      "wikiRevisionId": 276824647,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20Sophanem%20Slayer%20Dungeon%20Teleports",
+      "title": "Making Sophanem Slayer Dungeon Teleports"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making acadia incense sticks:",
+      "page": "Money making guide/Making acadia incense sticks",
+      "version": null,
+      "pageId": 888728,
+      "wikiRevisionId": 3939039764,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20acadia%20incense%20sticks",
+      "title": "Making acadia incense sticks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making aggression potions:",
+      "page": "Money making guide/Making aggression potions",
+      "version": null,
+      "pageId": 826750,
+      "wikiRevisionId": 2850288740,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20aggression%20potions",
+      "title": "Making Aggression potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making ancient magicks teleport tablets:",
+      "page": "Money making guide/Making ancient magicks teleport tablets",
+      "version": null,
+      "pageId": 739317,
+      "wikiRevisionId": 3795665564,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20ancient%20magicks%20teleport%20tablets",
+      "title": "Making Paddewwa teleports"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren:",
+      "page": "Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren",
+      "version": null,
+      "pageId": 920941,
+      "wikiRevisionId": 2136428540,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20blood%20reaver%20scrolls%20during%20the%20Amlodd%20Voice%20of%20Seren",
+      "title": "Making Blood Reaver scroll (Blood Siphon)s during the Voice of Seren in the Amlodd district"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making blue dye:",
+      "page": "Money making guide/Making blue dye",
+      "version": null,
+      "pageId": 849914,
+      "wikiRevisionId": 2429552139,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20blue%20dye",
+      "title": "Making blue dye"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making bomb vials:",
+      "page": "Money making guide/Making bomb vials",
+      "version": null,
+      "pageId": 816636,
+      "wikiRevisionId": 3072600237,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20bomb%20vials",
+      "title": "Blowing Molten glass into Bomb vials"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making botanist's amulets:",
+      "page": "Money making guide/Making botanist's amulets",
+      "version": null,
+      "pageId": 620200,
+      "wikiRevisionId": 3227820917,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20botanist's%20amulets",
+      "title": "Making botanist's amulets"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making bread dough:",
+      "page": "Money making guide/Making bread dough",
+      "version": null,
+      "pageId": 869215,
+      "wikiRevisionId": 1057447241,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20bread%20dough",
+      "title": "Making bread dough"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making combat bracelets:",
+      "page": "Money making guide/Making combat bracelets",
+      "version": null,
+      "pageId": 772327,
+      "wikiRevisionId": 235037410,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20combat%20bracelets",
+      "title": "Making combat bracelets"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making divination potions:",
+      "page": "Money making guide/Making divination potions",
+      "version": null,
+      "pageId": 903568,
+      "wikiRevisionId": 3760349857,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20divination%20potions",
+      "title": "Making Divination potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren:",
+      "page": "Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren",
+      "version": null,
+      "pageId": 763119,
+      "wikiRevisionId": 1972692595,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20dust%20cloud%20scrolls%20during%20the%20Amlodd%20Voice%20of%20Seren",
+      "title": "Making Smoke Devil scroll (Dust Cloud)s during the the Amlodd Voice of Seren"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making extra fine sand with Telekinetic Grind:",
+      "page": "Money making guide/Making extra fine sand with Telekinetic Grind",
+      "version": null,
+      "pageId": 789327,
+      "wikiRevisionId": 943815996,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20extra%20fine%20sand%20with%20Telekinetic%20Grind",
+      "title": "Making extra fine sand with Telekinetic Grind"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making ghostly ink:",
+      "page": "Money making guide/Making ghostly ink",
+      "version": null,
+      "pageId": 920619,
+      "wikiRevisionId": 547301431,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20ghostly%20ink",
+      "title": "Making regular ghostly ink"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making guam potions:",
+      "page": "Money making guide/Making guam potions",
+      "version": null,
+      "pageId": 496626,
+      "wikiRevisionId": 867679909,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20guam%20potions",
+      "title": "Making guam potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making harralander tar with Telekinetic Grind:",
+      "page": "Money making guide/Making harralander tar with Telekinetic Grind",
+      "version": null,
+      "pageId": 787952,
+      "wikiRevisionId": 1762663174,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20harralander%20tar%20with%20Telekinetic%20Grind",
+      "title": "Making harralander tar with Telekinetic Grind"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making infernal magic incense sticks:",
+      "page": "Money making guide/Making infernal magic incense sticks",
+      "version": null,
+      "pageId": 739361,
+      "wikiRevisionId": 974630725,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20infernal%20magic%20incense%20sticks",
+      "title": "Making infernal magic incense sticks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making large historic component crates:",
+      "page": "Money making guide/Making large historic component crates",
+      "version": null,
+      "pageId": 882364,
+      "wikiRevisionId": 62610323,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20large%20historic%20component%20crates",
+      "title": "Making large historic component crates"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making luck potions:",
+      "page": "Money making guide/Making luck potions",
+      "version": null,
+      "pageId": 855050,
+      "wikiRevisionId": 578923513,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20luck%20potions",
+      "title": "Making luck potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making lunar magic teleport tablets:",
+      "page": "Money making guide/Making lunar magic teleport tablets",
+      "version": null,
+      "pageId": 859034,
+      "wikiRevisionId": 3794023673,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20lunar%20magic%20teleport%20tablets",
+      "title": "Making Fishing guild teleports"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making magic incense sticks:",
+      "page": "Money making guide/Making magic incense sticks",
+      "version": null,
+      "pageId": 849274,
+      "wikiRevisionId": 3840252371,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20magic%20incense%20sticks",
+      "title": "Making magic incense sticks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making molten glass with a desert amulet:",
+      "page": "Money making guide/Making molten glass with a desert amulet",
+      "version": null,
+      "pageId": 617485,
+      "wikiRevisionId": 373415419,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20molten%20glass%20with%20a%20desert%20amulet",
+      "title": "Making molten glass with a desert amulet"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making pastry dough:",
+      "page": "Money making guide/Making pastry dough",
+      "version": null,
+      "pageId": 466950,
+      "wikiRevisionId": 2610980004,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20pastry%20dough",
+      "title": "Making pastry dough"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop:",
+      "page": "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+      "version": null,
+      "pageId": 599878,
+      "wikiRevisionId": 411376284,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20pizza%20bases%20in%20Mess%20Sergeant%20Ramsey's%20shop",
+      "title": "Making pizza bases at Mess Sergeant Ramsey's Cooking Supplies Shop"
+    }
+  ]
+}

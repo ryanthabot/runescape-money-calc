@@ -1,0 +1,2285 @@
+{
+  "rows": [
+    {
+      "page": "Money making guide/Looting ogre coffins",
+      "identityKey": "guide:rs3:Money making guide/Looting ogre coffins:",
+      "worksheetPageId": 457704,
+      "worksheetFingerprint": 1157747232,
+      "resolved": {
+        "title": "Money making guide/Looting ogre coffins",
+        "pageId": 457704,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 457704,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 1157747232,
+      "liveFingerprint": 1157747232,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 457704,
+          "live": 457704
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Looting ogre coffins",
+          "live": "Looting ogre coffins"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": null,
+          "live": null
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 294573,
+          "live": 294573
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"quest\",\"label\":\"Zogre Flesh Eaters\"}]",
+          "live": "[{\"type\":\"quest\",\"label\":\"Zogre Flesh Eaters\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "After starting Zogre Flesh Eaters, you can loot ogre coffins by using ogre coffin keys on them. You'll often get random junk (bronze equipment, damaged armour), but about half the time you'll get zogre bones, and 10% of the time each you'll get raurg bones or fayrg bones. Ourg bones are especially rare, with about a 2% chance.\n\nOgre coffin keys have a trade limit of 100 per four hours, and can be difficult to buy regardless. Consider stocking up on them before you begin.\n\nTo start this method, teleport to Castle Wars using a ring of duelling. Withdraw 25 or 26 ogre coffin keys from the bank, and walk south over the bridge and west around the rock wall to Jiggig. Hop over the crushed barricade, and run past the skogres and zogres to the three ogre coffins in the east.\n\nStart opening the coffin -- just stay at one of them, it will close itself again before you can open a different coffin. Drop any unwanted junk you get, but keep on the lookout for grimy lantadyme in addition to the ancient bones. After you've used all your keys, teleport back to Castle Wars, bank, and run back to Jiggig. It takes six seconds for each coffin to open again, so a load of 26, plus banking time, is 200 seconds. This means that you could open 500 coffins per hour, getting on average 250 zogre bones, 50 raurg and fayrg bones, and 9 ourg bones.\n\nAfter you've had enough, go to the Grand Exchange and sell your bones.",
+          "live": "After starting Zogre Flesh Eaters, you can loot ogre coffins by using ogre coffin keys on them. You'll often get random junk (bronze equipment, damaged armour), but about half the time you'll get zogre bones, and 10% of the time each you'll get raurg bones or fayrg bones. Ourg bones are especially rare, with about a 2% chance.\n\nOgre coffin keys have a trade limit of 100 per four hours, and can be difficult to buy regardless. Consider stocking up on them before you begin.\n\nTo start this method, teleport to Castle Wars using a ring of duelling. Withdraw 25 or 26 ogre coffin keys from the bank, and walk south over the bridge and west around the rock wall to Jiggig. Hop over the crushed barricade, and run past the skogres and zogres to the three ogre coffins in the east.\n\nStart opening the coffin -- just stay at one of them, it will close itself again before you can open a different coffin. Drop any unwanted junk you get, but keep on the lookout for grimy lantadyme in addition to the ancient bones. After you've used all your keys, teleport back to Castle Wars, bank, and run back to Jiggig. It takes six seconds for each coffin to open again, so a load of 26, plus banking time, is 200 seconds. This means that you could open 500 coffins per hour, getting on average 250 zogre bones, 50 raurg and fayrg bones, and 9 ourg bones.\n\nAfter you've had enough, go to the Grand Exchange and sell your bones."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Mage Training Arena",
+      "identityKey": "guide:rs3:Money making guide/Mage Training Arena:",
+      "worksheetPageId": 912651,
+      "worksheetFingerprint": 2410651857,
+      "resolved": {
+        "title": "Money making guide/Mage Training Arena",
+        "pageId": 912651,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 912651,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 2410651857,
+      "liveFingerprint": 2410651857,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 912651,
+          "live": 912651
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Earning Pizazz points",
+          "live": "Earning Pizazz points"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Gathering",
+          "live": "Gathering"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 52651873,
+          "live": 52651873
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Magic 33\"},{\"type\":\"skill\",\"label\":\"Magic 87\"},{\"type\":\"item\",\"label\":\"Lava battlestaff\"},{\"type\":\"item\",\"label\":\"Mud battlestaff\"},{\"type\":\"item\",\"label\":\"Air battlestaff\"},{\"type\":\"item\",\"label\":\"Mobile\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Magic 33\"},{\"type\":\"skill\",\"label\":\"Magic 87\"},{\"type\":\"item\",\"label\":\"Lava battlestaff\"},{\"type\":\"item\",\"label\":\"Mud battlestaff\"},{\"type\":\"item\",\"label\":\"Air battlestaff\"},{\"type\":\"item\",\"label\":\"Mobile\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "You will need to complete all 4 Mage arena minigames to earn the 4 types of pizazz points required to buy items from the Mage Training Arena reward shop. See the Mage Training Arena page for details on how to optimise each minigame.",
+          "live": "You will need to complete all 4 Mage arena minigames to earn the 4 types of pizazz points required to buy items from the Mage Training Arena reward shop. See the Mage Training Arena page for details on how to optimise each minigame."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|The trade volume of all infinity robe armour is very low. It may take several days to sell a single item.}}",
+        "mmgWarningReason": "The trade volume of all infinity robe armour is very low. It may take several days to sell a single item."
+      }
+    },
+    {
+      "page": "Money making guide/Making Hunter potions",
+      "identityKey": "guide:rs3:Money making guide/Making Hunter potions:",
+      "worksheetPageId": 855045,
+      "worksheetFingerprint": 459476867,
+      "resolved": {
+        "title": "Money making guide/Making Hunter potions",
+        "pageId": 855045,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 855045,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 459476867,
+      "liveFingerprint": 459476867,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 855045,
+          "live": 855045
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Hunter potions",
+          "live": "Making Hunter potions"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 10857120,
+          "live": 10857120
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Herblore 53\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Factory top\"},{\"type\":\"item\",\"label\":\"Factory gloves\"},{\"type\":\"item\",\"label\":\"Factory boots\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Herblore 53\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Factory top\"},{\"type\":\"item\",\"label\":\"Factory gloves\"},{\"type\":\"item\",\"label\":\"Factory boots\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "This guide assumes that potions are mixed per hour. It is possible to obtain rates of up to 3000 potions per hour with bank presets and menu entry swaps.\n\nHunter potion (3) sells for and Hunter potion (4) sells for , so it is currently best to sell as Hunter potion ().\n\nIf you are missing any of the required items or inputs profits will be affected by the following amounts:\n\n- Scroll of cleansing - \n- Brooch of the Gods - \n- Modified botanist's mask - \n- 3 pieces of factory outfit - \n- Botanist's amulets - (should this be a positive number then using amulets will lose you money and therefore you shouldn't use them).",
+          "live": "This guide assumes that potions are mixed per hour. It is possible to obtain rates of up to 3000 potions per hour with bank presets and menu entry swaps.\n\nHunter potion (3) sells for and Hunter potion (4) sells for , so it is currently best to sell as Hunter potion ().\n\nIf you are missing any of the required items or inputs profits will be affected by the following amounts:\n\n- Scroll of cleansing - \n- Brooch of the Gods - \n- Modified botanist's mask - \n- 3 pieces of factory outfit - \n- Botanist's amulets - (should this be a positive number then using amulets will lose you money and therefore you shouldn't use them)."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making Menaphos teleport tablets",
+      "identityKey": "guide:rs3:Money making guide/Making Menaphos teleport tablets:",
+      "worksheetPageId": 739318,
+      "worksheetFingerprint": 3494858623,
+      "resolved": {
+        "title": "Money making guide/Making Menaphos teleport tablets",
+        "pageId": 739318,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 739318,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 3494858623,
+      "liveFingerprint": 3494858623,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 739318,
+          "live": 739318
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Imperial district teleports",
+          "live": "Making Imperial district teleports"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": null,
+          "live": null
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 8777340,
+          "live": 8777340
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Construction 40\"},{\"type\":\"skill\",\"label\":\"Invention 60\"},{\"type\":\"quest\",\"label\":\"The Jack of Spades\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Construction 40\"},{\"type\":\"skill\",\"label\":\"Invention 60\"},{\"type\":\"quest\",\"label\":\"The Jack of Spades\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "Use any lectern in the Study of the player-owned house to make Imperial district teleports. A butler can be used to bring soft clay to remove the need for banking, and with 60 invention, a mind-controlled monkey butler can be used to forgo the need to pay for the butler trips.\n\nBecause this magic tablet does not require any elemental runes to craft, a law staff can be useful to save 1 law rune for every 10 tablets made. If using the active method and a law staff, the profit per hour is .",
+          "live": "Use any lectern in the Study of the player-owned house to make Imperial district teleports. A butler can be used to bring soft clay to remove the need for banking, and with 60 invention, a mind-controlled monkey butler can be used to forgo the need to pay for the butler trips.\n\nBecause this magic tablet does not require any elemental runes to craft, a law staff can be useful to save 1 law rune for every 10 tablets made. If using the active method and a law staff, the profit per hour is ."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Low trading volumes}}",
+        "mmgWarningReason": "Low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making Saradomin brew flasks",
+      "identityKey": "guide:rs3:Money making guide/Making Saradomin brew flasks:",
+      "worksheetPageId": 922904,
+      "worksheetFingerprint": 3077162591,
+      "resolved": {
+        "title": "Money making guide/Making Saradomin brew flasks",
+        "pageId": 922904,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 922904,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 3077162591,
+      "liveFingerprint": 3077162591,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 922904,
+          "live": 922904
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Saradomin brew flasks",
+          "live": "Making Saradomin brew flasks"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": null,
+          "live": null
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": -1141960,
+          "live": -1141960
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Herblore 81\"},{\"type\":\"skill\",\"label\":\"Dungeoneering 49\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Factory top\"},{\"type\":\"item\",\"label\":\"Factory gloves\"},{\"type\":\"item\",\"label\":\"Factory boots\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Herblore 81\"},{\"type\":\"skill\",\"label\":\"Dungeoneering 49\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Factory top\"},{\"type\":\"item\",\"label\":\"Factory gloves\"},{\"type\":\"item\",\"label\":\"Factory boots\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "These rates assume you use 3 pieces of the factory outfit, a modified botanist's mask, and ascroll of cleansing. This guide also assumes it takes 3 seconds to bank per inventory.\n\nAfter all your potions are made, head to any decanting NPC such as War in War's Retreat or Bob Barter (herbs) in the Grand Exchange and have him decant your Saradomin brew (3) into Saradomin brew flask.",
+          "live": "These rates assume you use 3 pieces of the factory outfit, a modified botanist's mask, and ascroll of cleansing. This guide also assumes it takes 3 seconds to bank per inventory.\n\nAfter all your potions are made, head to any decanting NPC such as War in War's Retreat or Bob Barter (herbs) in the Grand Exchange and have him decant your Saradomin brew (3) into Saradomin brew flask."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making Saradomin brews",
+      "identityKey": "guide:rs3:Money making guide/Making Saradomin brews:",
+      "worksheetPageId": 827440,
+      "worksheetFingerprint": 1849479675,
+      "resolved": {
+        "title": "Money making guide/Making Saradomin brews",
+        "pageId": 827440,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 827440,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 1849479675,
+      "liveFingerprint": 1849479675,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 827440,
+          "live": 827440
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Saradomin brews",
+          "live": "Making Saradomin brews"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 492036,
+          "live": 492036
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Herblore 81\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Factory top\"},{\"type\":\"item\",\"label\":\"Factory gloves\"},{\"type\":\"item\",\"label\":\"Factory boots\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Herblore 81\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Factory top\"},{\"type\":\"item\",\"label\":\"Factory gloves\"},{\"type\":\"item\",\"label\":\"Factory boots\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "This guide assumes that potions are mixed per hour. It is possible to obtain rates of up to 3000 potions per hour with bank presets and menu entry swaps.\n\nSaradomin brew (3) sells for and Saradomin brew (4) sells for , so it is currently best to sell as Saradomin brew ().\n\nIf you are missing any of the required items or inputs profits will be affected by the following amounts:\n\n- Scroll of cleansing - \n- Brooch of the Gods - \n- Modified botanist's mask - \n- 3 pieces of factory outfit - \n- Botanist's amulets - (should this be a positive number then using amulets will lose you money and therefore you shouldn't use them).",
+          "live": "This guide assumes that potions are mixed per hour. It is possible to obtain rates of up to 3000 potions per hour with bank presets and menu entry swaps.\n\nSaradomin brew (3) sells for and Saradomin brew (4) sells for , so it is currently best to sell as Saradomin brew ().\n\nIf you are missing any of the required items or inputs profits will be affected by the following amounts:\n\n- Scroll of cleansing - \n- Brooch of the Gods - \n- Modified botanist's mask - \n- 3 pieces of factory outfit - \n- Botanist's amulets - (should this be a positive number then using amulets will lose you money and therefore you shouldn't use them)."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making Sophanem Slayer Dungeon Teleports",
+      "identityKey": "guide:rs3:Money making guide/Making Sophanem Slayer Dungeon Teleports:",
+      "worksheetPageId": 770595,
+      "worksheetFingerprint": 276824647,
+      "resolved": {
+        "title": "Money making guide/Making Sophanem Slayer Dungeon Teleports",
+        "pageId": 770595,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 770595,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 276824647,
+      "liveFingerprint": 276824647,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 770595,
+          "live": 770595
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Sophanem Slayer Dungeon Teleports",
+          "live": "Making Sophanem Slayer Dungeon Teleports"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 7866300,
+          "live": 7866300
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Construction 40\"},{\"type\":\"skill\",\"label\":\"Construction 67\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Construction 40\"},{\"type\":\"skill\",\"label\":\"Construction 67\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "Make Sophenem Slayer Dungeon Teleports in your POH at the lectern using your butler to bring you more soft clay. It takes 6 ticks (3.6) seconds to make a tablet using an Oak Lectern and only 3 ticks (1.8 seconds) to make a tablet using a Mahogany eagle lectern.",
+          "live": "Make Sophenem Slayer Dungeon Teleports in your POH at the lectern using your butler to bring you more soft clay. It takes 6 ticks (3.6) seconds to make a tablet using an Oak Lectern and only 3 ticks (1.8 seconds) to make a tablet using a Mahogany eagle lectern."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Low trading volumes}}",
+        "mmgWarningReason": "Low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making acadia incense sticks",
+      "identityKey": "guide:rs3:Money making guide/Making acadia incense sticks:",
+      "worksheetPageId": 888728,
+      "worksheetFingerprint": 3939039764,
+      "resolved": {
+        "title": "Money making guide/Making acadia incense sticks",
+        "pageId": 888728,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 888728,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 3939039764,
+      "liveFingerprint": 3939039764,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 888728,
+          "live": 888728
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making acadia incense sticks",
+          "live": "Making acadia incense sticks"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 3601500,
+          "live": 3601500
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Firemaking 48\"},{\"type\":\"item\",\"label\":\"Flame gloves\"},{\"type\":\"item\",\"label\":\"Ring of fire\"},{\"type\":\"item\",\"label\":\"Pyro-matic\"},{\"type\":\"item\",\"label\":\"Augmented crystal tinderbox\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Firemaking 48\"},{\"type\":\"item\",\"label\":\"Flame gloves\"},{\"type\":\"item\",\"label\":\"Ring of fire\"},{\"type\":\"item\",\"label\":\"Pyro-matic\"},{\"type\":\"item\",\"label\":\"Augmented crystal tinderbox\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "An inventory of 28 Acadia logs can be crafted into 14 Acadia incense sticks. This can be done at any bank. Setting a bank preset to be 28 Acadia logs can make the banking process slightly easier. Players can simply buy acadia logs at the Grand Exchange, process and resell the sticks.\n\nIt takes 42 seconds to process 28 acadia logs, so this guide assumes processing 75 inventories per hour.",
+          "live": "An inventory of 28 Acadia logs can be crafted into 14 Acadia incense sticks. This can be done at any bank. Setting a bank preset to be 28 Acadia logs can make the banking process slightly easier. Players can simply buy acadia logs at the Grand Exchange, process and resell the sticks.\n\nIt takes 42 seconds to process 28 acadia logs, so this guide assumes processing 75 inventories per hour."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Low trading volumes}}",
+        "mmgWarningReason": "Low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making aggression potions",
+      "identityKey": "guide:rs3:Money making guide/Making aggression potions:",
+      "worksheetPageId": 826750,
+      "worksheetFingerprint": 2850288740,
+      "resolved": {
+        "title": "Money making guide/Making aggression potions",
+        "pageId": 826750,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 826750,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 2850288740,
+      "liveFingerprint": 2850288740,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 826750,
+          "live": 826750
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Aggression potions",
+          "live": "Making Aggression potions"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 18050488,
+          "live": 18050488
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Herblore 82\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Factory top\"},{\"type\":\"item\",\"label\":\"Factory gloves\"},{\"type\":\"item\",\"label\":\"Factory boots\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Herblore 82\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Factory top\"},{\"type\":\"item\",\"label\":\"Factory gloves\"},{\"type\":\"item\",\"label\":\"Factory boots\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "This guide assumes that potions are mixed per hour. It is possible to obtain rates of up to 2800 potions per hour by using a beast of burden such as a pack yak along with bank presets to optimise time spent potion making. This will require a higher intensity in order to manage both inventories.\n\nWhen selling potions it is generally best to decant to 4-dose potions first for the better price. However it may be more profitable to sell in 3-dose. Check current prices, and keep in mind that 4 3-dose potions decant into 3 4-dose potions.\n\nIf you are missing any of the required items or inputs, profits will be affected by the following amounts:\n- Scroll of cleansing - \n- Brooch of the Gods - \n- Modified botanist's mask - \n- 3 pieces of factory outfit - \n- Botanist's amulets - (should this be a positive number, then using amulets will lose you money and therefore you shouldn't use them).",
+          "live": "This guide assumes that potions are mixed per hour. It is possible to obtain rates of up to 2800 potions per hour by using a beast of burden such as a pack yak along with bank presets to optimise time spent potion making. This will require a higher intensity in order to manage both inventories.\n\nWhen selling potions it is generally best to decant to 4-dose potions first for the better price. However it may be more profitable to sell in 3-dose. Check current prices, and keep in mind that 4 3-dose potions decant into 3 4-dose potions.\n\nIf you are missing any of the required items or inputs, profits will be affected by the following amounts:\n- Scroll of cleansing - \n- Brooch of the Gods - \n- Modified botanist's mask - \n- 3 pieces of factory outfit - \n- Botanist's amulets - (should this be a positive number, then using amulets will lose you money and therefore you shouldn't use them)."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making ancient magicks teleport tablets",
+      "identityKey": "guide:rs3:Money making guide/Making ancient magicks teleport tablets:",
+      "worksheetPageId": 739317,
+      "worksheetFingerprint": 3795665564,
+      "resolved": {
+        "title": "Money making guide/Making ancient magicks teleport tablets",
+        "pageId": 739317,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 739317,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 3795665564,
+      "liveFingerprint": 3795665564,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 739317,
+          "live": 739317
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Paddewwa teleports",
+          "live": "Making Paddewwa teleports"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": null,
+          "live": null
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 812760,
+          "live": 812760
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Construction 67\"},{\"type\":\"skill\",\"label\":\"Magic 54\"},{\"type\":\"skill\",\"label\":\"Invention 60\"},{\"type\":\"item\",\"label\":\"Elemental battlestaff\"},{\"type\":\"quest\",\"label\":\"Desert Treasure\"},{\"type\":\"other\",\"label\":\"Deathmatch points\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Construction 67\"},{\"type\":\"skill\",\"label\":\"Magic 54\"},{\"type\":\"skill\",\"label\":\"Invention 60\"},{\"type\":\"item\",\"label\":\"Elemental battlestaff\"},{\"type\":\"quest\",\"label\":\"Desert Treasure\"},{\"type\":\"other\",\"label\":\"Deathmatch points\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "Use a Mahogany eagle lectern in the Study of the Player-owned house to make Paddewwa teleports. A butler can be used to bring soft clay to you to remove the need for banking, and with 60 invention, a Mind-controlled monkey butler can be used to forgo the need to pay for the butler trips. An Elemental battlestaff is required to save both air and fire runes.",
+          "live": "Use a Mahogany eagle lectern in the Study of the Player-owned house to make Paddewwa teleports. A butler can be used to bring soft clay to you to remove the need for banking, and with 60 invention, a Mind-controlled monkey butler can be used to forgo the need to pay for the butler trips. An Elemental battlestaff is required to save both air and fire runes."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren",
+      "identityKey": "guide:rs3:Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren:",
+      "worksheetPageId": 920941,
+      "worksheetFingerprint": 2136428540,
+      "resolved": {
+        "title": "Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren",
+        "pageId": 920941,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 920941,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 2136428540,
+      "liveFingerprint": 2136428540,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 920941,
+          "live": 920941
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Blood Reaver scroll (Blood Siphon)s during the Voice of Seren in the Amlodd district",
+          "live": "Making Blood Reaver scroll (Blood Siphon)s during the Voice of Seren in the Amlodd district"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": null,
+          "live": null
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 115757534,
+          "live": 115757534
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Summoning 73\"},{\"type\":\"item\",\"label\":\"Attuned crystal teleport seed\"},{\"type\":\"item\",\"label\":\"Master camouflage outfit\"},{\"type\":\"quest\",\"label\":\"Plague's End\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Summoning 73\"},{\"type\":\"item\",\"label\":\"Attuned crystal teleport seed\"},{\"type\":\"item\",\"label\":\"Master camouflage outfit\"},{\"type\":\"quest\",\"label\":\"Plague's End\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "The best way to make scrolls is at the Amlodd obelisk during the Amlodd Voice of Seren. Begin by summoning a Beast of Burden, then withdraw 28 pouches into both your inventory and your familiar. Use the attuned crystal teleport seed to teleport to the Amlodd district, and run to the Obelisk. Use your pouches on the obelisk, and they will be made into scrolls. Withdraw from your familiar, and use your pouches on the obelisk again. Teleport to a bank by using the attuned crystal teleport seed to travel to Ithell (8) or Trahaearn (0). Bank your scrolls and repeat. Each run takes 30 seconds, so you can use around 7,200 pouches per hour using a pack yak.\n\nYou can decrease the travel time and increase the overall profit per hour by keybinding your Attuned crystal teleport seed as well as using the Surge ability with the Mobile perk.",
+          "live": "The best way to make scrolls is at the Amlodd obelisk during the Amlodd Voice of Seren. Begin by summoning a Beast of Burden, then withdraw 28 pouches into both your inventory and your familiar. Use the attuned crystal teleport seed to teleport to the Amlodd district, and run to the Obelisk. Use your pouches on the obelisk, and they will be made into scrolls. Withdraw from your familiar, and use your pouches on the obelisk again. Teleport to a bank by using the attuned crystal teleport seed to travel to Ithell (8) or Trahaearn (0). Bank your scrolls and repeat. Each run takes 30 seconds, so you can use around 7,200 pouches per hour using a pack yak.\n\nYou can decrease the travel time and increase the overall profit per hour by keybinding your Attuned crystal teleport seed as well as using the Surge ability with the Mobile perk."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|The items may not trade exactly at listed GE prices and may be subject to heavy market fluctuations. Please check prices on GE before doing this method as small price discrepancies might make this method unprofitable despite the guide claiming high margins.}}",
+        "mmgWarningReason": "The items may not trade exactly at listed GE prices and may be subject to heavy market fluctuations. Please check prices on GE before doing this method as small price discrepancies might make this method unprofitable despite the guide claiming high margins."
+      }
+    },
+    {
+      "page": "Money making guide/Making blue dye",
+      "identityKey": "guide:rs3:Money making guide/Making blue dye:",
+      "worksheetPageId": 849914,
+      "worksheetFingerprint": 2429552139,
+      "resolved": {
+        "title": "Money making guide/Making blue dye",
+        "pageId": 849914,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 849914,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 2429552139,
+      "liveFingerprint": 2429552139,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 849914,
+          "live": 849914
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making blue dye",
+          "live": "Making blue dye"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 0,
+          "live": 0
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 2462400,
+          "live": 2462400
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[]",
+          "live": "[]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "To make blue dye you will need to purchase woad leaves from Wyson the gardener in Falador Park. Wyson will sell up to 10,000 in a single transaction. Purchasing the leaves from Wyson is the only real option as woad leaves have a very low Grand Exchange buy limit of 100 per 4 hours.\n\n- Withdraw 56 woad leaves from the Draynor bank\n- Go north to Aggie's house\n- Right-click \"Make-dye\" on her\n- Choose option 2, then click/spacebar to confirm\n- Repeat this 28 times for a full inventory of blue dyes\n- Bank and repeat.\n\nUnusually, starting this dialogue with Aggie can be prevented if she is making a dye for another player (both her and her cauldron play an animation for this). If another player is making dyes, the \"competition\" may slow down the process slightly; due to the high profit margins, this is often targeted by bots.",
+          "live": "To make blue dye you will need to purchase woad leaves from Wyson the gardener in Falador Park. Wyson will sell up to 10,000 in a single transaction. Purchasing the leaves from Wyson is the only real option as woad leaves have a very low Grand Exchange buy limit of 100 per 4 hours.\n\n- Withdraw 56 woad leaves from the Draynor bank\n- Go north to Aggie's house\n- Right-click \"Make-dye\" on her\n- Choose option 2, then click/spacebar to confirm\n- Repeat this 28 times for a full inventory of blue dyes\n- Bank and repeat.\n\nUnusually, starting this dialogue with Aggie can be prevented if she is making a dye for another player (both her and her cauldron play an animation for this). If another player is making dyes, the \"competition\" may slow down the process slightly; due to the high profit margins, this is often targeted by bots."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making bomb vials",
+      "identityKey": "guide:rs3:Money making guide/Making bomb vials:",
+      "worksheetPageId": 816636,
+      "worksheetFingerprint": 3072600237,
+      "resolved": {
+        "title": "Money making guide/Making bomb vials",
+        "pageId": 816636,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 816636,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 3072600237,
+      "liveFingerprint": 3072600237,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 816636,
+          "live": 816636
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Blowing Molten glass into Bomb vials",
+          "live": "Blowing Molten glass into Bomb vials"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 2432070,
+          "live": 2432070
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Crafting 54\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Crafting 54\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "Use the crafting skill to blow molten glass into bomb vials. A single inventory, in addition to banking (with presets), can be done in just under a minute, which works out to 1830 vials an hour. A more sedate 10 seconds to bank gives 1,680 bomb vials an hour.",
+          "live": "Use the crafting skill to blow molten glass into bomb vials. A single inventory, in addition to banking (with presets), can be done in just under a minute, which works out to 1830 vials an hour. A more sedate 10 seconds to bank gives 1,680 bomb vials an hour."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making botanist's amulets",
+      "identityKey": "guide:rs3:Money making guide/Making botanist's amulets:",
+      "worksheetPageId": 620200,
+      "worksheetFingerprint": 3227820917,
+      "resolved": {
+        "title": "Money making guide/Making botanist's amulets",
+        "pageId": 620200,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 620200,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 3227820917,
+      "liveFingerprint": 3227820917,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 620200,
+          "live": 620200
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making botanist's amulets",
+          "live": "Making botanist's amulets"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 5586400,
+          "live": 5586400
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Crafting 34\"},{\"type\":\"skill\",\"label\":\"Magic 27\"},{\"type\":\"item\",\"label\":\"Amulet mould\"},{\"type\":\"item\",\"label\":\"Staff of air\"},{\"type\":\"item\",\"label\":\"Artisan's outfit\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Crafting 34\"},{\"type\":\"skill\",\"label\":\"Magic 27\"},{\"type\":\"item\",\"label\":\"Amulet mould\"},{\"type\":\"item\",\"label\":\"Staff of air\"},{\"type\":\"item\",\"label\":\"Artisan's outfit\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "The botanist's amulet is in high demand because when the amulet is worn, there is approximately a 5% chance to brew a 4-dose potion instead of a 3-dose potion while training Herblore. As Herblore is one of the most expensive skills to train, the amulet provides a good way of saving gp and increasing total dosages. \n\n- The first step of this method requires combining silver bars and jades in a furnace. You can go to the Lumbridge furnace and use the convenient bank chest at the nearby Lumbridge Market to make unstrung jade amulets. Alternatively, if you have unlocked access to the furnace at Edgeville, you will be able to run supplies to and from the nearby bank easily. You can store your silver bars in the metal bank.\n- Upon completion of all of the unstrung amulets, proceed to string all of them using balls of wool. The stringing should not take nearly as long as either of the two other processes.\n- The final step in this method is to enchant the amulets by using the Lvl-2 Enchant spell in Standard spells. Wield a Staff of air to save the air rune cost.",
+          "live": "The botanist's amulet is in high demand because when the amulet is worn, there is approximately a 5% chance to brew a 4-dose potion instead of a 3-dose potion while training Herblore. As Herblore is one of the most expensive skills to train, the amulet provides a good way of saving gp and increasing total dosages. \n\n- The first step of this method requires combining silver bars and jades in a furnace. You can go to the Lumbridge furnace and use the convenient bank chest at the nearby Lumbridge Market to make unstrung jade amulets. Alternatively, if you have unlocked access to the furnace at Edgeville, you will be able to run supplies to and from the nearby bank easily. You can store your silver bars in the metal bank.\n- Upon completion of all of the unstrung amulets, proceed to string all of them using balls of wool. The stringing should not take nearly as long as either of the two other processes.\n- The final step in this method is to enchant the amulets by using the Lvl-2 Enchant spell in Standard spells. Wield a Staff of air to save the air rune cost."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making bread dough",
+      "identityKey": "guide:rs3:Money making guide/Making bread dough:",
+      "worksheetPageId": 869215,
+      "worksheetFingerprint": 1057447241,
+      "resolved": {
+        "title": "Money making guide/Making bread dough",
+        "pageId": 869215,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 869215,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 1057447241,
+      "liveFingerprint": 1057447241,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 869215,
+          "live": 869215
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making bread dough",
+          "live": "Making bread dough"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 0,
+          "live": 0
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 2546100,
+          "live": 2546100
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[]",
+          "live": "[]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "Bread dough is made by using a pot of flour on a jug of water. To avoid losing money test out the profit of making one bread dough before you do them in bulk.\n\nBuy an equal number of pots of flour (which has a buying limit of 1,000 per four hours) and jugs of water from the Grand Exchange. Withdraw 9 pots of flour and 9 jugs of water and use one on the other. This will bring up a menu to make bread dough. Click mix. Once you've made 9, bank them and repeat. Making a bank preset can speed up banking times. Each inventory takes about 12 seconds (assuming you are using bank presets) which results in making about 2,700 bread dough per hour.\n\nYou can then sell the bread dough on the Grand Exchange. To maximise your profit, buy one bread dough at the instant price, and then sell all of yours for slightly below that price.",
+          "live": "Bread dough is made by using a pot of flour on a jug of water. To avoid losing money test out the profit of making one bread dough before you do them in bulk.\n\nBuy an equal number of pots of flour (which has a buying limit of 1,000 per four hours) and jugs of water from the Grand Exchange. Withdraw 9 pots of flour and 9 jugs of water and use one on the other. This will bring up a menu to make bread dough. Click mix. Once you've made 9, bank them and repeat. Making a bank preset can speed up banking times. Each inventory takes about 12 seconds (assuming you are using bank presets) which results in making about 2,700 bread dough per hour.\n\nYou can then sell the bread dough on the Grand Exchange. To maximise your profit, buy one bread dough at the instant price, and then sell all of yours for slightly below that price."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making combat bracelets",
+      "identityKey": "guide:rs3:Money making guide/Making combat bracelets:",
+      "worksheetPageId": 772327,
+      "worksheetFingerprint": 235037410,
+      "resolved": {
+        "title": "Money making guide/Making combat bracelets",
+        "pageId": 772327,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 772327,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 235037410,
+      "liveFingerprint": 235037410,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 772327,
+          "live": 772327
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making combat bracelets",
+          "live": "Making combat bracelets"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 3308000,
+          "live": 3308000
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Crafting 74\"},{\"type\":\"skill\",\"label\":\"Magic 68\"},{\"type\":\"item\",\"label\":\"Mud battlestaff\"},{\"type\":\"quest\",\"label\":\"Family Crest\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Crafting 74\"},{\"type\":\"skill\",\"label\":\"Magic 68\"},{\"type\":\"item\",\"label\":\"Mud battlestaff\"},{\"type\":\"quest\",\"label\":\"Family Crest\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "Making combat bracelets can be a fast and highly profitable way to train both Crafting and Magic as they are a popular item to cast High Level Alchemy on. Buy 1,000 dragonstones, gold bars and cosmic runes from the grand exchange then deposit the gold bars in your metal bank at a furnace and craft dragonstone bracelets. Then, cast Enchant Level 5 Jewellery on the dragonstone bracelets to make combat bracelets.",
+          "live": "Making combat bracelets can be a fast and highly profitable way to train both Crafting and Magic as they are a popular item to cast High Level Alchemy on. Buy 1,000 dragonstones, gold bars and cosmic runes from the grand exchange then deposit the gold bars in your metal bank at a furnace and craft dragonstone bracelets. Then, cast Enchant Level 5 Jewellery on the dragonstone bracelets to make combat bracelets."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making divination potions",
+      "identityKey": "guide:rs3:Money making guide/Making divination potions:",
+      "worksheetPageId": 903568,
+      "worksheetFingerprint": 3760349857,
+      "resolved": {
+        "title": "Money making guide/Making divination potions",
+        "pageId": 903568,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 903568,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 3760349857,
+      "liveFingerprint": 3760349857,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 903568,
+          "live": 903568
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Divination potions",
+          "live": "Making Divination potions"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 29127910,
+          "live": 29127910
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Herblore 43\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Factory top\"},{\"type\":\"item\",\"label\":\"Factory gloves\"},{\"type\":\"item\",\"label\":\"Factory boots\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Herblore 43\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Factory top\"},{\"type\":\"item\",\"label\":\"Factory gloves\"},{\"type\":\"item\",\"label\":\"Factory boots\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "The rates assume potions are mixed per hour with the scroll of cleansing, modified botanist mask, 3 pieces of the factory outfit and botanist's amulets. Always make sure to check prices before you invest heavily into the method.\n\nIt is possible to obtain rates of up to 3000 potions per hour with bank presets and menu entry swaps. \n\nDivination potion (3) sells for and Divination potion (4) sells for , so it is currently best to sell as Divination potion ().\n\nEach item that is missing will result in less profit. \nRates are as follows:\n- Scroll of Cleansing - \n- Brooch of the Gods - \n- Modified botanist's mask - \n- 3 pieces of Factory outfit - \n- Botanist's amulets - \n\nShould Botanist's amulet be a positive number then using it will lose you money and therefore you shouldn't use it.",
+          "live": "The rates assume potions are mixed per hour with the scroll of cleansing, modified botanist mask, 3 pieces of the factory outfit and botanist's amulets. Always make sure to check prices before you invest heavily into the method.\n\nIt is possible to obtain rates of up to 3000 potions per hour with bank presets and menu entry swaps. \n\nDivination potion (3) sells for and Divination potion (4) sells for , so it is currently best to sell as Divination potion ().\n\nEach item that is missing will result in less profit. \nRates are as follows:\n- Scroll of Cleansing - \n- Brooch of the Gods - \n- Modified botanist's mask - \n- 3 pieces of Factory outfit - \n- Botanist's amulets - \n\nShould Botanist's amulet be a positive number then using it will lose you money and therefore you shouldn't use it."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren",
+      "identityKey": "guide:rs3:Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren:",
+      "worksheetPageId": 763119,
+      "worksheetFingerprint": 1972692595,
+      "resolved": {
+        "title": "Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren",
+        "pageId": 763119,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 763119,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 1972692595,
+      "liveFingerprint": 1972692595,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 763119,
+          "live": 763119
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Smoke Devil scroll (Dust Cloud)s during the the Amlodd Voice of Seren",
+          "live": "Making Smoke Devil scroll (Dust Cloud)s during the the Amlodd Voice of Seren"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": null,
+          "live": null
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 11893725,
+          "live": 11893725
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Summoning 75\"},{\"type\":\"item\",\"label\":\"Attuned crystal teleport seed\"},{\"type\":\"item\",\"label\":\"Master camouflage outfit\"},{\"type\":\"quest\",\"label\":\"Plague's End\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Summoning 75\"},{\"type\":\"item\",\"label\":\"Attuned crystal teleport seed\"},{\"type\":\"item\",\"label\":\"Master camouflage outfit\"},{\"type\":\"quest\",\"label\":\"Plague's End\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "The Smoke devil's special move, Dust Cloud, deals up to at least 791 magic damage to 6 nearby enemies, which is very useful for killing low level monsters with dense spawns like Turoths and Corpse spiders. Because most players choose to buy these scrolls on the Grand Exchange instead of making them, there is lots of profit in turning Smoke devil pouches into scrolls.\n\nTo start off, buy smoke devil pouches on the Grand Exchange. They have a buying limit of 5,000 per four hours. To save money, find the lowest price that others are buying the pouches for, and put in an offer slightly higher than theirs. This can be achieved by instantly buying a pouch at a high price, and then selling it for a low price. Buy pouches for slightly more than yours sold for, over-cutting other buyers. It will take longer to fulfil, but it will greatly increase the profit.\n\nThe best way to make scrolls is at the Amlodd obelisk during the Amlodd Voice of Seren. Begin by summoning a Beast of Burden, and withdrawing 28 smoke devil pouches into both your inventory and your familiar. Use the attuned crystal teleport seed to teleport to the Amlodd district, and run to the Obelisk. Use your pouches on the obelisk, and they will be made into scrolls. Withdraw from your familiar, and use your pouches on the obelisk again. Teleport to a bank by using the attuned crystal teleport seed to travel to Ithell (8) or Trahaearn (0). Bank your scrolls and repeat. Each run takes 30 seconds, so you can use around 7200 pouches per hour using a pack mammoth. This produces around 86,400 scrolls per hour.\n\nYou can decrease the travel time and increase the overall profit per hour by keybinding your Attuned crystal teleport seed as well as using the Surge ability with the Mobile perk.\n\nAfter you've made all of your scrolls, sell them on the Grand Exchange. \nThe efficiency of this method may depend on current market trends, so it would be wise to to try to maximise your profit by buying one of the scrolls instantly, and selling yours for slightly less than that.\n\nAs of the time of writing, it is common for the Grand Exchange price of the Smoke devil pouches to be considerably lower than actual buying price, so be aware that it is unlikely you will see the kind of profits quoted above.",
+          "live": "The Smoke devil's special move, Dust Cloud, deals up to at least 791 magic damage to 6 nearby enemies, which is very useful for killing low level monsters with dense spawns like Turoths and Corpse spiders. Because most players choose to buy these scrolls on the Grand Exchange instead of making them, there is lots of profit in turning Smoke devil pouches into scrolls.\n\nTo start off, buy smoke devil pouches on the Grand Exchange. They have a buying limit of 5,000 per four hours. To save money, find the lowest price that others are buying the pouches for, and put in an offer slightly higher than theirs. This can be achieved by instantly buying a pouch at a high price, and then selling it for a low price. Buy pouches for slightly more than yours sold for, over-cutting other buyers. It will take longer to fulfil, but it will greatly increase the profit.\n\nThe best way to make scrolls is at the Amlodd obelisk during the Amlodd Voice of Seren. Begin by summoning a Beast of Burden, and withdrawing 28 smoke devil pouches into both your inventory and your familiar. Use the attuned crystal teleport seed to teleport to the Amlodd district, and run to the Obelisk. Use your pouches on the obelisk, and they will be made into scrolls. Withdraw from your familiar, and use your pouches on the obelisk again. Teleport to a bank by using the attuned crystal teleport seed to travel to Ithell (8) or Trahaearn (0). Bank your scrolls and repeat. Each run takes 30 seconds, so you can use around 7200 pouches per hour using a pack mammoth. This produces around 86,400 scrolls per hour.\n\nYou can decrease the travel time and increase the overall profit per hour by keybinding your Attuned crystal teleport seed as well as using the Surge ability with the Mobile perk.\n\nAfter you've made all of your scrolls, sell them on the Grand Exchange. \nThe efficiency of this method may depend on current market trends, so it would be wise to to try to maximise your profit by buying one of the scrolls instantly, and selling yours for slightly less than that.\n\nAs of the time of writing, it is common for the Grand Exchange price of the Smoke devil pouches to be considerably lower than actual buying price, so be aware that it is unlikely you will see the kind of profits quoted above."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making extra fine sand with Telekinetic Grind",
+      "identityKey": "guide:rs3:Money making guide/Making extra fine sand with Telekinetic Grind:",
+      "worksheetPageId": 789327,
+      "worksheetFingerprint": 943815996,
+      "resolved": {
+        "title": "Money making guide/Making extra fine sand with Telekinetic Grind",
+        "pageId": 789327,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 789327,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 943815996,
+      "liveFingerprint": 943815996,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 789327,
+          "live": 789327
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making extra fine sand with Telekinetic Grind",
+          "live": "Making extra fine sand with Telekinetic Grind"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 22308000,
+          "live": 22308000
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Magic 85\"},{\"type\":\"item\",\"label\":\"Law staff\"},{\"type\":\"item\",\"label\":\"Small rune pouch\"},{\"type\":\"item\",\"label\":\"Large rune pouch\"},{\"type\":\"item\",\"label\":\"Artisan's outfit\"},{\"type\":\"quest\",\"label\":\"Lunar Diplomacy\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Magic 85\"},{\"type\":\"item\",\"label\":\"Law staff\"},{\"type\":\"item\",\"label\":\"Small rune pouch\"},{\"type\":\"item\",\"label\":\"Large rune pouch\"},{\"type\":\"item\",\"label\":\"Artisan's outfit\"},{\"type\":\"quest\",\"label\":\"Lunar Diplomacy\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "The experience and profit assumes the usage of the listed optional items. If one or more of these items aren't used, the profit and experience may be lower than expected. \n\nAs the amount of sandstone ground in an hour exceeds the buy limit of 10,000 an hour, sandstone needs to be either bought from other players, or bought ahead of time, before using this money making method. Grinding one specific type of sandstone might earn the player more gp/hr than grinding all types of sandstone equally. Though, due to the buy limit of 10,000, all sandstone types are listed to allow this method to work more consistently.\n\nApproximately 2,000 inventories can be processed in an hour, assuming an average of to process an inventory. It is theoretically possible to process up to 6,000 inventories per hour, though this would require robot-like click precision and no mistakes or lag.\n\nThe following setup involves the least amount of clicking for processing large amounts of Extra Fine Sand in 3 ticks.\n- Stand at a one-click bank (such as the one in War's retreat).\n- Zoom in so that the clickable area of the bank is as large as possible.\n- Place the inventory on your screen so that it is right next to the bank. This way, the mouse only needs to move by a tiny bit to navigate between the bank and the inventory window.\n- Place Telekinetic Grind on an action bar slot for which the key bind is easily accessible.\n- Create a preset containing 28 of the same type of sandstone to grind. Make sure this preset uses the same key bind as the previous step\n\nNow, use the following steps to grind the sandstone.\n- Click to open the bank (tick 1)\n- Press key bind to load the preset (tick 2)\n- As soon as the bank closes, press the key bind button again and select the sandstone in the inventory (tick 3)\n\nWith a bit of practice, a player can get very consistent at grinding an inventory of sand in only 3 game ticks.\n\nA similar setup for faster processing looks like:\n- Press key bind and click a sandstone to process it\n- On the same tick, right-click the bank to load your last preset\n- Repeat\n\nThis method doesn't require a bank screen to appear or disappear, theoretically saving 2 ticks, though it requires much more precision to click on smaller targets without mistake.",
+          "live": "The experience and profit assumes the usage of the listed optional items. If one or more of these items aren't used, the profit and experience may be lower than expected. \n\nAs the amount of sandstone ground in an hour exceeds the buy limit of 10,000 an hour, sandstone needs to be either bought from other players, or bought ahead of time, before using this money making method. Grinding one specific type of sandstone might earn the player more gp/hr than grinding all types of sandstone equally. Though, due to the buy limit of 10,000, all sandstone types are listed to allow this method to work more consistently.\n\nApproximately 2,000 inventories can be processed in an hour, assuming an average of to process an inventory. It is theoretically possible to process up to 6,000 inventories per hour, though this would require robot-like click precision and no mistakes or lag.\n\nThe following setup involves the least amount of clicking for processing large amounts of Extra Fine Sand in 3 ticks.\n- Stand at a one-click bank (such as the one in War's retreat).\n- Zoom in so that the clickable area of the bank is as large as possible.\n- Place the inventory on your screen so that it is right next to the bank. This way, the mouse only needs to move by a tiny bit to navigate between the bank and the inventory window.\n- Place Telekinetic Grind on an action bar slot for which the key bind is easily accessible.\n- Create a preset containing 28 of the same type of sandstone to grind. Make sure this preset uses the same key bind as the previous step\n\nNow, use the following steps to grind the sandstone.\n- Click to open the bank (tick 1)\n- Press key bind to load the preset (tick 2)\n- As soon as the bank closes, press the key bind button again and select the sandstone in the inventory (tick 3)\n\nWith a bit of practice, a player can get very consistent at grinding an inventory of sand in only 3 game ticks.\n\nA similar setup for faster processing looks like:\n- Press key bind and click a sandstone to process it\n- On the same tick, right-click the bank to load your last preset\n- Repeat\n\nThis method doesn't require a bank screen to appear or disappear, theoretically saving 2 ticks, though it requires much more precision to click on smaller targets without mistake."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": "{{MMGWarning|This method may not work all the time. Sandstone may be hard to buy in the Grand Exchange.}}",
+        "mmgWarningReason": "This method may not work all the time. Sandstone may be hard to buy in the Grand Exchange."
+      }
+    },
+    {
+      "page": "Money making guide/Making ghostly ink",
+      "identityKey": "guide:rs3:Money making guide/Making ghostly ink:",
+      "worksheetPageId": 920619,
+      "worksheetFingerprint": 547301431,
+      "resolved": {
+        "title": "Money making guide/Making ghostly ink",
+        "pageId": 920619,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 920619,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 547301431,
+      "liveFingerprint": 547301431,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 920619,
+          "live": 920619
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making regular ghostly ink",
+          "live": "Making regular ghostly ink"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 8062500,
+          "live": 8062500
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Necromancy 20\"},{\"type\":\"quest\",\"label\":\"Necromancy!\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Necromancy 20\"},{\"type\":\"quest\",\"label\":\"Necromancy!\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": null,
+          "live": null
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making guam potions",
+      "identityKey": "guide:rs3:Money making guide/Making guam potions:",
+      "worksheetPageId": 496626,
+      "worksheetFingerprint": 867679909,
+      "resolved": {
+        "title": "Money making guide/Making guam potions",
+        "pageId": 496626,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 496626,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 867679909,
+      "liveFingerprint": 867679909,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 496626,
+          "live": 496626
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making guam potions",
+          "live": "Making guam potions"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 0,
+          "live": 0
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 794400,
+          "live": 794400
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[]",
+          "live": "[]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "Guam potion (unfinished) are used to create attack potions. Players can avoid the tedium of making unfinished potions and buy them directly from the Grand Exchange. This opens up an opportunity to make unfinished guam potions for profit. Before buying the ingredients in bulk, make sure that the method is profitable by making one unfinished potion and testing the profit.\n\nCreating a preset loadout with 14 clean guam and 14 vials of water. Using preset loadouts will help speed up the number of unfinished potions per hour by reducing the intermediary steps; depositing your unfinished potions and withdrawing 14 herbs and vials. Each inventory should take about 21 seconds with banking, which means you can make around 2,400 potions per hour.",
+          "live": "Guam potion (unfinished) are used to create attack potions. Players can avoid the tedium of making unfinished potions and buy them directly from the Grand Exchange. This opens up an opportunity to make unfinished guam potions for profit. Before buying the ingredients in bulk, make sure that the method is profitable by making one unfinished potion and testing the profit.\n\nCreating a preset loadout with 14 clean guam and 14 vials of water. Using preset loadouts will help speed up the number of unfinished potions per hour by reducing the intermediary steps; depositing your unfinished potions and withdrawing 14 herbs and vials. Each inventory should take about 21 seconds with banking, which means you can make around 2,400 potions per hour."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making harralander tar with Telekinetic Grind",
+      "identityKey": "guide:rs3:Money making guide/Making harralander tar with Telekinetic Grind:",
+      "worksheetPageId": 787952,
+      "worksheetFingerprint": 1762663174,
+      "resolved": {
+        "title": "Money making guide/Making harralander tar with Telekinetic Grind",
+        "pageId": 787952,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 787952,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 1762663174,
+      "liveFingerprint": 1762663174,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 787952,
+          "live": 787952
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making harralander tar with Telekinetic Grind",
+          "live": "Making harralander tar with Telekinetic Grind"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": -39932640,
+          "live": -39932640
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Herblore 44\"},{\"type\":\"skill\",\"label\":\"Magic 85\"},{\"type\":\"item\",\"label\":\"Law staff\"},{\"type\":\"item\",\"label\":\"Large rune pouch\"},{\"type\":\"quest\",\"label\":\"Lunar Diplomacy\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Herblore 44\"},{\"type\":\"skill\",\"label\":\"Magic 85\"},{\"type\":\"item\",\"label\":\"Law staff\"},{\"type\":\"item\",\"label\":\"Large rune pouch\"},{\"type\":\"quest\",\"label\":\"Lunar Diplomacy\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "Make a bank preset with 2 astral runes, 1 law rune, 375 swamp tar, and 25 clean harralander. You can use the law staff and/or the large rune pouch to save inventory spaces and increase profits. Load the preset and then cast the spell Telekinetic Grind. This will instantly generate 375 harralander tar.\n\nThis method assumes you average 5 seconds per inventory, or inventories completed per hour. Use the input at the top of the page to adjust this number based on your speed.\n\nYou will not be able to buy enough swamp tar off the Grand Exchange alone as you can only buy 20,000 swamp tar per 4 hours, whereas this method uses 270,000 swamp tar per hour. You will need to buy from another player in bulk or put in a GE offer for a days/weeks.",
+          "live": "Make a bank preset with 2 astral runes, 1 law rune, 375 swamp tar, and 25 clean harralander. You can use the law staff and/or the large rune pouch to save inventory spaces and increase profits. Load the preset and then cast the spell Telekinetic Grind. This will instantly generate 375 harralander tar.\n\nThis method assumes you average 5 seconds per inventory, or inventories completed per hour. Use the input at the top of the page to adjust this number based on your speed.\n\nYou will not be able to buy enough swamp tar off the Grand Exchange alone as you can only buy 20,000 swamp tar per 4 hours, whereas this method uses 270,000 swamp tar per hour. You will need to buy from another player in bulk or put in a GE offer for a days/weeks."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making infernal magic incense sticks",
+      "identityKey": "guide:rs3:Money making guide/Making infernal magic incense sticks:",
+      "worksheetPageId": 739361,
+      "worksheetFingerprint": 974630725,
+      "resolved": {
+        "title": "Money making guide/Making infernal magic incense sticks",
+        "pageId": 739361,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 739361,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 974630725,
+      "liveFingerprint": 974630725,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 739361,
+          "live": 739361
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making infernal magic incense sticks",
+          "live": "Making infernal magic incense sticks"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 8023600,
+          "live": 8023600
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Firemaking 75\"},{\"type\":\"item\",\"label\":\"Flame gloves\"},{\"type\":\"item\",\"label\":\"Ring of fire\"},{\"type\":\"item\",\"label\":\"Pyro-matic\"},{\"type\":\"item\",\"label\":\"Augmented crystal tinderbox\"},{\"type\":\"item\",\"label\":\"Quick-cense\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Firemaking 75\"},{\"type\":\"item\",\"label\":\"Flame gloves\"},{\"type\":\"item\",\"label\":\"Ring of fire\"},{\"type\":\"item\",\"label\":\"Pyro-matic\"},{\"type\":\"item\",\"label\":\"Augmented crystal tinderbox\"},{\"type\":\"item\",\"label\":\"Quick-cense\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": null,
+          "live": null
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making large historic component crates",
+      "identityKey": "guide:rs3:Money making guide/Making large historic component crates:",
+      "worksheetPageId": 882364,
+      "worksheetFingerprint": 62610323,
+      "resolved": {
+        "title": "Money making guide/Making large historic component crates",
+        "pageId": 882364,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 882364,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 62610323,
+      "liveFingerprint": 62610323,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 882364,
+          "live": 882364
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making large historic component crates",
+          "live": "Making large historic component crates"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 7854631,
+          "live": 7854631
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Archaeology 5\"},{\"type\":\"skill\",\"label\":\"Archaeology 70\"},{\"type\":\"skill\",\"label\":\"Invention 20\"},{\"type\":\"item\",\"label\":\"Honed\"},{\"type\":\"item\",\"label\":\"Hasty\"},{\"type\":\"item\",\"label\":\"Preservationist\"},{\"type\":\"item\",\"label\":\"Auto-screener v1.080\"},{\"type\":\"item\",\"label\":\"Grace of the elves\"},{\"type\":\"item\",\"label\":\"Sign of the porter VII\"},{\"type\":\"item\",\"label\":\"Master archaeologist's hat\"},{\"type\":\"item\",\"label\":\"Luck of the Dwarves\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Archaeology 5\"},{\"type\":\"skill\",\"label\":\"Archaeology 70\"},{\"type\":\"skill\",\"label\":\"Invention 20\"},{\"type\":\"item\",\"label\":\"Honed\"},{\"type\":\"item\",\"label\":\"Hasty\"},{\"type\":\"item\",\"label\":\"Preservationist\"},{\"type\":\"item\",\"label\":\"Auto-screener v1.080\"},{\"type\":\"item\",\"label\":\"Grace of the elves\"},{\"type\":\"item\",\"label\":\"Sign of the porter VII\"},{\"type\":\"item\",\"label\":\"Master archaeologist's hat\"},{\"type\":\"item\",\"label\":\"Luck of the Dwarves\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "The profit rate assumes around Third Age iron and Zarosian insignia combined are received per artefact, reducing the amount you need to buy.\n\nYou can use Calculator:Archaeology/Hotspot to figure out how many artefacts per hour you can dig up. Disable \"Hide low level excavations?\" so you can see the venator remains hotspot and enable \"Stats for Nerds\" to see the artefacts rate. Multiply by 50 or 60 to give yourself 10 minutes to restore artefacts, disassemble items and create the crates.\n\nIn this method you create signs of the porter in an amount sufficient for upkeep of an hour, gathering of artefacts from venator remains in the Kharid-et Dig Site (starting from level 5). Then repair the artefacts and disassemble them, followed by disassembling items for protective components and padded parts, to create a large crate (historic components).\n\n==Gathering==\nThis method uses Excavating Venator remains as a basis, however instead of selling the materials, you will be repairing the artefacts venator dagger and venator light crossbow to get historical, classic, timeworn, and vintage components from their disassembly.\n\nThe auto-screener v1.080 will automatically turn all potential ancient gravel into Third Age iron and Zarosian insignia with a 50/50 chance. This will often increase your monetary yield compared to sifting the ancient gravel, as it can also award many other items - see Money making guide/Screening ancient gravel for comparison.\n\nGathering is recommended in 65 minute intervals to minimise wasting waterfiend time.\n\nAt level 99, players may be able to get 119 artefacts in 65 minutes with least effort (but holding space bar) this equates to about 91 artefacts in 50 minutes as outlined. Check excavation speed to see how much you are expected to make as this method is streamlined for level 70 and 62 artefacts in the 50 minute interval. \n\n==Processing==\nThis method requires the disassembly of about 200 items which takes approximately 3 minutes. The prices of protective components and padded parts displayed above are a rough estimation, you should use these calculators to find better options to obtain these materials: protective, padded.\n\nThe restoration and disassembly of another 63 artefacts which takes another 7 minutes. The creation of a large crate of historical components requires fewer materials so it is probably more worth-while. After multiple hours, multiple crates of different materials will need to be made to be able to profit from those components, especially classic components.\n\nThe average value of disassembling a venator dagger or light crossbow is while the cost of creation is promising a profit of roughly per repaired and disassembled piece.",
+          "live": "The profit rate assumes around Third Age iron and Zarosian insignia combined are received per artefact, reducing the amount you need to buy.\n\nYou can use Calculator:Archaeology/Hotspot to figure out how many artefacts per hour you can dig up. Disable \"Hide low level excavations?\" so you can see the venator remains hotspot and enable \"Stats for Nerds\" to see the artefacts rate. Multiply by 50 or 60 to give yourself 10 minutes to restore artefacts, disassemble items and create the crates.\n\nIn this method you create signs of the porter in an amount sufficient for upkeep of an hour, gathering of artefacts from venator remains in the Kharid-et Dig Site (starting from level 5). Then repair the artefacts and disassemble them, followed by disassembling items for protective components and padded parts, to create a large crate (historic components).\n\n==Gathering==\nThis method uses Excavating Venator remains as a basis, however instead of selling the materials, you will be repairing the artefacts venator dagger and venator light crossbow to get historical, classic, timeworn, and vintage components from their disassembly.\n\nThe auto-screener v1.080 will automatically turn all potential ancient gravel into Third Age iron and Zarosian insignia with a 50/50 chance. This will often increase your monetary yield compared to sifting the ancient gravel, as it can also award many other items - see Money making guide/Screening ancient gravel for comparison.\n\nGathering is recommended in 65 minute intervals to minimise wasting waterfiend time.\n\nAt level 99, players may be able to get 119 artefacts in 65 minutes with least effort (but holding space bar) this equates to about 91 artefacts in 50 minutes as outlined. Check excavation speed to see how much you are expected to make as this method is streamlined for level 70 and 62 artefacts in the 50 minute interval. \n\n==Processing==\nThis method requires the disassembly of about 200 items which takes approximately 3 minutes. The prices of protective components and padded parts displayed above are a rough estimation, you should use these calculators to find better options to obtain these materials: protective, padded.\n\nThe restoration and disassembly of another 63 artefacts which takes another 7 minutes. The creation of a large crate of historical components requires fewer materials so it is probably more worth-while. After multiple hours, multiple crates of different materials will need to be made to be able to profit from those components, especially classic components.\n\nThe average value of disassembling a venator dagger or light crossbow is while the cost of creation is promising a profit of roughly per repaired and disassembled piece."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making luck potions",
+      "identityKey": "guide:rs3:Money making guide/Making luck potions:",
+      "worksheetPageId": 855050,
+      "worksheetFingerprint": 578923513,
+      "resolved": {
+        "title": "Money making guide/Making luck potions",
+        "pageId": 855050,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 855050,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 578923513,
+      "liveFingerprint": 578923513,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 855050,
+          "live": 855050
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making luck potions",
+          "live": "Making luck potions"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 19995250,
+          "live": 19995250
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Herblore 57\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Herblore 57\"},{\"type\":\"item\",\"label\":\"Scroll of cleansing\"},{\"type\":\"item\",\"label\":\"Modified botanist's mask\"},{\"type\":\"item\",\"label\":\"Brooch of the Gods\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "The rates assume potions are mixed per hour with the scroll of cleansing and modified botanist mask. Always make sure to check prices before you invest heavily into the method.\n\nIt is possible to obtain rates of up to 3000 potions per hour with bank presets and menu entry swaps.\n\nEach item that is missing will result in less profit.\nRates are as follows:\n- Scroll of Cleansing - \n- Brooch of the Gods - \n- Modified botanist's mask -",
+          "live": "The rates assume potions are mixed per hour with the scroll of cleansing and modified botanist mask. Always make sure to check prices before you invest heavily into the method.\n\nIt is possible to obtain rates of up to 3000 potions per hour with bank presets and menu entry swaps.\n\nEach item that is missing will result in less profit.\nRates are as follows:\n- Scroll of Cleansing - \n- Brooch of the Gods - \n- Modified botanist's mask -"
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making lunar magic teleport tablets",
+      "identityKey": "guide:rs3:Money making guide/Making lunar magic teleport tablets:",
+      "worksheetPageId": 859034,
+      "worksheetFingerprint": 3794023673,
+      "resolved": {
+        "title": "Money making guide/Making lunar magic teleport tablets",
+        "pageId": 859034,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 859034,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 3794023673,
+      "liveFingerprint": 3794023673,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 859034,
+          "live": 859034
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making Fishing guild teleports",
+          "live": "Making Fishing guild teleports"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 1,
+          "live": 1
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 4631640,
+          "live": 4631640
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Construction 67\"},{\"type\":\"skill\",\"label\":\"Magic 85\"},{\"type\":\"skill\",\"label\":\"Invention 60\"},{\"type\":\"item\",\"label\":\"Staff of water\"},{\"type\":\"quest\",\"label\":\"Lunar Diplomacy\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Construction 67\"},{\"type\":\"skill\",\"label\":\"Magic 85\"},{\"type\":\"skill\",\"label\":\"Invention 60\"},{\"type\":\"item\",\"label\":\"Staff of water\"},{\"type\":\"quest\",\"label\":\"Lunar Diplomacy\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "This may have some demand from players looking to reach the Deep sea fishing hub quickly, although many players are likely to prefer the skills necklace or a Max Guild skill portal.",
+          "live": "This may have some demand from players looking to reach the Deep sea fishing hub quickly, although many players are likely to prefer the skills necklace or a Max Guild skill portal."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Low trading volumes}}",
+        "mmgWarningReason": "Low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making magic incense sticks",
+      "identityKey": "guide:rs3:Money making guide/Making magic incense sticks:",
+      "worksheetPageId": 849274,
+      "worksheetFingerprint": 3840252371,
+      "resolved": {
+        "title": "Money making guide/Making magic incense sticks",
+        "pageId": 849274,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 849274,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 3840252371,
+      "liveFingerprint": 3840252371,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 849274,
+          "live": 849274
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making magic incense sticks",
+          "live": "Making magic incense sticks"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 0,
+          "live": 0
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 1445000,
+          "live": 1445000
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Firemaking 75\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Firemaking 75\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": null,
+          "live": null
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": null,
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making molten glass with a desert amulet",
+      "identityKey": "guide:rs3:Money making guide/Making molten glass with a desert amulet:",
+      "worksheetPageId": 617485,
+      "worksheetFingerprint": 373415419,
+      "resolved": {
+        "title": "Money making guide/Making molten glass with a desert amulet",
+        "pageId": 617485,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 617485,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 373415419,
+      "liveFingerprint": 373415419,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 617485,
+          "live": 617485
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making molten glass with a desert amulet",
+          "live": "Making molten glass with a desert amulet"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": null,
+          "live": null
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 17650,
+          "live": 17650
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"other\",\"label\":\"Medium Desert achievements\"}]",
+          "live": "[{\"type\":\"other\",\"label\":\"Medium Desert achievements\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "It is recommended to have a stock of at least 300 soda ash in your bank. They are best bought from the Grand Exchange.\n\nTo begin with, head to a bank and withdraw the amulet, then fill your inventory with soda ash. Interact with the amulet to use Nardah Teleport. Interact with amulet again to make glass. Deposit the molten glass and withdraw more soda ashes at the nearby bank. Then move into sunlight and repeat the process until the amulet is out of charges.",
+          "live": "It is recommended to have a stock of at least 300 soda ash in your bank. They are best bought from the Grand Exchange.\n\nTo begin with, head to a bank and withdraw the amulet, then fill your inventory with soda ash. Interact with the amulet to use Nardah Teleport. Interact with amulet again to make glass. Deposit the molten glass and withdraw more soda ashes at the nearby bank. Then move into sunlight and repeat the process until the amulet is out of charges."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": null,
+        "mmgWarningReason": null
+      }
+    },
+    {
+      "page": "Money making guide/Making pastry dough",
+      "identityKey": "guide:rs3:Money making guide/Making pastry dough:",
+      "worksheetPageId": 466950,
+      "worksheetFingerprint": 2610980004,
+      "resolved": {
+        "title": "Money making guide/Making pastry dough",
+        "pageId": 466950,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 466950,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 2610980004,
+      "liveFingerprint": 2610980004,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 466950,
+          "live": 466950
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making pastry dough",
+          "live": "Making pastry dough"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 0,
+          "live": 0
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": 963360,
+          "live": 963360
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Cooking 10\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Cooking 10\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "Pastry dough is made by using a pot of flour on a water source. The closest water sources to a bank in free-to-play are the water trough next to the furnace east of the Lumbridge Market, the sink north of Falador's west bank, and the well in Edgeville. Pots of flour can at times be difficult to buy at a low price, but leaving in an offer will usually be successful.\n\nTo make this method as efficient as possible, the \"Destroy empty containers when cooking\" gameplay option should be enabled. This can be done in the Inventory in General Settings section of the Gameplay Settings. This will allow the player to turn 27 pots of flour into dough per trip instead of the usual half-inventory of 14, at the cost of the pots being destroyed.\n\nWithdraw 27 pots of flour from the bank and use one of the pots on the water source. Select pastry dough, and wait about 30 seconds for all of the flour to be converted. Return to the bank, use a bank preset to store the pastry dough and withraw another 27 pots of flour, and repeat. With this method about 80 trips can be done per hour, for 2,160 dough per hour. Sell the pastry dough on the Grand Exchange for as high a price as you can -- the guide price is not always an accurate indicator of what pastry dough is currently selling for.\n\nThis is primarily a free-to-play method, but members can also take part, preferably using the sink and Culinaromancer's Chest in the basement of Lumbridge Castle.",
+          "live": "Pastry dough is made by using a pot of flour on a water source. The closest water sources to a bank in free-to-play are the water trough next to the furnace east of the Lumbridge Market, the sink north of Falador's west bank, and the well in Edgeville. Pots of flour can at times be difficult to buy at a low price, but leaving in an offer will usually be successful.\n\nTo make this method as efficient as possible, the \"Destroy empty containers when cooking\" gameplay option should be enabled. This can be done in the Inventory in General Settings section of the Gameplay Settings. This will allow the player to turn 27 pots of flour into dough per trip instead of the usual half-inventory of 14, at the cost of the pots being destroyed.\n\nWithdraw 27 pots of flour from the bank and use one of the pots on the water source. Select pastry dough, and wait about 30 seconds for all of the flour to be converted. Return to the bank, use a bank preset to store the pastry dough and withraw another 27 pots of flour, and repeat. With this method about 80 trips can be done per hour, for 2,160 dough per hour. Sell the pastry dough on the Grand Exchange for as high a price as you can -- the guide price is not always an accurate indicator of what pastry dough is currently selling for.\n\nThis is primarily a free-to-play method, but members can also take part, preferably using the sink and Culinaromancer's Chest in the basement of Lumbridge Castle."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+        "mmgWarningReason": "Very low trading volumes"
+      }
+    },
+    {
+      "page": "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+      "identityKey": "guide:rs3:Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop:",
+      "worksheetPageId": 599878,
+      "worksheetFingerprint": 411376284,
+      "resolved": {
+        "title": "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+        "pageId": 599878,
+        "missing": false
+      },
+      "redirected": false,
+      "storedRowFound": true,
+      "livePageId": 599878,
+      "liveRevisionId": null,
+      "selfCheckOk": true,
+      "storedFingerprint": 411376284,
+      "liveFingerprint": 411376284,
+      "fingerprintMoved": false,
+      "fields": [
+        {
+          "field": "pageId",
+          "same": true,
+          "stored": 599878,
+          "live": 599878
+        },
+        {
+          "field": "name",
+          "same": true,
+          "stored": "Making pizza bases at Mess Sergeant Ramsey's Cooking Supplies Shop",
+          "live": "Making pizza bases at Mess Sergeant Ramsey's Cooking Supplies Shop"
+        },
+        {
+          "field": "category",
+          "same": true,
+          "stored": "Processing",
+          "live": "Processing"
+        },
+        {
+          "field": "members",
+          "same": true,
+          "stored": 0,
+          "live": 0
+        },
+        {
+          "field": "profitPerHourStated",
+          "same": true,
+          "stored": null,
+          "live": null
+        },
+        {
+          "field": "requirements",
+          "same": true,
+          "stored": "[{\"type\":\"skill\",\"label\":\"Cooking 35\"}]",
+          "live": "[{\"type\":\"skill\",\"label\":\"Cooking 35\"}]"
+        },
+        {
+          "field": "description",
+          "same": true,
+          "stored": "Mess Sergeant Ramsey's Cooking Supplies Shop has a stock of 500 pots of flour that sells for 14 coins each. The stock replenishes at a rate of one per minute and is fully replenished in 8 hours and 20 minutes after being emptied. There is a sink directly behind Ramsey that can be used to turn pots of flour into pizza bases that can be sold for coins each or used as an ingredient in making uncooked pizzas. There is a bank a short distance south of the shop where the pizza bases can be stored.\n\nTo get to the shop, use the Taverley lodestone, which takes you right next to the building. Go inside and buy 27 pots of flour (one free inventory space is required so that the empty pots have somewhere to go before they're destroyed), use the sink behind Ramsey to make them into pizza bases, and then run south to the bank to deposit the pizza bases. Since the shop doesn't have a \"buy-x\" option, getting the right amount of pots of flour requires the player to first select the pot of flour by clicking on it, selecting the Max option from the transaction interface, clicking -1, and then completing the transaction by clicking the Buy button. This makes the process more labour-intensive than it might seem at a first glance, but it's possible to get through the shop's stock in just 25 minutes.",
+          "live": "Mess Sergeant Ramsey's Cooking Supplies Shop has a stock of 500 pots of flour that sells for 14 coins each. The stock replenishes at a rate of one per minute and is fully replenished in 8 hours and 20 minutes after being emptied. There is a sink directly behind Ramsey that can be used to turn pots of flour into pizza bases that can be sold for coins each or used as an ingredient in making uncooked pizzas. There is a bank a short distance south of the shop where the pizza bases can be stored.\n\nTo get to the shop, use the Taverley lodestone, which takes you right next to the building. Go inside and buy 27 pots of flour (one free inventory space is required so that the empty pots have somewhere to go before they're destroyed), use the sink behind Ramsey to make them into pizza bases, and then run south to the bank to deposit the pizza bases. Since the shop doesn't have a \"buy-x\" option, getting the right amount of pots of flour requires the player to first select the pot of flour by clicking on it, selecting the Max option from the transaction interface, clicking -1, and then completing the transaction by clicking the Buy button. This makes the process more labour-intensive than it might seem at a first glance, but it's possible to get through the shop's stock in just 25 minutes."
+        }
+      ],
+      "fieldsDiffer": [],
+      "wikitextByteIdentical": true,
+      "scan": {
+        "obsolete": null,
+        "obsoleteReason": null,
+        "cleanup": null,
+        "cleanupReason": null,
+        "underConstruction": null,
+        "rfd": null,
+        "excludeValue": "Yes",
+        "mmgWarning": "{{MMGWarning|Low trading volumes}}",
+        "mmgWarningReason": "Low trading volumes"
+      }
+    }
+  ],
+  "duplicates": []
+}

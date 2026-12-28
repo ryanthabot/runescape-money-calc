@@ -1,0 +1,135 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch014\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch014\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\aef810a8\\backend\\src\\data\\method-reviews\\batch-014.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch014\\data",
+  "batch": 14,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Looting ogre coffins:",
+      "title": "Looting ogre coffins",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Mage Training Arena:",
+      "title": "Earning Pizazz points",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making Hunter potions:",
+      "title": "Making Hunter potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making Menaphos teleport tablets:",
+      "title": "Making Imperial district teleports",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making Saradomin brew flasks:",
+      "title": "Making Saradomin brew flasks",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki files this guide under Category: Obsolete money making guides (its live membership during this audit’s cross-check), although the page’s Mmgtable carries no Exclude flag."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making Sophanem Slayer Dungeon Teleports:",
+      "title": "Making Sophanem Slayer Dungeon Teleports",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making acadia incense sticks:",
+      "title": "Making acadia incense sticks",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making ancient magicks teleport tablets:",
+      "title": "Making Paddewwa teleports",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren:",
+      "title": "Making Blood Reaver scroll (Blood Siphon)s during the Voice of Seren in the Amlodd district",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making blue dye:",
+      "title": "Making blue dye",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making bread dough:",
+      "title": "Making bread dough",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making combat bracelets:",
+      "title": "Making combat bracelets",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making divination potions:",
+      "title": "Making Divination potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren:",
+      "title": "Making Smoke Devil scroll (Dust Cloud)s during the the Amlodd Voice of Seren",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making harralander tar with Telekinetic Grind:",
+      "title": "Making harralander tar with Telekinetic Grind",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making luck potions:",
+      "title": "Making luck potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making lunar magic teleport tablets:",
+      "title": "Making Fishing guild teleports",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making molten glass with a desert amulet:",
+      "title": "Making molten glass with a desert amulet",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making pastry dough:",
+      "title": "Making pastry dough",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop:",
+      "title": "Making pizza bases at Mess Sergeant Ramsey's Cooking Supplies Shop",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki’s money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}
