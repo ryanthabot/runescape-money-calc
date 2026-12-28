@@ -1,0 +1,1687 @@
+{
+ "categorySize": 135,
+ "pages": {
+  "Money making guide/Hunting orange salamanders": {
+   "resolvedTitle": "Money making guide/Hunting orange salamanders",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 722742,
+   "categoryListed": true,
+   "census": [
+    [
+     "Mmgtable",
+     1
+    ],
+    [
+     "MMGWarning",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 1
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": "Yes",
+     "activity": "Hunting [[orange salamander (Hunter)|orange salamanders]]",
+     "category": "Gathering",
+     "members": "Yes",
+     "skill": "{{mmgreq|Hunter|47|txt=(higher recommended)}}",
+     "item": "* {{mmgreq|Small fishing net|txt=3 or more small fishing nets}}\n* {{mmgreq|Rope|txt=3 or more ropes}}\n* {{mmgreq|Magic notepaper}}\n* {{mmgreq|or|{{mmgreq| Waterskin (4)}} or {{mmgreq|Enchanted water tiara}}}}",
+     "quest": "{{mmgreq|Crocodile Tears|required=recommended}}\nPrevents heat damage so waterskins or the Enchanted Water Tiara aren't needed.",
+     "other": "Higher Hunting Level to set more traps at once"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Hunting orange salamanders",
+     "version": null,
+     "variant_key": "2044b2378ecf38c8",
+     "pageId": 722742,
+     "fingerprint": 2024918929,
+     "statedProfit": 1138000
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Hunting orange salamanders:2044b2378ecf38c8",
+     "storedName": "Hunting orange salamanders",
+     "storedSkill": "Hunter",
+     "storedCategory": "gathering",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Hunter 47\"},{\"type\":\"item\",\"label\":\"Higher Hunting Level to set more traps at once\"},{\"type\":\"quest\",\"label\":\"Crocodile Tears (recommended)\"}]",
+     "storedPageId": 722742,
+     "storedFingerprint": 2024918929,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": "Yes"
+    }
+   ]
+  },
+  "Money making guide/Hunting polar kebbits": {
+   "resolvedTitle": "Money making guide/Hunting polar kebbits",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 368968,
+   "categoryListed": false,
+   "census": [
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Hunting [[Polar kebbit]]",
+     "category": "Gathering",
+     "members": "No",
+     "skill": "None",
+     "item": "* {{mmgreq|Noose wand}}",
+     "quest": "None",
+     "other": "None"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Hunting polar kebbits",
+     "version": null,
+     "variant_key": "fcaa341ab5bdfa7a",
+     "pageId": 368968,
+     "fingerprint": 2506936969,
+     "statedProfit": null
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Hunting polar kebbits:fcaa341ab5bdfa7a",
+     "storedName": "Hunting polar kebbits",
+     "storedSkill": "Hunter",
+     "storedCategory": "gathering",
+     "storedMembers": 0,
+     "storedRequirements": "[]",
+     "storedPageId": 368968,
+     "storedFingerprint": 2506936969,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Hunting red salamanders": {
+   "resolvedTitle": "Money making guide/Hunting red salamanders",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 621873,
+   "categoryListed": true,
+   "census": [
+    [
+     "Mmgtable",
+     1
+    ],
+    [
+     "MMGWarning",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 1
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": "Yes",
+     "activity": "Hunting [[red salamander (Hunter)|red salamanders]]",
+     "category": "Gathering",
+     "members": "Yes",
+     "skill": "{{mmgreq|Hunter|59|txt=(higher recommended)}}",
+     "item": "* {{mmgreq|Small fishing net|txt=3 or more small fishing net}}\n* {{mmgreq|Rope|txt=3 or more rope}}\n* {{mmgreq|Magic notepaper}}",
+     "quest": "None",
+     "other": "Higher Hunting Level to set more traps at once"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Hunting red salamanders",
+     "version": null,
+     "variant_key": "ff0cd7b798cf4191",
+     "pageId": 621873,
+     "fingerprint": 3732448657,
+     "statedProfit": 902000
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Hunting red salamanders:ff0cd7b798cf4191",
+     "storedName": "Hunting red salamanders",
+     "storedSkill": "Hunter",
+     "storedCategory": "gathering",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Hunter 59\"},{\"type\":\"item\",\"label\":\"Higher Hunting Level to set more traps at once\"}]",
+     "storedPageId": 621873,
+     "storedFingerprint": 3732448657,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": "Yes"
+    }
+   ]
+  },
+  "Money making guide/Hunting ruby harvests": {
+   "resolvedTitle": "Money making guide/Hunting ruby harvests",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 414451,
+   "categoryListed": false,
+   "census": [
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Catching [[Ruby harvest (item)|Ruby harvests]]",
+     "category": "Gathering",
+     "members": null,
+     "skill": "* {{mmgreq|Hunter|15}} ({{mmgreq|Hunter|30|required=recommended}})",
+     "item": "* {{mmgreq|or|{{mmgreq|Butterfly net}} or {{mmgreq|Magic butterfly net}}}}\n* {{mmgreq|Butterfly jar}}\n* {{mmgreq|Phoenix Lair Teleport|required=recommended}}\n* {{mmgreq|Jar generator|required=recommended}}",
+     "quest": "{{mmgreq|Swan Song|required=recommended}}",
+     "other": "None"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Hunting ruby harvests",
+     "version": null,
+     "variant_key": "c5e6b34a85bbf72a",
+     "pageId": 414451,
+     "fingerprint": 4210156683,
+     "statedProfit": 422520
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Hunting ruby harvests:c5e6b34a85bbf72a",
+     "storedName": "Hunting ruby harvests",
+     "storedSkill": "Hunter",
+     "storedCategory": "gathering",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Hunter 15\"},{\"type\":\"skill\",\"label\":\"Hunter 30 (recommended)\"},{\"type\":\"quest\",\"label\":\"Swan Song (recommended)\"}]",
+     "storedPageId": 414451,
+     "storedFingerprint": 4210156683,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Hunting sabre-toothed kebbits": {
+   "resolvedTitle": "Money making guide/Hunting sabre-toothed kebbits",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 724124,
+   "categoryListed": true,
+   "census": [
+    [
+     "Mmgtable",
+     1
+    ],
+    [
+     "MMGWarning",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 1
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": "Yes",
+     "activity": "Hunting [[Sabre-toothed kebbit]]",
+     "category": "Gathering",
+     "members": "Yes",
+     "skill": "* {{mmgreq|Hunter|51}}",
+     "item": "None",
+     "quest": "None",
+     "other": "None"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Hunting sabre-toothed kebbits",
+     "version": null,
+     "variant_key": "e72515bff2301ebe",
+     "pageId": 724124,
+     "fingerprint": 3727016939,
+     "statedProfit": null
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Hunting sabre-toothed kebbits:e72515bff2301ebe",
+     "storedName": "Hunting sabre-toothed kebbits",
+     "storedSkill": "Hunter",
+     "storedCategory": "gathering",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Hunter 51\"}]",
+     "storedPageId": 724124,
+     "storedFingerprint": 3727016939,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": "Yes"
+    }
+   ]
+  },
+  "Money making guide/Hunting viridian skillchompas": {
+   "resolvedTitle": "Money making guide/Hunting viridian skillchompas",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 536880,
+   "categoryListed": false,
+   "census": [
+    [
+     "#vardefine:pertrap",
+     1
+    ],
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Hunting [[viridian skillchompa (Hunter)|viridian skillchompas]]",
+     "category": "Gathering",
+     "members": null,
+     "skill": "* {{mmgreq|Hunter|46}} \n* {{mmgreq|Agility|64|required=recommended}}",
+     "item": "* {{mmgreq|box trap|txt=3 or more box traps}}",
+     "quest": "None",
+     "other": "None"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Hunting viridian skillchompas",
+     "version": null,
+     "variant_key": "34d6c8035cd3678d",
+     "pageId": 536880,
+     "fingerprint": 2867877989,
+     "statedProfit": 536342
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Hunting viridian skillchompas:34d6c8035cd3678d",
+     "storedName": "Hunting viridian skillchompas",
+     "storedSkill": "Hunter",
+     "storedCategory": "gathering",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Hunter 46\"},{\"type\":\"skill\",\"label\":\"Agility 64 (recommended)\"}]",
+     "storedPageId": 536880,
+     "storedFingerprint": 2867877989,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Imbuing eternal magic weapons": {
+   "resolvedTitle": "Money making guide/Imbuing eternal magic weapons",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 1115636,
+   "categoryListed": false,
+   "census": [
+    [
+     "Mmgtable",
+     3
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "Eternal magic staff",
+     "exclude": null,
+     "activity": "Imbuing [[eternal magic staff]]s",
+     "category": "Processing",
+     "members": null,
+     "skill": "* {{mmgreq|Runecrafting|104}}\n* {{mmgreq|Runecrafting|106|required=recommended}}",
+     "item": "* {{mmgreq|Expansive pouch}}\n* {{mmgreq|Infinity ethereal outfit|pic=Infinity ethereal body|required=recommended}}\n* {{mmgreq|Grace of the elves|required=recommended}}\n* {{mmgreq|Exquisite runecrafting urn (empty)}} with {{mmgreq|Urn enhancer}}",
+     "quest": "* {{mmgreq|Making History|required=recommended}} for [[time altar]]",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "Eternal magic wand",
+     "exclude": null,
+     "activity": "Imbuing [[eternal magic wand]]s",
+     "category": "Processing",
+     "members": null,
+     "skill": "* {{mmgreq|Runecrafting|104}}\n* {{mmgreq|Runecrafting|106|required=recommended}}",
+     "item": "* {{mmgreq|Expansive pouch}}\n* {{mmgreq|Infinity ethereal outfit|pic=Infinity ethereal body|required=recommended}}\n* {{mmgreq|Grace of the elves|required=recommended}}\n* {{mmgreq|Exquisite runecrafting urn (empty)}} with {{mmgreq|Urn enhancer}}",
+     "quest": "* {{mmgreq|Making History|required=recommended}} for [[time altar]]",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "Eternal magic orb",
+     "exclude": null,
+     "activity": "Imbuing [[eternal magic orb]]s",
+     "category": "Processing",
+     "members": null,
+     "skill": "* {{mmgreq|Runecrafting|104}}\n* {{mmgreq|Runecrafting|106|required=recommended}}",
+     "item": "* {{mmgreq|Expansive pouch}}\n* {{mmgreq|Infinity ethereal outfit|pic=Infinity ethereal body|required=recommended}}\n* {{mmgreq|Grace of the elves|required=recommended}}\n* {{mmgreq|Exquisite runecrafting urn (empty)}} with {{mmgreq|Urn enhancer}}",
+     "quest": "* {{mmgreq|Making History|required=recommended}} for [[time altar]]",
+     "other": null
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Imbuing eternal magic weapons (Eternal magic staff)",
+     "version": "Eternal magic staff",
+     "variant_key": "Eternal magic staff",
+     "pageId": 1115636,
+     "fingerprint": 3249057405,
+     "statedProfit": 9628507
+    },
+    {
+     "name": "Imbuing eternal magic weapons (Eternal magic wand)",
+     "version": "Eternal magic wand",
+     "variant_key": "Eternal magic wand",
+     "pageId": 1115636,
+     "fingerprint": 3249057405,
+     "statedProfit": 7041187
+    },
+    {
+     "name": "Imbuing eternal magic weapons (Eternal magic orb)",
+     "version": "Eternal magic orb",
+     "variant_key": "Eternal magic orb",
+     "pageId": 1115636,
+     "fingerprint": 3249057405,
+     "statedProfit": 8297901
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Imbuing eternal magic weapons:Eternal magic orb",
+     "storedName": "Imbuing eternal magic weapons (Eternal magic orb)",
+     "storedSkill": "Runecrafting",
+     "storedCategory": "processing",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Runecrafting 104\"},{\"type\":\"skill\",\"label\":\"Runecrafting 106 (recommended)\"},{\"type\":\"quest\",\"label\":\"Making History (recommended)\"}]",
+     "storedPageId": 1115636,
+     "storedFingerprint": 3249057405,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Imbuing eternal magic weapons:Eternal magic staff",
+     "storedName": "Imbuing eternal magic weapons (Eternal magic staff)",
+     "storedSkill": "Runecrafting",
+     "storedCategory": "processing",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Runecrafting 104\"},{\"type\":\"skill\",\"label\":\"Runecrafting 106 (recommended)\"},{\"type\":\"quest\",\"label\":\"Making History (recommended)\"}]",
+     "storedPageId": 1115636,
+     "storedFingerprint": 3249057405,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Imbuing eternal magic weapons:Eternal magic wand",
+     "storedName": "Imbuing eternal magic weapons (Eternal magic wand)",
+     "storedSkill": "Runecrafting",
+     "storedCategory": "processing",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Runecrafting 104\"},{\"type\":\"skill\",\"label\":\"Runecrafting 106 (recommended)\"},{\"type\":\"quest\",\"label\":\"Making History (recommended)\"}]",
+     "storedPageId": 1115636,
+     "storedFingerprint": 3249057405,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/K'ril Tsutsaroth Alt Guide": {
+   "resolvedTitle": "Money making guide/K'ril Tsutsaroth Alt Guide",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 928352,
+   "categoryListed": false,
+   "census": [
+    [
+     "Action bar",
+     2
+    ],
+    [
+     "clear",
+     1
+    ],
+    [
+     "Equipment",
+     2
+    ],
+    [
+     "Inventory",
+     2
+    ],
+    [
+     "Mmgtable",
+     3
+    ],
+    [
+     "Perk link",
+     10
+    ],
+    [
+     "plink",
+     3
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "Low-level",
+     "exclude": null,
+     "activity": "Killing [[K'ril Tsutsaroth]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|Constitution|70}}\n* {{mmgreq|Magic|99|required=recommended}}",
+     "item": "* {{mmgreq|Constitution cape|pic=Constitution cape (t)|required=recommended}}\n* {{mmgreq|Vampyrism|pic=Vampyrism icon|required=recommended}}\n* {{mmgreq|or|{{mmgreq|Totem of Intimidation}} or {{mmgreq|War's Blessing 2}}|required=recommended}}\n* {{mmgreq|Luck of the Dwarves|required=recommended}}",
+     "quest": "* Partial completion of {{mmgreq|Troll Stronghold}}\n{{mmgreq|Desert Treasure|required=recommended}}",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "Mid-level",
+     "exclude": null,
+     "activity": "Killing [[K'ril Tsutsaroth]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|Constitution|70}} \n* {{mmgreq|Necromancy|90|required=recommended}}",
+     "item": "* Tier 70+ armour\n* Tier 80+ weapons\n* {{mmgreq|Vampyrism|pic=Vampyrism icon|required=recommended}}\n* {{mmgreq|Demon Slayer (perk)|pic=Demon Slayer (perk)|txt=Demon Slayer perk|required=recommended}}\n* {{mmgreq|Spring cleaner 2000|required=recommended}}\n* {{mmgreq|or|{{mmgreq|Gold accumulator}} or {{mmgreq|Advanced gold accumulator}}|required=recommended}}\n* {{mmgreq|Magic notepaper|pic=Magic_notepaper_5|required=recommended}}\n* {{mmgreq|or|{{mmgreq|Totem of Intimidation}} or {{mmgreq|War's Blessing 2}}|required=recommended}}\n* {{mmgreq|Luck of the Dwarves|required=recommended}}",
+     "quest": "* Partial completion of {{mmgreq|Troll Stronghold}}\n* {{mmgreq|Necromancy!}} to unlock [[Necromancy]]",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "High-level",
+     "exclude": null,
+     "activity": "Killing [[K'ril Tsutsaroth]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|Constitution|99}} \n* {{mmgreq|Magic|99}}\n* {{mmgreq|Herblore|107|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}\n* {{mmgreq|Summoning|96|required=recommended}}\n* {{mmgreq|Archaeology|118|required=recommended}}",
+     "item": "* {{mmgreq|Demon horn necklace|required=recommended}}\n* {{mmgreq|Attuned ectoplasmator|required=recommended}}\n* {{mmgreq|Demon Slayer (perk)|pic=Demon Slayer (perk)|txt=Demon Slayer perk}}\n* {{mmgreq|or|{{mmgreq|Totem of Intimidation}} or {{mmgreq|War's Blessing 2}}|required=recommended}}\n* {{mmgreq|Gold accumulator}} or {{mmgreq|Advanced gold accumulator|required=recommended}}",
+     "quest": "* Partial completion of {{mmgreq|Troll Stronghold}}\n* {{mmgreq|The Temple at Senntisten|required=recommended}}\n* {{mmgreq|Ritual of the Mahjarrat|required=recommended}}",
+     "other": null
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "K'ril Tsutsaroth Alt Guide (Low-level)",
+     "version": "Low-level",
+     "variant_key": "Low-level",
+     "pageId": 928352,
+     "fingerprint": 3245123392,
+     "statedProfit": 2987307
+    },
+    {
+     "name": "K'ril Tsutsaroth Alt Guide (Mid-level)",
+     "version": "Mid-level",
+     "variant_key": "Mid-level",
+     "pageId": 928352,
+     "fingerprint": 3245123392,
+     "statedProfit": 3209778
+    },
+    {
+     "name": "K'ril Tsutsaroth Alt Guide (High-level)",
+     "version": "High-level",
+     "variant_key": "High-level",
+     "pageId": 928352,
+     "fingerprint": 3245123392,
+     "statedProfit": 5011016
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/K'ril Tsutsaroth Alt Guide:High-level",
+     "storedName": "K'ril Tsutsaroth Alt Guide (High-level)",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Constitution 99\"},{\"type\":\"skill\",\"label\":\"Magic 99\"},{\"type\":\"quest\",\"label\":\"Troll Stronghold\"},{\"type\":\"skill\",\"label\":\"Herblore 107 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Summoning 96 (recommended)\"},{\"type\":\"skill\",\"label\":\"Archaeology 118 (recommended)\"},{\"type\":\"quest\",\"label\":\"The Temple at Senntisten (recommended)\"},{\"type\":\"quest\",\"label\":\"Ritual of the Mahjarrat (recommended)\"}]",
+     "storedPageId": 928352,
+     "storedFingerprint": 3245123392,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/K'ril Tsutsaroth Alt Guide:Low-level",
+     "storedName": "K'ril Tsutsaroth Alt Guide (Low-level)",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Constitution 70\"},{\"type\":\"quest\",\"label\":\"Troll Stronghold\"},{\"type\":\"skill\",\"label\":\"Magic 99 (recommended)\"},{\"type\":\"quest\",\"label\":\"Desert Treasure (recommended)\"}]",
+     "storedPageId": 928352,
+     "storedFingerprint": 3245123392,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/K'ril Tsutsaroth Alt Guide:Mid-level",
+     "storedName": "K'ril Tsutsaroth Alt Guide (Mid-level)",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Constitution 70\"},{\"type\":\"quest\",\"label\":\"Troll Stronghold\"},{\"type\":\"quest\",\"label\":\"Necromancy!\"},{\"type\":\"skill\",\"label\":\"Necromancy 90 (recommended)\"}]",
+     "storedPageId": 928352,
+     "storedFingerprint": 3245123392,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Killing Amascut, the Devourer": {
+   "resolvedTitle": "Money making guide/Killing Amascut, the Devourer",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 1076646,
+   "categoryListed": false,
+   "census": [
+    [
+     "Mmgtable",
+     6
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "Normal Mode",
+     "exclude": null,
+     "activity": "Killing [[Amascut, the Devourer]] (Normal Mode)",
+     "category": "Combat/High",
+     "members": "Yes",
+     "skill": "* {{mmgreq|or|{{mmgreq|Attack|90}}, {{mmgreq|Ranged|90}}, {{mmgreq|Magic|90}}, or {{mmgreq|Necromancy|90}}|required=recommended}}\n* {{mmgreq|Defence|90|required=recommended}}\n* {{mmgreq|Herblore|96|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}\n* {{mmgreq|Invention|89|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=T90+ armour, perked|pic=Augmented Robe top of the First Necromancer}}\n* {{mmgreq|Armoury|txt=T90+ weapon, perked|pic=Augmented Omni guard}}",
+     "quest": "[[Eclipse of the Heart]]",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "100 Enrage",
+     "exclude": null,
+     "activity": "Killing [[Amascut, the Devourer]] (100 Enrage)",
+     "category": "Combat/High",
+     "members": "Yes",
+     "skill": "* {{mmgreq|or|{{mmgreq|Attack|99}}, {{mmgreq|Ranged|99}}, {{mmgreq|Magic|99}}, or {{mmgreq|Necromancy|99}}|required=recommended}}\n* {{mmgreq|Defence|99|required=recommended}}\n* {{mmgreq|Herblore|106|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}\n* {{mmgreq|Invention|89|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=T90+ armour, perked|pic=Augmented elite tectonic robe top}}\n* {{mmgreq|Armoury|txt=T90+ weapon, perked|pic=Fractured Staff of Armadyl}}",
+     "quest": "[[Eclipse of the Heart]]",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "500 Enrage",
+     "exclude": null,
+     "activity": "Killing [[Amascut, the Devourer]] (500 Enrage)",
+     "category": "Combat/High",
+     "members": "Yes",
+     "skill": "* {{mmgreq|or|{{mmgreq|Attack|99}}, {{mmgreq|Ranged|99}}, {{mmgreq|Magic|99}}, or {{mmgreq|Necromancy|99}}|required=recommended}}\n* {{mmgreq|Defence|99|required=recommended}}\n* {{mmgreq|Herblore|106|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}\n* {{mmgreq|Invention|89|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=T90+ armour, perked|pic=Augmented elite tectonic robe top}}\n* {{mmgreq|Armoury|txt=T90+ weapon, perked|pic=Fractured Staff of Armadyl}}",
+     "quest": "[[Eclipse of the Heart]]",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "750 Enrage",
+     "exclude": null,
+     "activity": "Killing [[Amascut, the Devourer]] (750 Enrage)",
+     "category": "Combat/High",
+     "members": "Yes",
+     "skill": "* {{mmgreq|or|{{mmgreq|Attack|99}}, {{mmgreq|Ranged|99}}, {{mmgreq|Magic|99}}, or {{mmgreq|Necromancy|99}}|required=recommended}}\n* {{mmgreq|Defence|99|required=recommended}}\n* {{mmgreq|Herblore|106|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}\n* {{mmgreq|Invention|89|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=T90+ armour, perked|pic=Augmented elite tectonic robe top}}\n* {{mmgreq|Armoury|txt=T90+ weapon, perked|pic=Fractured Staff of Armadyl}}",
+     "quest": "[[Eclipse of the Heart]]",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "1000 Enrage",
+     "exclude": null,
+     "activity": "Killing [[Amascut, the Devourer]] (1000 Enrage)",
+     "category": "Combat/High",
+     "members": "Yes",
+     "skill": "* {{mmgreq|or|{{mmgreq|Attack|99}}, {{mmgreq|Ranged|99}}, {{mmgreq|Magic|99}}, or {{mmgreq|Necromancy|99}}|required=recommended}}\n* {{mmgreq|Defence|99|required=recommended}}\n* {{mmgreq|Herblore|106|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}\n* {{mmgreq|Invention|89|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=T90+ armour, perked|pic=Augmented elite tectonic robe top}}\n* {{mmgreq|Armoury|txt=T90+ weapon, perked|pic=Fractured Staff of Armadyl}}",
+     "quest": "[[Eclipse of the Heart]]",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "2000 Enrage",
+     "exclude": null,
+     "activity": "Killing [[Amascut, the Devourer]] (2000 Enrage)",
+     "category": "Combat/High",
+     "members": "Yes",
+     "skill": "* {{mmgreq|or|{{mmgreq|Attack|99}}, {{mmgreq|Ranged|99}}, {{mmgreq|Magic|99}}, or {{mmgreq|Necromancy|99}}|required=recommended}}\n* {{mmgreq|Defence|99|required=recommended}}\n* {{mmgreq|Herblore|106|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}\n* {{mmgreq|Invention|89|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=T90+ armour, perked|pic=Augmented elite tectonic robe top}}\n* {{mmgreq|Armoury|txt=T90+ weapon, perked|pic=Fractured Staff of Armadyl}}",
+     "quest": "[[Eclipse of the Heart]]",
+     "other": null
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Killing Amascut, the Devourer (Normal Mode)",
+     "version": "Normal Mode",
+     "variant_key": "Normal Mode",
+     "pageId": 1076646,
+     "fingerprint": 4208711660,
+     "statedProfit": 10919306
+    },
+    {
+     "name": "Killing Amascut, the Devourer (100 Enrage)",
+     "version": "100 Enrage",
+     "variant_key": "100 Enrage",
+     "pageId": 1076646,
+     "fingerprint": 4208711660,
+     "statedProfit": 60206529
+    },
+    {
+     "name": "Killing Amascut, the Devourer (500 Enrage)",
+     "version": "500 Enrage",
+     "variant_key": "500 Enrage",
+     "pageId": 1076646,
+     "fingerprint": 4208711660,
+     "statedProfit": 74454123
+    },
+    {
+     "name": "Killing Amascut, the Devourer (750 Enrage)",
+     "version": "750 Enrage",
+     "variant_key": "750 Enrage",
+     "pageId": 1076646,
+     "fingerprint": 4208711660,
+     "statedProfit": 89972765
+    },
+    {
+     "name": "Killing Amascut, the Devourer (1000 Enrage)",
+     "version": "1000 Enrage",
+     "variant_key": "1000 Enrage",
+     "pageId": 1076646,
+     "fingerprint": 4208711660,
+     "statedProfit": 132584758
+    },
+    {
+     "name": "Killing Amascut, the Devourer (2000 Enrage)",
+     "version": "2000 Enrage",
+     "variant_key": "2000 Enrage",
+     "pageId": 1076646,
+     "fingerprint": 4208711660,
+     "statedProfit": 188507476
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:100 Enrage",
+     "storedName": "Killing Amascut, the Devourer (100 Enrage)",
+     "storedSkill": "Attack",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Attack 99\"},{\"type\":\"skill\",\"label\":\"Ranged 99\"},{\"type\":\"skill\",\"label\":\"Magic 99\"},{\"type\":\"skill\",\"label\":\"Necromancy 99\"},{\"type\":\"quest\",\"label\":\"Eclipse of the Heart\"},{\"type\":\"skill\",\"label\":\"Defence 99 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 106 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Invention 89 (recommended)\"}]",
+     "storedPageId": 1076646,
+     "storedFingerprint": 4208711660,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:1000 Enrage",
+     "storedName": "Killing Amascut, the Devourer (1000 Enrage)",
+     "storedSkill": "Attack",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Attack 99\"},{\"type\":\"skill\",\"label\":\"Ranged 99\"},{\"type\":\"skill\",\"label\":\"Magic 99\"},{\"type\":\"skill\",\"label\":\"Necromancy 99\"},{\"type\":\"quest\",\"label\":\"Eclipse of the Heart\"},{\"type\":\"skill\",\"label\":\"Defence 99 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 106 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Invention 89 (recommended)\"}]",
+     "storedPageId": 1076646,
+     "storedFingerprint": 4208711660,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:2000 Enrage",
+     "storedName": "Killing Amascut, the Devourer (2000 Enrage)",
+     "storedSkill": "Attack",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Attack 99\"},{\"type\":\"skill\",\"label\":\"Ranged 99\"},{\"type\":\"skill\",\"label\":\"Magic 99\"},{\"type\":\"skill\",\"label\":\"Necromancy 99\"},{\"type\":\"quest\",\"label\":\"Eclipse of the Heart\"},{\"type\":\"skill\",\"label\":\"Defence 99 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 106 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Invention 89 (recommended)\"}]",
+     "storedPageId": 1076646,
+     "storedFingerprint": 4208711660,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:500 Enrage",
+     "storedName": "Killing Amascut, the Devourer (500 Enrage)",
+     "storedSkill": "Attack",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Attack 99\"},{\"type\":\"skill\",\"label\":\"Ranged 99\"},{\"type\":\"skill\",\"label\":\"Magic 99\"},{\"type\":\"skill\",\"label\":\"Necromancy 99\"},{\"type\":\"quest\",\"label\":\"Eclipse of the Heart\"},{\"type\":\"skill\",\"label\":\"Defence 99 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 106 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Invention 89 (recommended)\"}]",
+     "storedPageId": 1076646,
+     "storedFingerprint": 4208711660,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:750 Enrage",
+     "storedName": "Killing Amascut, the Devourer (750 Enrage)",
+     "storedSkill": "Attack",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Attack 99\"},{\"type\":\"skill\",\"label\":\"Ranged 99\"},{\"type\":\"skill\",\"label\":\"Magic 99\"},{\"type\":\"skill\",\"label\":\"Necromancy 99\"},{\"type\":\"quest\",\"label\":\"Eclipse of the Heart\"},{\"type\":\"skill\",\"label\":\"Defence 99 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 106 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Invention 89 (recommended)\"}]",
+     "storedPageId": 1076646,
+     "storedFingerprint": 4208711660,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:Normal Mode",
+     "storedName": "Killing Amascut, the Devourer (Normal Mode)",
+     "storedSkill": "Attack",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Attack 90\"},{\"type\":\"skill\",\"label\":\"Ranged 90\"},{\"type\":\"skill\",\"label\":\"Magic 90\"},{\"type\":\"skill\",\"label\":\"Necromancy 90\"},{\"type\":\"quest\",\"label\":\"Eclipse of the Heart\"},{\"type\":\"skill\",\"label\":\"Defence 90 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 96 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Invention 89 (recommended)\"}]",
+     "storedPageId": 1076646,
+     "storedFingerprint": 4208711660,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Killing Araxxi": {
+   "resolvedTitle": "Money making guide/Killing Araxxi",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 539615,
+   "categoryListed": false,
+   "census": [
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Killing [[Araxxi]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|or|{{mmgreq|Attack|90}}, {{mmgreq|Ranged|90}}, {{mmgreq|Magic|90}}, or {{mmgreq|Necromancy|90}}|required=recommended}}\n* {{mmgreq|Summoning|96|required=recommended}} for [[Binding contract (ripper demon)]]\n* {{mmgreq|Herblore|96|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}\n* {{mmgreq|Invention|89|required=recommended}}\n* {{mmgreq|Crafting|90|required=recommended}} (for creation of [[Noxious weaponry]])",
+     "item": "* {{mmgreq|Araxyte pheromone|required=recommended}} if not making an instance\n* {{mmgreq|or|{{mmgreq|Comparison of high-level magic weapons|txt=T90+ magic weapon|pic=Fractured Staff of Armadyl}} or {{mmgreq|Comparison of high-level melee weapons|txt=T90+ melee weapon|pic=Noxious scythe}} or {{mmgreq|Comparison of high-level ranged weapons|txt=T90+ ranged weapon|pic=Bow of the Last Guardian}} or {{mmgreq|Comparison of high-level necromancy weapons|txt=T90+ necromancy weapons|pic=omni guard}}}}\n* {{mmgreq|or|{{mmgreq|Magic armour#High level equipment (61+)|txt=T80+ magic armour|pic=Virtus robe top}} or {{mmgreq|Melee armour#High level equipment (61+)|txt=T80+ melee armour|pic=Masterwork melee platebody}} or {{mmgreq|Ranged armour#High level equipment (61+)|txt=T80+ ranged armour|pic=Pernix body}} or {{mmgreq|Necromancy armour#High level equipment (61+)|txt=T80+ necromancy armour|pic=Deathdealer_robe_top_(tier_80)}}}}\n* {{mmgreq|or|{{mmgreq|Overload|pic=Overload (4)}}, {{mmgreq|Adrenaline potion|pic=Adrenaline potion (4)}} and {{mmgreq|Super restore|pic=Super restore (4)}}|required=recommended}}\n* High-healing food ({{mmgreq|or|{{mmgreq|Saradomin brew|pic=Saradomin brew (4)}}s with {{mmgreq|Sailfish}}|required=recommended}})\n* {{mmgreq|Scrimshaw of vampyrism|required=recommended}} if melee otherwise best [[pocket slot]] available\n* {{mmgreq|Replenishment potion (6)|required=recommended}}\n* {{mmgreq|Antipoison++ (4)|required=recommended}}\n* {{mmgreq|Enhanced Excalibur|required=recommended}}\n* Any {{mmgreq|shield|pic=Vengeful kiteshield|required=recommended}}",
+     "quest": "None",
+     "other": "* Tier 4 [[Luck]] (improves chance of getting unique drops, not including pets)\n* The [[NopeNopeNope]] perk from the [[player-owned farm]] will give a 2-3% damage increase"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Killing Araxxi",
+     "version": null,
+     "variant_key": "a8f60955e20d555a",
+     "pageId": 539615,
+     "fingerprint": 1183881935,
+     "statedProfit": 29350906
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Araxxi:a8f60955e20d555a",
+     "storedName": "Killing Araxxi",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Attack 90\"},{\"type\":\"skill\",\"label\":\"Ranged 90\"},{\"type\":\"skill\",\"label\":\"Magic 90\"},{\"type\":\"skill\",\"label\":\"Necromancy 90\"},{\"type\":\"item\",\"label\":\"Tier 4 Luck (improves chance of getting unique drops, not including pets)\"},{\"type\":\"item\",\"label\":\"The NopeNopeNope perk from the player-owned farm will give a 2-3% damage increase\"},{\"type\":\"skill\",\"label\":\"Summoning 96 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 96 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Invention 89 (recommended)\"},{\"type\":\"skill\",\"label\":\"Crafting 90 (recommended)\"}]",
+     "storedPageId": 539615,
+     "storedFingerprint": 1183881935,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Killing Beastmaster Durzag": {
+   "resolvedTitle": "Money making guide/Killing Beastmaster Durzag",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 718315,
+   "categoryListed": false,
+   "census": [
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Killing [[Beastmaster Durzag]]",
+     "category": "Combat/High",
+     "members": "Yes",
+     "skill": "*{{mmgreq|or|{{mmgreq|Attack|90}}, {{mmgreq|Ranged|90}}, {{mmgreq|Magic|90}}, or {{mmgreq|Necromancy|90}}|required=recommended}}\n*{{mmgreq|Summoning|99|required=recommended}}\n*{{mmgreq|Herblore|96|required=recommended}}\n*{{mmgreq|Prayer|95|required=recommended}}",
+     "item": "* {{mmgreq|or|{{mmgreq|Chaotic staff|txt=T80+ magic equipment}} or {{mmgreq|Royal crossbow|txt=T80+ ranged equipment}}}}\n* High-level PvM items and unlocks recommended (like {{mmgreq|Enhanced Excalibur}}, {{mmgreq|Ring of vigour}})\n* Accuracy or damage boosting [[auras|aura]] recommended\n* Maximum [[reputation (Mazcab)|goebie reputation]] recommended",
+     "quest": "None",
+     "other": "None"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Killing Beastmaster Durzag",
+     "version": null,
+     "variant_key": "937678d5c5321b1a",
+     "pageId": 718315,
+     "fingerprint": 1646062853,
+     "statedProfit": 15443633
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Beastmaster Durzag:937678d5c5321b1a",
+     "storedName": "Killing Beastmaster Durzag",
+     "storedSkill": "Attack",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Attack 90\"},{\"type\":\"skill\",\"label\":\"Ranged 90\"},{\"type\":\"skill\",\"label\":\"Magic 90\"},{\"type\":\"skill\",\"label\":\"Necromancy 90\"},{\"type\":\"skill\",\"label\":\"Summoning 99 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 96 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"}]",
+     "storedPageId": 718315,
+     "storedFingerprint": 1646062853,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode)": {
+   "resolvedTitle": "Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode)",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 827456,
+   "categoryListed": false,
+   "census": [
+    [
+     "#vardefine:items",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "with Inquisitor staff",
+     "exclude": null,
+     "activity": "Killing [[Crystal Shapeshifter]]s in [[Classic Modes#Combat|Classic Combat Mode]]",
+     "category": "Combat/High",
+     "members": "Yes",
+     "skill": "* {{mmgreq|Slayer|99}} for access to the [[Sunken Pyramid]]\n* {{mmgreq|Prayer|95|required=recommended}}\n* {{mmgreq|or|{{mmgreq|Attack|90}}, {{mmgreq|Ranged|90}}, {{mmgreq|Magic|90}}, or {{mmgreq|Necromancy|90}}|required=recommended}}\n* {{mmgreq|Invention|45|required=recommended}} to augment leg armour",
+     "item": "{{#var:items}}",
+     "quest": "* {{mmgreq|The Jack of Spades}}\n* {{mmgreq|The Light Within}}\n* {{mmgreq|The Temple at Senntisten}}",
+     "other": "Access to a [[Sunken Pyramid]] dungeon with five [[Crystal Shapeshifter]] souls in the small room"
+    },
+    {
+     "template": "Mmgtable",
+     "version": "without Inquisitor staff",
+     "exclude": null,
+     "activity": "Killing [[Crystal Shapeshifter]]s in [[Classic Modes#Combat|Classic Combat Mode]]",
+     "category": "Combat/High",
+     "members": "Yes",
+     "skill": "* {{mmgreq|Slayer|99}} for access to the [[Sunken Pyramid]]\n* {{mmgreq|Prayer|95|required=recommended}}\n* {{mmgreq|or|{{mmgreq|Attack|90}}, {{mmgreq|Ranged|90}}, {{mmgreq|Magic|90}}, or {{mmgreq|Necromancy|90}}|required=recommended}}\n* {{mmgreq|Invention|45|required=recommended}} to augment leg armour",
+     "item": "{{#var:items}}",
+     "quest": "* {{mmgreq|The Jack of Spades}}\n* {{mmgreq|The Light Within}}\n* {{mmgreq|The Temple at Senntisten}}",
+     "other": "Access to a [[Sunken Pyramid]] dungeon with five [[Crystal Shapeshifter]] souls in the small room"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Killing Crystal Shapeshifters (Classic Combat Mode) (with Inquisitor staff)",
+     "version": "with Inquisitor staff",
+     "variant_key": "with Inquisitor staff",
+     "pageId": 827456,
+     "fingerprint": 1207890442,
+     "statedProfit": 6377624
+    },
+    {
+     "name": "Killing Crystal Shapeshifters (Classic Combat Mode) (without Inquisitor staff)",
+     "version": "without Inquisitor staff",
+     "variant_key": "without Inquisitor staff",
+     "pageId": 827456,
+     "fingerprint": 1207890442,
+     "statedProfit": 6175004
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode):with Inquisitor staff",
+     "storedName": "Killing Crystal Shapeshifters (Classic Combat Mode) (with Inquisitor staff)",
+     "storedSkill": "Magic",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Slayer 99\"},{\"type\":\"skill\",\"label\":\"Attack 90\"},{\"type\":\"skill\",\"label\":\"Ranged 90\"},{\"type\":\"skill\",\"label\":\"Magic 90\"},{\"type\":\"skill\",\"label\":\"Necromancy 90\"},{\"type\":\"quest\",\"label\":\"The Jack of Spades\"},{\"type\":\"quest\",\"label\":\"The Light Within\"},{\"type\":\"quest\",\"label\":\"The Temple at Senntisten\"},{\"type\":\"item\",\"label\":\"Access to a Sunken Pyramid dungeon with five Crystal Shapeshifter souls in the small room\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Invention 45 (recommended)\"}]",
+     "storedPageId": 827456,
+     "storedFingerprint": 1207890442,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode):without Inquisitor staff",
+     "storedName": "Killing Crystal Shapeshifters (Classic Combat Mode) (without Inquisitor staff)",
+     "storedSkill": "Magic",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Slayer 99\"},{\"type\":\"skill\",\"label\":\"Attack 90\"},{\"type\":\"skill\",\"label\":\"Ranged 90\"},{\"type\":\"skill\",\"label\":\"Magic 90\"},{\"type\":\"skill\",\"label\":\"Necromancy 90\"},{\"type\":\"quest\",\"label\":\"The Jack of Spades\"},{\"type\":\"quest\",\"label\":\"The Light Within\"},{\"type\":\"quest\",\"label\":\"The Temple at Senntisten\"},{\"type\":\"item\",\"label\":\"Access to a Sunken Pyramid dungeon with five Crystal Shapeshifter souls in the small room\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Invention 45 (recommended)\"}]",
+     "storedPageId": 827456,
+     "storedFingerprint": 1207890442,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": true,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Killing Dagannoth Kings": {
+   "resolvedTitle": "Money making guide/Killing Dagannoth Kings",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 767266,
+   "categoryListed": false,
+   "census": [
+    [
+     "Mmgtable",
+     2
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "Mid Level",
+     "exclude": null,
+     "activity": "Killing the [[Dagannoth Kings]]",
+     "category": "Combat/Mid",
+     "members": "Yes",
+     "skill": "* {{mmgreq|Attack|80}}, {{mmgreq|Ranged|80}}, and {{mmgreq|Magic|80}}\n* {{mmgreq|Prayer|92|required=recommended}} for [[Soul Split]]",
+     "item": "* {{mmgreq|Armour/Hybrid armour|txt=Hybrid armour|pic=Warpriest of Zamorak helm|required=recommended}} (suggested [[warpriest armour]]) \n* {{mmgreq|Balmung|required=recommended}}\n* {{mmgreq|Chaotic staff|txt=T80+ magic weapon}}\n* {{mmgreq|Royal crossbow|txt=T80+ ranged weapon}}\n* {{mmgreq|Gem bag (upgraded)|required=recommended}}\n* {{mmgreq|Spring cleaner|required=recommended}}\n* {{mmgreq|Enhanced Excalibur|required=recommended}}\n* {{mmgreq|Ancient elven ritual shard|required=recommended}}\n* {{mmgreq|Fremennik sea boots 4|required=recommended}}",
+     "quest": "* {{mmgreq|Blood Runs Deep|required=recommended}} for [[Balmung]]\n* {{mmgreq|Elite Fremennik achievements|required=recommended|pic=Fremennik Tasks}} for [[Fremennik sea boots 4]]",
+     "other": "* Highly recommended to get a dagannoth slayer task for increased damage from both [[Genocidal]] and a [[Slayer helmet]]"
+    },
+    {
+     "template": "Mmgtable",
+     "version": "High Level",
+     "exclude": null,
+     "activity": "Killing the [[Dagannoth Kings]]",
+     "category": "Combat/High",
+     "members": "Yes",
+     "skill": "* {{mmgreq|Attack|80}}, {{mmgreq|Ranged|90}}, and {{mmgreq|Magic|90}}\n* {{mmgreq|Prayer|92|required=recommended}} for [[Soul Split]]",
+     "item": "* {{mmgreq|Armour/Hybrid armour|txt=Hybrid armour|pic=Warpriest of Zamorak helm|required=recommended}} (suggested [[warpriest armour]]) \n* {{mmgreq|Achromatic Balmung|required=recommended}}\n* {{mmgreq|Noxious staff|txt=T90+ magic weapon}}\n* {{mmgreq|Noxious longbow|txt=T90+ ranged weapon}}\n* {{mmgreq|Gem bag (upgraded)|required=recommended}}\n* {{mmgreq|Spring cleaner|required=recommended}}\n* {{mmgreq|Enhanced Excalibur|required=recommended}}\n* {{mmgreq|Ancient elven ritual shard|required=recommended}}\n* {{mmgreq|Fremennik sea boots 4|required=recommended}}",
+     "quest": "* {{mmgreq|Koschei's Troubles (miniquest)|required=recommended}} for [[Upgraded Balmung]]\n* {{mmgreq|Elite Fremennik achievements|required=recommended|pic=Fremennik Tasks}} for [[Fremennik sea boots 4]]",
+     "other": "* Highly recommended to get a dagannoth slayer task for increased damage from both [[Genocidal]] and a [[Slayer helmet]]"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Killing Dagannoth Kings (Mid Level)",
+     "version": "Mid Level",
+     "variant_key": "Mid Level",
+     "pageId": 767266,
+     "fingerprint": 3730136899,
+     "statedProfit": 9531883
+    },
+    {
+     "name": "Killing Dagannoth Kings (High Level)",
+     "version": "High Level",
+     "variant_key": "High Level",
+     "pageId": 767266,
+     "fingerprint": 3730136899,
+     "statedProfit": 15828737
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Dagannoth Kings:High Level",
+     "storedName": "Killing Dagannoth Kings (High Level)",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Attack 80\"},{\"type\":\"skill\",\"label\":\"Ranged 90\"},{\"type\":\"skill\",\"label\":\"Magic 90\"},{\"type\":\"item\",\"label\":\"Highly recommended to get a dagannoth slayer task for increased damage from both Genocidal and a Slayer helmet\"},{\"type\":\"skill\",\"label\":\"Prayer 92 (recommended)\"},{\"type\":\"quest\",\"label\":\"Koschei's Troubles (miniquest) (recommended)\"}]",
+     "storedPageId": 767266,
+     "storedFingerprint": 3730136899,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Dagannoth Kings:Mid Level",
+     "storedName": "Killing Dagannoth Kings (Mid Level)",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Attack 80\"},{\"type\":\"skill\",\"label\":\"Ranged 80\"},{\"type\":\"skill\",\"label\":\"Magic 80\"},{\"type\":\"item\",\"label\":\"Highly recommended to get a dagannoth slayer task for increased damage from both Genocidal and a Slayer helmet\"},{\"type\":\"skill\",\"label\":\"Prayer 92 (recommended)\"},{\"type\":\"quest\",\"label\":\"Blood Runs Deep (recommended)\"}]",
+     "storedPageId": 767266,
+     "storedFingerprint": 3730136899,
+     "tableFound": true,
+     "activityMatches": false,
+     "categoryMatches": true,
+     "membersMatches": true,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Killing General Graardor": {
+   "resolvedTitle": "Money making guide/Killing General Graardor",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 488727,
+   "categoryListed": false,
+   "census": [
+    [
+     "External",
+     1
+    ],
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Killing [[General Graardor]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|Strength|70}}\n* {{mmgreq|or|{{mmgreq|Attack|80}}, {{mmgreq|Ranged|80}}, {{mmgreq|Magic|80}}, or {{mmgreq|Necromancy|80}}|required=recommended}}\n* {{mmgreq|Summoning|96|required=recommended}}\n* {{mmgreq|Herblore|96|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=Tier 80+ weapon|pic=Chaotic maul}}\n* {{mmgreq|Armoury|txt=Tier 80+ armour|pic=Anima core body of Zaros}}\n* {{mmgreq|or|{{mmgreq|Vampyrism|pic=Vampyrism icon}} and/or {{mmgreq|Scrimshaw of vampyrism}}|required=recommended}}\n* {{mmgreq|Enhanced Excalibur|txt=Elite Enhanced Excalibur|required=recommended}}\n* {{mmgreq|Luck of the Dwarves|required=recommended}}",
+     "quest": "* Partial completion of {{mmgreq|Troll Stronghold}}\n* {{mmgreq|The Temple at Senntisten|required=recommended}}",
+     "other": "* {{mmgreq|Totem of Intimidation}} or {{mmgreq|War's Blessing 2}}"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Killing General Graardor",
+     "version": null,
+     "variant_key": "0a2858ae459ad726",
+     "pageId": 488727,
+     "fingerprint": 4169508607,
+     "statedProfit": 854814
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing General Graardor:0a2858ae459ad726",
+     "storedName": "Killing General Graardor",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Strength 70\"},{\"type\":\"skill\",\"label\":\"Attack 80\"},{\"type\":\"skill\",\"label\":\"Ranged 80\"},{\"type\":\"skill\",\"label\":\"Magic 80\"},{\"type\":\"skill\",\"label\":\"Necromancy 80\"},{\"type\":\"quest\",\"label\":\"Troll Stronghold\"},{\"type\":\"item\",\"label\":\"Totem of Intimidation\"},{\"type\":\"item\",\"label\":\"War's Blessing 2\"},{\"type\":\"skill\",\"label\":\"Summoning 96 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 96 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"quest\",\"label\":\"The Temple at Senntisten (recommended)\"}]",
+     "storedPageId": 488727,
+     "storedFingerprint": 4169508607,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Killing Gregorovic": {
+   "resolvedTitle": "Money making guide/Killing Gregorovic",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 699452,
+   "categoryListed": false,
+   "census": [
+    [
+     ":Gregorovic/Strategies",
+     1
+    ],
+    [
+     "Mmgtable",
+     2
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "Mid Level",
+     "exclude": null,
+     "activity": "Killing [[Gregorovic]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|Prayer|80}} ({{mmgreq|Prayer|95|required=recommended}})\n* {{mmgreq|or|{{mmgreq|Ranged|90}} or {{mmgreq|Necromancy|90}}|required=recommended}}\n* {{mmgreq|Defence|70|required=recommended}}\n* {{mmgreq|Summoning|99|required=recommended}}\n* {{mmgreq|Herblore|96|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=Tier 90+ ranged weapon|pic=Noxious longbow}}\n* {{mmgreq|Armoury|txt=Tier 70+ ranged armour|pic=Karil's top}}\n* {{mmgreq|Enhanced Excalibur|required=recommended}}",
+     "quest": "None",
+     "other": "40 Sliskean Killcount in the [[Heart of Gielinor]] (reduced to 20 with Sliskean reputation, reduced further to 0 with [[War's Blessing 2]])"
+    },
+    {
+     "template": "Mmgtable",
+     "version": "High Level",
+     "exclude": null,
+     "activity": "Killing [[Gregorovic]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|Prayer|95}}\n* {{mmgreq|Herblore|96}}\n* {{mmgreq|or|{{mmgreq|Ranged|90}} or {{mmgreq|Necromancy|90}}|required=recommended}}\n* {{mmgreq|Defence|80|required=recommended}}\n* {{mmgreq|Summoning|99|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=Tier 90+ ranged weapon|pic=Noxious longbow}}\n* {{mmgreq|Armoury|txt=Tier 80+ ranged armour|pic=Anima core body of Zamorak}}\n* {{mmgreq|Enhanced Excalibur|required=recommended}}",
+     "quest": "None",
+     "other": "40 Sliskean Killcount in the [[Heart of Gielinor]] (reduced to 20 with Sliskean reputation, reduced further to 0 with [[War's Blessing 2]])"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Killing Gregorovic (Mid Level)",
+     "version": "Mid Level",
+     "variant_key": "Mid Level",
+     "pageId": 699452,
+     "fingerprint": 3019253844,
+     "statedProfit": 2428085
+    },
+    {
+     "name": "Killing Gregorovic (High Level)",
+     "version": "High Level",
+     "variant_key": "High Level",
+     "pageId": 699452,
+     "fingerprint": 3019253844,
+     "statedProfit": 8901740
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Gregorovic:High Level",
+     "storedName": "Killing Gregorovic (High Level)",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Prayer 95\"},{\"type\":\"skill\",\"label\":\"Herblore 96\"},{\"type\":\"skill\",\"label\":\"Ranged 90\"},{\"type\":\"skill\",\"label\":\"Necromancy 90\"},{\"type\":\"item\",\"label\":\"40 Sliskean Killcount in the Heart of Gielinor (reduced to 20 with Sliskean reputation, reduced further to 0 with War's Blessing 2)\"},{\"type\":\"skill\",\"label\":\"Defence 80 (recommended)\"},{\"type\":\"skill\",\"label\":\"Summoning 99 (recommended)\"}]",
+     "storedPageId": 699452,
+     "storedFingerprint": 3019253844,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Gregorovic:Mid Level",
+     "storedName": "Killing Gregorovic (Mid Level)",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Prayer 80\"},{\"type\":\"skill\",\"label\":\"Ranged 90\"},{\"type\":\"skill\",\"label\":\"Necromancy 90\"},{\"type\":\"item\",\"label\":\"40 Sliskean Killcount in the Heart of Gielinor (reduced to 20 with Sliskean reputation, reduced further to 0 with War's Blessing 2)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"},{\"type\":\"skill\",\"label\":\"Defence 70 (recommended)\"},{\"type\":\"skill\",\"label\":\"Summoning 99 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 96 (recommended)\"}]",
+     "storedPageId": 699452,
+     "storedFingerprint": 3019253844,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Killing Helwyr": {
+   "resolvedTitle": "Money making guide/Killing Helwyr",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 631523,
+   "categoryListed": false,
+   "census": [
+    [
+     ":Helwyr/Strategies",
+     1
+    ],
+    [
+     "Mmgtable",
+     2
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "Mid Level",
+     "exclude": null,
+     "activity": "Killing [[Helwyr]]",
+     "category": null,
+     "members": null,
+     "skill": "* {{mmgreq|Magic|80}}\n* {{mmgreq|Attack|90|required=recommended}}\n* {{mmgreq|Defence|90|required=recommended}}\n* {{mmgreq|Summoning|99|required=recommended}}\n* {{mmgreq|Herblore|96|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}",
+     "item": "* High-level halberd type weapon {{mmgreq|or|{{mmgreq|Noxious scythe}} or {{mmgreq|Dragon Rider lance}}|required=recommended}}\n* High-level power armour\n* {{mmgreq|Scrimshaw of vampyrism}} required\n* {{mmgreq|Enhanced Excalibur|required=recommended}}\n* Any shield required",
+     "quest": "None",
+     "other": "* 40 Serenist Killcount in the [[Heart of Gielinor]] (reduced to 20 with Serenist reputation, reduced further to 0 with [[War's Blessing 2]])"
+    },
+    {
+     "template": "Mmgtable",
+     "version": "High Level",
+     "exclude": null,
+     "activity": "Killing [[Helwyr]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|Magic|80}}\n* {{mmgreq|Herblore|96}}\n* {{mmgreq|Prayer|95}}\n* {{mmgreq|Attack|90|required=recommended}}\n* {{mmgreq|Defence|90|required=recommended}}\n* {{mmgreq|Summoning|99|required=recommended}}",
+     "item": "* High-level halberd type weapon {{mmgreq|or|{{mmgreq|Noxious scythe}} or {{mmgreq|Dragon Rider lance}}|required=recommended}}\n* High-level armour power armour\n* {{mmgreq|Scrimshaw of vampyrism}} required\n* {{mmgreq|Enhanced Excalibur|required=recommended}}\n* Any high level shield required",
+     "quest": "None",
+     "other": "* 40 Serenist Killcount in the [[Heart of Gielinor]] (reduced to 20 with Serenist reputation, reduced further to 0 with [[War's Blessing 2]])"
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Killing Helwyr (Mid Level)",
+     "version": "Mid Level",
+     "variant_key": "Mid Level",
+     "pageId": 631523,
+     "fingerprint": 550815564,
+     "statedProfit": 2243456
+    },
+    {
+     "name": "Killing Helwyr (High Level)",
+     "version": "High Level",
+     "variant_key": "High Level",
+     "pageId": 631523,
+     "fingerprint": 550815564,
+     "statedProfit": 8232886
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Helwyr:High Level",
+     "storedName": "Killing Helwyr (High Level)",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Magic 80\"},{\"type\":\"skill\",\"label\":\"Herblore 96\"},{\"type\":\"skill\",\"label\":\"Prayer 95\"},{\"type\":\"item\",\"label\":\"40 Serenist Killcount in the Heart of Gielinor (reduced to 20 with Serenist reputation, reduced further to 0 with War's Blessing 2)\"},{\"type\":\"skill\",\"label\":\"Attack 90 (recommended)\"},{\"type\":\"skill\",\"label\":\"Defence 90 (recommended)\"},{\"type\":\"skill\",\"label\":\"Summoning 99 (recommended)\"}]",
+     "storedPageId": 631523,
+     "storedFingerprint": 550815564,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Helwyr:Mid Level",
+     "storedName": "Killing Helwyr (Mid Level)",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Magic 80\"},{\"type\":\"item\",\"label\":\"40 Serenist Killcount in the Heart of Gielinor (reduced to 20 with Serenist reputation, reduced further to 0 with War's Blessing 2)\"},{\"type\":\"skill\",\"label\":\"Attack 90 (recommended)\"},{\"type\":\"skill\",\"label\":\"Defence 90 (recommended)\"},{\"type\":\"skill\",\"label\":\"Summoning 99 (recommended)\"},{\"type\":\"skill\",\"label\":\"Herblore 96 (recommended)\"},{\"type\":\"skill\",\"label\":\"Prayer 95 (recommended)\"}]",
+     "storedPageId": 631523,
+     "storedFingerprint": 550815564,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": false,
+     "membersMatches": null,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  },
+  "Money making guide/Killing K'ril Tsutsaroth": {
+   "resolvedTitle": "Money making guide/Killing K'ril Tsutsaroth",
+   "missing": false,
+   "redirected": false,
+   "livePageId": 498381,
+   "categoryListed": false,
+   "census": [
+    [
+     "External",
+     1
+    ],
+    [
+     "Mmgtable",
+     1
+    ]
+   ],
+   "flags": {
+    "obsolete": 0,
+    "outdated": 0,
+    "cleanup": 0,
+    "under construction": 0,
+    "incomplete": 0,
+    "rfd": 0,
+    "mmgwarning": 0
+   },
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "Low-Level",
+     "exclude": null,
+     "activity": "Killing [[K'ril Tsutsaroth]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|Constitution|70}} \n* {{mmgreq|Summoning|56}}\n* {{mmgreq|Magic|70|required=recommended}}\n* {{mmgreq|Prayer|43|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=Tier 70+ weapons and armour|pic=Ahrim's staff}}\n* {{mmgreq|or|{{mmgreq|Vampyrism|pic=Vampyrism icon}} or {{mmgreq|Penance|pic=Penance icon}}}}\n* {{mmgreq|Gold accumulator}} or {{mmgreq|Advanced gold accumulator|required=recommended}}\n* {{mmgreq|or|{{mmgreq|Totem of Intimidation}} or {{mmgreq|War's Blessing 2}}|required=recommended}}\n* {{mmgreq|Luck of the Dwarves|required=recommended}}",
+     "quest": "* Partial completion of {{mmgreq|Troll Stronghold}}",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "AFK Necromancy",
+     "exclude": null,
+     "activity": "Killing [[K'ril Tsutsaroth]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|Constitution|70}} \n* {{mmgreq|Necromancy|90|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=Tier 70+ weapons and armour|pic=Ahrim's staff}}\n* {{mmgreq|Vampyrism|pic=Vampyrism icon}}\n* {{mmgreq|Demon Slayer (perk)|pic=Demon Slayer (perk)|txt=Demon Slayer perk|required=recommended}}\n* {{mmgreq|Spring cleaner 2000|required=recommended}}\n* {{mmgreq|or|{{mmgreq|Gold accumulator}} or {{mmgreq|Advanced gold accumulator}}|required=recommended}}\n* {{mmgreq|Magic notepaper|pic=Magic_notepaper_5|required=recommended}}\n* {{mmgreq|or|{{mmgreq|Totem of Intimidation}} or {{mmgreq|War's Blessing 2}}|required=recommended}}\n* {{mmgreq|Luck of the Dwarves|required=recommended}}",
+     "quest": "* Partial completion of {{mmgreq|Troll Stronghold}}\n* {{mmgreq|Necromancy!}} to unlock [[Necromancy]]",
+     "other": null
+    },
+    {
+     "template": "Mmgtable",
+     "version": "High-Level",
+     "exclude": null,
+     "activity": "Killing [[K'ril Tsutsaroth]]",
+     "category": "Combat/High",
+     "members": null,
+     "skill": "* {{mmgreq|Constitution|70}} \n* {{mmgreq|Magic|80|required=recommended}}\n* {{mmgreq|Herblore|107|required=recommended}}\n* {{mmgreq|Prayer|95|required=recommended}}",
+     "item": "* {{mmgreq|Armoury|txt=Tier 70+ weapons and armour|pic=Ahrim's staff}}\n* {{mmgreq|Demon horn necklace}} with charged {{mmgreq|Attuned ectoplasmator}}\n* {{mmgreq|Demon Slayer (perk)|pic=Demon Slayer (perk)|txt=Demon Slayer perk}}\n* {{mmgreq|or|{{mmgreq|Totem of Intimidation}} or {{mmgreq|War's Blessing 2}}|required=recommended}}\n* {{mmgreq|or|{{mmgreq|Gold accumulator}} or {{mmgreq|Advanced gold accumulator}}|required=recommended}}",
+     "quest": "* Partial completion of {{mmgreq|Troll Stronghold}}\n* {{mmgreq|The Temple at Senntisten|required=recommended}}\n* {{mmgreq|Ritual of the Mahjarrat|required=recommended}}",
+     "other": null
+    }
+   ],
+   "storedRows": [
+    {
+     "name": "Killing K'ril Tsutsaroth (Low-Level)",
+     "version": "Low-Level",
+     "variant_key": "Low-Level",
+     "pageId": 498381,
+     "fingerprint": 1881919554,
+     "statedProfit": 1511820
+    },
+    {
+     "name": "Killing K'ril Tsutsaroth (AFK Necromancy)",
+     "version": "AFK Necromancy",
+     "variant_key": "AFK Necromancy",
+     "pageId": 498381,
+     "fingerprint": 1881919554,
+     "statedProfit": 3209778
+    },
+    {
+     "name": "Killing K'ril Tsutsaroth (High-Level)",
+     "version": "High-Level",
+     "variant_key": "High-Level",
+     "pageId": 498381,
+     "fingerprint": 1881919554,
+     "statedProfit": 5011016
+    }
+   ],
+   "rowChecks": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing K'ril Tsutsaroth:AFK Necromancy",
+     "storedName": "Killing K'ril Tsutsaroth (AFK Necromancy)",
+     "storedSkill": "Combat",
+     "storedCategory": "combat",
+     "storedMembers": 1,
+     "storedRequirements": "[{\"type\":\"skill\",\"label\":\"Constitution 70\"},{\"type\":\"quest\",\"label\":\"Troll Stronghold\"},{\"type\":\"quest\",\"label\":\"Necromancy!\"},{\"type\":\"skill\",\"label\":\"Necromancy 90 (recommended)\"}]",
+     "storedPageId": 498381,
+     "storedFingerprint": 1881919554,
+     "tableFound": true,
+     "activityMatches": true,
+     "categoryMatches": true,
+     "membersMatches": null,
+     "skillMentionsStored": false,
+     "versionMatches": true,
+     "exclude": null
+    }
+   ]
+  }
+ }
+}
