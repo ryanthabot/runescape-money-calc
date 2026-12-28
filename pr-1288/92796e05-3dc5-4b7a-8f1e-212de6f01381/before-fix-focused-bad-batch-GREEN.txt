@@ -1,0 +1,208 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest reviewLedger
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-7SXq8k\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Stringing bows:: recorded 501467131, ledger 1234567
+
+      527 |               duplicateOf: null
+      528 |             });
+    > 529 |             console.error(
+          |                     ^
+      530 |               `[review-ledger] source changed for ${identityKey(entry)}: ` +
+      531 |                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+      532 |             );
+
+      at error (src/services/reviewLedger.js:529:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:541:5)
+      at applyReviewLedger (src/services/wikiHarvest.js:883:18)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Fletching logs:with knife: recorded 2411255617, ledger 2234567
+
+      527 |               duplicateOf: null
+      528 |             });
+    > 529 |             console.error(
+          |                     ^
+      530 |               `[review-ledger] source changed for ${identityKey(entry)}: ` +
+      531 |                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+      532 |             );
+
+      at error (src/services/reviewLedger.js:529:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:541:5)
+      at applyReviewLedger (src/services/wikiHarvest.js:883:18)
+
+  console.error
+    [review-ledger] unmatched entry guide:rs3:Money making guide/Buying feathers:: no stored row
+
+      542 |
+      543 |   for (const key of unmatched) {
+    > 544 |     console.error(`[review-ledger] unmatched entry ${key}: no stored row`);
+          |             ^
+      545 |   }
+      546 |
+      547 |   return { applied: true, problems: [], entries: data.entries.length, matched, unmatched };
+
+      at Object.error [as applyReviewLedger] (src/services/reviewLedger.js:544:13)
+      at applyReviewLedger (src/services/wikiHarvest.js:883:18)
+
+  console.error
+    [review-ledger] unmatched entry method:seed:headless-shafts: no stored row
+
+      542 |
+      543 |   for (const key of unmatched) {
+    > 544 |     console.error(`[review-ledger] unmatched entry ${key}: no stored row`);
+          |             ^
+      545 |   }
+      546 |
+      547 |   return { applied: true, problems: [], entries: data.entries.length, matched, unmatched };
+
+      at Object.error [as applyReviewLedger] (src/services/reviewLedger.js:544:13)
+      at applyReviewLedger (src/services/wikiHarvest.js:883:18)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Stringing bows:: recorded 501467131, ledger 1234567
+
+      527 |               duplicateOf: null
+      528 |             });
+    > 529 |             console.error(
+          |                     ^
+      530 |               `[review-ledger] source changed for ${identityKey(entry)}: ` +
+      531 |                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+      532 |             );
+
+      at error (src/services/reviewLedger.js:529:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:541:5)
+      at applyReviewLedger (src/services/guideSync.js:146:20)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Fletching logs:with knife: recorded 2411255617, ledger 2234567
+
+      527 |               duplicateOf: null
+      528 |             });
+    > 529 |             console.error(
+          |                     ^
+      530 |               `[review-ledger] source changed for ${identityKey(entry)}: ` +
+      531 |                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+      532 |             );
+
+      at error (src/services/reviewLedger.js:529:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:541:5)
+      at applyReviewLedger (src/services/guideSync.js:146:20)
+
+  console.error
+    [review-ledger] unmatched entry method:seed:headless-shafts: no stored row
+
+      542 |
+      543 |   for (const key of unmatched) {
+    > 544 |     console.error(`[review-ledger] unmatched entry ${key}: no stored row`);
+          |             ^
+      545 |   }
+      546 |
+      547 |   return { applied: true, problems: [], entries: data.entries.length, matched, unmatched };
+
+      at Object.error [as applyReviewLedger] (src/services/reviewLedger.js:544:13)
+      at applyReviewLedger (src/services/guideSync.js:146:20)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Stringing bows:: recorded 501467131, ledger 1234567
+
+      527 |               duplicateOf: null
+      528 |             });
+    > 529 |             console.error(
+          |                     ^
+      530 |               `[review-ledger] source changed for ${identityKey(entry)}: ` +
+      531 |                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+      532 |             );
+
+      at error (src/services/reviewLedger.js:529:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:541:5)
+      at applyReviewLedger (src/services/methodsSeed.js:230:31)
+      at seedMethods (src/services/methodsSeed.js:176:19)
+      at src/routes/methods.js:346:5
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Fletching logs:with knife: recorded 2411255617, ledger 2234567
+
+      527 |               duplicateOf: null
+      528 |             });
+    > 529 |             console.error(
+          |                     ^
+      530 |               `[review-ledger] source changed for ${identityKey(entry)}: ` +
+      531 |                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+      532 |             );
+
+      at error (src/services/reviewLedger.js:529:21)
+      at sqliteTransaction (node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (src/services/reviewLedger.js:541:5)
+      at applyReviewLedger (src/services/methodsSeed.js:230:31)
+      at seedMethods (src/services/methodsSeed.js:176:19)
+      at src/routes/methods.js:346:5
+
+PASS test/reviewLedger.test.js
+  the shipped method review ledger
+    ΓêÜ is valid, documents its format and ships no entries yet (5 ms)
+  validateLedger
+    ΓêÜ accepts a well-formed entry, page id included (1 ms)
+    ΓêÜ reports an unknown kind and an unknown status at their entry path
+    ΓêÜ reports verified without a reviewer, a date or a revision (1 ms)
+    ΓêÜ reports a malformed reviewedAt on an outdated or duplicate entry (1 ms)
+    ΓêÜ reports outdated without a reason
+    ΓêÜ reports duplicate without duplicateOf, or pointing at no entry (1 ms)
+    ΓêÜ reports an identity that appears twice
+    ΓêÜ reports a page id that is not a positive integer (1 ms)
+    ΓêÜ reports a variantKey that is not a non-empty string, or that a guide carries (1 ms)
+    ΓêÜ lets two entries of one page differ by variantKey alone
+    ΓêÜ reports a history that ends on another status
+    ΓêÜ reports the ledger-level problems
+  applying the review ledger
+    ΓêÜ sets the statuses of matching methods, variants, recipes, guides and seeds (11 ms)
+    ΓêÜ changes nothing when applied a second time (7 ms)
+    ΓêÜ stores the history date when a reviewed entry has no reviewedAt (2 ms)
+    ΓêÜ keeps the statuses through a second harvest that upserts the same identities (24 ms)
+    ΓêÜ does not apply a malformed reviewedAt on an outdated entry (4 ms)
+    ΓêÜ changes no row and logs every problem when the ledger is invalid (5 ms)
+    ΓêÜ still matches when its page title is padded, the way identityKey trims it (2 ms)
+    ΓêÜ is returned and logged while a present entry still applies (4 ms)
+    ΓêÜ does not verify a wiki row whose recorded source state is null (3 ms)
+    ΓêÜ leaves a wiki row unreviewed with a reason when the verified entry revision is stale (4 ms)
+    ΓêÜ applies outdated and duplicate entries whatever the recorded source state is (6 ms)
+    ΓêÜ matches a method by its stored page id after the page was renamed (7 ms)
+    ΓêÜ matches a guide by its stored page id after the page was renamed (5 ms)
+    ΓêÜ does not fall back to the title when the stored page id disagrees (8 ms)
+    ΓêÜ still matches by title when the entry has no page id (4 ms)
+    ΓêÜ keeps the version filter when matching by page id (4 ms)
+    a version entry and its same-labelled siblings (#1232)
+      ΓêÜ verifies only the occurrence it names, not its same-labelled sibling (5 ms)
+      ΓêÜ matches an entry that names the sibling occurrence by its variantKey (6 ms)
+      ΓêÜ keeps a page-wide entry covering every variant of the page, siblings included (5 ms)
+      ΓêÜ applies an occurrence-specific status over a page-wide one in either file order (12 ms)
+  review fields in the API
+    ΓêÜ are on the method list and detail, and null for a custom method (30 ms)
+    ΓêÜ are on the guide list and detail, and null for a copy (15 ms)
+  ledger entry ordering (regression)
+    ΓêÜ applies a page-wide entry and a variant entry in either file order with the same result (13 ms)
+  the batch folder beside the main file
+    ΓêÜ appends every batch fileΓÇÖs entries to the main fileΓÇÖs, in file-name order (11 ms)
+    ΓêÜ is the main file exactly, when no batch folder exists (3 ms)
+    ΓêÜ applies a valid batch fileΓÇÖs statuses after the main fileΓÇÖs entries (5 ms)
+    ΓêÜ fails the whole ledger on a duplicate identity that spans the main file and a batch file (9 ms)
+    ΓêÜ fails the whole ledger on a duplicate identity across two batch files (9 ms)
+    ΓêÜ fails the whole ledger when a batch file does not parse (9 ms)
+    ΓêÜ fails the whole ledger when a batch file has no entries array (9 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       43 passed, 43 total
+Snapshots:   0 total
+Time:        1.813 s, estimated 2 s
+Ran all test suites matching /reviewLedger/i.
