@@ -1,0 +1,2105 @@
+{
+  "categorySize": 135,
+  "pages": [
+    {
+      "page": "Money making guide/Excavating Xolo remains",
+      "storedRowCount": 1,
+      "resolved": {
+        "title": "Money making guide/Excavating Xolo remains",
+        "page_id": 932719,
+        "pageId": 932719,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20Xolo%20remains"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 2063,
+      "census": [
+        [
+          "mmgreq",
+          8
+        ],
+        [
+          "Mmgtable",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": "Yes",
+          "skill": "*{{mmgreq|Archaeology|119}}\n*{{mmgreq|Summoning|50|required=optional}}"
+        }
+      ],
+      "recordedFingerprint": 1605880622,
+      "recomputedFingerprint": 1605880622,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "c57d61487a9593c7",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 1,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": true,
+          "category": "Gathering",
+          "activity": "Excavating [[Xolo remains]]",
+          "isperkill": false,
+          "skillColumn": [
+            "archaeology",
+            "summoning"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Excavating Xolo remains",
+          "intensity": "Low"
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Excavating material cache (Blood of Orcus)",
+      "storedRowCount": 1,
+      "resolved": {
+        "title": "Money making guide/Excavating material cache (Blood of Orcus)",
+        "page_id": 804376,
+        "pageId": 804376,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Blood%20of%20Orcus)"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 2132,
+      "census": [
+        [
+          "FloorNumber",
+          1
+        ],
+        [
+          "mmgreq",
+          9
+        ],
+        [
+          "Mmgtable",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": "Yes",
+          "skill": "*{{mmgreq|Archaeology|58}} ({{mmgreq|Archaeology|99|required=recommended}})\n*{{mmgreq|Summoning|50|required=optional}}"
+        }
+      ],
+      "recordedFingerprint": 3670541908,
+      "recomputedFingerprint": 3670541908,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "ab930cc69a5fd03d",
+          "statedProfit": 2775568,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 1,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": true,
+          "category": "Gathering",
+          "activity": "Excavating [[material cache (Blood of Orcus)]]",
+          "isperkill": true,
+          "skillColumn": [
+            "archaeology",
+            "archaeology",
+            "summoning"
+          ],
+          "obsolete": null,
+          "statedProfit": 2775568,
+          "description": "Excavating material cache (Blood of Orcus) (per kill)",
+          "intensity": "Low"
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Excavating material cache (Stormguard steel)",
+      "storedRowCount": 1,
+      "resolved": {
+        "title": "Money making guide/Excavating material cache (Stormguard steel)",
+        "page_id": 929401,
+        "pageId": 929401,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Stormguard%20steel)"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 1417,
+      "census": [
+        [
+          "Edit button",
+          1
+        ],
+        [
+          "GEP",
+          3
+        ],
+        [
+          "mmgreq",
+          3
+        ],
+        [
+          "Mmgtable",
+          1
+        ],
+        [
+          "NoCoins",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": "Yes",
+          "skill": "{{mmgreq|Archaeology|70}} ({{mmgreq|Archaeology|76|required=recommended}})"
+        }
+      ],
+      "recordedFingerprint": 2430315505,
+      "recomputedFingerprint": 2430315505,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "ea70b78976d18af7",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 1,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": true,
+          "category": "Gathering",
+          "activity": "Excavating [[material cache (Stormguard steel)]]",
+          "isperkill": false,
+          "skillColumn": [
+            "archaeology",
+            "archaeology"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Excavating material cache (Stormguard steel)",
+          "intensity": "Low"
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Excavating material cache (Third Age iron)",
+      "storedRowCount": 1,
+      "resolved": {
+        "title": "Money making guide/Excavating material cache (Third Age iron)",
+        "page_id": 849125,
+        "pageId": 849125,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(Third%20Age%20iron)"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 901,
+      "census": [
+        [
+          "mmgreq",
+          2
+        ],
+        [
+          "Mmgtable",
+          1
+        ],
+        [
+          "Object map",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": "No",
+          "skill": "{{mmgreq|Archaeology|5}}"
+        }
+      ],
+      "recordedFingerprint": 3543382430,
+      "recomputedFingerprint": 3543382430,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "ba76691a6388c893",
+          "statedProfit": null,
+          "members": 0
+        }
+      ],
+      "liveBucketRowCount": 1,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": false,
+          "category": "Gathering",
+          "activity": "Excavating [[material cache (Third Age iron)]]",
+          "isperkill": false,
+          "skillColumn": [
+            "archaeology"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Excavating material cache (Third Age iron)",
+          "intensity": "Low"
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Excavating material cache (cadmium red)",
+      "storedRowCount": 1,
+      "resolved": {
+        "title": "Money making guide/Excavating material cache (cadmium red)",
+        "page_id": 758012,
+        "pageId": 758012,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(cadmium%20red)"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 1590,
+      "census": [
+        [
+          "mmgreq",
+          1
+        ],
+        [
+          "Mmgtable",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": "Yes",
+          "skill": "{{mmgreq|Archaeology|24}}"
+        }
+      ],
+      "recordedFingerprint": 1930726524,
+      "recomputedFingerprint": 1930726524,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "c2e2faa65aab49f7",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 1,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": true,
+          "category": "Gathering",
+          "activity": "Excavating [[material cache (cadmium red)]]",
+          "isperkill": false,
+          "skillColumn": [
+            "archaeology"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Excavating material cache (cadmium red)",
+          "intensity": "Low"
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Excavating material cache (cobalt blue)",
+      "storedRowCount": 1,
+      "resolved": {
+        "title": "Money making guide/Excavating material cache (cobalt blue)",
+        "page_id": 760915,
+        "pageId": 760915,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20material%20cache%20(cobalt%20blue)"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 2261,
+      "census": [
+        [
+          "GEP",
+          2
+        ],
+        [
+          "mmgreq",
+          9
+        ],
+        [
+          "Mmgtable",
+          1
+        ],
+        [
+          "NoCoins",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": "Yes",
+          "skill": "* {{mmgreq|Archaeology|48}} ({{mmgreq|Archaeology|99|required=recommended}})\n* {{mmgreq|Summoning|50|required=optional}}"
+        }
+      ],
+      "recordedFingerprint": 1753589624,
+      "recomputedFingerprint": 1753589624,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "917cdc92069023ff",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 1,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": true,
+          "category": "Gathering",
+          "activity": "Excavating [[material cache (cobalt blue)]]",
+          "isperkill": false,
+          "skillColumn": [
+            "archaeology",
+            "archaeology",
+            "summoning"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Excavating material cache (cobalt blue)",
+          "intensity": "Low"
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Excavating saurthen debris and disassembling artefacts",
+      "storedRowCount": 1,
+      "resolved": {
+        "title": "Money making guide/Excavating saurthen debris and disassembling artefacts",
+        "page_id": 1142362,
+        "pageId": 1142362,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Excavating%20saurthen%20debris%20and%20disassembling%20artefacts"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 3611,
+      "census": [
+        [
+          "GETotalqty",
+          1
+        ],
+        [
+          "mmgreq",
+          9
+        ],
+        [
+          "Mmgtable",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": "Yes",
+          "skill": "*{{mmgreq|Archaeology|120}}\n*{{mmgreq|Invention|99}}\n*{{mmgreq|Summoning|50|required=optional}}"
+        }
+      ],
+      "recordedFingerprint": 3277556778,
+      "recomputedFingerprint": 3277556778,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "ab25b3900573b453",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 1,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": true,
+          "category": "Gathering",
+          "activity": "Excavating [[Saurthen debris]] and disassembling artefacts",
+          "isperkill": false,
+          "skillColumn": [
+            "archaeology",
+            "invention",
+            "summoning"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Excavating Saurthen debris and disassembling artefacts",
+          "intensity": "Low"
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming arbuck",
+      "storedRowCount": 2,
+      "resolved": {
+        "title": "Money making guide/Farming arbuck",
+        "page_id": 731460,
+        "pageId": 731460,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20arbuck"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 8692,
+      "census": [
+        [
+          "Checklist",
+          1
+        ],
+        [
+          "mmgreq",
+          48
+        ],
+        [
+          "Mmgtable recurring",
+          2
+        ],
+        [
+          "see also",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|77}} \n* {{mmgreq|Farming|120|required=recommended}}"
+        },
+        {
+          "template": "Mmgtable recurring",
+          "version": "without any Plant Power unlocked",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|77}} \n* {{mmgreq|Farming|120|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 1989776377,
+      "recomputedFingerprint": 1989776377,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": "with Plant Power T4",
+          "versionLabel": "with Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "with Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        },
+        {
+          "version": "without any Plant Power unlocked",
+          "versionLabel": "without any Plant Power unlocked",
+          "variantLabel": null,
+          "variantKey": "without any Plant Power unlocked",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 2,
+      "liveBucket": [
+        {
+          "version": "with Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean arbuck|arbuck]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming arbuck",
+          "intensity": null
+        },
+        {
+          "version": "without any Plant Power unlocked",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean arbuck|arbuck]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming arbuck",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": "with Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        },
+        {
+          "liveVersion": "without any Plant Power unlocked",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming avantoe",
+      "storedRowCount": 2,
+      "resolved": {
+        "title": "Money making guide/Farming avantoe",
+        "page_id": 457434,
+        "pageId": 457434,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20avantoe"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 8389,
+      "census": [
+        [
+          "Checklist",
+          1
+        ],
+        [
+          "mmgreq",
+          42
+        ],
+        [
+          "Mmgtable recurring",
+          2
+        ],
+        [
+          "see also",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|50}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        },
+        {
+          "template": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|50}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 115493231,
+      "recomputedFingerprint": 115493231,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": "with Plant Power T4",
+          "versionLabel": "with Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "with Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        },
+        {
+          "version": "without Plant Power T4",
+          "versionLabel": "without Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "without Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 2,
+      "liveBucket": [
+        {
+          "version": "with Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean avantoe|avantoe]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming avantoe",
+          "intensity": null
+        },
+        {
+          "version": "without Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean avantoe|avantoe]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming avantoe",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": "with Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        },
+        {
+          "liveVersion": "without Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming bloodweed",
+      "storedRowCount": 2,
+      "resolved": {
+        "title": "Money making guide/Farming bloodweed",
+        "page_id": 701246,
+        "pageId": 701246,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20bloodweed"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 4209,
+      "census": [
+        [
+          "mmgreq",
+          22
+        ],
+        [
+          "Mmgtable recurring",
+          2
+        ],
+        [
+          "see also",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": "Yes",
+          "skill": "* {{mmgreq|Farming|57}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        },
+        {
+          "template": "Mmgtable recurring",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": "Yes",
+          "skill": "* {{mmgreq|Farming|57}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 2741932587,
+      "recomputedFingerprint": 2741932587,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "e11e51d8a6be3314",
+          "statedProfit": null,
+          "members": 1
+        },
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "1363d5f45b004351",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 2,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[grimy bloodweed]] (with Plant Power T4)",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming grimy bloodweed (with Plant Power T4)",
+          "intensity": null
+        },
+        {
+          "version": null,
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[grimy bloodweed]] (without Plant Power T4)",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming grimy bloodweed (without Plant Power T4)",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        },
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Farming cadantine",
+      "storedRowCount": 2,
+      "resolved": {
+        "title": "Money making guide/Farming cadantine",
+        "page_id": 457438,
+        "pageId": 457438,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20cadantine"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 8436,
+      "census": [
+        [
+          "Checklist",
+          1
+        ],
+        [
+          "mmgreq",
+          42
+        ],
+        [
+          "Mmgtable recurring",
+          2
+        ],
+        [
+          "see also",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|67}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        },
+        {
+          "template": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|67}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 2728063268,
+      "recomputedFingerprint": 2728063268,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": "with Plant Power T4",
+          "versionLabel": "with Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "with Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        },
+        {
+          "version": "without Plant Power T4",
+          "versionLabel": "without Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "without Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 2,
+      "liveBucket": [
+        {
+          "version": "with Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean cadantine|cadantine]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming cadantine",
+          "intensity": null
+        },
+        {
+          "version": "without Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean cadantine|cadantine]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming cadantine",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": "with Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        },
+        {
+          "liveVersion": "without Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming dwarf weed",
+      "storedRowCount": 2,
+      "resolved": {
+        "title": "Money making guide/Farming dwarf weed",
+        "page_id": 457436,
+        "pageId": 457436,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20dwarf%20weed"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 9280,
+      "census": [
+        [
+          "Checklist",
+          1
+        ],
+        [
+          "Fairycode",
+          1
+        ],
+        [
+          "mmgreq",
+          43
+        ],
+        [
+          "Mmgtable recurring",
+          2
+        ],
+        [
+          "see also",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|79}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        },
+        {
+          "template": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|79}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 981407195,
+      "recomputedFingerprint": 981407195,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": "with Plant Power T4",
+          "versionLabel": "with Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "with Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        },
+        {
+          "version": "without Plant Power T4",
+          "versionLabel": "without Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "without Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 2,
+      "liveBucket": [
+        {
+          "version": "with Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean dwarf weed|dwarf weed]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming dwarf weed",
+          "intensity": null
+        },
+        {
+          "version": "without Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean dwarf weed|dwarf weed]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming dwarf weed",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": "with Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        },
+        {
+          "liveVersion": "without Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming fellstalk",
+      "storedRowCount": 2,
+      "resolved": {
+        "title": "Money making guide/Farming fellstalk",
+        "page_id": 457435,
+        "pageId": 457435,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20fellstalk"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 8415,
+      "census": [
+        [
+          "Checklist",
+          1
+        ],
+        [
+          "mmgreq",
+          40
+        ],
+        [
+          "Mmgtable recurring",
+          2
+        ],
+        [
+          "see also",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|91}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        },
+        {
+          "template": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|91}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 673706396,
+      "recomputedFingerprint": 673706396,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": "with Plant Power T4",
+          "versionLabel": "with Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "with Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        },
+        {
+          "version": "without Plant Power T4",
+          "versionLabel": "without Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "without Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 2,
+      "liveBucket": [
+        {
+          "version": "with Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean fellstalk|fellstalk]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming fellstalk",
+          "intensity": null
+        },
+        {
+          "version": "without Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean fellstalk|fellstalk]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming fellstalk",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": "with Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        },
+        {
+          "liveVersion": "without Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming godly grapevines",
+      "storedRowCount": 1,
+      "resolved": {
+        "title": "Money making guide/Farming godly grapevines",
+        "page_id": 501097,
+        "pageId": 501097,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20godly%20grapevines"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 4174,
+      "census": [
+        [
+          "#expr:330*42 + 230*4 round 0",
+          1
+        ],
+        [
+          "#ifeq:",
+          1
+        ],
+        [
+          "#var:cheapest_plank_item",
+          3
+        ],
+        [
+          "lc:",
+          2
+        ],
+        [
+          "Map",
+          4
+        ],
+        [
+          "MinPrice",
+          1
+        ],
+        [
+          "mmgreq",
+          13
+        ],
+        [
+          "Mmgtable recurring",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|95}}\n* {{mmgreq|Cooking|92}}\n* {{mmgreq|Agility|13|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 3869376110,
+      "recomputedFingerprint": 3869376110,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "0036f2d82149c977",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 1,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[godly grapevines]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "cooking",
+            "agility"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming godly grapevines",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming irit",
+      "storedRowCount": 2,
+      "resolved": {
+        "title": "Money making guide/Farming irit",
+        "page_id": 457440,
+        "pageId": 457440,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20irit"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 8281,
+      "census": [
+        [
+          "Checklist",
+          1
+        ],
+        [
+          "mmgreq",
+          40
+        ],
+        [
+          "Mmgtable recurring",
+          2
+        ],
+        [
+          "see also",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|44}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        },
+        {
+          "template": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|44}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 3307800458,
+      "recomputedFingerprint": 3307800458,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": "with Plant Power T4",
+          "versionLabel": "with Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "with Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        },
+        {
+          "version": "without Plant Power T4",
+          "versionLabel": "without Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "without Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 2,
+      "liveBucket": [
+        {
+          "version": "with Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean irit|irit]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming irit",
+          "intensity": null
+        },
+        {
+          "version": "without Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean irit|irit]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming irit",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": "with Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        },
+        {
+          "liveVersion": "without Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming kwuarm",
+      "storedRowCount": 2,
+      "resolved": {
+        "title": "Money making guide/Farming kwuarm",
+        "page_id": 457437,
+        "pageId": 457437,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20kwuarm"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 8377,
+      "census": [
+        [
+          "Checklist",
+          1
+        ],
+        [
+          "mmgreq",
+          40
+        ],
+        [
+          "Mmgtable recurring",
+          2
+        ],
+        [
+          "see also",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|56}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        },
+        {
+          "template": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|56}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 2475396248,
+      "recomputedFingerprint": 2475396248,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": "with Plant Power T4",
+          "versionLabel": "with Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "with Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        },
+        {
+          "version": "without Plant Power T4",
+          "versionLabel": "without Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "without Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 2,
+      "liveBucket": [
+        {
+          "version": "with Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean kwuarm|kwuarm]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming kwuarm",
+          "intensity": null
+        },
+        {
+          "version": "without Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean kwuarm|kwuarm]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming kwuarm",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": "with Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        },
+        {
+          "liveVersion": "without Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming lantadyme",
+      "storedRowCount": 2,
+      "resolved": {
+        "title": "Money making guide/Farming lantadyme",
+        "page_id": 457431,
+        "pageId": 457431,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20lantadyme"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 8810,
+      "census": [
+        [
+          "Checklist",
+          1
+        ],
+        [
+          "mmgreq",
+          40
+        ],
+        [
+          "Mmgtable recurring",
+          2
+        ],
+        [
+          "see also",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|73}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        },
+        {
+          "template": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|73}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 460122253,
+      "recomputedFingerprint": 460122253,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": "with Plant Power T4",
+          "versionLabel": "with Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "with Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        },
+        {
+          "version": "without Plant Power T4",
+          "versionLabel": "without Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "without Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 2,
+      "liveBucket": [
+        {
+          "version": "with Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean lantadyme|lantadyme]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming lantadyme",
+          "intensity": null
+        },
+        {
+          "version": "without Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean lantadyme|lantadyme]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming lantadyme",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": "with Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        },
+        {
+          "liveVersion": "without Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming marigolds",
+      "storedRowCount": 1,
+      "resolved": {
+        "title": "Money making guide/Farming marigolds",
+        "page_id": 699856,
+        "pageId": 699856,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20marigolds"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 3676,
+      "census": [
+        [
+          "mmgreq",
+          3
+        ],
+        [
+          "Mmgtable recurring",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": "no",
+          "skill": "{{mmgreq|Farming|2}}"
+        }
+      ],
+      "recordedFingerprint": 232416273,
+      "recomputedFingerprint": 232416273,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "34e2d9e98baf3ffa",
+          "statedProfit": null,
+          "members": 0
+        }
+      ],
+      "liveBucketRowCount": 1,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": false,
+          "category": "Gathering",
+          "activity": "Farming [[marigolds]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming marigolds",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming morchella mushrooms",
+      "storedRowCount": 1,
+      "resolved": {
+        "title": "Money making guide/Farming morchella mushrooms",
+        "page_id": 457641,
+        "pageId": 457641,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20morchella%20mushrooms"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 4003,
+      "census": [
+        [
+          "checklist",
+          1
+        ],
+        [
+          "fairycode",
+          1
+        ],
+        [
+          "mmgreq",
+          15
+        ],
+        [
+          "Mmgtable recurring",
+          1
+        ],
+        [
+          "Mushroom patch locations",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": null,
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "*{{mmgreq|Farming|74}}\n*{{mmgreq|Farming|81|required=recommended}} for {{mmgreq|Uncapped Potential|pic=Gloomshroom zygomite}}\n*{{mmgreq|Archaeology|81|required=recommended}} for {{mmgreq|Pharm Ecology}}"
+        }
+      ],
+      "recordedFingerprint": 1813257514,
+      "recomputedFingerprint": 1813257514,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": null,
+          "versionLabel": null,
+          "variantLabel": null,
+          "variantKey": "58413d7bbc2cbcc4",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 1,
+      "liveBucket": [
+        {
+          "version": null,
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[morchella mushroom]]s",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming",
+            "archaeology"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming morchella mushrooms",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": null,
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Farming ranarr",
+      "storedRowCount": 2,
+      "resolved": {
+        "title": "Money making guide/Farming ranarr",
+        "page_id": 457443,
+        "pageId": 457443,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20ranarr"
+      },
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextLength": 8397,
+      "census": [
+        [
+          "Checklist",
+          1
+        ],
+        [
+          "mmgreq",
+          40
+        ],
+        [
+          "Mmgtable recurring",
+          2
+        ],
+        [
+          "see also",
+          1
+        ]
+      ],
+      "flagScans": {},
+      "mmgwarningScan": [],
+      "mmgtables": [
+        {
+          "template": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|32}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        },
+        {
+          "template": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null,
+          "category": "Gathering",
+          "members": null,
+          "skill": "* {{mmgreq|Farming|32}}\n* {{mmgreq|Farming|120|required=recommended}}"
+        }
+      ],
+      "recordedFingerprint": 2254289682,
+      "recomputedFingerprint": 2254289682,
+      "fingerprintMatches": true,
+      "variantKeys": [
+        {
+          "version": "with Plant Power T4",
+          "versionLabel": "with Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "with Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        },
+        {
+          "version": "without Plant Power T4",
+          "versionLabel": "without Plant Power T4",
+          "variantLabel": null,
+          "variantKey": "without Plant Power T4",
+          "statedProfit": null,
+          "members": 1
+        }
+      ],
+      "liveBucketRowCount": 2,
+      "liveBucket": [
+        {
+          "version": "with Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean ranarr|ranarr]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming ranarr",
+          "intensity": null
+        },
+        {
+          "version": "without Plant Power T4",
+          "members": true,
+          "category": "Gathering",
+          "activity": "Farming [[clean ranarr|ranarr]]",
+          "isperkill": false,
+          "skillColumn": [
+            "farming",
+            "farming"
+          ],
+          "obsolete": null,
+          "statedProfit": null,
+          "description": "Farming ranarr",
+          "intensity": null
+        }
+      ],
+      "liveComparison": [
+        {
+          "liveVersion": "with Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        },
+        {
+          "liveVersion": "without Plant Power T4",
+          "match": "ok",
+          "descriptionEquals": true,
+          "membersEquals": true,
+          "statedProfitEquals": true,
+          "intensityEquals": true
+        }
+      ],
+      "inObsoleteCategory": false
+    }
+  ]
+}
