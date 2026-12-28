@@ -1,0 +1,308 @@
+{
+  "batch": 25,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing the Zamorakian collection:Zamorakian I",
+      "page": "Money making guide/Completing the Zamorakian collection",
+      "version": "Zamorakian I",
+      "pageId": 873130,
+      "wikiRevisionId": 2450138780,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zamorakian%20collection",
+      "title": "Completing the Zamorakian collection (Zamorakian I)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing the Zamorakian collection:Zamorakian II",
+      "page": "Money making guide/Completing the Zamorakian collection",
+      "version": "Zamorakian II",
+      "pageId": 873130,
+      "wikiRevisionId": 2450138780,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zamorakian%20collection",
+      "title": "Completing the Zamorakian collection (Zamorakian II)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing the Zamorakian collection:Zamorakian III",
+      "page": "Money making guide/Completing the Zamorakian collection",
+      "version": "Zamorakian III",
+      "pageId": 873130,
+      "wikiRevisionId": 2450138780,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zamorakian%20collection",
+      "title": "Completing the Zamorakian collection (Zamorakian III)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing the Zamorakian collection:Zamorakian IV",
+      "page": "Money making guide/Completing the Zamorakian collection",
+      "version": "Zamorakian IV",
+      "pageId": 873130,
+      "wikiRevisionId": 2450138780,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zamorakian%20collection",
+      "title": "Completing the Zamorakian collection (Zamorakian IV)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing the Zarosian collection:Zarosian I",
+      "page": "Money making guide/Completing the Zarosian collection",
+      "version": "Zarosian I",
+      "pageId": 757819,
+      "wikiRevisionId": 956669113,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zarosian%20collection",
+      "title": "Completing the Zarosian collection (Zarosian I)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing the Zarosian collection:Zarosian II",
+      "page": "Money making guide/Completing the Zarosian collection",
+      "version": "Zarosian II",
+      "pageId": 757819,
+      "wikiRevisionId": 956669113,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zarosian%20collection",
+      "title": "Completing the Zarosian collection (Zarosian II)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing the Zarosian collection:Zarosian III",
+      "page": "Money making guide/Completing the Zarosian collection",
+      "version": "Zarosian III",
+      "pageId": 757819,
+      "wikiRevisionId": 956669113,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zarosian%20collection",
+      "title": "Completing the Zarosian collection (Zarosian III)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing the Zarosian collection:Zarosian IV",
+      "page": "Money making guide/Completing the Zarosian collection",
+      "version": "Zarosian IV",
+      "pageId": 757819,
+      "wikiRevisionId": 956669113,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zarosian%20collection",
+      "title": "Completing the Zarosian collection (Zarosian IV)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Acadia",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Acadia",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Acadia)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Elder",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Elder",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Elder)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Eternal",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Eternal",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Eternal)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Magic",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Magic",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Magic)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Mahogany",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Mahogany",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Mahogany)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Maple",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Maple",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Maple)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Oak",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Oak",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Oak)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Teak",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Teak",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Teak)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Willow",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Willow",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Willow)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Wooden",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Wooden",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Wooden)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Yew",
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "version": "Yew",
+      "pageId": 931719,
+      "wikiRevisionId": 2541380748,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry",
+      "title": "Constructing frames at Fort Forinthry (Yew)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Acadia",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": "Acadia",
+      "pageId": 1099233,
+      "wikiRevisionId": 2366273928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Constructing frames from logs at Fort Forinthry (Acadia)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Elder",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": "Elder",
+      "pageId": 1099233,
+      "wikiRevisionId": 2366273928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Constructing frames from logs at Fort Forinthry (Elder)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Magic",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": "Magic",
+      "pageId": 1099233,
+      "wikiRevisionId": 2366273928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Constructing frames from logs at Fort Forinthry (Magic)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Mahogany",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": "Mahogany",
+      "pageId": 1099233,
+      "wikiRevisionId": 2366273928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Constructing frames from logs at Fort Forinthry (Mahogany)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Maple",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": "Maple",
+      "pageId": 1099233,
+      "wikiRevisionId": 2366273928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Constructing frames from logs at Fort Forinthry (Maple)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Oak",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": "Oak",
+      "pageId": 1099233,
+      "wikiRevisionId": 2366273928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Constructing frames from logs at Fort Forinthry (Oak)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Teak",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": "Teak",
+      "pageId": 1099233,
+      "wikiRevisionId": 2366273928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Constructing frames from logs at Fort Forinthry (Teak)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Willow",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": "Willow",
+      "pageId": 1099233,
+      "wikiRevisionId": 2366273928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Constructing frames from logs at Fort Forinthry (Willow)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Wooden",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": "Wooden",
+      "pageId": 1099233,
+      "wikiRevisionId": 2366273928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Constructing frames from logs at Fort Forinthry (Wooden)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Yew",
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "version": "Yew",
+      "pageId": 1099233,
+      "wikiRevisionId": 2366273928,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry",
+      "title": "Constructing frames from logs at Fort Forinthry (Yew)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting air runes (free-to-play):b4cc5703314c90eb",
+      "page": "Money making guide/Crafting air runes (free-to-play)",
+      "version": null,
+      "pageId": 857708,
+      "wikiRevisionId": 2298639546,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20air%20runes%20(free-to-play)",
+      "title": "Crafting air runes (free-to-play)"
+    }
+  ]
+}

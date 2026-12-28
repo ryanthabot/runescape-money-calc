@@ -1,0 +1,961 @@
+[
+  {
+    "page": "Money making guide/Completing the Zamorakian collection",
+    "live": {
+      "pageId": 873130,
+      "revisionId": null,
+      "name": "Completing the Zamorakian I collection",
+      "category": "Gathering",
+      "members": true,
+      "profitPerHourStated": 1253826,
+      "requirements": [
+        {
+          "type": "skill",
+          "label": "Archaeology 36"
+        },
+        {
+          "type": "skill",
+          "label": "Archaeology 50"
+        },
+        {
+          "type": "skill",
+          "label": "Archaeology 99"
+        },
+        {
+          "type": "item",
+          "label": "Archaeological soil box"
+        },
+        {
+          "type": "item",
+          "label": "Auto-screener v1.080"
+        },
+        {
+          "type": "item",
+          "label": "Flow State"
+        },
+        {
+          "type": "item",
+          "label": "Archaeology journal"
+        },
+        {
+          "type": "item",
+          "label": "Rune mattock"
+        },
+        {
+          "type": "item",
+          "label": "Master archaeologist's outfit"
+        }
+      ],
+      "description": "Completing the Zamorakian I collection has a high output of chronotes. This assumes that you complete a collection in an hour (could take more or less time depending on stats/gear). Profit assumes buying the remaining materials, estimated at half of the total cost of materials (more than half for some of the more rare mats to obtain while collecting artefacts, and less than half for some of the more common). Profit will be higher or lower depending on level/gear/materials obtained per artefact.\n\nAfter turning in your first set of artefacts to Isaura, all subsequent sets should be turned in to the museum for maximum chronotes.\n\nIt is usually best to gather enough artefacts to do 2-3 collections at once. Just be sure to have at least one backpack space when you hand in the collection.",
+      "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zamorakian%20collection"
+    },
+    "storedRows": [
+      {
+        "name": "Completing the Zamorakian collection (Zamorakian I)",
+        "skill": "Archaeology",
+        "category": "gathering",
+        "members": 1,
+        "stated_profit": null,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 99"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 50 (recommended)"
+          }
+        ],
+        "description": "Completing the Zamorakian I collection",
+        "version": "Zamorakian I",
+        "version_label": "Zamorakian I",
+        "variant_label": null,
+        "variant_key": "Zamorakian I",
+        "base_xp": 6371.9,
+        "iterations_per_hour": 1,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Completing the Zamorakian collection (Zamorakian II)",
+        "skill": "Archaeology",
+        "category": "gathering",
+        "members": 1,
+        "stated_profit": null,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 81"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 99 (recommended)"
+          }
+        ],
+        "description": "Completing the Zamorakian II collection",
+        "version": "Zamorakian II",
+        "version_label": "Zamorakian II",
+        "variant_label": null,
+        "variant_key": "Zamorakian II",
+        "base_xp": 40133.3,
+        "iterations_per_hour": 1,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Completing the Zamorakian collection (Zamorakian III)",
+        "skill": "Archaeology",
+        "category": "gathering",
+        "members": 1,
+        "stated_profit": null,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 104"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 120 (recommended)"
+          }
+        ],
+        "description": "Completing the Zamorakian III collection",
+        "version": "Zamorakian III",
+        "version_label": "Zamorakian III",
+        "variant_label": null,
+        "variant_key": "Zamorakian III",
+        "base_xp": 141000,
+        "iterations_per_hour": 1,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Completing the Zamorakian collection (Zamorakian IV)",
+        "skill": "Archaeology",
+        "category": "gathering",
+        "members": 1,
+        "stated_profit": null,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 116"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 120 (recommended)"
+          }
+        ],
+        "description": "Completing the Zamorakian IV collection",
+        "version": "Zamorakian IV",
+        "version_label": "Zamorakian IV",
+        "variant_label": null,
+        "variant_key": "Zamorakian IV",
+        "base_xp": 182000,
+        "iterations_per_hour": 1,
+        "intensity": "Moderate"
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Completing the Zarosian collection",
+    "live": {
+      "pageId": 757819,
+      "revisionId": null,
+      "name": "Completing the Zarosian I collection",
+      "category": "Gathering",
+      "members": true,
+      "profitPerHourStated": 901532,
+      "requirements": [
+        {
+          "type": "skill",
+          "label": "Archaeology 25"
+        },
+        {
+          "type": "skill",
+          "label": "archaeology 50"
+        },
+        {
+          "type": "item",
+          "label": "Archaeological soil box"
+        },
+        {
+          "type": "item",
+          "label": "Auto-screener v1.080"
+        },
+        {
+          "type": "item",
+          "label": "Archaeology journal"
+        },
+        {
+          "type": "item",
+          "label": "Rune mattock"
+        }
+      ],
+      "description": "Completing the Zarosian I collection has a very high output of chronotes per hour and can easily be done very early on. However, the gold becomes much more efficient per hour at 50+ Archaeology, while still remaining decent experience per hour due to faster clear times. Players should have no issues completing the Zarosian I collection in an hour (or less) at levels 50+. Profit assumes buying the remaining materials, estimated at half of the total cost of materials. Profit will be higher or lower depending on level/materials obtained per artefact.\n\nRotate excavation hotspots lowest to highest, starting at venator remains and working your way down to administratum debris.\n\nAfter turning in one set of artefacts to Soran, all subsequent sets should be turned in to the museum for maximum chronotes.",
+      "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Completing%20the%20Zarosian%20collection"
+    },
+    "storedRows": [
+      {
+        "name": "Completing the Zarosian collection (Zarosian I)",
+        "skill": "Archaeology",
+        "category": "gathering",
+        "members": 1,
+        "stated_profit": null,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 25"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 50 (recommended)"
+          }
+        ],
+        "description": "Completing the Zarosian I collection",
+        "version": "Zarosian I",
+        "version_label": "Zarosian I",
+        "variant_label": null,
+        "variant_key": "Zarosian I",
+        "base_xp": 4271.8,
+        "iterations_per_hour": 1,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Completing the Zarosian collection (Zarosian II)",
+        "skill": "Archaeology",
+        "category": "gathering",
+        "members": 1,
+        "stated_profit": null,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 81"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 99 (recommended)"
+          }
+        ],
+        "description": "Completing the Zarosian II collection",
+        "version": "Zarosian II",
+        "version_label": "Zarosian II",
+        "variant_label": null,
+        "variant_key": "Zarosian II",
+        "base_xp": 46199.9,
+        "iterations_per_hour": 1,
+        "intensity": "Low"
+      },
+      {
+        "name": "Completing the Zarosian collection (Zarosian III)",
+        "skill": "Archaeology",
+        "category": "gathering",
+        "members": 1,
+        "stated_profit": null,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 107"
+          },
+          {
+            "type": "quest",
+            "label": "The Vault of Shadows"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 120 (recommended)"
+          }
+        ],
+        "description": "Completing the Zarosian III collection",
+        "version": "Zarosian III",
+        "version_label": "Zarosian III",
+        "variant_label": null,
+        "variant_key": "Zarosian III",
+        "base_xp": 162000,
+        "iterations_per_hour": 1,
+        "intensity": "Low"
+      },
+      {
+        "name": "Completing the Zarosian collection (Zarosian IV)",
+        "skill": "Archaeology",
+        "category": "gathering",
+        "members": 1,
+        "stated_profit": null,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 118"
+          },
+          {
+            "type": "quest",
+            "label": "The Vault of Shadows"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 120 (recommended)"
+          }
+        ],
+        "description": "Completing the Zarosian IV collection",
+        "version": "Zarosian IV",
+        "version_label": "Zarosian IV",
+        "variant_label": null,
+        "variant_key": "Zarosian IV",
+        "base_xp": 240000,
+        "iterations_per_hour": 1,
+        "intensity": "Low"
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Constructing frames at Fort Forinthry",
+    "live": {
+      "pageId": 931719,
+      "revisionId": null,
+      "name": "Making wooden frames in Fort Forinthry",
+      "category": "Processing",
+      "members": true,
+      "profitPerHourStated": 5541360,
+      "requirements": [
+        {
+          "type": "skill",
+          "label": "Construction 1"
+        },
+        {
+          "type": "quest",
+          "label": "New Foundations"
+        }
+      ],
+      "description": "After partial completion of , you may utilise the sawmill next to Bill to process your Planks into Refined Planks and Frames.\n\nThe profit rate assumes frames per hour. Your actual profit may be slightly higher or lower depending on your speed.",
+      "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20at%20Fort%20Forinthry"
+    },
+    "storedRows": [
+      {
+        "name": "Constructing frames at Fort Forinthry (Acadia)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 6517200,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 50"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making acadia frames in Fort Forinthry (per kill)",
+        "version": "Acadia",
+        "version_label": "Acadia",
+        "variant_label": null,
+        "variant_key": "Acadia",
+        "base_xp": 465,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames at Fort Forinthry (Elder)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 8058000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 90"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making elder frames in Fort Forinthry (per kill)",
+        "version": "Elder",
+        "version_label": "Elder",
+        "variant_label": null,
+        "variant_key": "Elder",
+        "base_xp": 1035,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames at Fort Forinthry (Eternal)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 8115600,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 95"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making eternal frames in Fort Forinthry (per kill)",
+        "version": "Eternal",
+        "version_label": "Eternal",
+        "variant_label": null,
+        "variant_key": "Eternal",
+        "base_xp": 1200,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames at Fort Forinthry (Magic)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 4972560,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 80"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making magic frames in Fort Forinthry (per kill)",
+        "version": "Magic",
+        "version_label": "Magic",
+        "variant_label": null,
+        "variant_key": "Magic",
+        "base_xp": 870,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames at Fort Forinthry (Mahogany)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 2985360,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 60"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making mahogany frames in Fort Forinthry (per kill)",
+        "version": "Mahogany",
+        "version_label": "Mahogany",
+        "variant_label": null,
+        "variant_key": "Mahogany",
+        "base_xp": 585,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames at Fort Forinthry (Maple)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 3786960,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 40"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making maple frames in Fort Forinthry (per kill)",
+        "version": "Maple",
+        "version_label": "Maple",
+        "variant_label": null,
+        "variant_key": "Maple",
+        "base_xp": 360,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames at Fort Forinthry (Oak)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 4968960,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 10"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making oak frames in Fort Forinthry (per kill)",
+        "version": "Oak",
+        "version_label": "Oak",
+        "variant_label": null,
+        "variant_key": "Oak",
+        "base_xp": 135,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames at Fort Forinthry (Teak)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 4046640,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 30"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making teak frames in Fort Forinthry (per kill)",
+        "version": "Teak",
+        "version_label": "Teak",
+        "variant_label": null,
+        "variant_key": "Teak",
+        "base_xp": 270,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames at Fort Forinthry (Willow)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 5263920,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 20"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making willow frames in Fort Forinthry (per kill)",
+        "version": "Willow",
+        "version_label": "Willow",
+        "variant_label": null,
+        "variant_key": "Willow",
+        "base_xp": 195,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames at Fort Forinthry (Wooden)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 5541360,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 1"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making wooden frames in Fort Forinthry (per kill)",
+        "version": "Wooden",
+        "version_label": "Wooden",
+        "variant_label": null,
+        "variant_key": "Wooden",
+        "base_xp": 90,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames at Fort Forinthry (Yew)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 7411200,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 70"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Making yew frames in Fort Forinthry (per kill)",
+        "version": "Yew",
+        "version_label": "Yew",
+        "variant_label": null,
+        "variant_key": "Yew",
+        "base_xp": 720,
+        "iterations_per_hour": 240,
+        "intensity": "Moderate"
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+    "live": {
+      "pageId": 1099233,
+      "revisionId": null,
+      "name": "Making wooden frames (from logs) in Fort Forinthry",
+      "category": "Processing",
+      "members": true,
+      "profitPerHourStated": 1787160,
+      "requirements": [
+        {
+          "type": "skill",
+          "label": "Construction 1"
+        },
+        {
+          "type": "quest",
+          "label": "New Foundations"
+        }
+      ],
+      "description": "After completion of , you may utilise the sawmill next to Bill to process your Planks into Refined Planks and Frames.\n\nThe profit rate assumes frames per hour. Your actual profit may be slightly higher or lower depending on your speed.",
+      "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Constructing%20frames%20from%20logs%20at%20Fort%20Forinthry"
+    },
+    "storedRows": [
+      {
+        "name": "Constructing frames from logs at Fort Forinthry (Acadia)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 3928200,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 50"
+          },
+          {
+            "type": "quest",
+            "label": "25x25px|link= New Foundations  New Foundations"
+          }
+        ],
+        "description": "Making acadia frames (from logs) in Fort Forinthry (per kill)",
+        "version": "Acadia",
+        "version_label": "Acadia",
+        "variant_label": null,
+        "variant_key": "Acadia",
+        "base_xp": 465,
+        "iterations_per_hour": 120,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames from logs at Fort Forinthry (Elder)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 3258600,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 90"
+          },
+          {
+            "type": "quest",
+            "label": "25x25px|link= New Foundations  New Foundations"
+          }
+        ],
+        "description": "Making elder frames (from logs) in Fort Forinthry (per kill)",
+        "version": "Elder",
+        "version_label": "Elder",
+        "variant_label": null,
+        "variant_key": "Elder",
+        "base_xp": 1035,
+        "iterations_per_hour": 120,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames from logs at Fort Forinthry (Magic)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 2551080,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 80"
+          },
+          {
+            "type": "quest",
+            "label": "25x25px|link= New Foundations  New Foundations"
+          }
+        ],
+        "description": "Making magic frames (from logs) in Fort Forinthry (per kill)",
+        "version": "Magic",
+        "version_label": "Magic",
+        "variant_label": null,
+        "variant_key": "Magic",
+        "base_xp": 870,
+        "iterations_per_hour": 120,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames from logs at Fort Forinthry (Mahogany)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 2417160,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 60"
+          },
+          {
+            "type": "quest",
+            "label": "25x25px|link= New Foundations  New Foundations"
+          }
+        ],
+        "description": "Making mahogany frames (from logs) in Fort Forinthry (per kill)",
+        "version": "Mahogany",
+        "version_label": "Mahogany",
+        "variant_label": null,
+        "variant_key": "Mahogany",
+        "base_xp": 585,
+        "iterations_per_hour": 120,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames from logs at Fort Forinthry (Maple)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 1797000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 40"
+          },
+          {
+            "type": "quest",
+            "label": "25x25px|link= New Foundations  New Foundations"
+          }
+        ],
+        "description": "Making maple frames (from logs) in Fort Forinthry (per kill)",
+        "version": "Maple",
+        "version_label": "Maple",
+        "variant_label": null,
+        "variant_key": "Maple",
+        "base_xp": 360,
+        "iterations_per_hour": 120,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames from logs at Fort Forinthry (Oak)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 1918560,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 10"
+          },
+          {
+            "type": "quest",
+            "label": "25x25px|link= New Foundations  New Foundations"
+          }
+        ],
+        "description": "Making oak frames (from logs) in Fort Forinthry (per kill)",
+        "version": "Oak",
+        "version_label": "Oak",
+        "variant_label": null,
+        "variant_key": "Oak",
+        "base_xp": 135,
+        "iterations_per_hour": 120,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames from logs at Fort Forinthry (Teak)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 1890840,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 30"
+          },
+          {
+            "type": "quest",
+            "label": "25x25px|link= New Foundations  New Foundations"
+          }
+        ],
+        "description": "Making teak frames (from logs) in Fort Forinthry (per kill)",
+        "version": "Teak",
+        "version_label": "Teak",
+        "variant_label": null,
+        "variant_key": "Teak",
+        "base_xp": 270,
+        "iterations_per_hour": 120,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames from logs at Fort Forinthry (Willow)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 4282200,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 20"
+          },
+          {
+            "type": "quest",
+            "label": "25x25px|link= New Foundations  New Foundations"
+          }
+        ],
+        "description": "Making willow frames (from logs) in Fort Forinthry (per kill)",
+        "version": "Willow",
+        "version_label": "Willow",
+        "variant_label": null,
+        "variant_key": "Willow",
+        "base_xp": 195,
+        "iterations_per_hour": 120,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames from logs at Fort Forinthry (Wooden)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 1787160,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 1"
+          },
+          {
+            "type": "quest",
+            "label": "25x25px|link= New Foundations  New Foundations"
+          }
+        ],
+        "description": "Making wooden frames (from logs) in Fort Forinthry (per kill)",
+        "version": "Wooden",
+        "version_label": "Wooden",
+        "variant_label": null,
+        "variant_key": "Wooden",
+        "base_xp": 90,
+        "iterations_per_hour": 120,
+        "intensity": "Moderate"
+      },
+      {
+        "name": "Constructing frames from logs at Fort Forinthry (Yew)",
+        "skill": "Construction",
+        "category": "processing",
+        "members": 1,
+        "stated_profit": 4176480,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Construction 70"
+          },
+          {
+            "type": "quest",
+            "label": "25x25px|link= New Foundations  New Foundations"
+          }
+        ],
+        "description": "Making yew frames (from logs) in Fort Forinthry (per kill)",
+        "version": "Yew",
+        "version_label": "Yew",
+        "variant_label": null,
+        "variant_key": "Yew",
+        "base_xp": 720,
+        "iterations_per_hour": 120,
+        "intensity": "Moderate"
+      }
+    ]
+  },
+  {
+    "page": "Money making guide/Crafting air runes (free-to-play)",
+    "live": {
+      "pageId": 857708,
+      "revisionId": null,
+      "name": "Crafting air runes through Barbarian Village",
+      "category": "Processing",
+      "members": false,
+      "profitPerHourStated": 320334,
+      "requirements": [
+        {
+          "type": "skill",
+          "label": "Runecrafting 1"
+        },
+        {
+          "type": "skill",
+          "label": "Runecrafting 99"
+        },
+        {
+          "type": "item",
+          "label": "Skull sceptre"
+        },
+        {
+          "type": "item",
+          "label": "Air tiara"
+        },
+        {
+          "type": "item",
+          "label": "Explorer's ring 4"
+        },
+        {
+          "type": "other",
+          "label": "Surge"
+        },
+        {
+          "type": "other",
+          "label": "War's Retreat Teleport"
+        }
+      ],
+      "description": "Set up a preset with the required items equipped and an inventory filled with 28 pure essence. Create an action bar with the skull sceptre's Barbarian Village teleport option and War's Retreat Teleport keybound.\n\n- Use the keybind to teleport Barbarian Village using your skull sceptre.\n- Navigate to the air altar. If you have level 5 Agility you can use surge to speed up your run.\n- Enter the air altar and click it to create air runes.\n- After crafting your runes, use War's Retreat Teleport to bank.\n- Reload your preset and repeat the process.",
+      "wikiUrl": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20air%20runes%20(free-to-play)"
+    },
+    "storedRows": [
+      {
+        "name": "Crafting air runes (free-to-play)",
+        "skill": "Runecrafting",
+        "category": "processing",
+        "members": 0,
+        "stated_profit": null,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 1"
+          },
+          {
+            "type": "item",
+            "label": "War's Retreat Teleport"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 99 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Surge (recommended)"
+          }
+        ],
+        "description": "Crafting air runes through Barbarian Village",
+        "version": null,
+        "version_label": null,
+        "variant_label": null,
+        "variant_key": "b4cc5703314c90eb",
+        "base_xp": 12615,
+        "iterations_per_hour": 1,
+        "intensity": "High"
+      }
+    ]
+  }
+]

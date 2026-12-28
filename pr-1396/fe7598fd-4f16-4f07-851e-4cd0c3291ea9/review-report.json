@@ -1,0 +1,855 @@
+{
+  "generatedAt": "2026-12-28T16:37:47.457Z",
+  "pages": [
+    {
+      "page": "Money making guide/Completing the Zamorakian collection",
+      "worksheetVariants": [
+        {
+          "version": "Zamorakian I",
+          "identityKey": "method:rs3:Money making guide/Completing the Zamorakian collection:Zamorakian I",
+          "fp": 2450138780
+        },
+        {
+          "version": "Zamorakian II",
+          "identityKey": "method:rs3:Money making guide/Completing the Zamorakian collection:Zamorakian II",
+          "fp": 2450138780
+        },
+        {
+          "version": "Zamorakian III",
+          "identityKey": "method:rs3:Money making guide/Completing the Zamorakian collection:Zamorakian III",
+          "fp": 2450138780
+        },
+        {
+          "version": "Zamorakian IV",
+          "identityKey": "method:rs3:Money making guide/Completing the Zamorakian collection:Zamorakian IV",
+          "fp": 2450138780
+        }
+      ],
+      "storedPageId": 873130,
+      "livePageId": 873130,
+      "liveRevisionId": null,
+      "resolvesTo": "Money making guide/Completing the Zamorakian collection",
+      "missing": false,
+      "inObsoleteCategory": false,
+      "categoryMemberCount": 135,
+      "bucketRows": [
+        {
+          "skill": [
+            "archaeology",
+            "archaeology",
+            "archaeology"
+          ]
+        },
+        {
+          "skill": [
+            "archaeology",
+            "archaeology"
+          ]
+        },
+        {
+          "skill": [
+            "archaeology",
+            "archaeology"
+          ]
+        },
+        {
+          "skill": [
+            "archaeology",
+            "archaeology"
+          ]
+        }
+      ],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "rawExcludeWordHit": false,
+      "flags": {},
+      "census": {
+        "mmgreq": 37,
+        "Mmgtable": 4
+      },
+      "censusDistinctTemplates": 2,
+      "censusTotalInvocations": 41,
+      "htmlComments": {
+        "count": 0,
+        "templateInvocationsInside": 0
+      },
+      "fingerprint": {
+        "pass1Stored": [
+          2450138780
+        ],
+        "pass1Recomputed": 2450138780,
+        "pass2Recomputed": 2450138780,
+        "worksheet": [
+          2450138780
+        ],
+        "allEqual": true
+      },
+      "rowDiffs": []
+    },
+    {
+      "page": "Money making guide/Completing the Zarosian collection",
+      "worksheetVariants": [
+        {
+          "version": "Zarosian I",
+          "identityKey": "method:rs3:Money making guide/Completing the Zarosian collection:Zarosian I",
+          "fp": 956669113
+        },
+        {
+          "version": "Zarosian II",
+          "identityKey": "method:rs3:Money making guide/Completing the Zarosian collection:Zarosian II",
+          "fp": 956669113
+        },
+        {
+          "version": "Zarosian III",
+          "identityKey": "method:rs3:Money making guide/Completing the Zarosian collection:Zarosian III",
+          "fp": 956669113
+        },
+        {
+          "version": "Zarosian IV",
+          "identityKey": "method:rs3:Money making guide/Completing the Zarosian collection:Zarosian IV",
+          "fp": 956669113
+        }
+      ],
+      "storedPageId": 757819,
+      "livePageId": 757819,
+      "liveRevisionId": null,
+      "resolvesTo": "Money making guide/Completing the Zarosian collection",
+      "missing": false,
+      "inObsoleteCategory": false,
+      "categoryMemberCount": 135,
+      "bucketRows": [
+        {
+          "skill": [
+            "archaeology",
+            "archaeology"
+          ]
+        },
+        {
+          "skill": [
+            "archaeology",
+            "archaeology"
+          ]
+        },
+        {
+          "skill": [
+            "archaeology",
+            "archaeology"
+          ]
+        },
+        {
+          "skill": [
+            "archaeology",
+            "archaeology"
+          ]
+        }
+      ],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "rawExcludeWordHit": false,
+      "flags": {},
+      "census": {
+        "mmgreq": 36,
+        "Mmgtable": 4
+      },
+      "censusDistinctTemplates": 2,
+      "censusTotalInvocations": 40,
+      "htmlComments": {
+        "count": 0,
+        "templateInvocationsInside": 0
+      },
+      "fingerprint": {
+        "pass1Stored": [
+          956669113
+        ],
+        "pass1Recomputed": 956669113,
+        "pass2Recomputed": 956669113,
+        "worksheet": [
+          956669113
+        ],
+        "allEqual": true
+      },
+      "rowDiffs": []
+    },
+    {
+      "page": "Money making guide/Constructing frames at Fort Forinthry",
+      "worksheetVariants": [
+        {
+          "version": "Acadia",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Acadia",
+          "fp": 2541380748
+        },
+        {
+          "version": "Elder",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Elder",
+          "fp": 2541380748
+        },
+        {
+          "version": "Eternal",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Eternal",
+          "fp": 2541380748
+        },
+        {
+          "version": "Magic",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Magic",
+          "fp": 2541380748
+        },
+        {
+          "version": "Mahogany",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Mahogany",
+          "fp": 2541380748
+        },
+        {
+          "version": "Maple",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Maple",
+          "fp": 2541380748
+        },
+        {
+          "version": "Oak",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Oak",
+          "fp": 2541380748
+        },
+        {
+          "version": "Teak",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Teak",
+          "fp": 2541380748
+        },
+        {
+          "version": "Willow",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Willow",
+          "fp": 2541380748
+        },
+        {
+          "version": "Wooden",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Wooden",
+          "fp": 2541380748
+        },
+        {
+          "version": "Yew",
+          "identityKey": "method:rs3:Money making guide/Constructing frames at Fort Forinthry:Yew",
+          "fp": 2541380748
+        }
+      ],
+      "storedPageId": 931719,
+      "livePageId": 931719,
+      "liveRevisionId": null,
+      "resolvesTo": "Money making guide/Constructing frames at Fort Forinthry",
+      "missing": false,
+      "inObsoleteCategory": false,
+      "categoryMemberCount": 135,
+      "bucketRows": [
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        }
+      ],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "rawExcludeWordHit": false,
+      "flags": {},
+      "census": {
+        "#var:kph": 11,
+        "GEVolume": 34,
+        "ilink": 22,
+        "mmgreq": 22,
+        "Mmgtable": 11,
+        "plinkt": 33
+      },
+      "censusDistinctTemplates": 6,
+      "censusTotalInvocations": 133,
+      "htmlComments": {
+        "count": 0,
+        "templateInvocationsInside": 0
+      },
+      "fingerprint": {
+        "pass1Stored": [
+          2541380748
+        ],
+        "pass1Recomputed": 2541380748,
+        "pass2Recomputed": 2541380748,
+        "worksheet": [
+          2541380748
+        ],
+        "allEqual": true
+      },
+      "rowDiffs": []
+    },
+    {
+      "page": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "worksheetVariants": [
+        {
+          "version": "Acadia",
+          "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Acadia",
+          "fp": 2366273928
+        },
+        {
+          "version": "Elder",
+          "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Elder",
+          "fp": 2366273928
+        },
+        {
+          "version": "Magic",
+          "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Magic",
+          "fp": 2366273928
+        },
+        {
+          "version": "Mahogany",
+          "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Mahogany",
+          "fp": 2366273928
+        },
+        {
+          "version": "Maple",
+          "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Maple",
+          "fp": 2366273928
+        },
+        {
+          "version": "Oak",
+          "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Oak",
+          "fp": 2366273928
+        },
+        {
+          "version": "Teak",
+          "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Teak",
+          "fp": 2366273928
+        },
+        {
+          "version": "Willow",
+          "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Willow",
+          "fp": 2366273928
+        },
+        {
+          "version": "Wooden",
+          "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Wooden",
+          "fp": 2366273928
+        },
+        {
+          "version": "Yew",
+          "identityKey": "method:rs3:Money making guide/Constructing frames from logs at Fort Forinthry:Yew",
+          "fp": 2366273928
+        }
+      ],
+      "storedPageId": 1099233,
+      "livePageId": 1099233,
+      "liveRevisionId": null,
+      "resolvesTo": "Money making guide/Constructing frames from logs at Fort Forinthry",
+      "missing": false,
+      "inObsoleteCategory": false,
+      "categoryMemberCount": 135,
+      "bucketRows": [
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        },
+        {
+          "skill": [
+            "construction"
+          ]
+        }
+      ],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "rawExcludeWordHit": false,
+      "flags": {},
+      "census": {
+        "#var:kph": 10,
+        "GEVolume": 41,
+        "ilink": 20,
+        "mmgreq": 20,
+        "Mmgtable": 10,
+        "plinkt": 40
+      },
+      "censusDistinctTemplates": 6,
+      "censusTotalInvocations": 141,
+      "htmlComments": {
+        "count": 0,
+        "templateInvocationsInside": 0
+      },
+      "fingerprint": {
+        "pass1Stored": [
+          2366273928
+        ],
+        "pass1Recomputed": 2366273928,
+        "pass2Recomputed": 2366273928,
+        "worksheet": [
+          2366273928
+        ],
+        "allEqual": true
+      },
+      "rowDiffs": []
+    },
+    {
+      "page": "Money making guide/Crafting air runes (free-to-play)",
+      "worksheetVariants": [
+        {
+          "version": null,
+          "identityKey": "method:rs3:Money making guide/Crafting air runes (free-to-play):b4cc5703314c90eb",
+          "fp": 2298639546
+        }
+      ],
+      "storedPageId": 857708,
+      "livePageId": 857708,
+      "liveRevisionId": null,
+      "resolvesTo": "Money making guide/Crafting air runes (free-to-play)",
+      "missing": false,
+      "inObsoleteCategory": false,
+      "categoryMemberCount": 135,
+      "bucketRows": [
+        {
+          "skill": [
+            "runecrafting",
+            "runecrafting"
+          ]
+        }
+      ],
+      "mmgtables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null
+        }
+      ],
+      "rawExcludeWordHit": false,
+      "flags": {},
+      "census": {
+        "mmgreq": 7,
+        "Mmgtable": 1
+      },
+      "censusDistinctTemplates": 2,
+      "censusTotalInvocations": 8,
+      "htmlComments": {
+        "count": 0,
+        "templateInvocationsInside": 0
+      },
+      "fingerprint": {
+        "pass1Stored": [
+          2298639546
+        ],
+        "pass1Recomputed": 2298639546,
+        "pass2Recomputed": 2298639546,
+        "worksheet": [
+          2298639546
+        ],
+        "allEqual": true
+      },
+      "rowDiffs": []
+    }
+  ],
+  "duplicateCheck": {
+    "pairs": [
+      {
+        "a": "Money making guide/Completing the Zamorakian collection",
+        "b": "Money making guide/Completing the Zarosian collection",
+        "sameInputsOutputs": false,
+        "inputsOutputsA": "[{\"id\":49450,\"name\":\"Goldrune\",\"quantity\":12},{\"id\":49446,\"name\":\"Animal furs\",\"quantity\":42},{\"id\":49460,\"name\":\"Third Age iron\",\"quantity\":34},{\"id\":49504,\"name\":\"Hellfire metal\",\"quantity\":28},{\"id\":49454,\"name\":\"Orthenglass\",\"quantity\":13},{\"id\":49452,\"name\":\"Leather scraps\",\"quantity\":15},{\"id\"",
+        "inputsOutputsB": "[{\"id\":49456,\"name\":\"Samite silk\",\"quantity\":16},{\"id\":49512,\"name\":\"Tyrian purple\",\"quantity\":7},{\"id\":49460,\"name\":\"Third Age iron\",\"quantity\":37},{\"id\":49514,\"name\":\"Zarosian insignia\",\"quantity\":34},{\"id\":49450,\"name\":\"Goldrune\",\"quantity\":4},{\"id\":49510,\"name\":\"Imperial steel\",\"quantity\":12},{\""
+      },
+      {
+        "a": "Money making guide/Completing the Zamorakian collection",
+        "b": "Money making guide/Constructing frames at Fort Forinthry",
+        "sameInputsOutputs": false,
+        "inputsOutputsA": "[{\"id\":49450,\"name\":\"Goldrune\",\"quantity\":12},{\"id\":49446,\"name\":\"Animal furs\",\"quantity\":42},{\"id\":49460,\"name\":\"Third Age iron\",\"quantity\":34},{\"id\":49504,\"name\":\"Hellfire metal\",\"quantity\":28},{\"id\":49454,\"name\":\"Orthenglass\",\"quantity\":13},{\"id\":49452,\"name\":\"Leather scraps\",\"quantity\":15},{\"id\"",
+        "inputsOutputsB": "[{\"id\":54860,\"name\":\"Willow plank\",\"quantity\":12}]->[{\"id\":54848,\"name\":\"Willow frame\",\"quantity\":1}]; [{\"id\":54862,\"name\":\"Maple plank\",\"quantity\":12}]->[{\"id\":54850,\"name\":\"Maple frame\",\"quantity\":1}]; [{\"id\":54864,\"name\":\"Acadia plank\",\"quantity\":12}]->[{\"id\":54852,\"name\":\"Acadia frame\",\"quantity"
+      },
+      {
+        "a": "Money making guide/Completing the Zamorakian collection",
+        "b": "Money making guide/Constructing frames from logs at Fort Forinthry",
+        "sameInputsOutputs": false,
+        "inputsOutputsA": "[{\"id\":49450,\"name\":\"Goldrune\",\"quantity\":12},{\"id\":49446,\"name\":\"Animal furs\",\"quantity\":42},{\"id\":49460,\"name\":\"Third Age iron\",\"quantity\":34},{\"id\":49504,\"name\":\"Hellfire metal\",\"quantity\":28},{\"id\":49454,\"name\":\"Orthenglass\",\"quantity\":13},{\"id\":49452,\"name\":\"Leather scraps\",\"quantity\":15},{\"id\"",
+        "inputsOutputsB": "[{\"id\":1511,\"name\":\"Logs\",\"quantity\":12}]->[{\"id\":54452,\"name\":\"Wooden frame\",\"quantity\":1}]; [{\"id\":1513,\"name\":\"Magic logs\",\"quantity\":12}]->[{\"id\":54856,\"name\":\"Magic frame\",\"quantity\":1}]; [{\"id\":1515,\"name\":\"Yew logs\",\"quantity\":12}]->[{\"id\":54854,\"name\":\"Yew frame\",\"quantity\":1}]; [{\"id\":1517,"
+      },
+      {
+        "a": "Money making guide/Completing the Zamorakian collection",
+        "b": "Money making guide/Crafting air runes (free-to-play)",
+        "sameInputsOutputs": false,
+        "inputsOutputsA": "[{\"id\":49450,\"name\":\"Goldrune\",\"quantity\":12},{\"id\":49446,\"name\":\"Animal furs\",\"quantity\":42},{\"id\":49460,\"name\":\"Third Age iron\",\"quantity\":34},{\"id\":49504,\"name\":\"Hellfire metal\",\"quantity\":28},{\"id\":49454,\"name\":\"Orthenglass\",\"quantity\":13},{\"id\":49452,\"name\":\"Leather scraps\",\"quantity\":15},{\"id\"",
+        "inputsOutputsB": "[{\"id\":7936,\"name\":\"Pure essence\",\"quantity\":2436}]->[{\"id\":556,\"name\":\"Air rune\",\"quantity\":20706}]"
+      },
+      {
+        "a": "Money making guide/Completing the Zarosian collection",
+        "b": "Money making guide/Constructing frames at Fort Forinthry",
+        "sameInputsOutputs": false,
+        "inputsOutputsA": "[{\"id\":49456,\"name\":\"Samite silk\",\"quantity\":16},{\"id\":49512,\"name\":\"Tyrian purple\",\"quantity\":7},{\"id\":49460,\"name\":\"Third Age iron\",\"quantity\":37},{\"id\":49514,\"name\":\"Zarosian insignia\",\"quantity\":34},{\"id\":49450,\"name\":\"Goldrune\",\"quantity\":4},{\"id\":49510,\"name\":\"Imperial steel\",\"quantity\":12},{\"",
+        "inputsOutputsB": "[{\"id\":54860,\"name\":\"Willow plank\",\"quantity\":12}]->[{\"id\":54848,\"name\":\"Willow frame\",\"quantity\":1}]; [{\"id\":54862,\"name\":\"Maple plank\",\"quantity\":12}]->[{\"id\":54850,\"name\":\"Maple frame\",\"quantity\":1}]; [{\"id\":54864,\"name\":\"Acadia plank\",\"quantity\":12}]->[{\"id\":54852,\"name\":\"Acadia frame\",\"quantity"
+      },
+      {
+        "a": "Money making guide/Completing the Zarosian collection",
+        "b": "Money making guide/Constructing frames from logs at Fort Forinthry",
+        "sameInputsOutputs": false,
+        "inputsOutputsA": "[{\"id\":49456,\"name\":\"Samite silk\",\"quantity\":16},{\"id\":49512,\"name\":\"Tyrian purple\",\"quantity\":7},{\"id\":49460,\"name\":\"Third Age iron\",\"quantity\":37},{\"id\":49514,\"name\":\"Zarosian insignia\",\"quantity\":34},{\"id\":49450,\"name\":\"Goldrune\",\"quantity\":4},{\"id\":49510,\"name\":\"Imperial steel\",\"quantity\":12},{\"",
+        "inputsOutputsB": "[{\"id\":1511,\"name\":\"Logs\",\"quantity\":12}]->[{\"id\":54452,\"name\":\"Wooden frame\",\"quantity\":1}]; [{\"id\":1513,\"name\":\"Magic logs\",\"quantity\":12}]->[{\"id\":54856,\"name\":\"Magic frame\",\"quantity\":1}]; [{\"id\":1515,\"name\":\"Yew logs\",\"quantity\":12}]->[{\"id\":54854,\"name\":\"Yew frame\",\"quantity\":1}]; [{\"id\":1517,"
+      },
+      {
+        "a": "Money making guide/Completing the Zarosian collection",
+        "b": "Money making guide/Crafting air runes (free-to-play)",
+        "sameInputsOutputs": false,
+        "inputsOutputsA": "[{\"id\":49456,\"name\":\"Samite silk\",\"quantity\":16},{\"id\":49512,\"name\":\"Tyrian purple\",\"quantity\":7},{\"id\":49460,\"name\":\"Third Age iron\",\"quantity\":37},{\"id\":49514,\"name\":\"Zarosian insignia\",\"quantity\":34},{\"id\":49450,\"name\":\"Goldrune\",\"quantity\":4},{\"id\":49510,\"name\":\"Imperial steel\",\"quantity\":12},{\"",
+        "inputsOutputsB": "[{\"id\":7936,\"name\":\"Pure essence\",\"quantity\":2436}]->[{\"id\":556,\"name\":\"Air rune\",\"quantity\":20706}]"
+      },
+      {
+        "a": "Money making guide/Constructing frames at Fort Forinthry",
+        "b": "Money making guide/Constructing frames from logs at Fort Forinthry",
+        "sameInputsOutputs": false,
+        "inputsOutputsA": "[{\"id\":54860,\"name\":\"Willow plank\",\"quantity\":12}]->[{\"id\":54848,\"name\":\"Willow frame\",\"quantity\":1}]; [{\"id\":54862,\"name\":\"Maple plank\",\"quantity\":12}]->[{\"id\":54850,\"name\":\"Maple frame\",\"quantity\":1}]; [{\"id\":54864,\"name\":\"Acadia plank\",\"quantity\":12}]->[{\"id\":54852,\"name\":\"Acadia frame\",\"quantity",
+        "inputsOutputsB": "[{\"id\":1511,\"name\":\"Logs\",\"quantity\":12}]->[{\"id\":54452,\"name\":\"Wooden frame\",\"quantity\":1}]; [{\"id\":1513,\"name\":\"Magic logs\",\"quantity\":12}]->[{\"id\":54856,\"name\":\"Magic frame\",\"quantity\":1}]; [{\"id\":1515,\"name\":\"Yew logs\",\"quantity\":12}]->[{\"id\":54854,\"name\":\"Yew frame\",\"quantity\":1}]; [{\"id\":1517,"
+      },
+      {
+        "a": "Money making guide/Constructing frames at Fort Forinthry",
+        "b": "Money making guide/Crafting air runes (free-to-play)",
+        "sameInputsOutputs": false,
+        "inputsOutputsA": "[{\"id\":54860,\"name\":\"Willow plank\",\"quantity\":12}]->[{\"id\":54848,\"name\":\"Willow frame\",\"quantity\":1}]; [{\"id\":54862,\"name\":\"Maple plank\",\"quantity\":12}]->[{\"id\":54850,\"name\":\"Maple frame\",\"quantity\":1}]; [{\"id\":54864,\"name\":\"Acadia plank\",\"quantity\":12}]->[{\"id\":54852,\"name\":\"Acadia frame\",\"quantity",
+        "inputsOutputsB": "[{\"id\":7936,\"name\":\"Pure essence\",\"quantity\":2436}]->[{\"id\":556,\"name\":\"Air rune\",\"quantity\":20706}]"
+      },
+      {
+        "a": "Money making guide/Constructing frames from logs at Fort Forinthry",
+        "b": "Money making guide/Crafting air runes (free-to-play)",
+        "sameInputsOutputs": false,
+        "inputsOutputsA": "[{\"id\":1511,\"name\":\"Logs\",\"quantity\":12}]->[{\"id\":54452,\"name\":\"Wooden frame\",\"quantity\":1}]; [{\"id\":1513,\"name\":\"Magic logs\",\"quantity\":12}]->[{\"id\":54856,\"name\":\"Magic frame\",\"quantity\":1}]; [{\"id\":1515,\"name\":\"Yew logs\",\"quantity\":12}]->[{\"id\":54854,\"name\":\"Yew frame\",\"quantity\":1}]; [{\"id\":1517,",
+        "inputsOutputsB": "[{\"id\":7936,\"name\":\"Pure essence\",\"quantity\":2436}]->[{\"id\":556,\"name\":\"Air rune\",\"quantity\":20706}]"
+      }
+    ],
+    "categoryMembers": [
+      "Money making guide/Brewing greenman's ale",
+      "Money making guide/Buying bagged plants",
+      "Money making guide/Buying beer from Surula",
+      "Money making guide/Buying beer in Varrock",
+      "Money making guide/Buying broad arrowheads",
+      "Money making guide/Buying feathers of Ma'at",
+      "Money making guide/Buying harpoons from Gerrant",
+      "Money making guide/Buying kebabs from Karim",
+      "Money making guide/Buying pickaxes from Nurmof",
+      "Money making guide/Buying seaweed and pineapples from Arhein",
+      "Money making guide/Buying summoning pouches",
+      "Money making guide/Buying supplies from the Hunter shop",
+      "Money making guide/Casting string jewellery",
+      "Money making guide/Catching whirligigs",
+      "Money making guide/Charging dinarrows",
+      "Money making guide/Charging water orbs",
+      "Money making guide/Claiming buckets of sand from Bert",
+      "Money making guide/Claiming flax from Geoffrey",
+      "Money making guide/Claiming fruit from Dell Monti",
+      "Money making guide/Claiming planks from Razmire",
+      "Money making guide/Claiming pure essence from Wizard Cromperty",
+      "Money making guide/Collecting Wine of Zamorak",
+      "Money making guide/Collecting logs from Coeden",
+      "Money making guide/Collecting sandstone (5kg)",
+      "Money making guide/Crafting carapace legs",
+      "Money making guide/Crafting dust runes",
+      "Money making guide/Crafting emerald jewellery",
+      "Money making guide/Crafting mist runes",
+      "Money making guide/Crafting mud runes",
+      "Money making guide/Crafting mystic robe tops",
+      "Money making guide/Crafting ruby jewellery",
+      "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+      "Money making guide/Crafting sapphire jewellery",
+      "Money making guide/Crafting spider silk boots",
+      "Money making guide/Crafting spider silk gloves",
+      "Money making guide/Crafting spider silk robe bottoms",
+      "Money making guide/Crafting spider silk robe top",
+      "Money making guide/Crafting steam runes",
+      "Money making guide/Crafting wooden cats",
+      "Money making guide/Creating divine charges",
+      "Money making guide/Creating equipment siphons",
+      "Money making guide/Enchanting Enlightened amulets",
+      "Money making guide/Enchanting Traveller's necklaces",
+      "Money making guide/Enchanting amulets of defence",
+      "Money making guide/Enchanting bakriminel bolts",
+      "Money making guide/Enchanting rings of respawn",
+      "Money making guide/Farming bloodweed",
+      "Money making guide/Farming with harvest potion",
+      "Money making guide/Fishing a divine rocktail bubble",
+      "Money making guide/Fishing karambwan",
+      "Money making guide/Fletching ascendri bolts",
+      "Money making guide/Generating compost with a compost mound familiar",
+      "Money making guide/Gnome Restaurant",
+      "Money making guide/Grinding chocolate bars",
+      "Money making guide/High level private Grenwall hunting",
+      "Money making guide/Hiring Adam Antite the tracker",
+      "Money making guide/Humidifying clay",
+      "Money making guide/Humidifying vials",
+      "Money making guide/Hunting graahks",
+      "Money making guide/Hunting kyatt",
+      "Money making guide/Hunting larupia",
+      "Money making guide/Hunting orange salamanders",
+      "Money making guide/Hunting red salamanders",
+      "Money making guide/Hunting sabre-toothed kebbits",
+      "Money making guide/Hunting white rabbits",
+      "Money making guide/Killing bulbous crawlers",
+      "Money making guide/Killing camel warriors",
+      "Money making guide/Killing chaos dwarves and hand cannoneers",
+      "Money making guide/Killing cockroach soldiers",
+      "Money making guide/Killing cows and tanning cowhide",
+      "Money making guide/Killing fiyr shades",
+      "Money making guide/Killing gargoyles",
+      "Money making guide/Killing glacors",
+      "Money making guide/Killing skogres and zogres",
+      "Money making guide/Killing smoke nihils",
+      "Money making guide/Killing snakes",
+      "Money making guide/Killing soulgazers",
+      "Money making guide/Killing the Abomination",
+      "Money making guide/Looting ogre coffins",
+      "Money making guide/Mage Training Arena",
+      "Money making guide/Making Hunter potions",
+      "Money making guide/Making Menaphos teleport tablets",
+      "Money making guide/Making Saradomin brew flasks",
+      "Money making guide/Making Sophanem Slayer Dungeon Teleports",
+      "Money making guide/Making acadia incense sticks",
+      "Money making guide/Making ancient magicks teleport tablets",
+      "Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren",
+      "Money making guide/Making blue dye",
+      "Money making guide/Making bread dough",
+      "Money making guide/Making combat bracelets",
+      "Money making guide/Making divination potions",
+      "Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren",
+      "Money making guide/Making harralander tar with Telekinetic Grind",
+      "Money making guide/Making luck potions",
+      "Money making guide/Making lunar magic teleport tablets",
+      "Money making guide/Making molten glass with a desert amulet",
+      "Money making guide/Making pastry dough",
+      "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+      "Money making guide/Making planks in Fort Forinthry",
+      "Money making guide/Making portents of restoration X",
+      "Money making guide/Making powerbursts of sorcery",
+      "Money making guide/Making pyre logs",
+      "Money making guide/Making raw admiral pie",
+      "Money making guide/Making raw summer pies",
+      "Money making guide/Making raw wild pies",
+      "Money making guide/Making runecrafting potions",
+      "Money making guide/Making scentless potions",
+      "Money making guide/Making steel of legends scrolls during the Amlodd Voice of Seren",
+      "Money making guide/Making super energy potions",
+      "Money making guide/Making super prayer potions",
+      "Money making guide/Making super runecrafting potions",
+      "Money making guide/Making the Spear of Annihilation",
+      "Money making guide/Making vis wax",
+      "Money making guide/Making waterfiend binding contracts",
+      "Money making guide/Operating high capacity plank maker",
+      "Money making guide/Operating optimised hide tanner",
+      "Money making guide/Picking a divine herb patch III",
+      "Money making guide/Picking bananas",
+      "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+      "Money making guide/Picking cactus spines",
+      "Money making guide/Picking spirit weed with supreme growth potions",
+      "Money making guide/Raising frogs",
+      "Money making guide/Recharging rings of Wealth",
+      "Money making guide/Smelting primal bars",
+      "Money making guide/Smithing adamant arrowheads",
+      "Money making guide/Smithing mithril spears",
+      "Money making guide/Smithing rune knives",
+      "Money making guide/Stringing longbows",
+      "Money making guide/Stringing oak shortbows",
+      "Money making guide/Stringing shortbows",
+      "Money making guide/Stringing yew shortbows",
+      "Money making guide/Taking onions from larder",
+      "Money making guide/Taking vials of water from the botanist's workbench",
+      "Money making guide/Tanning cowhides into leather",
+      "Money making guide/Tipping bakriminel bolts"
+    ]
+  },
+  "rowOrderCheck": null
+}
