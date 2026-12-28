@@ -1806,6 +1806,14 @@ bare no-argument `Date()` reads the shifted clock like `Date.now()`, while argum
 forms keep the real Date's behaviour and `new Date(value)` / `Date.parse` stay unshifted
 (#1029).
 
+Goal 3's done-check runs inside that suite, offline: `e2e/link-check.spec.js` walks every view
+the fixtures can open, checks every rendered `runescape.wiki` anchor against the canonical
+`pageUrl` address and the recorded titles (the item mapping plus `e2e/fixtures/wiki-titles.json`),
+and proves that clicking one opens a new page of the browser context instead of navigating the
+app. The rules are pure functions in `e2e/link-check.js`, pinned by
+`backend/test/linkCheck.test.js`. A live check of the recorded titles is a one-off an agent may
+run by hand, never in CI.
+
 ## Releases (Goal 10, part 1)
 
 The pipeline as far as this part builds it. The release workflow and the updater wiring are

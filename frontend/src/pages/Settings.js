@@ -67,7 +67,9 @@ const PRICE_SOURCES = [
 const SOURCES = [
   {
     name: 'The RuneScape Wiki',
-    href: 'https://runescape.wiki/',
+    // The wiki's main page, in the canonical pageUrl form: every rendered
+    // runescape.wiki anchor must be a page address (e2e/link-check.js).
+    href: 'https://runescape.wiki/w/RuneScape%20Wiki',
     description: 'Guide and live prices, the item catalogue, methods, guides, shop stock and drop tables.',
     attribution: true
   },
