@@ -1,0 +1,81 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\38bc381f\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\38bc381f\\backend\\src\\data\\method-reviews",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1334\\data-fresh5-auditstate",
+  "batch": 6,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Creating divine charges:",
+      "title": "Creating divine charges using Incandescent energy",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki tags the page with a maintenance banner ({{Cleanup|As it is not recurring money making guide, it should take into account the cost and time of disassembling the items into components.}}): the wiki itself says the page's stated profit omits the cost and time of disassembling the items into components, so the stored stated profit/hour overstates the method."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting logs:",
+      "title": "Cutting logs",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|Woodcutting mechanics were changed with the Woodcutters' Grove update}}): regular trees can now be cut for more than one log before they are felled, and the update added wood spirits, the wood box and a new location, so the stored method is no longer playable as described."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting mahogany logs:",
+      "title": "Cutting mahogany logs",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|Woodcutting mechanics were changed with the Woodcutters' Grove update}}): the update changed woodcutting speed, tree respawn speed and added wood spirits, wood boxes and a new location, so the stored method is no longer playable as described."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Cutting willow logs:",
+      "title": "Cutting willow logs",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|Woodcutting mechanics were changed with the Woodcutters' Grove update}}): changes to woodcutting speed, tree respawn speed, wood spirits, new location and wood boxes, so the stored method is no longer playable as described."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Defeating the Ghrazi Blood Knights:",
+      "title": "Defeating the Ghrazi Blood Knights",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Under construction}} and warns ({{MMGWarning}}) that the precise rates of commons/ichor drops are speculative, so the page's own figures are not settled; the stored row mirrors the page, but the wiki itself marks it unfinished."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Duo Amascut:",
+      "title": "Duo Amascut",
+      "reviewStatus": "outdated",
+      "reviewReason": "The page carries the wiki's {{Rfd}} tag: the guide is nominated for deletion on the RuneScape Wiki, so its source page (and with it the stored method) may disappear."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting Enlightened amulets:",
+      "title": "Enchanting Enlightened amulets",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting Traveller's necklaces:",
+      "title": "Enchanting Traveller's necklaces",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting amulets of defence:",
+      "title": "Enchanting amulets of defence",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting bakriminel bolts:",
+      "title": "Enchanting Opal bakriminel bolts (e)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Enchanting rings of respawn:",
+      "title": "Enchanting rings of respawn",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}
