@@ -1,0 +1,308 @@
+{
+  "batch": 10,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Kerapac, the bound:",
+      "page": "Money making guide/Killing Kerapac, the bound",
+      "version": null,
+      "pageId": 848693,
+      "wikiRevisionId": 2482874910,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Kerapac%2C%20the%20bound",
+      "title": "Killing Kerapac, the bound (Normal Mode)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy):",
+      "page": "Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy)",
+      "version": null,
+      "pageId": 937146,
+      "wikiRevisionId": 2027647166,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Kerapac%2C%20the%20bound%20(Solo%20normal%20mode%20using%20Necromancy)",
+      "title": "Killing Kerapac, the bound"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Kree'arra:",
+      "page": "Money making guide/Killing Kree'arra",
+      "version": null,
+      "pageId": 620540,
+      "wikiRevisionId": 1871879478,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Kree'arra",
+      "title": "Killing Kree'arra"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Nex:",
+      "page": "Money making guide/Killing Nex",
+      "version": null,
+      "pageId": 714400,
+      "wikiRevisionId": 2769898765,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Nex",
+      "title": "Killing Nex"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Nex, Angel of Death:",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "version": null,
+      "pageId": 714475,
+      "wikiRevisionId": 4152137768,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Nex%2C%20Angel%20of%20Death",
+      "title": "Killing Nex, Angel of Death (7-player)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Osseous:",
+      "page": "Money making guide/Killing Osseous",
+      "version": null,
+      "pageId": 1016369,
+      "wikiRevisionId": 1839409715,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Osseous",
+      "title": "Killing Osseous"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Raksha:",
+      "page": "Money making guide/Killing Raksha",
+      "version": null,
+      "pageId": 814942,
+      "wikiRevisionId": 4189318700,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Raksha",
+      "title": "Killing Raksha"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Rasial, the First Necromancer:",
+      "page": "Money making guide/Killing Rasial, the First Necromancer",
+      "version": null,
+      "pageId": 920900,
+      "wikiRevisionId": 4268996737,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Rasial%2C%20the%20First%20Necromancer",
+      "title": "Killing Rasial, the First Necromancer"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Rex Matriarchs:",
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "version": null,
+      "pageId": 877920,
+      "wikiRevisionId": 3838590580,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Rex%20Matriarchs",
+      "title": "Killing Rex Matriarchs (Orikalka)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Solak:",
+      "page": "Money making guide/Killing Solak",
+      "version": null,
+      "pageId": 770394,
+      "wikiRevisionId": 4110676338,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Solak",
+      "title": "Killing Solak"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Telos, the Warden:",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "version": null,
+      "pageId": 717406,
+      "wikiRevisionId": 597595219,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Telos%2C%20the%20Warden",
+      "title": "Killing Telos, the Warden (100%)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing The Barrows Brothers (High-Level):",
+      "page": "Money making guide/Killing The Barrows Brothers (High-Level)",
+      "version": null,
+      "pageId": 461677,
+      "wikiRevisionId": 2059727938,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20The%20Barrows%20Brothers%20(High-Level)",
+      "title": "High level Barrows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing TzKal-Zuk:",
+      "page": "Money making guide/Killing TzKal-Zuk",
+      "version": null,
+      "pageId": 856546,
+      "wikiRevisionId": 3421195384,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20TzKal-Zuk",
+      "title": "Killing TzKal-Zuk (normal mode)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing TzekHaar-Jad:",
+      "page": "Money making guide/Killing TzekHaar-Jad",
+      "version": null,
+      "pageId": 850653,
+      "wikiRevisionId": 3594923260,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20TzekHaar-Jad",
+      "title": "Killing TzekHaar-Jad in wave 11 of the TzekHaar Front (normal mode)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Vindicta:",
+      "page": "Money making guide/Killing Vindicta",
+      "version": null,
+      "pageId": 699449,
+      "wikiRevisionId": 2292971602,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Vindicta",
+      "title": "Killing Vindicta & Gorvek"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Vorago:",
+      "page": "Money making guide/Killing Vorago",
+      "version": null,
+      "pageId": 709348,
+      "wikiRevisionId": 489845370,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Vorago",
+      "title": "Killing Vorago (Trio)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Zamorak, Lord of Chaos:",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "version": null,
+      "pageId": 882050,
+      "wikiRevisionId": 4263160637,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Zamorak%2C%20Lord%20of%20Chaos",
+      "title": "Killing Zamorak, Lord of Chaos (50% enrage)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing Zemouregal & Vorkath:",
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "version": null,
+      "pageId": 935472,
+      "wikiRevisionId": 3187059743,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20Zemouregal%20%26%20Vorkath",
+      "title": "Killing Zemouregal & Vorkath (Normal Mode)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing aberrant spectres:",
+      "page": "Money making guide/Killing aberrant spectres",
+      "version": null,
+      "pageId": 830433,
+      "wikiRevisionId": 4128985185,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20aberrant%20spectres",
+      "title": "Killing aberrant spectres"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing abyssal beasts:",
+      "page": "Money making guide/Killing abyssal beasts",
+      "version": null,
+      "pageId": 864576,
+      "wikiRevisionId": 3165640849,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20abyssal%20beasts",
+      "title": "Killing Abyssal beasts"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing abyssal demons:",
+      "page": "Money making guide/Killing abyssal demons",
+      "version": null,
+      "pageId": 631901,
+      "wikiRevisionId": 2837436658,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20abyssal%20demons",
+      "title": "Killing abyssal demons"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing abyssal lords:",
+      "page": "Money making guide/Killing abyssal lords",
+      "version": null,
+      "pageId": 863855,
+      "wikiRevisionId": 2072812010,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20abyssal%20lords",
+      "title": "Killing abyssal lords"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing abyssal savages:",
+      "page": "Money making guide/Killing abyssal savages",
+      "version": null,
+      "pageId": 1114978,
+      "wikiRevisionId": 3049738916,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20abyssal%20savages",
+      "title": "Killing abyssal savages"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing acheron mammoths:",
+      "page": "Money making guide/Killing acheron mammoths",
+      "version": null,
+      "pageId": 717018,
+      "wikiRevisionId": 1585676298,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20acheron%20mammoths",
+      "title": "Killing Acheron mammoths"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing adamant dragons:",
+      "page": "Money making guide/Killing adamant dragons",
+      "version": null,
+      "pageId": 720570,
+      "wikiRevisionId": 2238053908,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20adamant%20dragons",
+      "title": "Killing adamant dragons"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing adolescent white wolves:",
+      "page": "Money making guide/Killing adolescent white wolves",
+      "version": null,
+      "pageId": 771553,
+      "wikiRevisionId": 2721785744,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20adolescent%20white%20wolves",
+      "title": "Killing adolescent white wolves"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing airut:",
+      "page": "Money making guide/Killing airut",
+      "version": null,
+      "pageId": 717225,
+      "wikiRevisionId": 3556798892,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20airut",
+      "title": "Killing Airut"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing arhats:",
+      "page": "Money making guide/Killing arhats",
+      "version": null,
+      "pageId": 721603,
+      "wikiRevisionId": 1808496330,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20arhats",
+      "title": "Killing arhats"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing automaton guardians:",
+      "page": "Money making guide/Killing automaton guardians",
+      "version": null,
+      "pageId": 467393,
+      "wikiRevisionId": 1937943895,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20automaton%20guardians",
+      "title": "Killing automaton guardians"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing aviansie:",
+      "page": "Money making guide/Killing aviansie",
+      "version": null,
+      "pageId": 460307,
+      "wikiRevisionId": 3776529278,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20aviansie",
+      "title": "Killing aviansie"
+    }
+  ]
+}
