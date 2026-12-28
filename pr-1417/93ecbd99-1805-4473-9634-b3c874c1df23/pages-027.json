@@ -1,0 +1,5795 @@
+{
+  "generatedAt": "2026-12-28T20:09:12.729Z",
+  "categorySize": 135,
+  "pages": {
+    "Money making guide/Crafting emerald jewellery": {
+      "resolution": {
+        "title": "Money making guide/Crafting emerald jewellery",
+        "page_id": 714762,
+        "pageId": 714762,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20emerald%20jewellery"
+      },
+      "inLiveCategory": true,
+      "storedMethodCount": 6,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3736,
+          "name": "Crafting emerald jewellery (Stringing amulets)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Stringing emerald amulets",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 31"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 1677,
+              "name": "Emerald amulet (unstrung)",
+              "quantity": 5040
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "quantity": 5040
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1696,
+              "name": "Emerald amulet",
+              "quantity": 5040
+            }
+          ],
+          "base_xp": 20160,
+          "iterations_per_hour": 1,
+          "intensity": "High",
+          "version": "Stringing amulets",
+          "version_label": "Stringing amulets",
+          "variant_label": null,
+          "variant_key": "Stringing amulets",
+          "wiki_page_id": 714762,
+          "wiki_revision_id": 2766229028,
+          "stated_profit": null
+        },
+        {
+          "id": 3737,
+          "name": "Crafting emerald jewellery (Rings)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Crafting emerald rings",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 27"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 2357,
+              "name": "Gold bar",
+              "quantity": 1680
+            },
+            {
+              "id": 1605,
+              "name": "Emerald",
+              "quantity": 1680
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1639,
+              "name": "Emerald ring",
+              "quantity": 1680
+            }
+          ],
+          "base_xp": 71060,
+          "iterations_per_hour": 1,
+          "intensity": "Moderate",
+          "version": "Rings",
+          "version_label": "Rings",
+          "variant_label": null,
+          "variant_key": "Rings",
+          "wiki_page_id": 714762,
+          "wiki_revision_id": 2766229028,
+          "stated_profit": null
+        },
+        {
+          "id": 3738,
+          "name": "Crafting emerald jewellery (Necklaces)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Crafting emerald necklaces",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 29"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 2357,
+              "name": "Gold bar",
+              "quantity": 1680
+            },
+            {
+              "id": 1605,
+              "name": "Emerald",
+              "quantity": 1680
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1658,
+              "name": "Emerald necklace",
+              "quantity": 1680
+            }
+          ],
+          "base_xp": 100800,
+          "iterations_per_hour": 1,
+          "intensity": "Moderate",
+          "version": "Necklaces",
+          "version_label": "Necklaces",
+          "variant_label": null,
+          "variant_key": "Necklaces",
+          "wiki_page_id": 714762,
+          "wiki_revision_id": 2766229028,
+          "stated_profit": null
+        },
+        {
+          "id": 3739,
+          "name": "Crafting emerald jewellery (Unstrung amulets)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Crafting emerald amulets (unstrung)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 31"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 2357,
+              "name": "Gold bar",
+              "quantity": 1680
+            },
+            {
+              "id": 1605,
+              "name": "Emerald",
+              "quantity": 1680
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1677,
+              "name": "Emerald amulet (unstrung)",
+              "quantity": 1680
+            }
+          ],
+          "base_xp": 90440,
+          "iterations_per_hour": 1,
+          "intensity": "Moderate",
+          "version": "Unstrung amulets",
+          "version_label": "Unstrung amulets",
+          "variant_label": null,
+          "variant_key": "Unstrung amulets",
+          "wiki_page_id": 714762,
+          "wiki_revision_id": 2766229028,
+          "stated_profit": null
+        },
+        {
+          "id": 3740,
+          "name": "Crafting emerald jewellery (Amulets)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Smelting and stringing emerald amulets",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 31"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 2357,
+              "name": "Gold bar",
+              "quantity": 1050
+            },
+            {
+              "id": 1605,
+              "name": "Emerald",
+              "quantity": 1050
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "quantity": 1050
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1696,
+              "name": "Emerald amulet",
+              "quantity": 1050
+            }
+          ],
+          "base_xp": 77700,
+          "iterations_per_hour": 1,
+          "intensity": "High",
+          "version": "Amulets",
+          "version_label": "Amulets",
+          "variant_label": null,
+          "variant_key": "Amulets",
+          "wiki_page_id": 714762,
+          "wiki_revision_id": 2766229028,
+          "stated_profit": null
+        },
+        {
+          "id": 3741,
+          "name": "Crafting emerald jewellery (Amulets of Defence)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Making amulets of defence",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 31"
+            },
+            {
+              "type": "skill",
+              "label": "Magic 27"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 2357,
+              "name": "Gold bar",
+              "quantity": 768
+            },
+            {
+              "id": 1605,
+              "name": "Emerald",
+              "quantity": 768
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "quantity": 768
+            },
+            {
+              "id": 564,
+              "name": "Cosmic rune",
+              "quantity": 768
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1729,
+              "name": "Amulet of defence",
+              "quantity": 768
+            }
+          ],
+          "base_xp": 56800,
+          "iterations_per_hour": 1,
+          "intensity": "High",
+          "version": "Amulets of Defence",
+          "version_label": "Amulets of Defence",
+          "variant_label": null,
+          "variant_key": "Amulets of Defence",
+          "wiki_page_id": 714762,
+          "wiki_revision_id": 2766229028,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 124,
+          "name": "Stringing emerald amulets",
+          "category": "Processing",
+          "members": false,
+          "description": "For this method the player needs to stand close to a bank. Make a preset of 14 emerald amulets (unstrung) and 14 ball of wool. To string the amulets simply left click a ball of wool and then left click an emerald amulet (unstrung), the interface will open up and you'll just have to press \"spacebar\" to begin the action. This process should take around 10 seconds per inventory meaning you can string 5,040 amulets an hour.\n\nIt should be noted that emerald amulet (unstrung) have a buy limit of every 4 hours meaning you'll have to stack up beforehand or create your own amulets if you want to do this for more than 1 hour at a time. It is also possible to work around the limit by directly trading with other players or by using alternate accounts.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 31"
+            },
+            {
+              "type": "item",
+              "label": "Artisan's outfit"
+            }
+          ],
+          "profit_per_hour_stated": 4818240,
+          "wiki_key": "Money making guide/Crafting emerald jewellery",
+          "wiki_page_id": 714762,
+          "wiki_revision_id": 216619740
+        }
+      ],
+      "recomputedFingerprint": 2766229028,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 58,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "#expr:4*5040",
+          "GELimit",
+          "formatnum:",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "#expr:55*1292",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "GELimit",
+          "formatnum:",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "#expr:60*1680",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "GELimit",
+          "formatnum:",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "#expr:70*1292",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "GELimit",
+          "formatnum:",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "#expr:74*1050",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:74*768 round -2",
+          "#expr:37*768 round -2",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [
+          "<!-- FIXME: This is the rate without gold bars in the metal bak -->"
+        ],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 28,
+          "recurring": false,
+          "version": "Stringing amulets",
+          "exclude": null,
+          "activity": "Stringing [[emerald amulet]]s",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|31}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 1424,
+          "recurring": false,
+          "version": "Rings",
+          "exclude": null,
+          "activity": "Crafting [[emerald ring]]s",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|27}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 2859,
+          "recurring": false,
+          "version": "Necklaces",
+          "exclude": null,
+          "activity": "Crafting [[emerald necklace]]s",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|29}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 4362,
+          "recurring": false,
+          "version": "Unstrung amulets",
+          "exclude": null,
+          "activity": "Crafting [[emerald amulet (unstrung)|emerald amulets (unstrung)]]",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|31}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 5888,
+          "recurring": false,
+          "version": "Amulets",
+          "exclude": null,
+          "activity": "Smelting and stringing [[emerald amulets]]",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|31}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input3",
+            "input3num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 7214,
+          "recurring": false,
+          "version": "Amulets of Defence",
+          "exclude": null,
+          "activity": "Making [[amulet of defence|amulets of defence]]",
+          "category": "Processing",
+          "members": "No",
+          "skill": "* {{mmgreq|Crafting|31}}\n* {{mmgreq|Magic|27}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "experience2",
+            "experience2num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input3",
+            "input3num",
+            "input4",
+            "input4num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting fire runes through the Abyss": {
+      "resolution": {
+        "title": "Money making guide/Crafting fire runes through the Abyss",
+        "page_id": 549759,
+        "pageId": 549759,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20fire%20runes%20through%20the%20Abyss"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3635,
+          "name": "Crafting fire runes through the Abyss",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting Fire runes through the Abyss (per kill)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 14"
+            },
+            {
+              "type": "item",
+              "label": "Dive"
+            },
+            {
+              "type": "item",
+              "label": "Bladed Dive"
+            },
+            {
+              "type": "item",
+              "label": "Ring of imbuing"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 105 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Dungeoneering 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Farming 98 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 68 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Herblore 91 (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Elite Wilderness achievements (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Nexus Mod (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Mobile (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Shadow's Grace (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 7936,
+              "name": "Pure essence",
+              "quantity": 128
+            },
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 0.014705882352941176
+            },
+            {
+              "id": 49063,
+              "name": "Powerburst of sorcery (4)",
+              "quantity": 0.08823529411764706
+            },
+            {
+              "id": 649472820,
+              "name": "Extreme runecrafting (1)",
+              "quantity": 0.11764705882352941,
+              "fixed_cost": 26536.333333333
+            }
+          ],
+          "outputs": [
+            {
+              "id": 554,
+              "name": "Fire rune",
+              "quantity": 1194.9176470588236
+            },
+            {
+              "id": 47661,
+              "name": "Magical thread",
+              "quantity": 0.32
+            }
+          ],
+          "base_xp": 3584,
+          "iterations_per_hour": 85,
+          "intensity": "High",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "4d101977038dcad5",
+          "wiki_page_id": 549759,
+          "wiki_revision_id": 146147243,
+          "stated_profit": 16605167
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 125,
+          "name": "Crafting Fire runes through the Abyss",
+          "category": "Processing",
+          "members": false,
+          "description": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, and running trips per hour while using the powerburst of sorcery every fourth trip. It also assumes that the player has completed Wilderness elite tasks for increased magical thread chance.\n\nWith optimised dives and surges, one can expect around 105–128 trips an hour, while without using any mobility abilities, one can expect 85–100 trips an hour.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery, you can hold up to 128 essence per trip, resulting in a profit of coins per trip (assuming 105 Runecrafting).\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Angle yourself in the Abyss and activate Surge to go diagonal toward the Fire portal.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n- Repeat from step 1.\n\nHere is the list of possible boosts to number of runes crafted:\n- for 10% more rune output\n- perk for +2 rune multiplier\n- quest, when completed, offers a 5% boost\n\nOther helpful items and abilities:\n- Nexus Mod relic will change the Zamorak mage's teleport so that you arrive an the centre of the Abyss\n- Pouch Protector relic will prevent pouches from degrading\n- Dive and Double Surge codex allow for faster trips by speeding up movement",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 14"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 105"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93"
+            },
+            {
+              "type": "skill",
+              "label": "Dungeoneering 80"
+            },
+            {
+              "type": "skill",
+              "label": "Farming 98"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 68"
+            },
+            {
+              "type": "skill",
+              "label": "Herblore 91"
+            },
+            {
+              "type": "item",
+              "label": "Expansive pouch"
+            },
+            {
+              "type": "item",
+              "label": "Wilderness sword 4"
+            },
+            {
+              "type": "item",
+              "label": "Infinity ethereal outfit"
+            },
+            {
+              "type": "item",
+              "label": "Runecrafting potion"
+            },
+            {
+              "type": "item",
+              "label": "Powerburst of sorcery"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome"
+            },
+            {
+              "type": "other",
+              "label": "Elite Wilderness achievements"
+            },
+            {
+              "type": "other",
+              "label": "Nexus Mod"
+            },
+            {
+              "type": "other",
+              "label": "Mobile"
+            },
+            {
+              "type": "other",
+              "label": "Shadow's Grace"
+            },
+            {
+              "type": "other",
+              "label": "Dive"
+            },
+            {
+              "type": "other",
+              "label": "Bladed Dive"
+            },
+            {
+              "type": "other",
+              "label": "Ring of imbuing"
+            }
+          ],
+          "profit_per_hour_stated": 16605167,
+          "wiki_key": "Money making guide/Crafting fire runes through the Abyss",
+          "wiki_page_id": 549759,
+          "wiki_revision_id": 4134882477
+        }
+      ],
+      "recomputedFingerprint": 146147243,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 35,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:7 * 128 * 4",
+          "#expr:60/48",
+          "#expr: 128 * 6 * 1.15",
+          "#expr: (128 * 2 * 6 * 1.15) * 30/2",
+          "#expr: 128/400",
+          "#var:kph",
+          "GEP",
+          "GEP",
+          "fe",
+          "Equipment",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 0,
+          "recurring": false,
+          "version": null,
+          "exclude": null,
+          "activity": "Crafting [[Fire rune]]s through the [[Abyss]]",
+          "category": "Processing",
+          "members": null,
+          "skill": "* {{mmgreq|Runecrafting|14}} ({{mmgreq|Runecrafting|105|required=recommended}})\n* {{mmgreq|Summoning|93|required=recommended}}\n* {{mmgreq|Dungeoneering|80|required=recommended}}\n* {{mmgreq|Farming|98|required=recommended}}\n* {{mmgreq|Archaeology|68|required=recommended}}\n* {{mmgreq|Herblore|91|required=recommended}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "experience2isph",
+            "isperkill",
+            "kph name",
+            "kph",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input2isph",
+            "input3",
+            "input3num",
+            "input3isph",
+            "input4",
+            "input4num",
+            "input4value",
+            "input4note",
+            "input4isph",
+            "output1",
+            "output1num",
+            "output2",
+            "output2num",
+            "output2isph",
+            "output2note",
+            "output3",
+            "output3num",
+            "location",
+            "category",
+            "intensity",
+            "output2value",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting ganodermic leggings": {
+      "resolution": {
+        "title": "Money making guide/Crafting ganodermic leggings",
+        "page_id": 631494,
+        "pageId": 631494,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20ganodermic%20leggings"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3692,
+          "name": "Crafting ganodermic leggings",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting ganodermic leggings",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 92"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 22451,
+              "name": "Ganodermic flake",
+              "quantity": 27000
+            },
+            {
+              "id": 22454,
+              "name": "Mycelium leggings web",
+              "quantity": 18
+            },
+            {
+              "id": 1734,
+              "name": "Thread",
+              "quantity": 4
+            }
+          ],
+          "outputs": [
+            {
+              "id": 22486,
+              "name": "Ganodermic leggings",
+              "quantity": 18
+            }
+          ],
+          "base_xp": 5400,
+          "iterations_per_hour": 1,
+          "intensity": "Low",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "075783375fb4a560",
+          "wiki_page_id": 631494,
+          "wiki_revision_id": 3521963534,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 126,
+          "name": "Crafting ganodermic leggings",
+          "category": "Processing",
+          "members": true,
+          "description": "Ganodermic flakes are used on one piece of Mycelium leggings web to create a Ganodermic leggings. The Mycelium poncho web can be bought from the Merchant in the Polypore dungeon, near the entrance for 200 gold each, with a stock at 40.\n\nKeep in mind that the buy limit on Ganodermic flakes is 28,000. This means that, without help from friends, you may only use this method once per four hours.\n\nSince there is no make-x interface, using the flakes on each leggings web can be annoying.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 92"
+            },
+            {
+              "type": "item",
+              "label": "Crafting cape"
+            }
+          ],
+          "profit_per_hour_stated": 1965926,
+          "wiki_key": "Money making guide/Crafting ganodermic leggings",
+          "wiki_page_id": 631494,
+          "wiki_revision_id": 290651130
+        }
+      ],
+      "recomputedFingerprint": 3521963534,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 3,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 0,
+          "recurring": false,
+          "version": null,
+          "exclude": null,
+          "activity": "Crafting [[ganodermic leggings]]",
+          "category": "Processing",
+          "members": "Yes",
+          "skill": "{{mmgreq|Crafting|92}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input3",
+            "input3num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting ganodermic ponchos": {
+      "resolution": {
+        "title": "Money making guide/Crafting ganodermic ponchos",
+        "page_id": 631491,
+        "pageId": 631491,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20ganodermic%20ponchos"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3690,
+          "name": "Crafting ganodermic ponchos",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting ganodermic ponchos",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 98"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 22451,
+              "name": "Ganodermic flake",
+              "quantity": 25000
+            },
+            {
+              "id": 22456,
+              "name": "Mycelium poncho web",
+              "quantity": 5
+            },
+            {
+              "id": 1734,
+              "name": "Thread",
+              "quantity": 1
+            }
+          ],
+          "outputs": [
+            {
+              "id": 22490,
+              "name": "Ganodermic poncho",
+              "quantity": 5
+            }
+          ],
+          "base_xp": 5000,
+          "iterations_per_hour": 1,
+          "intensity": "Low",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "c7e742fe5cc3f246",
+          "wiki_page_id": 631491,
+          "wiki_revision_id": 2684087469,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 127,
+          "name": "Crafting ganodermic ponchos",
+          "category": "Processing",
+          "members": true,
+          "description": "Ganodermic flakes are used with one piece of Mycelium poncho web to create a Ganodermic poncho. The Mycelium poncho web can be bought from the Merchant in the Polypore dungeon, near the entrance for 300 gold each, with a stock of 40.\n\nKeep in mind that the buy limit on Ganodermic flakes is 28,000. This means that, without help from friends, you may only use this method once per four hours.\n\nSince there is no make-x interface, using the flakes on each web poncho can be a slow and click intensive process.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 98"
+            },
+            {
+              "type": "item",
+              "label": "Crafting cape"
+            }
+          ],
+          "profit_per_hour_stated": 1116799,
+          "wiki_key": "Money making guide/Crafting ganodermic ponchos",
+          "wiki_page_id": 631491,
+          "wiki_revision_id": 3041523301
+        }
+      ],
+      "recomputedFingerprint": 2684087469,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 3,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 0,
+          "recurring": false,
+          "version": null,
+          "exclude": null,
+          "activity": "Crafting [[ganodermic poncho]]s",
+          "category": "Processing",
+          "members": "Yes",
+          "skill": "{{mmgreq|Crafting|98}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input3",
+            "input3num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting ganodermic visors": {
+      "resolution": {
+        "title": "Money making guide/Crafting ganodermic visors",
+        "page_id": 631493,
+        "pageId": 631493,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20ganodermic%20visors"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3691,
+          "name": "Crafting ganodermic visors",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting ganodermic visors",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 86"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 22451,
+              "name": "Ganodermic flake",
+              "quantity": 28000
+            },
+            {
+              "id": 22452,
+              "name": "Mycelium visor web",
+              "quantity": 56
+            },
+            {
+              "id": 1734,
+              "name": "Thread",
+              "quantity": 11
+            }
+          ],
+          "outputs": [
+            {
+              "id": 22482,
+              "name": "Ganodermic visor",
+              "quantity": 56
+            }
+          ],
+          "base_xp": 5600,
+          "iterations_per_hour": 1,
+          "intensity": "Low",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "f4190022040560df",
+          "wiki_page_id": 631493,
+          "wiki_revision_id": 2885947627,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 128,
+          "name": "Crafting ganodermic visors",
+          "category": "Processing",
+          "members": true,
+          "description": "Ganodermic flakes are used on one piece of Mycelium visor web to create a Ganodermic visor. The Mycelium visor web can be bought from the Merchant in the Polypore dungeon, near the entrance for 90 gold each, with a stock at 40.\n\nKeep in mind that the buy limit on Ganodermic flakes is 28,000. This means that, without help from friends or alternate accounts, using different energy types, or buying them while doing other activities, you may only use this method once per four hours.\n\nSince there is no make-x interface, using the flakes on each web visor can be annoying.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 86"
+            },
+            {
+              "type": "item",
+              "label": "Crafting cape"
+            }
+          ],
+          "profit_per_hour_stated": 4320283,
+          "wiki_key": "Money making guide/Crafting ganodermic visors",
+          "wiki_page_id": 631493,
+          "wiki_revision_id": 2462476052
+        }
+      ],
+      "recomputedFingerprint": 2885947627,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 3,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 0,
+          "recurring": false,
+          "version": null,
+          "exclude": null,
+          "activity": "Crafting [[ganodermic visor]]s",
+          "category": "Processing",
+          "members": "Yes",
+          "skill": "{{mmgreq|Crafting|86}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input3",
+            "input3num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting infernal urns (no rune)": {
+      "resolution": {
+        "title": "Money making guide/Crafting infernal urns (no rune)",
+        "page_id": 720801,
+        "pageId": 720801,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20infernal%20urns%20(no%20rune)"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3807,
+          "name": "Crafting infernal urns (no rune)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting infernal urns (no rune) (per kill)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 62"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 1761,
+              "name": "Soft clay",
+              "quantity": 2
+            }
+          ],
+          "outputs": [
+            {
+              "id": 20422,
+              "name": "Infernal urn (no rune)",
+              "quantity": 1
+            }
+          ],
+          "base_xp": 100,
+          "iterations_per_hour": 826,
+          "intensity": "Moderate",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "1caf1b5a06fce7a4",
+          "wiki_page_id": 720801,
+          "wiki_revision_id": 3315524906,
+          "stated_profit": 7585984
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 129,
+          "name": "Crafting infernal urns (no rune)",
+          "category": "Processing",
+          "members": true,
+          "description": "This guide assumes urns per hour. The result may differ from player to player. \n\nThe urns can be made by going to the Crafting Guild and making them at a potter's wheel. After that, go to a potter's oven and turn them into infernal urn (no rune). They can then be deposited in the nearby bank deposit box (or bank chest if hard Falador achievements have been completed).\n\nYou can combine mining clay and making soft clay to earn more profit.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 62"
+            },
+            {
+              "type": "item",
+              "label": "Soft clay"
+            }
+          ],
+          "profit_per_hour_stated": 7585984,
+          "wiki_key": "Money making guide/Crafting infernal urns (no rune)",
+          "wiki_page_id": 720801,
+          "wiki_revision_id": 983598429
+        }
+      ],
+      "recomputedFingerprint": 3315524906,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 6,
+        "templates": [
+          "#expr:(3600 / (86 + 36) * 28) round 0",
+          "mmgreq",
+          "mmgreq",
+          "#var:default_kph",
+          "formatnum:",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 0,
+          "recurring": false,
+          "version": null,
+          "exclude": null,
+          "activity": "Crafting [[infernal urn (no rune)|infernal urns (no rune)]]",
+          "category": "Processing",
+          "members": "Yes",
+          "skill": "{{mmgreq|Crafting|62}}",
+          "paramNames": [
+            "isperkill",
+            "kph",
+            "kph name",
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting law runes through the Abyss": {
+      "resolution": {
+        "title": "Money making guide/Crafting law runes through the Abyss",
+        "page_id": 461170,
+        "pageId": 461170,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20law%20runes%20through%20the%20Abyss"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3557,
+          "name": "Crafting law runes through the Abyss",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting law runes through the Abyss (per kill)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 93"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 110 (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Nexus Mod (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Elite Wilderness achievements (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Mobile (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Shadow's Grace (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 7936,
+              "name": "Pure essence",
+              "quantity": 128
+            },
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 0.013297872340425532
+            },
+            {
+              "id": 649472820,
+              "name": "Extreme runecrafting (1)",
+              "quantity": 0.10638297872340426,
+              "fixed_cost": 26536.333333333
+            },
+            {
+              "id": 49063,
+              "name": "Powerburst of sorcery (4)",
+              "quantity": 0.0797872340425532
+            }
+          ],
+          "outputs": [
+            {
+              "id": 563,
+              "name": "Law rune",
+              "quantity": 388.35744680851064
+            },
+            {
+              "id": 47661,
+              "name": "Magical thread",
+              "quantity": 0.32
+            }
+          ],
+          "base_xp": 4864,
+          "iterations_per_hour": 94,
+          "intensity": "High",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "2ec2fa62adf43339",
+          "wiki_page_id": 461170,
+          "wiki_revision_id": 2822117095,
+          "stated_profit": 28503804
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 130,
+          "name": "Crafting law runes through the Abyss",
+          "category": "Processing",
+          "members": false,
+          "description": "Using the expansive pouch, the full infinity ethereal outfit, and reserving one space for a powerburst of sorcery, you can hold up to 128 essence per trip. If you do not have the expansive pouch, then be sure to regularly repair the pouches as the giant pouch degrades after 12 uses or use the Pouch Protector relic power. is required to use an extreme runecrafting potion to boost to level 110, which doubles the amount of law runes.\n\nWith optimised dives and surges, one can expect around 120–150 trips an hour, while without using any mobility abilities, one can expect 94–112 trips an hour.\n\nThe Mage of Zamorak is located low-level wilderness, near the source of the River Lum. See Abyss#Strategy for more information on how to navigate the abyss. Alternatively, the Nexus Mod relic power allows you to enter the Abyss directly at the centre.\n\nThe suggested equipment is as follows (make sure the off-hand that is used has Mobile perk on it, and Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him\n- Enter the Law rune portal and craft the runes\n- Teleport to Edgeville with amulet of glory or Wilderness sword\n- Repeat from step 1\n\nCompleting the quest Hero's Welcome allows the player to make 5% more runes. Players also have a chance of receiving magical thread (currently worth each) while crafting runes via the Abyss.\n\nYou cannot leave the law rune temple with weapons or armour from the portal because it is located on Entrana.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 93"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 110"
+            },
+            {
+              "type": "item",
+              "label": "Expansive pouch"
+            },
+            {
+              "type": "item",
+              "label": "Amulet of glory (4)"
+            },
+            {
+              "type": "item",
+              "label": "Wilderness sword 4"
+            },
+            {
+              "type": "item",
+              "label": "Crystal binding rod"
+            },
+            {
+              "type": "item",
+              "label": "Infinity ethereal outfit"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome"
+            },
+            {
+              "type": "other",
+              "label": "Nexus Mod"
+            },
+            {
+              "type": "other",
+              "label": "Elite Wilderness achievements"
+            },
+            {
+              "type": "other",
+              "label": "Mobile"
+            },
+            {
+              "type": "other",
+              "label": "Shadow's Grace"
+            }
+          ],
+          "profit_per_hour_stated": 28503804,
+          "wiki_key": "Money making guide/Crafting law runes through the Abyss",
+          "wiki_page_id": 461170,
+          "wiki_revision_id": 1661068835
+        }
+      ],
+      "recomputedFingerprint": 2822117095,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 23,
+        "templates": [
+          "external",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:9.5 * 128 * 4",
+          "#expr:60/48",
+          "#expr: 128 * 2 * 1.15",
+          "#expr: (128 * 2 * 2 * 1.15) * 30/2",
+          "#expr: 128/400",
+          "mmgreq",
+          "Equipment",
+          "GEP",
+          "NoCoins",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 16,
+          "recurring": false,
+          "version": null,
+          "exclude": null,
+          "activity": "Crafting [[law rune]]s through the [[Abyss]]",
+          "category": "Processing",
+          "members": null,
+          "skill": "{{mmgreq|Runecrafting|93}} ({{mmgreq|Runecrafting|110|required=recommended}})",
+          "paramNames": [
+            "isperkill",
+            "kph name",
+            "kph",
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input2isph",
+            "input3",
+            "input3num",
+            "input3value",
+            "input3note",
+            "input3isph",
+            "input4",
+            "input4num",
+            "input4isph",
+            "output1",
+            "output1num",
+            "output2",
+            "output2num",
+            "output2isph",
+            "output2note",
+            "output3",
+            "output3num",
+            "location",
+            "category",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting mist runes": {
+      "resolution": {
+        "title": "Money making guide/Crafting mist runes",
+        "page_id": 594793,
+        "pageId": 594793,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20mist%20runes"
+      },
+      "inLiveCategory": true,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3647,
+          "name": "Crafting mist runes",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting mist runes",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Magic 82"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 6"
+            },
+            {
+              "type": "quest",
+              "label": "Lunar Diplomacy"
+            },
+            {
+              "type": "item",
+              "label": "Lunar spells as active spellbook"
+            },
+            {
+              "type": "item",
+              "label": "Magic Imbue"
+            },
+            {
+              "type": "item",
+              "label": "Repair Rune Pouch recommended, otherwise NPC Contact for pouch repair"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 90 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93 (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 1.4
+            },
+            {
+              "id": 7936,
+              "name": "Pure essence",
+              "quantity": 5040
+            },
+            {
+              "id": 556,
+              "name": "Air rune",
+              "quantity": 5040
+            },
+            {
+              "id": 9075,
+              "name": "Astral rune",
+              "quantity": 122
+            },
+            {
+              "id": 564,
+              "name": "Cosmic rune",
+              "quantity": 1
+            },
+            {
+              "id": 563,
+              "name": "Law rune",
+              "quantity": 1
+            },
+            {
+              "id": 5521,
+              "name": "Binding necklace",
+              "quantity": 4
+            }
+          ],
+          "outputs": [
+            {
+              "id": 4695,
+              "name": "Mist rune",
+              "quantity": 5040
+            }
+          ],
+          "base_xp": 43522,
+          "iterations_per_hour": 1,
+          "intensity": "High",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "18d0f5b5a50ecbdb",
+          "wiki_page_id": 594793,
+          "wiki_revision_id": 1435683821,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 131,
+          "name": "Crafting mist runes",
+          "category": "Processing",
+          "members": false,
+          "description": "The profit rate assumes 60 trips per hour (60 second trips from water altar, minus some time to renew summoning points at an altar). Your actual profit rate may be higher or lower depending on your speed.\n\nCrafting mist runes may be incredibly profitable. Their price, however, is fairly unstable and profit rates can change quickly and drastically.\n\nInventory includes:\n- Astral runes\n- Air runes\n- Small pouch, 3 pure essence\n- Medium pouch, 6 pure essence\n- Large pouch, 9 pure essence\n- Giant pouch, 12 pure essence\n- 22 pure essence\n- Abyssal titan, 20 pure essence\n- Full infinity ethereal outfit, 12 pure essence\n- Total 84 essence\n\nAs of the Shattered Worlds update, it may be most efficient to use the bank there, since the bank is just several steps away from the Water Altar. To begin, start at the bank in the Shattered Worlds lobby, fill your pouches, familiar, and Infinity outfit if you have those. Players can add the pouches to their action bar to help maximise efficiency. Pouches and the Infinity set can also be filled while the bank is open using the right-click option on each pouch and right-clicking the torso of the Infinity outfit. A preset can be used to quickly fill your familiar and remaining inventory space. Note that having full pouches in a preset will not automatically refill them when reloading that preset. Run north-west to the Water altar and enter. Once inside, cast Magic Imbue, and craft your mist runes. All of the essences stored in the pouches, the familiar's inventory, and the essence stored in the Infinity torso will be extracted, so you do not need to empty them. You may then exit the altar, and run back to the bank within the Shattered Worlds lobby.\nAlternatively, quick access to just north of the Water Altar is possible with Dave's spellbook, which can be acquired after completing Evil Dave's Big Day Out, and using 'Chipped' Lumbridge teleport tablets.\n\nIf you're using the Repair Rune Pouch, cast it every 50 trips. If you're using the NPC Contact, cast it every ninth trip.\n\nIt is also possible to use greater runic staff and charge it with Magic Imbue to store one more pure essence, thus crafting one more mist rune per trip. Alternatively, the astral runes required for magic imbue can be stored in a large rune pouch and then equipped. In addition, Massive pouches can be used to hold an additional 17 essences per trip.\n\nIf you have Teleport Tokens for your wicked hood, you can teleport to the Water altar with your wicked hood. You will have a limited but generous number of these per day which can also increase output and profit if utilised.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Magic 82"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 6"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 90"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93"
+            },
+            {
+              "type": "item",
+              "label": "Runecrafting pouches"
+            },
+            {
+              "type": "item",
+              "label": "Binding necklace"
+            },
+            {
+              "type": "item",
+              "label": "Abyssal titan"
+            },
+            {
+              "type": "item",
+              "label": "Steam battlestaff"
+            },
+            {
+              "type": "item",
+              "label": "Wicked hood"
+            },
+            {
+              "type": "item",
+              "label": "Infinity ethereal outfit"
+            },
+            {
+              "type": "quest",
+              "label": "Lunar Diplomacy"
+            }
+          ],
+          "profit_per_hour_stated": 4069774,
+          "wiki_key": "Money making guide/Crafting mist runes",
+          "wiki_page_id": 594793,
+          "wiki_revision_id": 569948619
+        }
+      ],
+      "recomputedFingerprint": 1435683821,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 13,
+        "templates": [
+          "MMGWarning",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 35,
+          "recurring": false,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Crafting [[mist runes]]",
+          "category": "Processing",
+          "members": null,
+          "skill": "{{mmgreq|Magic|82}}\n* {{mmgreq|Runecrafting|6}} \n* {{mmgreq|Runecrafting|90|required=recommended}}\n* {{mmgreq|Summoning|93|required=recommended}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input3",
+            "input3num",
+            "input4",
+            "input4num",
+            "input5",
+            "input6",
+            "input7",
+            "input7num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "intensity",
+            "exclude",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [
+        "Low trading volumes"
+      ],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 1,
+        "mmgwarning": 1
+      }
+    },
+    "Money making guide/Crafting mud runes": {
+      "resolution": {
+        "title": "Money making guide/Crafting mud runes",
+        "page_id": 507804,
+        "pageId": 507804,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20mud%20runes"
+      },
+      "inLiveCategory": true,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3619,
+          "name": "Crafting mud runes",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting Mud runes",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 13"
+            },
+            {
+              "type": "skill",
+              "label": "Magic 82"
+            },
+            {
+              "type": "quest",
+              "label": "Lunar Diplomacy"
+            },
+            {
+              "type": "quest",
+              "label": "Sliske's Endgame"
+            },
+            {
+              "type": "item",
+              "label": "Repair Rune Pouch"
+            },
+            {
+              "type": "item",
+              "label": "Pouch Protector"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 90 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93 (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 1.4
+            },
+            {
+              "id": 7936,
+              "name": "Pure essence",
+              "quantity": 14000
+            },
+            {
+              "id": 555,
+              "name": "Water rune",
+              "quantity": 14000
+            },
+            {
+              "id": 9075,
+              "name": "Astral rune",
+              "quantity": 281
+            },
+            {
+              "id": 564,
+              "name": "Cosmic rune",
+              "quantity": 1
+            },
+            {
+              "id": 563,
+              "name": "Law rune",
+              "quantity": 1
+            },
+            {
+              "id": 5521,
+              "name": "Binding necklace",
+              "quantity": 9.3
+            }
+          ],
+          "outputs": [
+            {
+              "id": 4698,
+              "name": "Mud rune",
+              "quantity": 14000
+            }
+          ],
+          "base_xp": 133000,
+          "iterations_per_hour": 1,
+          "intensity": "High",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "e8c570ee015b1ecd",
+          "wiki_page_id": 507804,
+          "wiki_revision_id": 469840830,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 132,
+          "name": "Crafting Mud runes",
+          "category": "Processing",
+          "members": false,
+          "description": "The profit rate assumes 140 trips per hour (~25 second trips to the Earth Altar). Your actual profit rate may be higher or lower depending on your speed although 160 trips can be achieved.\n\nAs ground mud runes are an ingredient in extreme magic potions, crafting mud runes can be incredibly profitable, if using the Magic Imbue spell to negate the need for expensive talismans\n\nInventory includes:\n- Astral runes equipped in a Large rune pouch\n- Water runes\n- Small pouch, 3 pure essence\n- Medium pouch, 6 pure essence\n- Large pouch, 9 pure essence\n- Giant pouch, 12 pure essence\n- Massive pouch, 18 pure essence\n- 21 pure essence\n- Abyssal titan, 20 pure essence\n- Full infinity ethereal outfit, 12 pure essence\n- Total 100 essence (a total of 101 can be stored but only 100 withdrawn in one go)\n\nStart at the TzHaar Fight Cave bank via the TokKul-Zo and fill your inventory by filling the Massive pouch over the bank interface (may be aided by an external screen marker program) and then withdrawing the essence to fill the inventory and Beast of Burden. Next fill the remaining pouches from your inventory and Beast of Burden. Bank presets and keybinds are required and greatly (!) reduce the time needed to around 4 seconds depending on your connection delay to the server (one should prefer a server with low ping here).\nDirectly afterwards activate the Lumber Yard Teleport tablet and Surge south to the Earth altar, enter it, cast Magic Imbue, use water runes on the altar to craft your runes and teleport back using the TokKul-Zo. Repeat. Do not try to refill your pouches if you have made a mistake as the time lost more than decompensates the essences won. Trip durations of less than 25 seconds are easily possible and used for calculations in this guide.\nThe Combined Catalyst fragment and set effect of the Infinity ethereal outfit both reduce the degradation rate of pouches by 50% and stack resulting in all pouches (including Massive pouches) having quadruple capacity before degrading. Massive pouches are therefore required for this method.\n\nSince the buy limit of pure essence and water runes can be reached in well under two hours they should stockpiled beforehand if one considers crafting mud runes over several hours. It is also possible to work around the limit by directly trading with other players or by using alternate accounts.\n\nIt is also possible to use greater runic staff and charge it with Magic Imbue to store one more pure essence, thus crafting one more mud rune per trip. \n\nIf you have Teleport Tokens for your wicked hood, you can teleport to the Earth altar with your wicked hood. You will have a limited but generous number of these per day which can also increase output and profit if utilised.\n\nThose who want to increase their per trip profit may want to creating the following input items in bulk prior to engaging in this method:\n\n- All runes (excluding water runes, due to volume needed) from pure essence purchased from the Grand Exchange.\n- Binding Necklaces, either from scratch or material from the Grand Exchange\n\nWhile the short term profit does not increase by much, for relatively little extra effort added, it will have an effect over time, especially items such as Law runes; which only need one per (roughly) 140 trips. This in turn means that a singular trip to the Law Altar without any pouches can yield enough Law runes for around 3,920 trips.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 13"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 90"
+            },
+            {
+              "type": "skill",
+              "label": "Magic 82"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93"
+            },
+            {
+              "type": "item",
+              "label": "Runecrafting pouches"
+            },
+            {
+              "type": "item",
+              "label": "Binding necklace"
+            },
+            {
+              "type": "item",
+              "label": "Abyssal titan"
+            },
+            {
+              "type": "item",
+              "label": "Steam battlestaff"
+            },
+            {
+              "type": "item",
+              "label": "Elemental battlestaff"
+            },
+            {
+              "type": "item",
+              "label": "Wicked hood"
+            },
+            {
+              "type": "item",
+              "label": "Infinity ethereal outfit"
+            },
+            {
+              "type": "item",
+              "label": "Combined Catalyst fragment"
+            },
+            {
+              "type": "quest",
+              "label": "Lunar Diplomacy"
+            },
+            {
+              "type": "quest",
+              "label": "Sliske's Endgame"
+            },
+            {
+              "type": "other",
+              "label": "Repair Rune Pouch"
+            },
+            {
+              "type": "other",
+              "label": "Pouch Protector"
+            }
+          ],
+          "profit_per_hour_stated": 2018265,
+          "wiki_key": "Money making guide/Crafting mud runes",
+          "wiki_page_id": 507804,
+          "wiki_revision_id": 465649545
+        }
+      ],
+      "recomputedFingerprint": 469840830,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 20,
+        "templates": [
+          "MMGWarning",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 35,
+          "recurring": false,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Crafting [[Mud runes]]",
+          "category": "Processing",
+          "members": null,
+          "skill": "{{mmgreq|Runecrafting|13}}\n* {{mmgreq|Runecrafting|90|required=recommended}}\n* {{mmgreq|Magic|82}}\n* {{mmgreq|Summoning|93|required=recommended}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "experience2",
+            "experience2num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input3",
+            "input3num",
+            "input4",
+            "input4num",
+            "input5",
+            "input6",
+            "input7",
+            "input7num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "exclude",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [
+        "Low trading volumes"
+      ],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 1,
+        "mmgwarning": 1
+      }
+    },
+    "Money making guide/Crafting mystic robe tops": {
+      "resolution": {
+        "title": "Money making guide/Crafting mystic robe tops",
+        "page_id": 715948,
+        "pageId": 715948,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20mystic%20robe%20tops"
+      },
+      "inLiveCategory": true,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3779,
+          "name": "Crafting mystic robe tops",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Crafting mystic robe tops",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 55"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 41223,
+              "name": "Mystic cloth",
+              "quantity": 4626
+            },
+            {
+              "id": 1734,
+              "name": "Thread",
+              "quantity": 1542
+            }
+          ],
+          "outputs": [
+            {
+              "id": 4091,
+              "name": "Mystic robe top",
+              "quantity": 1542
+            }
+          ],
+          "base_xp": 64764,
+          "iterations_per_hour": 1,
+          "intensity": "High",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "5f8be6361f0f8870",
+          "wiki_page_id": 715948,
+          "wiki_revision_id": 3845875386,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 133,
+          "name": "Crafting mystic robe tops",
+          "category": "Processing",
+          "members": false,
+          "description": "The player should make a preset of 9 threads and 27 mystic cloth. It should take you 21 seconds to craft 9 mystic robe tops (with banking). You should ba able to craft 1,542 mystic robe tops an hour. All of the 1,542 threads won't be needed because 1 thread may be used to craft multiple gloves.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 55"
+            }
+          ],
+          "profit_per_hour_stated": 111024,
+          "wiki_key": "Money making guide/Crafting mystic robe tops",
+          "wiki_page_id": 715948,
+          "wiki_revision_id": 3630206140
+        }
+      ],
+      "recomputedFingerprint": 3845875386,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 3,
+        "templates": [
+          "MMGWarning",
+          "mmgreq",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 40,
+          "recurring": false,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Crafting [[mystic robe top]]s",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|55}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "exclude",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [
+        "Very low trading volumes"
+      ],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 1,
+        "mmgwarning": 1
+      }
+    },
+    "Money making guide/Crafting nature runes through the Abyss": {
+      "resolution": {
+        "title": "Money making guide/Crafting nature runes through the Abyss",
+        "page_id": 461171,
+        "pageId": 461171,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20nature%20runes%20through%20the%20Abyss"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3558,
+          "name": "Crafting nature runes through the Abyss",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting Nature runes through the Abyss (per kill)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 79"
+            },
+            {
+              "type": "item",
+              "label": "Ring of imbuing"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 105 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 68 (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Elite Wilderness achievements (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Nexus Mod (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Mobile (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Shadow's Grace (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Dive (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Double Surge codex (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 7936,
+              "name": "Pure essence",
+              "quantity": 128
+            },
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 0.013297872340425532
+            },
+            {
+              "id": 49063,
+              "name": "Powerburst of sorcery (4)",
+              "quantity": 0.0797872340425532
+            },
+            {
+              "id": 649472820,
+              "name": "Extreme runecrafting (1)",
+              "quantity": 0.10638297872340426,
+              "fixed_cost": 26536.333333333
+            }
+          ],
+          "outputs": [
+            {
+              "id": 561,
+              "name": "Nature rune",
+              "quantity": 388.35744680851064
+            },
+            {
+              "id": 47661,
+              "name": "Magical thread",
+              "quantity": 0.32
+            }
+          ],
+          "base_xp": 4608,
+          "iterations_per_hour": 94,
+          "intensity": "High",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "aa3f93397dfce15a",
+          "wiki_page_id": 461171,
+          "wiki_revision_id": 494185230,
+          "stated_profit": 27518153
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 134,
+          "name": "Crafting Nature runes through the Abyss",
+          "category": "Processing",
+          "members": false,
+          "description": "At average speed, one can do about trips to the nature altar via the Abyss per hour, using the Wilderness sword or Amulet of Glory to teleport back to Edgeville. Up to 150 trips per hour is achievable using expansive pouch, the Infinity etheral outfit, and the Abyssal Titan, while taking advantage of perks such as Mobile, Double Surge, and the Nexus Mod relic.\n\nWith optimised dives and surges, one can expect around 120–150 trips an hour, while without using any mobility abilities, one can expect 94–112 trips an hour.\n\nThe Pouch Protector relic can be used if the expansive pouch is not owned. Alternatively, the combined catalyst fragment and infinity ethereal outfit together also prevent pouches from degrading completely.\n\nIf you don't have 100% pouch degradation reduction, make sure to regularly repair the pouches as the giant pouch degrades after 12 uses. You can repair your pouches for free at the Dark mage in the centre of the Abyss. Alternatively you can cast Repair rune pouch on your pouches, making them last five times as long. The suggested preset is as follows (the Mobile perk is strongly recommended on an off-hand like enhanced excalibur if you do not have the Shadow's Grace relic):\n\n- The ring of imbuing increases the runes crafted by 10%.\n- Powerbursts of sorcery to increase runes crafted\n- Adjust the amount of catalytic anima stones to fit the pouches and familiar being used.\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. See Abyss#Strategy for more information on how to navigate the abyss. Once inside, enter the nature rift and craft the essence in your inventory and your pouches. Teleport back to Edgeville with Amulet of Glory or Wilderness Sword and repeat.\n\nShould you die, your pouches can be retrieved from the dark mage in the abyss, or if using an Abyssal titan they will be in your familiar when you resummon it. You can reclaim your Wilderness sword from Mr Ex(1 & 4) Mandrith(2) or Quercus(3). You can reclaim your catalyst fragment from Relomia, Emissary of Sliske in Draynor.\n\nIf you have completed Hero's Welcome you are able to make 5% more runes. This stacks with double runes effectively giving you 10% more runes, or 20% with a powerburst of sorcery.\n\nYou also have a chance of receiving magical thread (currently worth coins each) while crafting runes via the Abyss. Magical thread is used to make Large rune pouch/Small rune pouch. Thread received is based upon the number of Pure Essence used, not output.\n\nCompleting each tier of the Wilderness Tasks will increase magical thread chance. All versions of the Wilderness sword provide infinite free teleports to Edgeville while the Wilderness sword 3 and above give a chance for the Mage of Zamorak to teleport the player directly to the centre of the Abyss, thus saving time and further increasing the profit per hour. In addition, the Infinity ethereal outfit can store 12 essence, and gives a 50% chance to prevent pouches from degrading.\n\nUsing the Archaeology relic power Nexus Mod allows the player to always teleport to the centre of the Abyss on the north side of the inner ring, near the nature altar portal, while the Pouch Protector power eliminates degradation of rune pouches. With practice and concentration, trips can be made to the nature altar in under 30 seconds.\n\nRunecrafting potions are also useful at lower levels. Although players cannot craft triple nature runes, boosts can allow double nature runes to be crafted at as low as level 79.\n\nThe following table shows how each familiar/potion/pouch affects hourly profit:",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 79"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 105"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 68"
+            },
+            {
+              "type": "item",
+              "label": "Infinity ethereal outfit"
+            },
+            {
+              "type": "item",
+              "label": "Wilderness sword 4"
+            },
+            {
+              "type": "item",
+              "label": "Expansive pouch"
+            },
+            {
+              "type": "item",
+              "label": "Runecrafting potion"
+            },
+            {
+              "type": "item",
+              "label": "Powerburst of sorcery"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome"
+            },
+            {
+              "type": "other",
+              "label": "Elite Wilderness achievements"
+            },
+            {
+              "type": "other",
+              "label": "Nexus Mod"
+            },
+            {
+              "type": "other",
+              "label": "Mobile"
+            },
+            {
+              "type": "other",
+              "label": "Shadow's Grace"
+            },
+            {
+              "type": "other",
+              "label": "Dive"
+            },
+            {
+              "type": "other",
+              "label": "Double Surge codex"
+            },
+            {
+              "type": "other",
+              "label": "Ring of imbuing"
+            }
+          ],
+          "profit_per_hour_stated": 27518153,
+          "wiki_key": "Money making guide/Crafting nature runes through the Abyss",
+          "wiki_page_id": 461171,
+          "wiki_revision_id": 2917046312
+        }
+      ],
+      "recomputedFingerprint": 494185230,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 173,
+        "templates": [
+          "external",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:9 * 128 * 4",
+          "#expr:60/48",
+          "#expr: 128 * 2 * 1.15",
+          "#expr: (128 * 2 * 2 * 1.15) * 30/2",
+          "#expr: 128/400",
+          "#var:kph",
+          "Equipment",
+          "Inventory",
+          "clear",
+          "GEP",
+          "Coins",
+          "Mmgtable",
+          "plink",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "plink",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "plink",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "plink",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "plink",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "plink",
+          "plink",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "plink",
+          "plink",
+          "plink",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "plink",
+          "plink",
+          "plink",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "plink",
+          "plink",
+          "plink",
+          "plink",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "fe",
+          "Coins"
+        ],
+        "variables": [],
+        "comments": [
+          "<!--needs values updated-->"
+        ],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 158,
+          "recurring": false,
+          "version": null,
+          "exclude": null,
+          "activity": "Crafting [[Nature rune]]s through the [[Abyss]]",
+          "category": "Processing",
+          "members": null,
+          "skill": "* {{mmgreq|Runecrafting|79}} ({{mmgreq|Runecrafting|105|required=recommended}})\n* {{mmgreq|Summoning|93|required=recommended}}\n* {{mmgreq|Archaeology|68|required=recommended}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "experience2isph",
+            "isperkill",
+            "kph name",
+            "kph",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input2isph",
+            "input3",
+            "input3num",
+            "input3isph",
+            "input4",
+            "input4num",
+            "input4value",
+            "input4note",
+            "input4isph",
+            "output1",
+            "output1num",
+            "output2",
+            "output2num",
+            "output2isph",
+            "output2note",
+            "output3",
+            "output3num",
+            "location",
+            "category",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting nature runes with spirit graahk": {
+      "resolution": {
+        "title": "Money making guide/Crafting nature runes with spirit graahk",
+        "page_id": 461084,
+        "pageId": 461084,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20nature%20runes%20with%20spirit%20graahk"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3556,
+          "name": "Crafting nature runes with spirit graahk",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting nature runes with spirit graahk",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Summoning 57"
+            },
+            {
+              "type": "quest",
+              "label": "The Elder Kiln"
+            },
+            {
+              "type": "quest",
+              "label": "Lunar Diplomacy"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 91 (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 7936,
+              "name": "Pure essence",
+              "quantity": 4680
+            },
+            {
+              "id": 12810,
+              "name": "Spirit graahk pouch",
+              "quantity": 1.2
+            }
+          ],
+          "outputs": [
+            {
+              "id": 561,
+              "name": "Nature rune",
+              "quantity": 9360
+            }
+          ],
+          "base_xp": 105300,
+          "iterations_per_hour": 1,
+          "intensity": "High",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "fdd81e080efc934b",
+          "wiki_page_id": 461084,
+          "wiki_revision_id": 3861639751,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 135,
+          "name": "Crafting nature runes with spirit graahk",
+          "category": "Processing",
+          "members": false,
+          "description": "The spirit graahk's teleport function will take you to a hunter area west of the Nature Altar. Using that along with the TokKul-Zo allows round trips of crafting nature runes to take about 40 seconds, totalling around 90 trips per hour. To start, fill your pouches with pure essence, then fill the remaining open inventory slots with pure essence via a quick preset \"2\" that contains filled pouches and a filled inventory of pure essence. Quickly interact with your familiar by placing the Familiar Options that has left click options set to interact in the action bar and key binding to 2. Then teleport with the graahk by hitting 2 twice. Then run east until you reach the Nature Altar, go inside, and craft the runes, essence inside pouches would also be used automatically. Teleport to The Fight Kiln by placing the TokKul-Zo ring in the action bar and key binding it to 4, pressing 4 twice, and then you can bank. After initial setup of the action bar you simply fill your pouches, spam 2 until you teleport to the hunter area with your Spirit graahk, run to the altar, craft the runes, spam 4 until you return to the bank, and repeat.\n\nIt is recommended that you do Hero's Welcome due to the 5% bonus to the amount of runes you can craft, improving coins per hour by . It is also recommended that you use any extra Runespan points that you may have on purchasing massive pouches. It is not advised to farm Runespan points for the pouches though, since it takes quite a while to acquire the points. In addition, the Infinity ethereal outfit can store 12 essence. However, if you do not wish to purchase the massive rune pouches, you will still make roughly 3,200,000 gp per hour with small-giant rune pouches and the Infinity ethereal outfit.\n\nThis method has pros and cons over the crafting nature runes through the Abyss. The cons of this method is that you lose the the chance to receive Magical thread used in crafting Rune pouches, spirit graahks can be hard to purchase on the GE, and you lose the ability to use familiars who store pure essence. The pros of this method is the elimination of the time spent changing out jewellery, elimination of the obstacles involved with the Abyss, and the elimination of all risk involved with the Abyss whether it be from players or mobs. \n\nOccasionally, pouches will degrade requiring the need to repair them (except massive pouches). This can be done by using either Contact NPC and talking to the Dark mage or casting Repair Rune Pouch directly on your degraded pouch; both can be found in the Lunar spellbook. Alternatively if spending Runespan points, the most efficient way of doing this is by wielding a Runic staff charged with Contact NPC.\n\nThe XP shown for this guide assumes a runecrafting level of 44. Higher levels will get a higher savvy runecrafting xp bonus.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 91"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 57"
+            },
+            {
+              "type": "item",
+              "label": "Nature tiara"
+            },
+            {
+              "type": "item",
+              "label": "Wicked hood"
+            },
+            {
+              "type": "item",
+              "label": "Expansive pouch"
+            },
+            {
+              "type": "item",
+              "label": "Runecrafting pouches"
+            },
+            {
+              "type": "item",
+              "label": "Infinity ethereal outfit"
+            },
+            {
+              "type": "item",
+              "label": "Crystal binding rod"
+            },
+            {
+              "type": "item",
+              "label": "Ring of imbuing"
+            },
+            {
+              "type": "item",
+              "label": "Runecrafting potion"
+            },
+            {
+              "type": "quest",
+              "label": "The Elder Kiln"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome"
+            },
+            {
+              "type": "quest",
+              "label": "Lunar Diplomacy"
+            }
+          ],
+          "profit_per_hour_stated": 3268016,
+          "wiki_key": "Money making guide/Crafting nature runes with spirit graahk",
+          "wiki_page_id": 461084,
+          "wiki_revision_id": 1283855653
+        }
+      ],
+      "recomputedFingerprint": 3861639751,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 18,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "GEP",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 140,
+          "recurring": false,
+          "version": null,
+          "exclude": null,
+          "activity": "Crafting [[nature rune]]s with [[spirit graahk]]",
+          "category": "Processing",
+          "members": null,
+          "skill": "* {{mmgreq|Runecrafting|91|required=recommended}}\n* {{mmgreq|Summoning|57}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "output2",
+            "location",
+            "category",
+            "intensity",
+            "output2num",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting necrotic runes": {
+      "resolution": {
+        "title": "Money making guide/Crafting necrotic runes",
+        "page_id": 919513,
+        "pageId": 919513,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20necrotic%20runes"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 4,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 4106,
+          "name": "Crafting necrotic runes (Spirit runes)",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting spirit runes (per kill)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 1"
+            },
+            {
+              "type": "skill",
+              "label": "Necromancy 24"
+            },
+            {
+              "type": "quest",
+              "label": "Rune Mythos"
+            },
+            {
+              "type": "item",
+              "label": "Bladed Dive"
+            },
+            {
+              "type": "item",
+              "label": "Dive"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 110 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Necromancy 50 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 36 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Herblore 91 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Magic 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Crafting 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Invention 82 (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Underworld achievements (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 55667,
+              "name": "Impure essence",
+              "quantity": 124
+            },
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 0.004166666666666667
+            },
+            {
+              "id": 49063,
+              "name": "Powerburst of sorcery (4)",
+              "quantity": 0.03125
+            },
+            {
+              "id": 649472913,
+              "name": "Extreme runecrafting (4)",
+              "quantity": 0.010416666666666666,
+              "fixed_cost": 26536.333333333
+            },
+            {
+              "id": 59181,
+              "name": "Exquisite runecrafting urn (no rune)",
+              "quantity": 0.14433862433862
+            }
+          ],
+          "outputs": [
+            {
+              "id": 55337,
+              "name": "Spirit rune",
+              "quantity": 1753.6875
+            },
+            {
+              "id": 55338,
+              "name": "Bone rune",
+              "quantity": 266.4375
+            }
+          ],
+          "base_xp": 1790.25,
+          "iterations_per_hour": 240,
+          "intensity": "High",
+          "version": "Spirit runes",
+          "version_label": "Spirit runes",
+          "variant_label": null,
+          "variant_key": "Spirit runes",
+          "wiki_page_id": 919513,
+          "wiki_revision_id": 1386281056,
+          "stated_profit": 41924222
+        },
+        {
+          "id": 4107,
+          "name": "Crafting necrotic runes (Bone runes)",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting bone runes (per kill)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 20"
+            },
+            {
+              "type": "skill",
+              "label": "Necromancy 24"
+            },
+            {
+              "type": "quest",
+              "label": "Rune Mythos"
+            },
+            {
+              "type": "item",
+              "label": "Bladed Dive"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 105 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Necromancy 50 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 36 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Magic 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Crafting 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Invention 82 (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Underworld achievements (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Totem of Summoning (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Dive (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 55667,
+              "name": "Impure essence",
+              "quantity": 125
+            },
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 0.004166666666666667
+            },
+            {
+              "id": 49063,
+              "name": "Powerburst of sorcery (4)",
+              "quantity": 0.03125
+            },
+            {
+              "id": 59181,
+              "name": "Exquisite runecrafting urn (no rune)",
+              "quantity": 0.1984126984127
+            }
+          ],
+          "outputs": [
+            {
+              "id": 55338,
+              "name": "Bone rune",
+              "quantity": 449.8125
+            },
+            {
+              "id": 55339,
+              "name": "Flesh rune",
+              "quantity": 68.375
+            }
+          ],
+          "base_xp": 2460.9375,
+          "iterations_per_hour": 240,
+          "intensity": "High",
+          "version": "Bone runes",
+          "version_label": "Bone runes",
+          "variant_label": null,
+          "variant_key": "Bone runes",
+          "wiki_page_id": 919513,
+          "wiki_revision_id": 1386281056,
+          "stated_profit": 42471853
+        },
+        {
+          "id": 4108,
+          "name": "Crafting necrotic runes (Flesh runes)",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting flesh runes (per kill)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 40"
+            },
+            {
+              "type": "skill",
+              "label": "Necromancy 24"
+            },
+            {
+              "type": "quest",
+              "label": "Rune Mythos"
+            },
+            {
+              "type": "item",
+              "label": "Bladed Dive"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 105 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Necromancy 50 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 36 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Magic 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Crafting 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Invention 82 (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Underworld achievements (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Totem of Summoning (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Dive (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 55667,
+              "name": "Impure essence",
+              "quantity": 125
+            },
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 0.004166666666666667
+            },
+            {
+              "id": 49063,
+              "name": "Powerburst of sorcery (4)",
+              "quantity": 0.03125
+            },
+            {
+              "id": 59181,
+              "name": "Exquisite runecrafting urn (no rune)",
+              "quantity": 0.23809523809524
+            }
+          ],
+          "outputs": [
+            {
+              "id": 55339,
+              "name": "Flesh rune",
+              "quantity": 303.5
+            },
+            {
+              "id": 55340,
+              "name": "Miasma rune",
+              "quantity": 45.9375
+            }
+          ],
+          "base_xp": 2953.125,
+          "iterations_per_hour": 240,
+          "intensity": "High",
+          "version": "Flesh runes",
+          "version_label": "Flesh runes",
+          "variant_label": null,
+          "variant_key": "Flesh runes",
+          "wiki_page_id": 919513,
+          "wiki_revision_id": 1386281056,
+          "stated_profit": 38146139
+        },
+        {
+          "id": 4109,
+          "name": "Crafting necrotic runes (Miasma runes)",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting miasma runes (per kill)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 60"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 110"
+            },
+            {
+              "type": "skill",
+              "label": "Necromancy 24"
+            },
+            {
+              "type": "quest",
+              "label": "Rune Mythos"
+            },
+            {
+              "type": "item",
+              "label": "Bladed Dive"
+            },
+            {
+              "type": "skill",
+              "label": "Necromancy 50 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 36 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Magic 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Crafting 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Invention 82 (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Underworld achievements (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Totem of Summoning (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Dive (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 55667,
+              "name": "Impure essence",
+              "quantity": 124
+            },
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 0.004166666666666667
+            },
+            {
+              "id": 49063,
+              "name": "Powerburst of sorcery (4)",
+              "quantity": 0.03125
+            },
+            {
+              "id": 649472913,
+              "name": "Extreme runecrafting (4)",
+              "quantity": 0.010416666666666666,
+              "fixed_cost": 26536.333333333
+            },
+            {
+              "id": 59181,
+              "name": "Exquisite runecrafting urn (no rune)",
+              "quantity": 0.26243386243386
+            }
+          ],
+          "outputs": [
+            {
+              "id": 55340,
+              "name": "Miasma rune",
+              "quantity": 346.1875
+            }
+          ],
+          "base_xp": 3255,
+          "iterations_per_hour": 240,
+          "intensity": "High",
+          "version": "Miasma runes",
+          "version_label": "Miasma runes",
+          "variant_label": null,
+          "variant_key": "Miasma runes",
+          "wiki_page_id": 919513,
+          "wiki_revision_id": 1386281056,
+          "stated_profit": 38375465
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 136,
+          "name": "Crafting spirit runes",
+          "category": "Processing",
+          "members": false,
+          "description": null,
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 1"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 110"
+            },
+            {
+              "type": "skill",
+              "label": "Necromancy 24"
+            },
+            {
+              "type": "skill",
+              "label": "Necromancy 50"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 36"
+            },
+            {
+              "type": "skill",
+              "label": "Herblore 91"
+            },
+            {
+              "type": "skill",
+              "label": "Magic 80"
+            },
+            {
+              "type": "item",
+              "label": "Expansive pouch"
+            },
+            {
+              "type": "item",
+              "label": "Underworld Grimoire 4"
+            },
+            {
+              "type": "item",
+              "label": "Infinity ethereal outfit"
+            },
+            {
+              "type": "item",
+              "label": "Passing bracelet"
+            },
+            {
+              "type": "item",
+              "label": "Ring of imbuing"
+            },
+            {
+              "type": "item",
+              "label": "Grace of the elves"
+            },
+            {
+              "type": "item",
+              "label": "Crystal binding rod"
+            },
+            {
+              "type": "item",
+              "label": "Polishing"
+            },
+            {
+              "type": "quest",
+              "label": "Rune Mythos"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome"
+            },
+            {
+              "type": "other",
+              "label": "Underworld achievements"
+            },
+            {
+              "type": "other",
+              "label": "Totem of Summoning"
+            },
+            {
+              "type": "other",
+              "label": "Bladed Dive"
+            },
+            {
+              "type": "other",
+              "label": "Dive"
+            },
+            {
+              "type": "other",
+              "label": "Double Surge codex"
+            }
+          ],
+          "profit_per_hour_stated": 41924222,
+          "wiki_key": "Money making guide/Crafting necrotic runes",
+          "wiki_page_id": 919513,
+          "wiki_revision_id": 2461660937
+        }
+      ],
+      "recomputedFingerprint": 1386281056,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 138,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:(11 * 124) * 1.3125",
+          "#expr:(11 * 124) / 9450",
+          "#expr: floor((124 * ((11)+1) * 1.2 + 124 * 0.1) * 0.868)",
+          "#expr: floor((124 * 2 * ((11)+1) * 1.2) * 0.868) * 30/2",
+          "#expr: floor((124 * ((11)+1) * 1.2 + 124 * 0.1) * 0.132)",
+          "#expr: floor((124 * 2 * ((11)+1) * 1.2) * 0.132) * 30/2",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:(15 * 125) * 1.3125",
+          "#expr:(15 * 125) / 9450",
+          "#expr: floor((125 * 3 * 1.2 + 125 * 0.1) * 0.868)",
+          "#expr: floor((125 * 2 * 3 * 1.2) * 0.868) * 30/2",
+          "#expr: floor((125 * 3 * 1.2 + 125 * 0.1) * 0.132)",
+          "#expr: floor((125 * 2 * 3 * 1.2) * 0.132) * 30/2",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:(18 * 125) * 1.3125",
+          "#expr:(18 * 125) / 9450",
+          "#expr: floor((125 * 2 * 1.2 + 125 * 0.1) * 0.868)",
+          "#expr: floor((125 * 2 * 2 * 1.2) * 0.868) * 30/2",
+          "#expr: floor((125 * 2 * 1.2 + 125 * 0.1) * 0.132)",
+          "#expr: floor((125 * 2 * 2 * 1.2) * 0.132) * 30/2",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:(20 * 124) * 1.3125",
+          "#expr:(20 * 124) / 9450",
+          "#expr: floor(124 * 2 * 1.2 + 124 * 0.1)",
+          "#expr: floor(124 * 2 * 2 * 1.2) * 30/2",
+          "Mmgtable",
+          "ticks",
+          "Inventory",
+          "scm",
+          "Equipment"
+        ],
+        "variables": [],
+        "comments": [
+          "<!--Impure essence per trip * rune multiplier including Extreme Runecrafting if applicable * (Power of V 5% + Ring of Imbuing 10% + crystal binding rod 5% for 20% increase rounded down) + Impure essence per trip * Underworld Grimoire 4 since it's unknown if Power of V and Ring of Imbuing stack with Underworld Grimoire bonus. Then multiplied by rank 4 Polishing perk on level 20 crystal binding rod. This formula is used across all runes.-->",
+          "<!--Powerburst multiplies the runes per essence in the beginning and it is always assumed Powerburst of Sorcery and Extreme Runecrafting are in the inventory for applicable runes. Divided by 2 to show the runes in addition powerburst adds to the total, not how much in total powerburst makes itself. Grimoire is not affected by powerburst.-->"
+        ],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 23,
+          "recurring": false,
+          "version": "Spirit runes",
+          "exclude": null,
+          "activity": "Crafting [[spirit rune]]s",
+          "category": "Processing",
+          "members": null,
+          "skill": "* {{mmgreq|Runecrafting|1}}\n* {{mmgreq|Runecrafting|110|required=recommended}}\n* {{mmgreq|Necromancy|24}}\n* {{mmgreq|Necromancy|50|required=recommended}}\n* {{mmgreq|Summoning|93|required=recommended}}\n* {{mmgreq|Archaeology|36|required=recommended}}\n* {{mmgreq|Herblore|91|required=recommended}}\n* {{mmgreq|Magic|80|required=recommended}}\n* {{mmgreq|Crafting|80|required=recommended}}\n* {{mmgreq|Invention|82|required=recommended}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "experience2isph",
+            "isperkill",
+            "kph name",
+            "kph",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input2isph",
+            "input3",
+            "input3num",
+            "input3isph",
+            "input4",
+            "input4num",
+            "input4value",
+            "input4note",
+            "input4isph",
+            "input5",
+            "input5num",
+            "output1",
+            "output1num",
+            "output1note",
+            "output2",
+            "output2num",
+            "output2isph",
+            "output2note",
+            "output3",
+            "output3num",
+            "output3note",
+            "output4",
+            "output4num",
+            "output4isph",
+            "output4note",
+            "location",
+            "category",
+            "intensity",
+            "output2value",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 4408,
+          "recurring": false,
+          "version": "Bone runes",
+          "exclude": null,
+          "activity": "Crafting [[bone rune]]s",
+          "category": "Processing",
+          "members": null,
+          "skill": "* {{mmgreq|Runecrafting|20}}\n* {{mmgreq|Runecrafting|105|required=recommended}}\n* {{mmgreq|Necromancy|24}}\n* {{mmgreq|Necromancy|50|required=recommended}}\n* {{mmgreq|Summoning|93|required=recommended}}\n* {{mmgreq|Archaeology|36|required=recommended}}\n* {{mmgreq|Magic|80|required=recommended}}\n* {{mmgreq|Crafting|80|required=recommended}}\n* {{mmgreq|Invention|82|required=recommended}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "experience2isph",
+            "isperkill",
+            "kph name",
+            "kph",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input2isph",
+            "input3",
+            "input3num",
+            "input3isph",
+            "input4",
+            "input4num",
+            "output1",
+            "output1num",
+            "output1note",
+            "output2",
+            "output2num",
+            "output2isph",
+            "output2note",
+            "output3",
+            "output3num",
+            "output3note",
+            "output4",
+            "output4num",
+            "output4isph",
+            "output4note",
+            "location",
+            "category",
+            "intensity",
+            "output2value",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 7738,
+          "recurring": false,
+          "version": "Flesh runes",
+          "exclude": null,
+          "activity": "Crafting [[flesh rune]]s",
+          "category": "Processing",
+          "members": null,
+          "skill": "* {{mmgreq|Runecrafting|40}}\n* {{mmgreq|Runecrafting|105|required=recommended}}\n* {{mmgreq|Necromancy|24}}\n* {{mmgreq|Necromancy|50|required=recommended}}\n* {{mmgreq|Summoning|93|required=recommended}}\n* {{mmgreq|Archaeology|36|required=recommended}}\n* {{mmgreq|Magic|80|required=recommended}}\n* {{mmgreq|Crafting|80|required=recommended}}\n* {{mmgreq|Invention|82|required=recommended}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "experience2isph",
+            "isperkill",
+            "kph name",
+            "kph",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input2isph",
+            "input3",
+            "input3num",
+            "input3isph",
+            "input4",
+            "input4num",
+            "output1",
+            "output1num",
+            "output1note",
+            "output2",
+            "output2num",
+            "output2isph",
+            "output2note",
+            "output3",
+            "output3num",
+            "output3note",
+            "output4",
+            "output4num",
+            "output4isph",
+            "output4note",
+            "location",
+            "category",
+            "intensity",
+            "output2value",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 11077,
+          "recurring": false,
+          "version": "Miasma runes",
+          "exclude": null,
+          "activity": "Crafting [[miasma rune]]s",
+          "category": "Processing",
+          "members": null,
+          "skill": "* {{mmgreq|Runecrafting|60}} ({{mmgreq|Runecrafting|110}} recommended)\n* {{mmgreq|Necromancy|24}}\n* {{mmgreq|Necromancy|50|required=recommended}}\n* {{mmgreq|Summoning|93|required=recommended}}\n* {{mmgreq|Archaeology|36|required=recommended}}\n* {{mmgreq|Magic|80|required=recommended}}\n* {{mmgreq|Crafting|80|required=recommended}}\n* {{mmgreq|Invention|82|required=recommended}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "experience2isph",
+            "isperkill",
+            "kph name",
+            "kph",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input2isph",
+            "input3",
+            "input3num",
+            "input3isph",
+            "input4",
+            "input4num",
+            "input4value",
+            "input4note",
+            "input4isph",
+            "input5",
+            "input5num",
+            "output1",
+            "output1num",
+            "output2",
+            "output2num",
+            "output2isph",
+            "output2note",
+            "location",
+            "category",
+            "intensity",
+            "output2value",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting royal dragonhide bodies": {
+      "resolution": {
+        "title": "Money making guide/Crafting royal dragonhide bodies",
+        "page_id": 859126,
+        "pageId": 859126,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20royal%20dragonhide%20bodies"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3976,
+          "name": "Crafting royal dragonhide bodies",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting Royal dragonhide bodies",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 65"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 24374,
+              "name": "Royal dragon leather",
+              "quantity": 5122.96875
+            },
+            {
+              "id": 1734,
+              "name": "Thread",
+              "quantity": 1800
+            }
+          ],
+          "outputs": [
+            {
+              "id": 24382,
+              "name": "Royal dragonhide body",
+              "quantity": 1800
+            }
+          ],
+          "base_xp": 507600,
+          "iterations_per_hour": 1,
+          "intensity": "High",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "85b9efa7b8330483",
+          "wiki_page_id": 859126,
+          "wiki_revision_id": 150238161,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 138,
+          "name": "Crafting Royal dragonhide bodies",
+          "category": "Processing",
+          "members": true,
+          "description": "The rates assume bodies are made per hour with Scroll of dexterity, Brooch of the Gods, Modified artisan's bandana and a Beast of Burden such as a Pack Yak along with bank presets to minimize banking time. This method is viable without any of these, but rates are lower. Each items effect to profits are marked at the end of the guide.\n\nThe player should make a preset of 18 threads and fill rest of the inventory and possible Beast of burden with Royal dragon leathers. It should take you 36 seconds to craft 18 royal dragonhide bodies (with banking). You should be able to craft royal dragonhide bodies an hour. All of the threads won't be needed because 1 thread may be used to craft multiple royal dragonhide bodies. With Crafting cape no threads are needed.\n\nAs Royal dragonhide body has a High alchemy value of , they are in high demand and such there is no risk for price dropping.\n\nLacking recommended and optional items affect profits as follows:\n- Brooch of the Gods (only with Scroll of dexterity) - \n- Scroll of dexterity - \n- Artificer's measures - \n- Modified artisan's bandana - \n- Beast of burden - \n\nWithout any of these, hourly profit is:",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 65"
+            },
+            {
+              "type": "item",
+              "label": "Scroll of dexterity"
+            },
+            {
+              "type": "item",
+              "label": "Brooch of the Gods"
+            },
+            {
+              "type": "item",
+              "label": "Modified artisan's bandana"
+            },
+            {
+              "type": "item",
+              "label": "Artisan's outfit"
+            },
+            {
+              "type": "item",
+              "label": "Artificer's measure"
+            },
+            {
+              "type": "item",
+              "label": "Pack yak pouch"
+            },
+            {
+              "type": "item",
+              "label": "Crafting cape"
+            }
+          ],
+          "profit_per_hour_stated": 999810,
+          "wiki_key": "Money making guide/Crafting royal dragonhide bodies",
+          "wiki_page_id": 859126,
+          "wiki_revision_id": 936198382
+        }
+      ],
+      "recomputedFingerprint": 150238161,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 37,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#vardefineecho:rate",
+          "#var:rate",
+          "#expr:3*-*(1-0.95*0.9375*0.95)",
+          "#var:rate",
+          "#var:rate",
+          "#var:rate",
+          "#var:rate",
+          "#var:rate",
+          "coins",
+          "#var:rate",
+          "GEP",
+          "coins",
+          "#var:rate",
+          "GEP",
+          "coins",
+          "#var:rate",
+          "GEP",
+          "coins",
+          "#var:rate",
+          "GEP",
+          "coins",
+          "#var:rate",
+          "GEP",
+          "coins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 0,
+          "recurring": false,
+          "version": null,
+          "exclude": null,
+          "activity": "Crafting [[Royal dragonhide body|Royal dragonhide bodies]]",
+          "category": "Processing",
+          "members": "Yes",
+          "skill": "{{mmgreq|Crafting|65}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting ruby jewellery": {
+      "resolution": {
+        "title": "Money making guide/Crafting ruby jewellery",
+        "page_id": 714747,
+        "pageId": 714747,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20ruby%20jewellery"
+      },
+      "inLiveCategory": true,
+      "storedMethodCount": 3,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3730,
+          "name": "Crafting ruby jewellery (Rings)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Making ruby ring",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 34"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 2357,
+              "name": "Gold bar",
+              "quantity": 1680
+            },
+            {
+              "id": 1603,
+              "name": "Ruby",
+              "quantity": 1680
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1641,
+              "name": "Ruby ring",
+              "quantity": 1680
+            }
+          ],
+          "base_xp": 90440,
+          "iterations_per_hour": 1,
+          "intensity": "Moderate",
+          "version": "Rings",
+          "version_label": "Rings",
+          "variant_label": null,
+          "variant_key": "Rings",
+          "wiki_page_id": 714747,
+          "wiki_revision_id": 2140511220,
+          "stated_profit": null
+        },
+        {
+          "id": 3731,
+          "name": "Crafting ruby jewellery (Rings from ores)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Making ruby ring from gold ores",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 34"
+            },
+            {
+              "type": "skill",
+              "label": "Smithing 40"
+            },
+            {
+              "type": "quest",
+              "label": "Family Crest (recommended)"
+            },
+            {
+              "type": "item",
+              "label": "Hard Varrock achievements (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 444,
+              "name": "Gold ore",
+              "quantity": 560
+            },
+            {
+              "id": 1603,
+              "name": "Ruby",
+              "quantity": 560
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1641,
+              "name": "Ruby ring",
+              "quantity": 560
+            }
+          ],
+          "base_xp": 39200,
+          "iterations_per_hour": 1,
+          "intensity": "Moderate",
+          "version": "Rings from ores",
+          "version_label": "Rings from ores",
+          "variant_label": null,
+          "variant_key": "Rings from ores",
+          "wiki_page_id": 714747,
+          "wiki_revision_id": 2140511220,
+          "stated_profit": null
+        },
+        {
+          "id": 3732,
+          "name": "Crafting ruby jewellery (Necklaces)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Making ruby necklaces",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 40"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 2357,
+              "name": "Gold bar",
+              "quantity": 1680
+            },
+            {
+              "id": 1603,
+              "name": "Ruby",
+              "quantity": 1680
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1660,
+              "name": "Ruby necklace",
+              "quantity": 1680
+            }
+          ],
+          "base_xp": 96900,
+          "iterations_per_hour": 1,
+          "intensity": "Moderate",
+          "version": "Necklaces",
+          "version_label": "Necklaces",
+          "variant_label": null,
+          "variant_key": "Necklaces",
+          "wiki_page_id": 714747,
+          "wiki_revision_id": 2140511220,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 137,
+          "name": "Making ruby ring",
+          "category": "Processing",
+          "members": false,
+          "description": "- For analysis on ruby rings made from ore, see Money making guide/Making ruby rings from ores\nRuby rings are made by combining a gold bar and a ruby. It is recommended that you make a bank preset with 28 rubies and set this as a quick preset.\n\nThe time to craft and bank is approximately 64 seconds for 28 rings. Crafting at this rate makes your profit .",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 34"
+            },
+            {
+              "type": "item",
+              "label": "Artisan's outfit"
+            }
+          ],
+          "profit_per_hour_stated": -1735440,
+          "wiki_key": "Money making guide/Crafting ruby jewellery",
+          "wiki_page_id": 714747,
+          "wiki_revision_id": 2391811566
+        }
+      ],
+      "recomputedFingerprint": 2140511220,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 41,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "#expr:70*1292",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:70*560",
+          "#expr:22.5*560",
+          "GEP",
+          "GEP",
+          "GEP",
+          "NoCoins",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "GEP",
+          "GEP",
+          "GEP",
+          "NoCoins",
+          "GEP",
+          "GEP",
+          "GEP",
+          "NoCoins",
+          "GELimit",
+          "formatnum:",
+          "GEP",
+          "GEP",
+          "GEP",
+          "NoCoins",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 16,
+          "recurring": false,
+          "version": "Rings",
+          "exclude": null,
+          "activity": "Making [[ruby ring]]",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|34}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 1021,
+          "recurring": false,
+          "version": "Rings from ores",
+          "exclude": null,
+          "activity": "Making [[ruby ring]] from gold ores",
+          "category": "Processing",
+          "members": "No",
+          "skill": "* {{mmgreq|Crafting|34}}\n* {{mmgreq|Smithing|40}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "experience2",
+            "experience2num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 3032,
+          "recurring": false,
+          "version": "Necklaces",
+          "exclude": null,
+          "activity": "Making [[ruby necklace]]s",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|40}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting ruby jewellery (Stringing amulets)": {
+      "resolution": {
+        "title": "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+        "page_id": 733376,
+        "pageId": 733376,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20ruby%20jewellery%20(Stringing%20amulets)"
+      },
+      "inLiveCategory": true,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3826,
+          "name": "Crafting ruby jewellery (Stringing amulets)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Stringing Ruby amulets",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 50"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 1679,
+              "name": "Ruby amulet (unstrung)",
+              "quantity": 5040
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "quantity": 5040
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1698,
+              "name": "Ruby amulet",
+              "quantity": 5040
+            }
+          ],
+          "base_xp": 20160,
+          "iterations_per_hour": 1,
+          "intensity": "High",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "8b1729e305336c2b",
+          "wiki_page_id": 733376,
+          "wiki_revision_id": 3631274025,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 139,
+          "name": "Stringing Ruby amulets",
+          "category": "Processing",
+          "members": false,
+          "description": "For this method the player needs to stand close to a bank. Make a preset of 14 Ruby amulets (unstrung) and 14 ball of wool. To string the amulets simply left click a ball of wool and then left click a ruby amulet (unstrung), the interface will open up and you'll just have to press \"spacebar\" to begin the action. This process should take around 10 seconds per inventory meaning you can string 5,040 amulets an hour.\n\nIt should be noted that ruby amulet (unstrung) have a buy limit of every 4 hours meaning you'll have to stock up beforehand or create your own amulets if you want to do this for more than 1 hour at a time. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 50"
+            }
+          ],
+          "profit_per_hour_stated": 6466320,
+          "wiki_key": "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+          "wiki_page_id": 733376,
+          "wiki_revision_id": 2573997327
+        }
+      ],
+      "recomputedFingerprint": 3631274025,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 5,
+        "templates": [
+          "MMGWarning",
+          "mmgreq",
+          "GELimit",
+          "formatnum:",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 40,
+          "recurring": false,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Stringing [[Ruby amulet]]s",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|50}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "exclude",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [
+        "Very low trading volumes"
+      ],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 1,
+        "mmgwarning": 1
+      }
+    },
+    "Money making guide/Crafting sapphire jewellery": {
+      "resolution": {
+        "title": "Money making guide/Crafting sapphire jewellery",
+        "page_id": 714749,
+        "pageId": 714749,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20sapphire%20jewellery"
+      },
+      "inLiveCategory": true,
+      "storedMethodCount": 3,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3733,
+          "name": "Crafting sapphire jewellery (Rings)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Crafting sapphire rings",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 20"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 2357,
+              "name": "Gold bar",
+              "quantity": 1292
+            },
+            {
+              "id": 1607,
+              "name": "Sapphire",
+              "quantity": 1292
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1637,
+              "name": "Sapphire ring",
+              "quantity": 1292
+            }
+          ],
+          "base_xp": 0,
+          "iterations_per_hour": 1,
+          "intensity": "Moderate",
+          "version": "Rings",
+          "version_label": "Rings",
+          "variant_label": null,
+          "variant_key": "Rings",
+          "wiki_page_id": 714749,
+          "wiki_revision_id": 3233019878,
+          "stated_profit": null
+        },
+        {
+          "id": 3734,
+          "name": "Crafting sapphire jewellery (Necklaces)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Crafting sapphire necklaces",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 22"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 2357,
+              "name": "Gold bar",
+              "quantity": 1292
+            },
+            {
+              "id": 1607,
+              "name": "Sapphire",
+              "quantity": 1292
+            }
+          ],
+          "outputs": [
+            {
+              "id": 1656,
+              "name": "Sapphire necklace",
+              "quantity": 1292
+            }
+          ],
+          "base_xp": 0,
+          "iterations_per_hour": 1,
+          "intensity": "Moderate",
+          "version": "Necklaces",
+          "version_label": "Necklaces",
+          "variant_label": null,
+          "variant_key": "Necklaces",
+          "wiki_page_id": 714749,
+          "wiki_revision_id": 3233019878,
+          "stated_profit": null
+        },
+        {
+          "id": 3735,
+          "name": "Crafting sapphire jewellery (Bracelets)",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Crafting sapphire bracelets",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 23"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 2357,
+              "name": "Gold bar",
+              "quantity": 1292
+            },
+            {
+              "id": 1607,
+              "name": "Sapphire",
+              "quantity": 1292
+            }
+          ],
+          "outputs": [
+            {
+              "id": 11072,
+              "name": "Sapphire bracelet",
+              "quantity": 1292
+            }
+          ],
+          "base_xp": 0,
+          "iterations_per_hour": 1,
+          "intensity": "Moderate",
+          "version": "Bracelets",
+          "version_label": "Bracelets",
+          "variant_label": null,
+          "variant_key": "Bracelets",
+          "wiki_page_id": 714749,
+          "wiki_revision_id": 3233019878,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 140,
+          "name": "Crafting sapphire rings",
+          "category": "Processing",
+          "members": false,
+          "description": "Sapphire rings are made by combining a gold bar and a sapphire. It is highly recommended you make a bank preset with 28 sapphires, which you can store gold bars in the metal bank. \n\nThe process is fairly click intensive, and very tedious. You'll need a furnace to craft the sapphire bracelets, this can be done at the Lumbridge furnace, across the street from the Lumbridge market bank chest.\n\nThe time taken to craft and bank is about 64 seconds for 28 rings. This brings the number made per hour to 1,680 (60 trips average), giving per hour.\n\nIt should be noted that Grand Exchange has a buy limit of per 4 hours for sapphires, so to utilise this method for an hour, you will need to pre-buy the sapphires over time (e.g. overnight). It is also possible to work around the limit by directly trading with other players or by using alternate accounts. The profit for making 1,250 rings is .",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 20"
+            },
+            {
+              "type": "item",
+              "label": "Artisan's outfit"
+            }
+          ],
+          "profit_per_hour_stated": -1702856,
+          "wiki_key": "Money making guide/Crafting sapphire jewellery",
+          "wiki_page_id": 714749,
+          "wiki_revision_id": 3664733156
+        }
+      ],
+      "recomputedFingerprint": 3233019878,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 42,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "subst:#expr:40*1292",
+          "GEP",
+          "GEP",
+          "GEP",
+          "NoCoins",
+          "GELimit",
+          "formatnum:",
+          "GEP",
+          "GEP",
+          "GEP",
+          "NoCoins",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "subst:#expr:55*1292",
+          "GEP",
+          "GEP",
+          "GEP",
+          "NoCoins",
+          "GELimit",
+          "formatnum:",
+          "GEP",
+          "GEP",
+          "GEP",
+          "NoCoins",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "subst:#expr:60*1292",
+          "GEP",
+          "GEP",
+          "GEP",
+          "NoCoins",
+          "GELimit",
+          "formatnum:",
+          "GEP",
+          "GEP",
+          "GEP",
+          "NoCoins",
+          "Mmgtable"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 16,
+          "recurring": false,
+          "version": "Rings",
+          "exclude": null,
+          "activity": "Crafting [[sapphire ring]]s",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|20}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 1709,
+          "recurring": false,
+          "version": "Necklaces",
+          "exclude": null,
+          "activity": "Crafting [[sapphire necklace]]s",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|22}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 3288,
+          "recurring": false,
+          "version": "Bracelets",
+          "exclude": null,
+          "activity": "Crafting [[sapphire bracelet]]s",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|23}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting soul runes": {
+      "resolution": {
+        "title": "Money making guide/Crafting soul runes",
+        "page_id": 866074,
+        "pageId": 866074,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20soul%20runes"
+      },
+      "inLiveCategory": false,
+      "storedMethodCount": 2,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 4006,
+          "name": "Crafting soul runes (with catalytic anima stones)",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting soul runes through the Abyss (per kill)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 90"
+            },
+            {
+              "type": "quest",
+              "label": "'Phite Club"
+            },
+            {
+              "type": "quest",
+              "label": "Enter the Abyss (miniquest)"
+            },
+            {
+              "type": "quest",
+              "label": "A Fairy Tale II - Cure a Queen"
+            },
+            {
+              "type": "quest",
+              "label": "A Fairy Tale III - Battle at Ork's Rift"
+            },
+            {
+              "type": "item",
+              "label": "Dive"
+            },
+            {
+              "type": "item",
+              "label": "Bladed Dive"
+            },
+            {
+              "type": "item",
+              "label": "Mobile"
+            },
+            {
+              "type": "item",
+              "label": "Wise"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 105 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Dungeoneering 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 68 (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Pharaoh's Folly (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 7936,
+              "name": "Pure essence",
+              "quantity": 400
+            },
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 0.23148148148148145
+            },
+            {
+              "id": 49069,
+              "name": "Powerburst of sorcery (1)",
+              "quantity": 1
+            },
+            {
+              "id": 54019,
+              "name": "Catalytic anima stone",
+              "quantity": 80
+            },
+            {
+              "id": 40918,
+              "name": "Decorated runecrafting urn (no rune)",
+              "quantity": 11.142857142857
+            }
+          ],
+          "outputs": [
+            {
+              "id": 566,
+              "name": "Soul rune",
+              "quantity": 768
+            },
+            {
+              "id": 47661,
+              "name": "Magical thread",
+              "quantity": 0.5
+            }
+          ],
+          "base_xp": 101400,
+          "iterations_per_hour": 5,
+          "intensity": "High",
+          "version": "with catalytic anima stones",
+          "version_label": "with catalytic anima stones",
+          "variant_label": null,
+          "variant_key": "with catalytic anima stones",
+          "wiki_page_id": 866074,
+          "wiki_revision_id": 1700213468,
+          "stated_profit": 4207676
+        },
+        {
+          "id": 4007,
+          "name": "Crafting soul runes (without catalytic anima stones)",
+          "skill": "Runecrafting",
+          "category": "processing",
+          "members": true,
+          "description": "Crafting soul runes through the Abyss (per kill)",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 90"
+            },
+            {
+              "type": "quest",
+              "label": "'Phite Club"
+            },
+            {
+              "type": "quest",
+              "label": "Enter the Abyss (miniquest)"
+            },
+            {
+              "type": "quest",
+              "label": "A Fairy Tale II - Cure a Queen"
+            },
+            {
+              "type": "quest",
+              "label": "A Fairy Tale III - Battle at Ork's Rift"
+            },
+            {
+              "type": "item",
+              "label": "Dive"
+            },
+            {
+              "type": "item",
+              "label": "Bladed Dive"
+            },
+            {
+              "type": "item",
+              "label": "Mobile"
+            },
+            {
+              "type": "item",
+              "label": "Wise"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 105 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Dungeoneering 80 (recommended)"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 68 (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Pharaoh's Folly (recommended)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome (recommended)"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 7936,
+              "name": "Pure essence",
+              "quantity": 400
+            },
+            {
+              "id": 12796,
+              "name": "Abyssal titan pouch",
+              "quantity": 0.23148148148148145
+            },
+            {
+              "id": 49069,
+              "name": "Powerburst of sorcery (1)",
+              "quantity": 1
+            },
+            {
+              "id": 40918,
+              "name": "Decorated runecrafting urn (no rune)",
+              "quantity": 11.142857142857
+            }
+          ],
+          "outputs": [
+            {
+              "id": 566,
+              "name": "Soul rune",
+              "quantity": 576
+            },
+            {
+              "id": 47661,
+              "name": "Magical thread",
+              "quantity": 0.5
+            }
+          ],
+          "base_xp": 101400,
+          "iterations_per_hour": 5,
+          "intensity": "High",
+          "version": "without catalytic anima stones",
+          "version_label": "without catalytic anima stones",
+          "variant_label": null,
+          "variant_key": "without catalytic anima stones",
+          "wiki_page_id": 866074,
+          "wiki_revision_id": 1700213468,
+          "stated_profit": 3496259
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 141,
+          "name": "Crafting soul runes through the Abyss",
+          "category": "Processing",
+          "members": false,
+          "description": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, the Abyssal Titan, and running trips per hour while using the Powerburst of sorcery and catalytic anima stones every time you go through the abyss. It also assumes that the player has Wilderness elite tasks complete for Magical thread as well as using urns with the urn enhancer.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Runecrafting 90"
+            },
+            {
+              "type": "skill",
+              "label": "Runecrafting 105"
+            },
+            {
+              "type": "skill",
+              "label": "Summoning 93"
+            },
+            {
+              "type": "skill",
+              "label": "Dungeoneering 80"
+            },
+            {
+              "type": "skill",
+              "label": "Archaeology 68"
+            },
+            {
+              "type": "item",
+              "label": "Expansive pouch"
+            },
+            {
+              "type": "item",
+              "label": "Crystal binding rod"
+            },
+            {
+              "type": "item",
+              "label": "Wilderness sword 4"
+            },
+            {
+              "type": "item",
+              "label": "Portable fairy ring"
+            },
+            {
+              "type": "item",
+              "label": "Infinity ethereal outfit"
+            },
+            {
+              "type": "item",
+              "label": "Runecrafting cape"
+            },
+            {
+              "type": "item",
+              "label": "Abyssal titan pouch"
+            },
+            {
+              "type": "item",
+              "label": "Powerburst of sorcery (4)"
+            },
+            {
+              "type": "quest",
+              "label": "Pharaoh's Folly"
+            },
+            {
+              "type": "quest",
+              "label": "'Phite Club"
+            },
+            {
+              "type": "quest",
+              "label": "Enter the Abyss (miniquest)"
+            },
+            {
+              "type": "quest",
+              "label": "Hero's Welcome"
+            },
+            {
+              "type": "quest",
+              "label": "A Fairy Tale II - Cure a Queen"
+            },
+            {
+              "type": "quest",
+              "label": "A Fairy Tale III - Battle at Ork's Rift"
+            },
+            {
+              "type": "other",
+              "label": "Elite Wilderness achievements"
+            },
+            {
+              "type": "other",
+              "label": "Nexus Mod"
+            },
+            {
+              "type": "other",
+              "label": "Pouch Protector"
+            },
+            {
+              "type": "other",
+              "label": "Dive"
+            },
+            {
+              "type": "other",
+              "label": "Bladed Dive"
+            },
+            {
+              "type": "other",
+              "label": "Double Surge codex"
+            },
+            {
+              "type": "other",
+              "label": "Mobile"
+            },
+            {
+              "type": "other",
+              "label": "Wise"
+            }
+          ],
+          "profit_per_hour_stated": 4207676,
+          "wiki_key": "Money making guide/Crafting soul runes",
+          "wiki_page_id": 866074,
+          "wiki_revision_id": 3798618885
+        }
+      ],
+      "recomputedFingerprint": 1700213468,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 86,
+        "templates": [
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:60/48",
+          "#expr: 400 * 0.6 * 1.2",
+          "#expr: (400 * 1 * 1.2) * 2/5",
+          "#expr: 400 * 0.6 * 1.2",
+          "#var:kph",
+          "Mmgtable",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "mmgreq",
+          "#expr:60/48",
+          "#expr: 400 * 0.6 * 1.2",
+          "#expr: 400 * 0.6 * 1.2",
+          "#var:kph",
+          "Mmgtable",
+          "Equipment",
+          "Inventory",
+          "Action bar",
+          "fairycode",
+          "Checklist"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 38,
+          "recurring": false,
+          "version": "with catalytic anima stones",
+          "exclude": null,
+          "activity": "Crafting [[soul rune]]s through the [[Abyss]]",
+          "category": "Processing",
+          "members": null,
+          "skill": "* {{mmgreq|Runecrafting|90}} required ({{mmgreq|Runecrafting|105|required=recommended}})\n* {{mmgreq|Summoning|93|required=recommended}}\n* {{mmgreq|Dungeoneering|80|required=recommended}}\n* {{mmgreq|Archaeology|68|required=recommended}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "isperkill",
+            "kph name",
+            "kph",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input2note",
+            "input2isph",
+            "input3",
+            "input3num",
+            "input4",
+            "input4num",
+            "input5",
+            "input5num",
+            "input5note",
+            "output1",
+            "output1num",
+            "output2",
+            "output2num",
+            "output2note",
+            "output3",
+            "output3num",
+            "output3note",
+            "output4",
+            "output4num",
+            "location",
+            "category",
+            "intensity",
+            "details"
+          ]
+        },
+        {
+          "openIndex": 3787,
+          "recurring": false,
+          "version": "without catalytic anima stones",
+          "exclude": null,
+          "activity": "Crafting [[soul rune]]s through the [[Abyss]]",
+          "category": "Processing",
+          "members": null,
+          "skill": "* {{mmgreq|Runecrafting|90}} required ({{mmgreq|Runecrafting|105|required=recommended}})\n* {{mmgreq|Summoning|93|required=recommended}}\n* {{mmgreq|Dungeoneering|80|required=recommended}}\n* {{mmgreq|Archaeology|68|required=recommended}}",
+          "paramNames": [
+            "activity",
+            "version",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "isperkill",
+            "kph name",
+            "kph",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "input2note",
+            "input2isph",
+            "input3",
+            "input3num",
+            "input4",
+            "input4num",
+            "input4note",
+            "output1",
+            "output1num",
+            "output2",
+            "output2num",
+            "output2note",
+            "output3",
+            "output3num",
+            "location",
+            "category",
+            "intensity",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 0,
+        "mmgwarning": 0
+      }
+    },
+    "Money making guide/Crafting spider silk boots": {
+      "resolution": {
+        "title": "Money making guide/Crafting spider silk boots",
+        "page_id": 715915,
+        "pageId": 715915,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20spider%20silk%20boots"
+      },
+      "inLiveCategory": true,
+      "storedMethodCount": 1,
+      "storedGuideCount": 1,
+      "storedMethods": [
+        {
+          "id": 3773,
+          "name": "Crafting spider silk boots",
+          "skill": "Crafting",
+          "category": "processing",
+          "members": false,
+          "description": "Crafting spider silk boots",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 21"
+            }
+          ],
+          "inputs": [
+            {
+              "id": 25547,
+              "name": "Spider silk",
+              "quantity": 1869
+            },
+            {
+              "id": 1734,
+              "name": "Thread",
+              "quantity": 1869
+            }
+          ],
+          "outputs": [
+            {
+              "id": 25841,
+              "name": "Spider silk boots",
+              "quantity": 1869
+            }
+          ],
+          "base_xp": 23362.5,
+          "iterations_per_hour": 1,
+          "intensity": "High",
+          "version": null,
+          "version_label": null,
+          "variant_label": null,
+          "variant_key": "7e463994b30cbce4",
+          "wiki_page_id": 715915,
+          "wiki_revision_id": 3031453614,
+          "stated_profit": null
+        }
+      ],
+      "storedGuides": [
+        {
+          "id": 142,
+          "name": "Crafting spider silk boots",
+          "category": "Processing",
+          "members": false,
+          "description": "The player should make a preset of 27 threads and 27 spider silk. It should take you 52 seconds to craft 27 spider silk boots (with banking). You should be able to craft 1.869 spider silk boots an hour. All of the 1,869 threads won't be needed because 1 thread may be used to craft multiple gloves. It should be notet that spider silk may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the spider silk boots may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other spider silk items if spider silk boots are currently selling slow.",
+          "requirements": [
+            {
+              "type": "skill",
+              "label": "Crafting 21"
+            }
+          ],
+          "profit_per_hour_stated": 1889559,
+          "wiki_key": "Money making guide/Crafting spider silk boots",
+          "wiki_page_id": 715915,
+          "wiki_revision_id": 4022697647
+        }
+      ],
+      "recomputedFingerprint": 3031453614,
+      "fingerprintsMatchStored": true,
+      "wikitextError": null,
+      "census": {
+        "templateCount": 33,
+        "templates": [
+          "MMGWarning",
+          "mmgreq",
+          "Mmgtable",
+          "scm",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "scm",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "scm",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "scm",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "scm",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins",
+          "scm",
+          "GEP",
+          "GEP",
+          "GEP",
+          "coins"
+        ],
+        "variables": [],
+        "comments": [],
+        "unbalancedTail": null
+      },
+      "mmgtableInvocations": [
+        {
+          "openIndex": 40,
+          "recurring": false,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Crafting [[spider silk boots]]",
+          "category": "Processing",
+          "members": "No",
+          "skill": "{{mmgreq|Crafting|21}}",
+          "paramNames": [
+            "activity",
+            "image",
+            "skill",
+            "item",
+            "quest",
+            "other",
+            "experience1",
+            "experience1num",
+            "input1",
+            "input1num",
+            "input2",
+            "input2num",
+            "output1",
+            "output1num",
+            "location",
+            "category",
+            "members",
+            "intensity",
+            "exclude",
+            "details"
+          ]
+        }
+      ],
+      "mmgWarnings": [
+        "Very low trading volumes"
+      ],
+      "flagScan": {
+        "{{obsolete": 0,
+        "{{outdated": 0,
+        "{{cleanup": 0,
+        "{{under construction": 0,
+        "{{incomplete": 0,
+        "{{rfd": 0,
+        "exclude": 1,
+        "mmgwarning": 1
+      }
+    }
+  }
+}
