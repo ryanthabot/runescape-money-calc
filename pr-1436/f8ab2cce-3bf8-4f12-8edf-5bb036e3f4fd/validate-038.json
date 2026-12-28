@@ -1,0 +1,69 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch038-audit\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch038-audit\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\f8ab2cce\\backend\\src\\data\\method-reviews\\batch-038.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch038-audit\\data2",
+  "batch": 38,
+  "size": 30,
+  "total": 4859,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Looting ogre coffins:bc82eb73ef42a6ba",
+      "title": "Looting ogre coffins",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Mage Training Arena:9269ed5a22b4a19a",
+      "title": "Mage Training Arena",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making Hunter potions:ccd8e8e37d3a2fda",
+      "title": "Making Hunter potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making Menaphos teleport tablets:Imperial district teleport",
+      "title": "Making Menaphos teleport tablets (Imperial district teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making Menaphos teleport tablets:Menaphos shifting tombs teleport",
+      "title": "Making Menaphos teleport tablets (Menaphos shifting tombs teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making Menaphos teleport tablets:Merchant district teleport",
+      "title": "Making Menaphos teleport tablets (Merchant district teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making Menaphos teleport tablets:Port district teleport",
+      "title": "Making Menaphos teleport tablets (Port district teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making Menaphos teleport tablets:Sophanem Slayer Dungeon teleport",
+      "title": "Making Menaphos teleport tablets (Sophanem Slayer Dungeon teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making Menaphos teleport tablets:Worker district teleport",
+      "title": "Making Menaphos teleport tablets (Worker district teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

@@ -1,0 +1,351 @@
+# Audit batch 038 — template census and live cross-checks (rule 3 evidence)
+
+Scope: the 22 distinct pages of the batch's 30 rows, whole page source read live through backend/src/services/wiki.js on 2026-12-28 (scratch probe, never committed).
+
+- Template invocations counted: 743 across the 22 pages (brace-aware, nested included; {{{param}}} refs counted separately, not as template invocations).
+- Six flag words ({{Obsolete}}, {{Outdated}}, {{Cleanup}}, {{Under construction}}, {{Incomplete}}, {{Rfd}}): byte-level case-insensitive scan over the same 22 wikitexts — zero hits beyond the {{MMGWarning}} invocations listed per page below.
+- Live Category:Obsolete money making guides membership: 135 pages; the batch's listed pages are marked per page below.
+- Bucket rows re-derived through the harvest's own rules equal the stored rows on every reviewed-content field for all 30 identities; page ids match; no page redirects or is missing.
+
+## Aggregate census (every invocation name, nested included)
+
+- mmgreq: 306
+- GEP: 50
+- Mmgtable: 33
+- #var:kph: 22
+- #var:rate: 22
+- #var:dose: 20
+- #var:activeperhour: 18
+- #var:perhour: 18
+- coins: 15
+- Coins: 8
+- #expr:{{GEP: 7
+- #expr:0.9*(2*{{#var:activeperhour}}): 6
+- #expr:2*{{#var:perhour}}: 6
+- #vardefine:activeperhour: 6
+- #vardefine:perhour: 6
+- #var:hourly ratio: 5
+- MMGWarning: 5
+- #expr:1*(5/253): 4
+- #var:enchantment needed: 4
+- #expr:7*(1/3): 3
+- #var:alchemist needed: 3
+- #var:graveyard needed: 3
+- #var:telekinetic needed: 3
+- Inventory: 3
+- #expr: 1: 2
+- #expr: 75 * (7/100): 2
+- #expr:(139+92*2)/2/100000: 2
+- #expr:{{#var:rate}}/100: 2
+- #expr:1*(1)*{{#var:kph}}: 2
+- #expr:15*(5/109): 2
+- #expr:25*(7/109): 2
+- #ifexpr:{{GEP: 2
+- #vardefine:dose: 2
+- #vardefineecho:rate: 2
+- Mmgcoins: 2
+- NoCoins: 2
+- RDTValue: 2
+- #expr: 1 * (2/100): 1
+- #expr: 1 * (3/100): 1
+- #expr: 1 * (5/100): 1
+- #expr: 1 * (5/100) + 1 * (1/3200): 1
+- #expr: 100 * (7/100): 1
+- #expr: 12000 * (1/14.3): 1
+- #expr: 2 * (2/100): 1
+- #expr: 20 * (7/100) + 40 * (1/1600): 1
+- #expr: 3 * (7/100) + 3 * (1/4000): 1
+- #expr: 300 * (7/100): 1
+- #expr: 4 * (5/100): 1
+- #expr: 50 * (1/8000) + 75 * (5/100): 1
+- #expr: 6 * (4/100): 1
+- #expr: 6 * (6/100) + 15 * (1/8000): 1
+- #expr: 70 * (7/100) + 75 * (1/4000): 1
+- #expr: 8 * (7/100): 1
+- #expr:(5+7)/2: 1
+- #expr:(70+100)/2: 1
+- #expr:{{#var:alchemist nature per point}}*{{#var:alchemist needed}}: 1
+- #expr:{{#var:alchemist nature}}+{{#var:graveyard nature}}: 1
+- #expr:{{#var:alchemist needed}}/{{#var:alchemist points per minute}}: 1
+- #expr:{{#var:alchemist xp per point}}*{{#var:alchemist needed}}: 1
+- #expr:{{#var:enchantment cosmic per point}}*{{#var:enchantment needed}}: 1
+- #expr:{{#var:enchantment cosmic}}: 1
+- #expr:{{#var:enchantment law per point}}*{{#var:enchantment needed}}: 1
+- #expr:{{#var:enchantment needed}}/{{#var:enchantment points per minute}}: 1
+- #expr:{{#var:enchantment xp per point}}*{{#var:enchantment needed}}: 1
+- #expr:{{#var:graveyard nature per point}}*{{#var:graveyard needed}}: 1
+- #expr:{{#var:graveyard needed}}/{{#var:graveyard points per minute}}: 1
+- #expr:{{#var:graveyard xp per point}}*{{#var:graveyard needed}}: 1
+- #expr:{{#var:rate}} * (1 - (0.10 + 0.05<!-- scroll and brooch-->)): 1
+- #expr:{{#var:rate}} * (1 - 0.15): 1
+- #expr:{{#var:rate}} * (1 + 0.05) * (1 + (0.125 + 0.875 * 0.05) / 3) * 3/{{#var:dose}}: 1
+- #expr:{{#var:rate}} * 120: 1
+- #expr:{{#var:rate}} * 180: 1
+- #expr:{{#var:rate}}* (1 + 0.05) * (1 + (0.125 + 0.875 * 0.05) / 3) * 3/{{#var:dose}}: 1
+- #expr:{{#var:telekinetic law per point}}*{{#var:telekinetic needed}}: 1
+- #expr:{{#var:telekinetic law}}+{{#var:enchantment law}}: 1
+- #expr:{{#var:telekinetic needed}}/{{#var:telekinetic points per minute}}: 1
+- #expr:{{#var:telekinetic xp per point}}*{{#var:telekinetic needed}}: 1
+- #expr:{{#var:telekinetic xp}}+{{#var:alchemist xp}}+{{#var:enchantment xp}}+{{#var:graveyard xp}}: 1
+- #expr:{{#var:time in telekinetic}}+{{#var:time in alchemist}}+{{#var:time in enchantment}}+{{#var:time in graveyard}}: 1
+- #expr:1*(1/109): 1
+- #expr:1*(1/200): 1
+- #expr:1*(1/253): 1
+- #expr:1*(2/253): 1
+- #expr:1*(200/145): 1
+- #expr:1*(3/109): 1
+- #expr:1*(7/109): 1
+- #expr:1/10: 1
+- #expr:102.5*{{#var:kph}}: 1
+- #expr:120*(7/109): 1
+- #expr:150000*(10/109): 1
+- #expr:2*(8/109): 1
+- #expr:3*(1)*{{#var:kph}}: 1
+- #expr:30*(9/109): 1
+- #expr:300*(9/109): 1
+- #expr:33.8*{{#var:kph}}: 1
+- #expr:40*(7/109): 1
+- #expr:5*(5/109): 1
+- #expr:5*(6/109): 1
+- #expr:6*(8/109): 1
+- #expr:60 / {{#var:total time}}: 1
+- #var:alchemist nature: 1
+- #var:alchemist nature per point: 1
+- #var:alchemist points per minute: 1
+- #var:alchemist xp: 1
+- #var:alchemist xp per point: 1
+- #var:enchantment cosmic: 1
+- #var:enchantment cosmic per point: 1
+- #var:enchantment law: 1
+- #var:enchantment law per point: 1
+- #var:enchantment points per minute: 1
+- #var:enchantment xp: 1
+- #var:enchantment xp per point: 1
+- #var:graveyard nature: 1
+- #var:graveyard nature per point: 1
+- #var:graveyard points per minute: 1
+- #var:graveyard xp: 1
+- #var:graveyard xp per point: 1
+- #var:telekinetic law: 1
+- #var:telekinetic law per point: 1
+- #var:telekinetic points per minute: 1
+- #var:telekinetic xp: 1
+- #var:telekinetic xp per point: 1
+- #var:time in alchemist: 1
+- #var:time in enchantment: 1
+- #var:time in graveyard: 1
+- #var:time in telekinetic: 1
+- #var:total cosmic: 1
+- #var:total law: 1
+- #var:total nature: 1
+- #var:total time: 1
+- #var:total xp: 1
+- #vardefine:alchemist nature: 1
+- #vardefine:alchemist nature per point: 1
+- #vardefine:alchemist needed: 1
+- #vardefine:alchemist points per minute: 1
+- #vardefine:alchemist xp: 1
+- #vardefine:alchemist xp per point: 1
+- #vardefine:enchantment cosmic: 1
+- #vardefine:enchantment cosmic per point: 1
+- #vardefine:enchantment law: 1
+- #vardefine:enchantment law per point: 1
+- #vardefine:enchantment needed: 1
+- #vardefine:enchantment points per minute: 1
+- #vardefine:enchantment xp: 1
+- #vardefine:enchantment xp per point: 1
+- #vardefine:graveyard nature: 1
+- #vardefine:graveyard nature per point: 1
+- #vardefine:graveyard needed: 1
+- #vardefine:graveyard points per minute: 1
+- #vardefine:graveyard xp: 1
+- #vardefine:graveyard xp per point: 1
+- #vardefine:hourly ratio: 1
+- #vardefine:kph: 1
+- #vardefine:telekinetic law: 1
+- #vardefine:telekinetic law per point: 1
+- #vardefine:telekinetic needed: 1
+- #vardefine:telekinetic points per minute: 1
+- #vardefine:telekinetic xp: 1
+- #vardefine:telekinetic xp per point: 1
+- #vardefine:time in alchemist: 1
+- #vardefine:time in enchantment: 1
+- #vardefine:time in graveyard: 1
+- #vardefine:time in telekinetic: 1
+- #vardefine:total cosmic: 1
+- #vardefine:total law: 1
+- #vardefine:total nature: 1
+- #vardefine:total time: 1
+- #vardefine:total xp: 1
+- #vardefineecho:chargeValuePerKill: 1
+- External: 1
+- fairycode: 1
+- Fairycode: 1
+- Map:Poison Waste Slayer Dungeon: 1
+- MmgCoins: 1
+- plink: 1
+- RaptorChestValue: 1
+- scm: 1
+- SRDTValue: 1
+
+## Per page: blocks, Exclude, MMGWarning, categories, flags
+
+### Money making guide/Killing the Giant Mimic
+- page id: stored [721897] = live 721897; no redirect; fingerprint recomputes to 1784498562
+- {{Mmgtable}} blocks: 4 -> Exclude: [null,null,null,null] (Version labels: ["Beginner","Medium","Hard","Elite"])
+- flag-word hits: none
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 4 (obsolete column: []), stored rows: 4, all field comparisons pass: true
+### Money making guide/Killing the Giant Mole (Free-to-play, Hard Mode)
+- page id: stored [1103691] = live 1103691; no redirect; fingerprint recomputes to 3641525609
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:Free-to-play money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing the Kalphite King
+- page id: stored [717270] = live 717270; no redirect; fingerprint recomputes to 1923694810
+- {{Mmgtable}} blocks: 2 -> Exclude: [null,null] (Version labels: ["Solo","Duo"])
+- flag-word hits: none
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 2 (obsolete column: []), stored rows: 2, all field comparisons pass: true
+### Money making guide/Killing the King Black Dragon
+- page id: stored [1105044] = live 1105044; no redirect; fingerprint recomputes to 1379623778
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: ["free-to-play"])
+- flag-word hits: none
+- live categories: Category:Free-to-play money making guides, Category:MMG/Combat, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing the Queen Black Dragon
+- page id: stored [461457] = live 461457; no redirect; fingerprint recomputes to 3252689893
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing the Twin Furies
+- page id: stored [699612] = live 699612; no redirect; fingerprint recomputes to 153780050
+- {{Mmgtable}} blocks: 2 -> Exclude: [null,null] (Version labels: ["Mid Level","High Level"])
+- flag-word hits: none
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 2 (obsolete column: []), stored rows: 2, all field comparisons pass: true
+### Money making guide/Killing tormented demons
+- page id: stored [478310] = live 478310; no redirect; fingerprint recomputes to 291353267
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: {"mmgwarning":["MMGWarning"]}
+  - placement: {{MMGWarning|Legacy mode's damage increase was removed on 2 March 2026; expect much lower kills per hour than stated}}
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing tortoises
+- page id: stored [887149] = live 887149; no redirect; fingerprint recomputes to 1596293273
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing unicows
+- page id: stored [457609] = live 457609; no redirect; fingerprint recomputes to 3943084695
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing unspeakable horrors
+- page id: stored [718258] = live 718258; no redirect; fingerprint recomputes to 3089603166
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing vinecrawlers
+- page id: stored [717274] = live 717274; no redirect; fingerprint recomputes to 2666636834
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing warped bats
+- page id: stored [460894] = live 460894; no redirect; fingerprint recomputes to 679896007
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:Free-to-play money making guides, Category:MMG/Combat, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing warped tortoises
+- page id: stored [461197] = live 461197; no redirect; fingerprint recomputes to 1575342326
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Pages using advanced maps, Category:Pages with maps, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing wyverns
+- page id: stored [717267] = live 717267; no redirect; fingerprint recomputes to 3656162875
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:MMG/Combat, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Killing zombie spiders
+- page id: stored [616708] = live 616708; no redirect; fingerprint recomputes to 1447855109
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:Free-to-play money making guides, Category:MMG/Combat, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
+### Money making guide/Looting Shifting Tombs
+- page id: stored [739569] = live 739569; no redirect; fingerprint recomputes to 2128648323
+- {{Mmgtable}} blocks: 2 -> Exclude: [null,null] (Version labels: ["Full completion","Chests only"])
+- flag-word hits: none
+- live categories: Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 2 (obsolete column: []), stored rows: 2, all field comparisons pass: true
+### Money making guide/Looting ogre coffins
+- page id: stored [457704] = live 457704; no redirect; fingerprint recomputes to 3459481521
+- {{Mmgtable}} blocks: 1 -> Exclude: ["Yes"] (Version labels: [null])
+- flag-word hits: {"mmgwarning":["MMGWarning"]}
+  - placement: {{MMGWarning|Very low trading volumes}}
+- live categories: Category:MMG/Processing, Category:Members money making guides, Category:Money making guides, Category:Obsolete money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: true
+- bucket rows: 1 (obsolete column: [""]), stored rows: 1, all field comparisons pass: true
+### Money making guide/Mage Training Arena
+- page id: stored [912651] = live 912651; no redirect; fingerprint recomputes to 2753802689
+- {{Mmgtable}} blocks: 1 -> Exclude: ["Yes"] (Version labels: [null])
+- flag-word hits: {"mmgwarning":["MMGWarning"]}
+  - placement: {{MMGWarning|The trade volume of all infinity robe armour is very low. It may take several days to sell a single item.}}
+- live categories: Category:MMG/Skilling, Category:Members money making guides, Category:Money making guides, Category:Obsolete money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: true
+- bucket rows: 1 (obsolete column: [""]), stored rows: 1, all field comparisons pass: true
+### Money making guide/Making Hunter potions
+- page id: stored [855045] = live 855045; no redirect; fingerprint recomputes to 129340761
+- {{Mmgtable}} blocks: 1 -> Exclude: ["Yes"] (Version labels: [null])
+- flag-word hits: {"mmgwarning":["MMGWarning"]}
+  - placement: {{MMGWarning|Very low trading volumes}}
+- live categories: Category:MMG/Skilling, Category:Members money making guides, Category:Money making guides, Category:Obsolete money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: true
+- bucket rows: 1 (obsolete column: [""]), stored rows: 1, all field comparisons pass: true
+### Money making guide/Making Menaphos teleport tablets
+- page id: stored [739318] = live 739318; no redirect; fingerprint recomputes to 1597319410
+- {{Mmgtable}} blocks: 6 -> Exclude: ["Yes","Yes","Yes","Yes","Yes","Yes"] (Version labels: ["Imperial district teleport","Merchant district teleport","Port district teleport","Worker district teleport","Sophanem Slayer Dungeon teleport","Menaphos shifting tombs teleport"])
+- flag-word hits: {"mmgwarning":["MMGWarning"]}
+  - placement: {{MMGWarning|Low trading volumes}}
+- live categories: Category:MMG/Processing, Category:Members money making guides, Category:Money making guides, Category:Obsolete money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: true
+- bucket rows: 6 (obsolete column: ["","","","","",""]), stored rows: 6, all field comparisons pass: true
+### Money making guide/Making Saradomin brew flasks
+- page id: stored [922904] = live 922904; no redirect; fingerprint recomputes to 981847676
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:MMG/Skilling, Category:Members money making guides, Category:Money making guides, Category:Obsolete money making guides
+- in Category:Obsolete money making guides: true
+- bucket rows: 1 (obsolete column: [""]), stored rows: 1, all field comparisons pass: true
+### Money making guide/Making Saradomin brews
+- page id: stored [827440] = live 827440; no redirect; fingerprint recomputes to 4029405541
+- {{Mmgtable}} blocks: 1 -> Exclude: [null] (Version labels: [null])
+- flag-word hits: none
+- live categories: Category:MMG/Skilling, Category:Members money making guides, Category:Money making guides, Category:Profitable money making guides
+- in Category:Obsolete money making guides: false
+- bucket rows: 1 (obsolete column: []), stored rows: 1, all field comparisons pass: true
