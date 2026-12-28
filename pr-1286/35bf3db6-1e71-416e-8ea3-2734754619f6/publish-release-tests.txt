@@ -1,0 +1,5 @@
+Test Suites: 2 passed, 2 total
+Tests:       32 passed, 32 total
+Snapshots:   0 total
+Time:        0.505 s, estimated 1 s
+Ran all test suites matching backend/test/publish-release.test.js|backend/test/release-publish-step.test.js.
