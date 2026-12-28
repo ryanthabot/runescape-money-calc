@@ -1,0 +1,81 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\306ffae7\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\306ffae7\\backend\\src\\data\\method-reviews",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\sweep1411\\scratch-data",
+  "batch": 8,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Fishing a divine rocktail bubble:",
+      "title": "Fishing a divine rocktail bubble",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Fishing karambwan:",
+      "title": "Fishing Raw karambwan",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Generating compost with a compost mound familiar:",
+      "title": "Generating compost with a compost mound familiar",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Gnome Restaurant:",
+      "title": "Gnome Restaurant",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Grinding chocolate bars:",
+      "title": "Grinding chocolate bars",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Harvesting luminous energy:",
+      "title": "Harvesting luminous energy",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)}}."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Harvesting radiant energy:",
+      "title": "Harvesting radiant energy",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc).}}."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Harvesting vibrant energy:",
+      "title": "Harvesting Vibrant energy",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc).}}."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/High level private Grenwall hunting:",
+      "title": "High-level private Grenwall hunting",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Hiring Adam Antite the tracker:",
+      "title": "Hiring Adam Antite the tracker",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Humidifying clay:",
+      "title": "Humidifying clay",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this guide Exclude (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}
