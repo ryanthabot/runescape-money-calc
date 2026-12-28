@@ -182,13 +182,38 @@ describe('parseArgs', () => {
     });
   });
 
+  it('parses the validate forms', () => {
+    expect(parseArgs(['validate', 'C:\\tmp\\ledger.json', '--batch', '3'])).toMatchObject({
+      command: 'validate',
+      ledger: 'C:\\tmp\\ledger.json',
+      batch: 3,
+      shipped: false
+    });
+    // --shipped: the shipped ledger is the base; the positional batch file is
+    // optional (the batch under review may already sit in the folder).
+    expect(parseArgs(['validate', 'batch-001.json', '--batch', '3', '--shipped'])).toMatchObject({
+      command: 'validate',
+      ledger: 'batch-001.json',
+      batch: 3,
+      shipped: true
+    });
+    expect(parseArgs(['validate', '--shipped', '--batch', '3'])).toMatchObject({
+      command: 'validate',
+      ledger: null,
+      batch: 3,
+      shipped: true,
+      errors: []
+    });
+  });
+
   it('reports the malformed invocations', () => {
     expect(parseArgs(['harvest']).errors[0]).toContain('unknown command');
     expect(parseArgs(['batch']).errors[0]).toContain('batch needs a positive batch number');
     expect(parseArgs(['batch', '0']).errors[0]).toContain('batch needs a positive batch number');
     expect(parseArgs(['batch', 'x']).errors[0]).toContain('batch needs a positive batch number');
     expect(parseArgs(['validate', 'ledger.json']).errors[0]).toContain('validate needs --batch');
-    expect(parseArgs(['validate', '--batch', '1']).errors[0]).toContain('validate needs the path');
+    expect(parseArgs(['validate', '--batch', '1']).errors[0]).toContain('--shipped');
+    expect(parseArgs(['validate', '--shipped']).errors[0]).toContain('validate needs --batch');
     expect(parseArgs(['list', '--size', '0']).errors[0]).toContain('--size must be a positive integer');
     expect(parseArgs(['list', '--batch', 'oops']).errors[0]).toContain('--batch must be a positive integer');
     expect(parseArgs(['list', 'extra']).errors[0]).toContain('unexpected argument');
@@ -329,6 +354,40 @@ describe('sliceBatch', () => {
 
 // --- validate ------------------------------------------------------------------
 
+// A verified entry for one row of the fixture database, matched the way the
+// ledger matches it.
+function verifiedEntry(kind, page, revision, overrides = {}) {
+  const { version = null, ...rest } = overrides;
+  return {
+    kind,
+    identity: { game: 'rs3', page, version },
+    status: 'verified',
+    reviewer: 'Test Reviewer',
+    reviewedAt: '2026-12-27',
+    wikiRevisionId: revision,
+    reason: null,
+    duplicateOf: null,
+    history: [{ status: 'verified', at: '2026-12-27', by: 'Test Reviewer', note: 'checked against the page' }],
+    ...rest
+  };
+}
+
+// Verifies every row of the fixture's batch 1 (the whole list): the two
+// Steel bar recipes share one page-wide entry, as the ledger matches them,
+// while the repeated 'with knife' label needs its own occurrence entry
+// ('with knife #2') -- issue #1265's matching.
+function completeEntries() {
+  return [
+    verifiedEntry('guide', GUIDE_PAGE_A, 4002),
+    verifiedEntry('guide', GUIDE_PAGE_B, 4001),
+    verifiedEntry('method', MMG_PAGE, 2001, { version: 'with knife' }),
+    verifiedEntry('method', MMG_PAGE, 2003, { version: 'with knife #2' }),
+    verifiedEntry('method', MMG_PAGE, 2002, { version: 'without knife' }),
+    verifiedEntry('method', OTHER_MMG_PAGE, 1001),
+    verifiedEntry('recipe', RECIPE_PAGE, 3001)
+  ];
+}
+
 describe('runValidate', () => {
   // applyReviewLedger logs unmatched entries and changed sources to stderr;
   // the report is the assertion surface here.
@@ -343,38 +402,6 @@ describe('runValidate', () => {
   function writeLedger(entries) {
     fs.writeFileSync(LEDGER_PATH, JSON.stringify({ version: 1, entries }, null, 2));
     return LEDGER_PATH;
-  }
-
-  function verifiedEntry(kind, page, revision, overrides = {}) {
-    const { version = null, ...rest } = overrides;
-    return {
-      kind,
-      identity: { game: 'rs3', page, version },
-      status: 'verified',
-      reviewer: 'Test Reviewer',
-      reviewedAt: '2026-12-27',
-      wikiRevisionId: revision,
-      reason: null,
-      duplicateOf: null,
-      history: [{ status: 'verified', at: '2026-12-27', by: 'Test Reviewer', note: 'checked against the page' }],
-      ...rest
-    };
-  }
-
-  // Verifies every row of the fixture's batch 1 (the whole list): the two
-  // Steel bar recipes share one page-wide entry, as the ledger matches them,
-  // while the repeated 'with knife' label needs its own occurrence entry
-  // ('with knife #2') -- issue #1265's matching.
-  function completeEntries() {
-    return [
-      verifiedEntry('guide', GUIDE_PAGE_A, 4002),
-      verifiedEntry('guide', GUIDE_PAGE_B, 4001),
-      verifiedEntry('method', MMG_PAGE, 2001, { version: 'with knife' }),
-      verifiedEntry('method', MMG_PAGE, 2003, { version: 'with knife #2' }),
-      verifiedEntry('method', MMG_PAGE, 2002, { version: 'without knife' }),
-      verifiedEntry('method', OTHER_MMG_PAGE, 1001),
-      verifiedEntry('recipe', RECIPE_PAGE, 3001)
-    ];
   }
 
   it('passes a complete batch and reports the counts', () => {
@@ -510,6 +537,101 @@ describe('runValidate', () => {
   });
 });
 
+// --- validate --shipped (issue #1274) ------------------------------------------
+
+describe('runValidate with --shipped', () => {
+  let errorSpy;
+  beforeEach(() => {
+    errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    errorSpy.mockRestore();
+    delete process.env.RS_CALC_REVIEW_LEDGER;
+    fs.rmSync(path.join(dataDir, 'shipped-ledger'), { recursive: true, force: true });
+    fs.rmSync(path.join(dataDir, 'outside-batch.json'), { force: true });
+  });
+
+  // The shipped ledger is resolved the way the app resolves it: the main file
+  // (here through RS_CALC_REVIEW_LEDGER, so the test owns it) plus the batch
+  // folder beside it.
+  const SHIPPED_DIR = path.join(dataDir, 'shipped-ledger');
+  const SHIPPED_MAIN = path.join(SHIPPED_DIR, 'method-reviews.json');
+  const SHIPPED_FOLDER = path.join(SHIPPED_DIR, 'method-reviews');
+
+  function writeShippedMain(entries, raw) {
+    fs.mkdirSync(SHIPPED_DIR, { recursive: true });
+    fs.writeFileSync(SHIPPED_MAIN, raw ?? JSON.stringify({ version: 1, entries }, null, 2));
+    fs.rmSync(SHIPPED_FOLDER, { recursive: true, force: true });
+    process.env.RS_CALC_REVIEW_LEDGER = SHIPPED_MAIN;
+    return SHIPPED_MAIN;
+  }
+
+  function writeShippedBatch(name, entries) {
+    fs.mkdirSync(SHIPPED_FOLDER, { recursive: true });
+    fs.writeFileSync(path.join(SHIPPED_FOLDER, name), JSON.stringify({ entries }, null, 2));
+  }
+
+  it('applies the shipped ledger — main file plus batch folder — and passes a complete batch', () => {
+    writeShippedMain([]);
+    writeShippedBatch('batch-001.json', completeEntries());
+    const { code, report } = runValidate({ dataDir, batch: 1, shipped: true });
+
+    expect(code).toBe(0);
+    expect(report.ok).toBe(true);
+    expect(report.unverifiedRows).toEqual([]);
+    expect(report.unmatchedEntries).toEqual([]);
+    // The report names what was applied: the main file and the batch folder.
+    expect(report.ledger).toContain('shipped-ledger');
+    expect(report.ledger).toContain(path.join('method-reviews'));
+  });
+
+  it('adds a batch file named beside the shipped ledger exactly once — doubling it would fail', () => {
+    writeShippedMain([]);
+    const inFolder = path.join(SHIPPED_FOLDER, 'batch-001.json');
+    writeShippedBatch('batch-001.json', completeEntries());
+
+    // The file under review sits in the folder: loadLedger already read it,
+    // and adding it a second time would duplicate every identity and fail.
+    const inside = runValidate({ dataDir, ledgerFile: inFolder, batch: 1, shipped: true });
+    expect(inside.code).toBe(0);
+    expect(inside.report.ok).toBe(true);
+    expect(inside.report.ledger).toContain('already in the folder');
+  });
+
+  it('appends a batch file named outside the folder', () => {
+    // No batch folder: the shipped ledger is the empty main file, so the
+    // batch is complete only when the named file was appended and applied.
+    writeShippedMain([]);
+    const outside = path.join(dataDir, 'outside-batch.json');
+    fs.writeFileSync(outside, JSON.stringify({ entries: completeEntries() }, null, 2));
+    const appended = runValidate({ dataDir, ledgerFile: outside, batch: 1, shipped: true });
+    expect(appended.code).toBe(0);
+    expect(appended.report.ok).toBe(true);
+    expect(appended.report.ledger).toContain('outside-batch.json');
+  });
+
+  it('fails with exit 1 when the shipped ledger itself does not hold together', () => {
+    writeShippedMain([], '{"version": 1, "entries": [oops');
+    const { code, report } = runValidate({ dataDir, batch: 1, shipped: true });
+
+    expect(code).toBe(1);
+    expect(report.ok).toBe(false);
+    expect(report.problems[0].message).toContain(SHIPPED_MAIN);
+  });
+
+  it('answers a batch file that cannot be read with exit 2', () => {
+    writeShippedMain([]);
+    const missing = runValidate({
+      dataDir,
+      ledgerFile: path.join(dataDir, 'no-such-batch.json'),
+      batch: 1,
+      shipped: true
+    });
+    expect(missing.code).toBe(2);
+    expect(missing.error).toContain('could not read the batch file');
+  });
+});
+
 // --- The CLI -------------------------------------------------------------------
 
 describe('the review-batch CLI', () => {
@@ -546,6 +668,77 @@ describe('the review-batch CLI', () => {
     const report = JSON.parse(failed.stdout);
     expect(report).toMatchObject({ batch: 1, ok: false });
     expect(report.unverifiedRows).toHaveLength(8);
+  });
+
+  describe('validate --shipped', () => {
+    const SHIPPED_DIR = path.join(dataDir, 'cli-shipped-ledger');
+    const SHIPPED_MAIN = path.join(SHIPPED_DIR, 'method-reviews.json');
+    const SHIPPED_FOLDER = path.join(SHIPPED_DIR, 'method-reviews');
+
+    function runShipped(cliArgs) {
+      return spawnSync(process.execPath, [SCRIPT_PATH, ...cliArgs], {
+        env: {
+          ...process.env,
+          RS_CALC_DATA_DIR: dataDir,
+          RS_CALC_REVIEW_LEDGER: SHIPPED_MAIN
+        },
+        encoding: 'utf8'
+      });
+    }
+
+    afterEach(() => {
+      fs.rmSync(SHIPPED_DIR, { recursive: true, force: true });
+    });
+
+    it('passes a complete batch cut into the folder, and reports the ledger it applied', () => {
+      fs.mkdirSync(SHIPPED_DIR, { recursive: true });
+      fs.writeFileSync(SHIPPED_MAIN, JSON.stringify({ version: 1, entries: [] }, null, 2));
+      fs.mkdirSync(SHIPPED_FOLDER, { recursive: true });
+      fs.writeFileSync(
+        path.join(SHIPPED_FOLDER, 'batch-001.json'),
+        JSON.stringify({ entries: completeEntries() }, null, 2)
+      );
+
+      const result = runShipped(['validate', '--shipped', '--batch', '1']);
+      expect(result.status).toBe(0);
+      const report = JSON.parse(result.stdout);
+      expect(report).toMatchObject({ batch: 1, ok: true, unverifiedRows: [], unmatchedEntries: [] });
+      expect(report.ledger).toContain(SHIPPED_MAIN);
+      expect(report.ledger).toContain('method-reviews');
+    });
+
+    it('exits 1 on an unverified batch row when the folder holds no batch', () => {
+      fs.mkdirSync(SHIPPED_DIR, { recursive: true });
+      fs.writeFileSync(SHIPPED_MAIN, JSON.stringify({ version: 1, entries: [] }, null, 2));
+
+      const failed = runShipped(['validate', '--shipped', '--batch', '1']);
+      expect(failed.status).toBe(1);
+      const report = JSON.parse(failed.stdout);
+      expect(report.ok).toBe(false);
+      expect(report.unverifiedRows).toHaveLength(8);
+    });
+
+    it('appends a batch file named outside the folder', () => {
+      fs.mkdirSync(SHIPPED_DIR, { recursive: true });
+      fs.writeFileSync(SHIPPED_MAIN, JSON.stringify({ version: 1, entries: [] }, null, 2));
+      const outside = path.join(dataDir, 'cli-outside-batch.json');
+      fs.writeFileSync(outside, JSON.stringify({ entries: completeEntries() }, null, 2));
+      try {
+        const result = runShipped(['validate', outside, '--batch', '1', '--shipped']);
+        expect(result.status).toBe(0);
+        expect(JSON.parse(result.stdout).ledger).toContain('cli-outside-batch.json');
+      } finally {
+        fs.rmSync(outside, { force: true });
+      }
+    });
+
+    it('exits 2 when the named batch file does not exist', () => {
+      fs.mkdirSync(SHIPPED_DIR, { recursive: true });
+      fs.writeFileSync(SHIPPED_MAIN, JSON.stringify({ version: 1, entries: [] }, null, 2));
+      const missing = runShipped(['validate', path.join(dataDir, 'nope.json'), '--batch', '1', '--shipped']);
+      expect(missing.status).toBe(2);
+      expect(missing.stderr).toContain('could not read the batch file');
+    });
   });
 
   it('exits 2 on a malformed invocation, with the usage on stderr', () => {

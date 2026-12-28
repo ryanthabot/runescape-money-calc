@@ -122,6 +122,10 @@ describe('the packaged app ships every module its code requires', () => {
     expect(isPackaged(path.join(root, 'backend', 'node_modules', '.bin', 'jest.cmd'))).toBe(false);
     expect(isPackaged(path.join(root, 'backend', 'test', 'setup.js'))).toBe(false);
     expect(isPackaged(path.join(root, 'backend', 'src-other', 'x.js'))).toBe(false);
+    // The review ledger ships as the main file plus its batch folder (issue
+    // #1274): backend/src/** packages both, the audit's batch files included.
+    expect(isPackaged(path.join(root, 'backend', 'src', 'data', 'method-reviews.json'))).toBe(true);
+    expect(isPackaged(path.join(root, 'backend', 'src', 'data', 'method-reviews', 'batch-001.json'))).toBe(true);
   });
 
   it('resolves a relative require the way Node does', () => {

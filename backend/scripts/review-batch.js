@@ -28,15 +28,25 @@
 //     { batch, size, total, count, rows } -- the worksheet pasted into the
 //     batch's issue. Nothing is ever written under backend/.
 //
-//   node backend/scripts/review-batch.js validate <ledger-file> --batch <n> [--size 30]
-//     Applies the given ledger file to a COPY of the data directory (a temp
-//     folder; the live database is never opened for writing) and reports, as
-//     one JSON document: batch rows still not 'verified', ledger entries that
-//     matched no row, ledger entries whose wikiRevisionId no longer equals
-//     the row's recorded fingerprint ('source changed since review'), and the
-//     duplicate count among the rows the app serves. Exit code 1 when any
-//     row of the batch is unverified or any entry matched nothing, 2 on a
-//     usage error, 0 on a complete batch.
+//   node backend/scripts/review-batch.js validate [<file>] --batch <n> [--size 30] [--shipped]
+//     Applies a ledger to a COPY of the data directory (a temp folder; the
+//     live database is never opened for writing) and reports, as one JSON
+//     document: batch rows still not 'verified', ledger entries that matched
+//     no row, ledger entries whose wikiRevisionId no longer equals the row's
+//     recorded fingerprint ('source changed since review'), and the duplicate
+//     count among the rows the app serves. Exit code 1 when any row of the
+//     batch is unverified, any entry matched nothing, or the ledger itself
+//     does not hold together, 2 on a usage error, 0 on a complete batch.
+//
+//     Two forms. Without --shipped, <file> is the whole ledger (a
+//     method-reviews.json with every entry in it), as before. With --shipped,
+//     the ledger is the shipped one the app loads -- the main file
+//     (backend/src/data/method-reviews.json, or RS_CALC_REVIEW_LEDGER) plus
+//     every *.json in the backend/src/data/method-reviews/ folder beside it,
+//     in file-name order -- and <file>, when given, is the batch file under
+//     review, appended after the folder's files; a file that already sits in
+//     the folder is not added twice. An audit batch's pull request adds one
+//     batch-<n>.json there, so this is the form that validates it as merged.
 //
 // No command writes the live database: list and batch open it through a
 // read-only handle (a read-only WAL open may still lay an empty -wal and a
@@ -46,14 +56,16 @@
 // The audit procedure this serves is in README.md (Development, "The wiki
 // content audit"): run a methods harvest and a guides sync by hand against a
 // scratch RS_CALC_DATA_DIR, `list` for the count, `batch <n>` for the
-// worksheet, `validate` on the finished ledger before opening the pull
-// request -- one pull request per batch of about 30 entries, touching only
-// the ledger.
+// worksheet, write the batch as backend/src/data/method-reviews/batch-<n>.json
+// (one entry per line, in the worksheet's order) and `validate --shipped` on
+// it before opening the pull request -- one pull request per batch of about
+// 30 entries, adding exactly one batch file and touching nothing else under
+// backend/.
 //
 // The pure parts (parseArgs, listRows, toOutputRow, compareRows, sliceBatch,
-// versionLabel, rowIdentityKey, resolveDataDir, runValidate and the constants
-// DEFAULT_BATCH_SIZE, CHANGED_REASON, USAGE) are exported for
-// backend/test/reviewBatch.test.js; requiring this file runs nothing.
+// versionLabel, rowIdentityKey, resolveDataDir, runValidate, shippedLedger
+// and the constants DEFAULT_BATCH_SIZE, CHANGED_REASON, USAGE) are exported
+// for backend/test/reviewBatch.test.js; requiring this file runs nothing.
 
 const fs = require('fs');
 const os = require('os');
@@ -74,7 +86,7 @@ const CHANGED_REASON = 'source changed since review';
 const USAGE = `Usage:
   node backend/scripts/review-batch.js list
   node backend/scripts/review-batch.js batch <n> [--size 30]
-  node backend/scripts/review-batch.js validate <ledger-file> --batch <n> [--size 30]
+  node backend/scripts/review-batch.js validate [<file>] --batch <n> [--size 30] [--shipped]
 
 The data directory comes from RS_CALC_DATA_DIR (the same resolution the app
 uses: the environment variable, else %APPDATA%\\runescape-calc\\data, else
@@ -86,11 +98,21 @@ backend/data).
             code-unit order.
   batch     Rows (n-1)*size .. n*size-1 of that order as one JSON document:
             the worksheet for the batch's issue.
-  validate  Apply the ledger file to a copy of the data directory and report
+  validate  Apply a ledger to a copy of the data directory and report
             unverified batch rows, entries that matched no row, entries whose
             source changed since the review, and the duplicate count. Exit
             code 0 when the batch is complete, 1 when a batch row is
-            unverified or an entry matched nothing, 2 on a usage error.
+            unverified, an entry matched nothing or the ledger does not hold
+            together, 2 on a usage error.
+
+  Without --shipped, <file> is the whole ledger to apply. With --shipped, the
+  ledger is the shipped one (backend/src/data/method-reviews.json plus every
+  *.json in backend/src/data/method-reviews/ in file-name order;
+  RS_CALC_REVIEW_LEDGER overrides the main file and moves the folder beside
+  it), and <file> is the batch file under review, appended after the folder's
+  files; a batch file that already sits in the folder is not added twice, so
+  it may be named by path or left out (then it must already sit in the
+  folder).
 
 The data directory must hold a harvested database (run the app or its
 harvest once against it first).`;
@@ -107,14 +129,22 @@ function parseIntFlag(value) {
 }
 
 /**
- * Parses the command line. Returns { command, ledger, batch, size, help,
- * errors } -- errors is non-empty when the invocation is malformed; the
+ * Parses the command line. Returns { command, ledger, batch, size, shipped,
+ * help, errors } -- errors is non-empty when the invocation is malformed; the
  * caller prints the usage and exits 2.
  *
  * @param {string[]} argv process.argv.slice(2)
  */
 function parseArgs(argv) {
-  const args = { command: null, ledger: null, batch: null, size: DEFAULT_BATCH_SIZE, help: false, errors: [] };
+  const args = {
+    command: null,
+    ledger: null,
+    batch: null,
+    size: DEFAULT_BATCH_SIZE,
+    shipped: false,
+    help: false,
+    errors: []
+  };
   const [first] = argv;
 
   if (first === '--help' || first === '-h') {
@@ -146,6 +176,8 @@ function parseArgs(argv) {
         args.batch = value;
       }
       i += 1;
+    } else if (arg === '--shipped') {
+      args.shipped = true;
     } else {
       positional.push(arg);
     }
@@ -161,8 +193,16 @@ function parseArgs(argv) {
     } else {
       if (!isPositiveInteger(args.batch)) args.errors.push('validate needs --batch <n>: which batch the ledger should complete');
       const ledger = positional.shift();
-      if (!ledger) args.errors.push('validate needs the path of the ledger file to apply');
-      else args.ledger = ledger;
+      // Without --shipped the file is the whole ledger; with it the file is
+      // the batch under review and may be omitted (when it already sits in
+      // the batch folder, --shipped alone validates it as merged).
+      if (!ledger && !args.shipped) {
+        args.errors.push(
+          'validate needs the path of the ledger file to apply, or --shipped for the shipped ledger (the main file plus the batch folder)'
+        );
+      } else if (ledger) {
+        args.ledger = ledger;
+      }
     }
   }
   if (positional.length > 0) {
@@ -354,6 +394,56 @@ function sliceBatch(rows, n, size) {
 
 // --- validate ----------------------------------------------------------------
 
+// The ledger --shipped applies: the shipped one the app loads -- the main
+// file (reviewLedger.ledgerFile: RS_CALC_REVIEW_LEDGER, else the repository
+// file) plus every *.json in the batch folder beside it, exactly as
+// reviewLedger.loadLedger concatenates them -- with the batch file under
+// review, when one is named, appended after the folder's files. A named file
+// that already sits in the batch folder is not added twice: loadLedger read
+// it, and a second copy would duplicate every identity and fail the ledger.
+//
+// Returns { ledger, label } to apply -- label names what was applied for the
+// report -- or { error } for a file that cannot be read (a usage problem),
+// or { label, problems } for content that does not parse or has no entries
+// array (the ledger does not hold together).
+function shippedLedger(batchFile) {
+  const mainFile = path.resolve(reviewLedger.ledgerFile());
+  const folder = reviewLedger.batchDirFor(mainFile);
+  const label = `${mainFile} + ${folder}`;
+  let ledger;
+  try {
+    // reload: true, so a run sees the folder as it is on disk and not a
+    // process-long cache of an earlier run's files.
+    ledger = reviewLedger.loadLedger(mainFile, { reload: true });
+  } catch (error) {
+    return { label, problems: [{ path: '', message: error.message }] };
+  }
+  if (!batchFile) return { ledger, label };
+
+  const batchPath = path.resolve(batchFile);
+  const sameDir = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+  if (sameDir(path.dirname(batchPath), path.resolve(folder))) {
+    return { ledger, label: `${label} (the named batch file is already in the folder)` };
+  }
+  let raw;
+  try {
+    raw = fs.readFileSync(batchPath, 'utf8');
+  } catch (error) {
+    return { error: `could not read the batch file ${batchPath}: ${error.message}` };
+  }
+  let entries;
+  try {
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.entries)) {
+      throw new Error('must be an object with an entries array');
+    }
+    entries = data.entries;
+  } catch (error) {
+    return { label, problems: [{ path: '', message: `${batchPath}: ${error.message}` }] };
+  }
+  return { ledger: { ...ledger, entries: [...ledger.entries, ...entries] }, label: `${label} + ${batchPath}` };
+}
+
 function changedSourceRows(db) {
   const changed = [];
   const statements = [
@@ -385,26 +475,52 @@ function changedSourceRows(db) {
 }
 
 /**
- * Applies the ledger file to a copy of the data directory and reports what
- * the batch still owes. The live database is never opened: the whole data
+ * Applies the ledger to a copy of the data directory and reports what the
+ * batch still owes. The live database is never opened: the whole data
  * directory is copied into a fresh temp folder and only the copy is written
  * (the ledger apply, its PRAGMA-guarded column steps and SQLite's own
  * journals all land there).
  *
+ * With shipped: true the ledger is the shipped one -- the main file plus the
+ * batch folder -- with ledgerFile, when given, the batch file under review
+ * appended after it (see shippedLedger). Without it, ledgerFile is the whole
+ * ledger to apply.
+ *
  * Returns { code, report } -- code 0 on a complete batch, 1 when a batch row
  * is unverified, an entry matched nothing, or the ledger itself does not
- * validate -- or { code: 2, error } on a usage problem (unreadable ledger,
- * no database in the data directory).
+ * hold together -- or { code: 2, error } on a usage problem (unreadable
+ * ledger file, no database in the data directory).
  *
- * @param {{ dataDir: string, ledgerFile: string, batch: number, size?: number }} options
+ * @param {{ dataDir: string, ledgerFile?: string, batch: number, size?: number, shipped?: boolean }} options
  */
-function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE }) {
-  const ledgerPath = path.resolve(ledgerFile);
+function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE, shipped = false }) {
   let ledger;
-  try {
-    ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
-  } catch (error) {
-    return { code: 2, error: `could not read the ledger file ${ledgerPath}: ${error.message}` };
+  let ledgerLabel;
+  if (shipped) {
+    const resolved = shippedLedger(ledgerFile);
+    if (resolved.error) return { code: 2, error: resolved.error };
+    if (resolved.problems) {
+      return {
+        code: 1,
+        report: {
+          ledger: resolved.label,
+          dataDir: path.resolve(dataDir),
+          batch,
+          size,
+          problems: resolved.problems,
+          ok: false
+        }
+      };
+    }
+    ({ ledger, label: ledgerLabel } = resolved);
+  } else {
+    const ledgerPath = path.resolve(ledgerFile);
+    try {
+      ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
+    } catch (error) {
+      return { code: 2, error: `could not read the ledger file ${ledgerPath}: ${error.message}` };
+    }
+    ledgerLabel = ledgerPath;
   }
   const dbPath = path.join(dataDir, DB_FILENAME);
   if (!fs.existsSync(dbPath)) {
@@ -427,7 +543,7 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE }) 
     const result = reviewLedger.applyReviewLedger({ db, ledger });
 
     const report = {
-      ledger: ledgerPath,
+      ledger: ledgerLabel,
       dataDir: path.resolve(dataDir),
       batch,
       size,
@@ -531,7 +647,8 @@ function main(argv) {
     dataDir: resolveDataDir(),
     ledgerFile: args.ledger,
     batch: args.batch,
-    size: args.size
+    size: args.size,
+    shipped: args.shipped
   });
   if (error) {
     console.error(`review-batch: ${error}`);
@@ -554,6 +671,7 @@ module.exports = {
   listRows,
   toOutputRow,
   sliceBatch,
+  shippedLedger,
   runValidate
 };
 

@@ -1204,3 +1204,165 @@ describe('ledger entry ordering (regression)', () => {
     expect(fourth).toEqual(third);
   });
 });
+
+// --- The batch folder beside the main file (issue #1274) ---------------------
+//
+// The ledger is the main file plus the batch folder beside it: every *.json
+// in <the main file's dir>/method-reviews/ is appended, in file-name order,
+// after the main file's entries, and the whole combined ledger is validated
+// before anything is applied. An audit batch lands there as one file per
+// pull request, so two batches cut from the same master cannot both insert
+// into backend/src/data/method-reviews.json and conflict.
+
+describe('the batch folder beside the main file', () => {
+  const BATCH_MAIN_DIR = path.join(dataDir, 'ledger-main-with-folder');
+  const BATCH_MAIN = path.join(BATCH_MAIN_DIR, 'method-reviews.json');
+  const BATCH_FOLDER = path.join(BATCH_MAIN_DIR, 'method-reviews');
+  // The folder beside the fixture ledger: the default path applyReviewLedger
+  // reads (RS_CALC_REVIEW_LEDGER is LEDGER_PATH at module scope).
+  const DEFAULT_FOLDER = path.join(dataDir, 'method-reviews');
+
+  const batchEntry = (page, overrides = {}) => ({
+    kind: 'method',
+    identity: { game: 'rs3', page, version: null },
+    status: 'outdated',
+    reviewer: null,
+    reviewedAt: '2026-12-26',
+    wikiRevisionId: null,
+    reason: 'the batch folder says so',
+    duplicateOf: null,
+    history: [{ status: 'outdated', at: '2026-12-26', by: 'Batch Reviewer' }],
+    ...overrides
+  });
+
+  const writeBatch = (folder, name, data) => {
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(
+      path.join(folder, name),
+      typeof data === 'string' ? data : JSON.stringify(data, null, 2)
+    );
+  };
+
+  afterEach(() => {
+    fs.rmSync(BATCH_FOLDER, { recursive: true, force: true });
+    fs.rmSync(DEFAULT_FOLDER, { recursive: true, force: true });
+    fs.rmSync(BATCH_MAIN_DIR, { recursive: true, force: true });
+    reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+  });
+
+  it('appends every batch file’s entries to the main file’s, in file-name order', () => {
+    fs.mkdirSync(BATCH_MAIN_DIR, { recursive: true });
+    const main = { version: 1, entries: [batchEntry('Money making guide/Main file page')] };
+    fs.writeFileSync(BATCH_MAIN, JSON.stringify(main, null, 2));
+    writeBatch(BATCH_FOLDER, 'notes.txt', 'not json, and not a .json file');
+    // Written out of name order on purpose: the read order is the names'.
+    writeBatch(BATCH_FOLDER, 'batch-002.json', { entries: [batchEntry('Money making guide/Second batch')] });
+    writeBatch(BATCH_FOLDER, 'batch-001.json', {
+      entries: [batchEntry('Money making guide/First batch'), batchEntry('Money making guide/First batch, second entry')]
+    });
+    writeBatch(BATCH_FOLDER, 'batch-010.json', { entries: [batchEntry('Money making guide/Tenth batch')] });
+
+    const loaded = reviewLedger.loadLedger(BATCH_MAIN, { reload: true });
+    expect(loaded.entries.map((entry) => entry.identity.page)).toEqual([
+      'Money making guide/Main file page',
+      'Money making guide/First batch',
+      'Money making guide/First batch, second entry',
+      'Money making guide/Second batch',
+      'Money making guide/Tenth batch'
+    ]);
+    // The envelope comes from the main file alone, and the whole validates.
+    expect(loaded.version).toBe(1);
+    expect(reviewLedger.validateLedger(loaded)).toEqual([]);
+  });
+
+  it('is the main file exactly, when no batch folder exists', () => {
+    const onDisk = JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
+    expect(reviewLedger.loadLedger(LEDGER_PATH, { reload: true })).toEqual(onDisk);
+  });
+
+  it('applies a valid batch file’s statuses after the main file’s entries', () => {
+    // The 'without knife' variant has no entry in the fixture ledger, so the
+    // batch file's entry is the only one that can set its status.
+    writeBatch(DEFAULT_FOLDER, 'batch-001.json', {
+      entries: [batchEntry(VARIANT_PAGE, { version: 'without knife' })]
+    });
+    const result = reviewLedger.applyReviewLedger();
+
+    expect(result.applied).toBe(true);
+    expect(result.entries).toBe(FIXTURE_LEDGER.entries.length + 1);
+    const row = methodByPage(VARIANT_PAGE, 'without knife');
+    expect(row).toMatchObject({ review_status: 'outdated', review_reason: 'the batch folder says so' });
+  });
+
+  it('fails the whole ledger on a duplicate identity that spans the main file and a batch file', () => {
+    // Same identity as the fixture ledger's first entry.
+    writeBatch(DEFAULT_FOLDER, 'batch-001.json', { entries: [batchEntry(METHOD_PAGE)] });
+    const before = reviewSnapshot();
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = reviewLedger.applyReviewLedger();
+
+      expect(result.applied).toBe(false);
+      const duplicate = result.problems.find((problem) => problem.message.includes('already used by'));
+      expect(duplicate).toMatchObject({ path: `entries[${FIXTURE_LEDGER.entries.length}].identity` });
+      expect(duplicate.message).toContain(`method:rs3:${METHOD_PAGE}:`);
+      const logged = error.mock.calls.map((call) => String(call[0])).join('\n');
+      expect(logged).toContain('already used by');
+      expect(reviewSnapshot()).toEqual(before);
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it('fails the whole ledger on a duplicate identity across two batch files', () => {
+    writeBatch(DEFAULT_FOLDER, 'batch-001.json', { entries: [batchEntry('Money making guide/Both batches')] });
+    writeBatch(DEFAULT_FOLDER, 'batch-002.json', { entries: [batchEntry('Money making guide/Both batches')] });
+    const before = reviewSnapshot();
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = reviewLedger.applyReviewLedger();
+
+      expect(result.applied).toBe(false);
+      const duplicate = result.problems.find((problem) => problem.message.includes('already used by'));
+      expect(duplicate).toMatchObject({
+        path: `entries[${FIXTURE_LEDGER.entries.length + 1}].identity`,
+        message: expect.stringContaining('method:rs3:Money making guide/Both batches:')
+      });
+      expect(reviewSnapshot()).toEqual(before);
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it('fails the whole ledger when a batch file does not parse', () => {
+    writeBatch(DEFAULT_FOLDER, 'batch-001.json', '{"entries": [oops');
+    const before = reviewSnapshot();
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = reviewLedger.applyReviewLedger();
+
+      expect(result.applied).toBe(false);
+      const logged = error.mock.calls.map((call) => String(call[0])).join('\n');
+      expect(logged).toContain('batch-001.json');
+      expect(reviewSnapshot()).toEqual(before);
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it('fails the whole ledger when a batch file has no entries array', () => {
+    writeBatch(DEFAULT_FOLDER, 'batch-001.json', { batch: 1, note: 'a worksheet, not a ledger' });
+    const before = reviewSnapshot();
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = reviewLedger.applyReviewLedger();
+
+      expect(result.applied).toBe(false);
+      const logged = error.mock.calls.map((call) => String(call[0])).join('\n');
+      expect(logged).toContain('entries array');
+      expect(reviewSnapshot()).toEqual(before);
+    } finally {
+      error.mockRestore();
+    }
+  });
+});

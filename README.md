@@ -732,10 +732,15 @@ Useful env vars: `PORT`, `RS_CALC_HOST`, `RS_CALC_DATA_DIR` (database location),
 ### The wiki content audit (Goal 2)
 
 The full audit reviews every wiki-sourced entry against its wiki page, about 30
-entries per pull request that touches only `backend/src/data/method-reviews.json`,
-so the work can resume at any batch. The tooling is
-`backend/scripts/review-batch.js`; the ledger itself is described under
-Methods above and in DOCUMENTATION.md Part A. One pass:
+entries per pull request that adds one batch file under
+`backend/src/data/method-reviews/`, so batches can run in parallel and merge
+without conflicts. The ledger is the main file
+(`backend/src/data/method-reviews.json`) plus that folder: the app reads the
+main file, then every `*.json` batch file in the folder in file-name order,
+and validates the whole before applying any of it — a duplicate identity that
+spans two files fails, and one bad batch file fails the whole ledger. The
+tooling is `backend/scripts/review-batch.js`; the ledger itself is described
+under Methods above and in DOCUMENTATION.md Part A. One pass:
 
 1. **Harvest by hand.** Point `RS_CALC_DATA_DIR` at a scratch directory, start the
    backend once, and let the startup refresh run the methods harvest and the
@@ -750,12 +755,22 @@ Methods above and in DOCUMENTATION.md Part A. One pass:
    batch `n` (30 entries by default, `--size` to change) as one JSON document;
    paste it into the batch's issue. A ledger entry that verifies a row must carry
    the row's `wikiRevisionId` fingerprint from the worksheet.
-4. **Validate, then open the pull request.** With your finished ledger file,
-   `node backend/scripts/review-batch.js validate <ledger-file> --batch <n>`
-   applies it to a copy of the data directory (never the live one) and reports
-   batch rows still not `verified`, entries that matched no row, entries whose
-   source changed since the review, and the duplicate count. Exit code 1 means
-   the batch is not complete; 0 clears it for the pull request.
+4. **Write the batch file.** The pull request adds exactly one file,
+   `backend/src/data/method-reviews/batch-<n>.json` — a JSON object with an
+   `entries` array holding the batch's entries in the worksheet's order, one
+   entry per line — and touches nothing else under `backend/`.
+5. **Validate, then open the pull request.**
+   `node backend/scripts/review-batch.js validate backend/src/data/method-reviews/batch-<n>.json --batch <n> --shipped`
+   applies the shipped ledger — the main file plus every batch file in the
+   folder, the file under review included once whether or not it already sits
+   in the folder — to a copy of the data directory (never the live one) and
+   reports batch rows still not `verified`, entries that matched no row,
+   entries whose source changed since the review, and the duplicate count.
+   Exit code 1 means the batch is not complete or the ledger does not hold
+   together (a duplicate identity across files, a batch file that does not
+   parse); 0 clears it for the pull request. `validate <ledger-file>
+   --batch <n>` without `--shipped` still validates one whole-ledger file on
+   its own.
 
 ## Local API
 

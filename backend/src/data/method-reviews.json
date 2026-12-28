@@ -1,7 +1,7 @@
 {
   "version": 1,
   "_format": {
-    "about": "The method review ledger (Goal 2). Every wiki-sourced method, variant, guide and recipe has a status here. backend/src/services/reviewLedger.js applies this file after every methods harvest and guide sync, after the built-in seeds are inserted, and on the startup refresh. A ledger that does not validate is never applied: every row keeps its status and the problems are logged.",
+    "about": "The method review ledger (Goal 2). Every wiki-sourced method, variant, guide and recipe has a status here. Entries also come from the batch folder beside this file: backend/src/data/method-reviews/*.json, the full audit's batch files (batch-001.json, batch-002.json, ...), loaded in file-name order after this file's entries; an audit pull request adds exactly one such file. backend/src/services/reviewLedger.js applies the combined ledger after every methods harvest and guide sync, after the built-in seeds are inserted, and on the startup refresh. A ledger that does not validate is never applied: every row keeps its status and the problems are logged.",
     "statuses": {
       "verified": "A reviewer checked it against the source state named in wikiRevisionId.",
       "outdated": "The wiki source has moved on; reason says how.",
