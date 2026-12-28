@@ -28,6 +28,7 @@ const { csvField } = require('../services/csv');
 const { canonicalItemId } = require('../services/itemIds');
 const { pageUrl } = require('../services/wiki');
 const { decorateTradeProduct } = require('../services/tradeProduct');
+const { looksLikePng, decodePng, inspectPngHeader } = require('../services/offerReader/image');
 
 const VALID_DIRECTIONS = ['buy', 'sell'];
 // Same list conventions as methods.js and guides.js: one bounded page by
@@ -521,6 +522,92 @@ router.post('/ingest', (req, res, next) => {
     next(error);
   }
 });
+
+// Read an open Grand Exchange offer the player chose to show the app (Vision
+// Goal 9, the parse half). The desktop capture half posts the screenshot
+// bytes; this route runs the offer reader (services/offerReader) and answers
+// either the trade fields - which the page shows for the player to confirm
+// and then posts to /ingest itself - or the reason nothing was read. The
+// route stores nothing: no trades row, no file. The buffer lives in memory
+// for the one parse and is dropped, the OCR model is the one bundled inside
+// the app (engine.js resolves it from this install's own node_modules), and
+// the reader has no network path at all - the screenshot is never saved and
+// never sent anywhere. It is opt-in by construction: nothing here captures a
+// screen, and only a request the desktop half makes on the player's click
+// ever reaches it.
+//
+// The body must be a PNG (Content-Type image/png) and is capped at 8 MB -
+// several times what a full offer-panel crop at any UI scale needs. (The
+// issue pointed at "the icon cache's limit" for this cap; no icon cache
+// exists in the codebase yet, so the reader sets its own stated bound.)
+// Above the cap body-parser answers 413; a body whose PNG header declares
+// more than 4096 x 4096 pixels, or carries a second IHDR header chunk, is
+// refused 413 before the decode, and an interlaced body 415, all by the
+// walk over the chunk list (pngjs honours the last IHDR and caps no
+// interlaced inflate - see services/offerReader/image.js); a non-PNG
+// payload or content type answers 415, and a foreign Origin is refused by
+// the local API guard before this route runs - same as every write in the
+// app.
+const OFFER_READER_MAX_BYTES = 8 * 1024 * 1024;
+
+router.post(
+  '/offer-reader',
+  express.raw({ type: 'image/png', limit: OFFER_READER_MAX_BYTES }),
+  async (req, res, next) => {
+    try {
+      if (!req.is('image/png')) {
+        return res.status(415).json({
+          error: { message: 'the offer reader reads image/png requests only', status: 415 }
+        });
+      }
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(415).json({
+          error: { message: 'the request body must hold the PNG bytes of the offer screenshot', status: 415 }
+        });
+      }
+      // A body that is not a readable PNG is a non-image payload: 415, like
+      // the wrong content type. (readOffer itself answers the same verdict
+      // as { ok: false, reason } for a direct caller; the route's contract
+      // is the status code.)
+      if (!looksLikePng(req.body)) {
+        return res.status(415).json({
+          error: { message: 'the request body is not a PNG image', status: 415 }
+        });
+      }
+      // The header is validated before the decode, by the walk over the
+      // chunk list that readOffer shares: pngjs honours the LAST IHDR (a
+      // tiny honest header followed by a huge one walked straight past the
+      // old fixed-offset check) and inflates an interlaced image with no
+      // length bound at all, so a duplicated header or an interlaced body
+      // must be refused before pngjs sizes any of its decode work - inflate
+      // chunk size, filter and bitmapper buffers - inside this request. The
+      // bound and its reasoning are stated with the walk in
+      // services/offerReader/image.js; the 413 here is the same shape as
+      // the byte cap above, and an interlaced image is 415 like the other
+      // undecodable PNG answers.
+      const header = inspectPngHeader(req.body);
+      if (header !== null && header.ok === false) {
+        const status = header.refusal === 'interlaced' ? 415 : 413;
+        return res.status(status).json({
+          error: { message: header.reason, status }
+        });
+      }
+      try {
+        decodePng(req.body);
+      } catch {
+        return res.status(415).json({
+          error: { message: 'the request body could not be decoded as a PNG image', status: 415 }
+        });
+      }
+
+      const { readOffer } = require('../services/offerReader');
+      const result = await readOffer(req.body);
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
 
 // Record a new trade.
 router.post('/', (req, res, next) => {
