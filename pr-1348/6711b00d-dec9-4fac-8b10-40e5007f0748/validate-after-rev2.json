@@ -1,0 +1,33 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-012\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-012\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\6711b00d\\backend\\src\\data\\method-reviews\\batch-012.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-012\\data",
+  "batch": 12,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing legiones to make ascension crossbows:",
+      "title": "Killing legiones to make ascension crossbows",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Outdated|Signet drop rates were reduced to 1/30 on the 23rd of November.}}: the stated profit rests on signet drop rates the wiki says are now a thirtieth of what the page assumes, so the stated profit is no longer current."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing salawa akhs:",
+      "title": "Killing salawa akhs",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Outdated|Changes to the drop rates of Keys to the Crossing and on-task Khopesh/Gem rates}}: the stated profit rests on drop rates the wiki says have changed, so the stated profit is no longer current."
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing seekers:",
+      "title": "Killing seekers",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Incomplete|Inputs/KPH need checking}}: the inputs and kills per hour are the two variables the stated profit is computed from and the wiki says they need checking, so the wiki itself marks the method unfinished (recorded outdated per batch 006's {{Under construction}} precedent)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

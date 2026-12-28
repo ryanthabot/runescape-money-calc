@@ -1,0 +1,8 @@
+Database initialized at C:\Users\ourde\AppData\Local\Temp\opencode\rs-audit-012\data\runescape_calc.db
+{"key":"Money making guide/Killing legiones to make ascension crossbows","pageId":714523,"rev":3187912608,"banner":"{{Outdated|Signet drop rates were reduced to 1/30 on the 23rd of November.}}","offset":0}
+{"key":"Money making guide/Killing salawa akhs","pageId":714485,"rev":3290023672,"banner":"{{Outdated|Changes to the drop rates of Keys to the Crossing and on-task Khopesh/Gem rates}}","offset":0}
+{"key":"Money making guide/Killing seekers","pageId":864399,"rev":1465462459,"banner":"{{Incomplete|Inputs/KPH need checking}}","offset":0}
+Money making guide/Killing legiones to make ascension crossbows | banners=Outdated | exclude=false | mmgwarning=false
+Money making guide/Killing salawa akhs | banners=Outdated | exclude=false | mmgwarning=false
+Money making guide/Killing seekers | banners=Incomplete | exclude=false | mmgwarning=false
+census done
