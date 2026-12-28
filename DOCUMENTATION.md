@@ -808,7 +808,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   serves stored rows only and never starts the harvest. It states what it does not cover: disassembly is
   a separate money-maker on its own route, no money-maker duplicates a Methods row, the
   Grand Exchange sale tax and the donation bin's 40% are not subtracted, and only the
-  outfit's flat XP buff is modelled.
+  outfit's flat XP buff is modelled. With `?profile=` every collection gains its
+  verdict from its stored Archaeology level (the shared requirement matcher's
+  `can_do`/`missing_requirements`/`uncheckable_requirements`); `can_do=1` keeps only
+  the can-do collections, with `count` and `prices_known` recomputed over the
+  survivors, and an unknown profile answers 404 before the store is read.
   The response's `wiki` block carries the wiki attribution line's source (page, module and
   access date); the licence line "Data from the RuneScape Wiki" renders on the screen when
   the design lead builds it.
@@ -1325,6 +1329,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   pair) is answered as not covered with the reason and, when the store has one, the
   wiki-stated yield labelled `wiki-stated`; the GET starts no harvest or sync, only the
   cached pricing path. It complements Methods and never duplicates a Methods row.
+  With `?profile=` the seed's stored level is the verdict (`can_do`,
+  `missing_requirements`, `uncheckable_requirements`), an unknown profile answers 404
+  before the catalogue is read and `can_do=1` answers 404 (`Seed not available to
+  this profile`) for a seed the character cannot grow; the character's own Farming
+  level then defaults the yield input (labelled `level_kind: 'profile'`), an explicit
+  `?level=` still winning over it (`user-entered`), and the no-profile fallback stays
+  the seed's requirement.
 - **Calculators: PvM drop value** (`backend/src/routes/calculators.js`):
   `GET /api/calculators/drops?monster=&kills_per_hour=` serves one monster page's stored
   stats (every `monsters` version) and every stored drop line (`monster_drops`), each
@@ -1361,7 +1372,15 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   per-version drop tables (the store keys drops by page), rarities the wiki states
   only as a word with no exact `Alt Rarities` statement, and the rare drop table's
   inner table. Unknown monsters answer 404; a missing
-  monster or a malformed `kills_per_hour` answers 400.
+  monster or a malformed `kills_per_hour` answers 400. With `?profile=` each monster
+  version gains its verdict from the shared requirement matcher: the version's stored
+  Slayer level is the player requirement ("Slayer 70"), and a members-only flag is a
+  requirement the profile cannot check, so it is reported uncheckable and never
+  filters; the monster's own combat level and life points are its stats, never
+  requirements. `can_do=1` keeps only the can-do versions and answers 404
+  (`Monster not available to this profile`) when the page had versions and none
+  survives; a drops-only store (no versions) is served unchanged; an unknown profile
+  answers 404 before the catalogue is read.
 - **Calculators: Smithing profit** (`backend/src/routes/calculators.js`, arithmetic in
   the pure `services/smithingProfit.js`): `GET /api/calculators/smithing?metal=` serves
   one metal's rows from the wiki's own Smithing profit calculator
@@ -1385,7 +1404,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   variants, the elder rune and primal metals) and carries the response's `wiki` block —
   the wiki attribution line's source (page, module and access date). The
   Calculators page's Smithing screen shows it: pick a metal to see the bar's
-  price, the ranked rows and the not-covered list.
+  price, the ranked rows and the not-covered list. With `?profile=` every row gains
+  its verdict from its stored Smithing level (the shared requirement matcher's
+  `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
+  the rows the character can smith (best-first order preserved), and an unknown
+  profile answers 404 before the catalogue is read.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
@@ -1726,6 +1749,28 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   Without profile parameters every response is exactly as before; the list reads no
   catalogue, and a rejected or filtered-out request reads none either (the priced
   routes keep their normal catalogue price path, starting no harvest or wiki work).
+  The four skill money-makers take the same `?profile=<name>` and `&can_do=1` through
+  the same extracted path, their verdicts from the shared `requirementLevels.matchRequirements`
+  over the skill level each row store already carries, stated as the wiki label shape
+  ("Farming 64") and spread into each annotated row exactly as the methods list does
+  (`can_do`, `missing_requirements`, `uncheckable_requirements`; the response also names
+  the profile). `GET /api/calculators/drops` answers each monster version: its stored
+  Slayer level is the player requirement, a members-only flag is a requirement the
+  profile cannot check (no membership datum), so the shared guard reports it
+  uncheckable and it never filters; the monster's own combat level and life points
+  are its stats, never requirements. `can_do=1` keeps only the can-do versions and
+  answers 404 (`Monster not available to this profile`) when the page had versions and
+  none survives; a drops-only store (no versions) is served unchanged. `GET
+  /api/calculators/farming` reads the seed's stored level as the verdict and answers
+  404 (`Seed not available to this profile`) for a single seed the character cannot
+  grow; the character's own Farming level becomes the yield input's default, labelled
+  `level_kind: 'profile'`, while an explicit `?level=` still wins over everything
+  (`user-entered`) and the no-profile fallback stays the seed's requirement.
+  `GET /api/calculators/archaeology` and `GET /api/calculators/smithing` annotate
+  every collection and smithing row from its stored level; `can_do=1` keeps only the
+  can-do rows, with the archaeology `count` and `prices_known` recomputed over the
+  survivors. A profile without the skill row reports the requirement uncheckable
+  (`unknown skill`) and never filters, on all four.
 - **Guides filtered by the player profile** (`backend/src/routes/guides.js`, the loading
   path shared with Methods in `backend/src/services/profileFilter.js` and the answers
   built by `backend/src/services/requirementLevels.js`): `GET /api/guides?profile=<name>`
