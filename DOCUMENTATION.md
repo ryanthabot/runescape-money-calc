@@ -260,7 +260,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the stable page identity (`wiki_page_id`, written by the methods harvest from the
   `wiki_titles` resolution and by the guides sync from the parsed page) are stored on the
   row for the ledger's use and read directly from the database; neither is part of the API
-  view. The source state is a fingerprint of the row's reviewed content only (issue
+  view. The recorded source state is always the live page's reviewed-content fingerprint
+  (issue #1334): every guides sync and every methods harvest rewrites it, for new and
+  existing rows alike, so one page records one value on every install — an install that
+  synced under an older convention (a page revid, or a fingerprint that included the
+  stated profit) converges on its next sync or harvest, and an entry recorded under that
+  older convention no longer matches its row until the reviewer re-records it. It is a
+  fingerprint of the row's reviewed content only (issue
   #1308): for a method or recipe, the harvested name, skill, category, members flag,
   requirements, inputs/outputs with quantities and description (`wikiHarvest.js`
   `pageSourceRevisionId`); for a guide, the name, category, members flag, requirements and
