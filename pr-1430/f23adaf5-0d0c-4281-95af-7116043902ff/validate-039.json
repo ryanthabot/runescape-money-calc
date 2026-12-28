@@ -1,0 +1,129 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-039\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-039\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\f23adaf5\\backend\\src\\data\\method-reviews\\batch-039.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-039\\data",
+  "batch": 39,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Making acadia incense sticks:b2f5d37a641ed5ae",
+      "title": "Making acadia incense sticks",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making ancient magicks teleport tablets:Annakarl teleport",
+      "title": "Making ancient magicks teleport tablets (Annakarl teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes in every one of its 8 variant tables (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making ancient magicks teleport tablets:Carrallangar teleport",
+      "title": "Making ancient magicks teleport tablets (Carrallangar teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes in every one of its 8 variant tables (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making ancient magicks teleport tablets:Dareeyak teleport",
+      "title": "Making ancient magicks teleport tablets (Dareeyak teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes in every one of its 8 variant tables (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making ancient magicks teleport tablets:Ghorrock teleport",
+      "title": "Making ancient magicks teleport tablets (Ghorrock teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes in every one of its 8 variant tables (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making ancient magicks teleport tablets:Kharyrll teleport",
+      "title": "Making ancient magicks teleport tablets (Kharyrll teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes in every one of its 8 variant tables (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making ancient magicks teleport tablets:Lassar teleport",
+      "title": "Making ancient magicks teleport tablets (Lassar teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes in every one of its 8 variant tables (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making ancient magicks teleport tablets:Paddewwa teleport",
+      "title": "Making ancient magicks teleport tablets (Paddewwa teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes in every one of its 8 variant tables (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making ancient magicks teleport tablets:Senntisten teleport",
+      "title": "Making ancient magicks teleport tablets (Senntisten teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes in every one of its 8 variant tables (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren:7e9cb790662937a9",
+      "title": "Making blood reaver scrolls during the Amlodd Voice of Seren",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making blue dye:ae68a53746d71929",
+      "title": "Making blue dye",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making bread dough:af778f88db2e354a",
+      "title": "Making bread dough",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making combat bracelets:dd9704dab747b20f",
+      "title": "Making combat bracelets",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making divination potions:010a50708fce748f",
+      "title": "Making divination potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren:558f2393662628f4",
+      "title": "Making dust cloud scrolls during the Amlodd Voice of Seren",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making harralander tar with Telekinetic Grind:a6b1b4898adafc7b",
+      "title": "Making harralander tar with Telekinetic Grind",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making luck potions:fa591265bf7b10ca",
+      "title": "Making luck potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making lunar magic teleport tablets:Catherby teleport",
+      "title": "Making lunar magic teleport tablets (Catherby teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes in every one of its 3 variant tables (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making lunar magic teleport tablets:Fishing guild teleport",
+      "title": "Making lunar magic teleport tablets (Fishing guild teleport)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wikiΓÇÖs money-making guide table marks this method Exclude = Yes in every one of its 3 variant tables (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

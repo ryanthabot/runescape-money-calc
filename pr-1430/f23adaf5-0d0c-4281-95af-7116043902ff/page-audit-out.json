@@ -1,0 +1,2090 @@
+{
+  "generatedAt": "2026-12-28T20:51:57.080Z",
+  "obsoleteCategorySize": 135,
+  "results": [
+    {
+      "page": "Money making guide/Making acadia incense sticks",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making acadia incense sticks:b2f5d37a641ed5ae"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making acadia incense sticks",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 1210,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 8,
+        "distinctTemplates": [
+          [
+            "mmgreq",
+            6
+          ],
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "mmgwarning",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|Low trading volumes"
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 35,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Making [[acadia incense sticks]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Moderate"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "b2f5d37a641ed5ae",
+          "matchedStoredId": 4043,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 2647539237,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    },
+    {
+      "page": "Money making guide/Making aggression potions",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making aggression potions:0f6a2c096a05939e"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making aggression potions",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 2850,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 34,
+        "distinctTemplates": [
+          [
+            "#expr:{{#var:rate",
+            2
+          ],
+          [
+            "#expr:0.85*{{#var:rate",
+            1
+          ],
+          [
+            "#var:rate",
+            10
+          ],
+          [
+            "#vardefineecho:rate",
+            1
+          ],
+          [
+            "coins",
+            5
+          ],
+          [
+            "gep",
+            6
+          ],
+          [
+            "inventory",
+            1
+          ],
+          [
+            "mmgreq",
+            7
+          ],
+          [
+            "mmgtable",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [],
+      "flagWordByteCounts": {},
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 0,
+          "version": null,
+          "exclude": null,
+          "activity": "Making [[Aggression potion (4)|Aggression potions]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Moderate"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "0f6a2c096a05939e",
+          "matchedStoredId": 3938,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 1702925990,
+      "inLiveObsoleteCategory": false,
+      "relevantCategories": []
+    },
+    {
+      "page": "Money making guide/Making ancient magicks teleport tablets",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making ancient magicks teleport tablets:Annakarl teleport",
+        "method:rs3:Money making guide/Making ancient magicks teleport tablets:Carrallangar teleport",
+        "method:rs3:Money making guide/Making ancient magicks teleport tablets:Dareeyak teleport",
+        "method:rs3:Money making guide/Making ancient magicks teleport tablets:Ghorrock teleport",
+        "method:rs3:Money making guide/Making ancient magicks teleport tablets:Kharyrll teleport",
+        "method:rs3:Money making guide/Making ancient magicks teleport tablets:Lassar teleport",
+        "method:rs3:Money making guide/Making ancient magicks teleport tablets:Paddewwa teleport",
+        "method:rs3:Money making guide/Making ancient magicks teleport tablets:Senntisten teleport"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making ancient magicks teleport tablets",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 10965,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 85,
+        "distinctTemplates": [
+          [
+            "#expr:{{gep",
+            4
+          ],
+          [
+            "#expr:0.9*(2*1066)",
+            4
+          ],
+          [
+            "#expr:2*1066",
+            2
+          ],
+          [
+            "#vardefine:activeperhour",
+            1
+          ],
+          [
+            "#vardefine:perhour",
+            1
+          ],
+          [
+            "coins",
+            4
+          ],
+          [
+            "gep",
+            16
+          ],
+          [
+            "mmgreq",
+            44
+          ],
+          [
+            "mmgtable",
+            8
+          ],
+          [
+            "mmgwarning",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 126,
+          "version": "Paddewwa teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Paddewwa teleport (item)|Paddewwa teleports]]",
+          "category": "Processing",
+          "members": null,
+          "intensity": "Low"
+        },
+        {
+          "recurring": false,
+          "start": 1315,
+          "version": "Senntisten teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Senntisten teleport (item)|Senntisten teleports]]",
+          "category": "Processing",
+          "members": null,
+          "intensity": "Low"
+        },
+        {
+          "recurring": false,
+          "start": 2813,
+          "version": "Kharyrll teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Kharyrll teleport (item)|Kharyrll teleports]]",
+          "category": "Processing",
+          "members": null,
+          "intensity": "Low"
+        },
+        {
+          "recurring": false,
+          "start": 4297,
+          "version": "Lassar teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Lassar teleport (item)|Lassar teleports]]",
+          "category": "Processing",
+          "members": null,
+          "intensity": "Low"
+        },
+        {
+          "recurring": false,
+          "start": 5510,
+          "version": "Dareeyak teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Dareeyak teleport (item)|Dareeyak teleports]]",
+          "category": "Processing",
+          "members": null,
+          "intensity": "Low"
+        },
+        {
+          "recurring": false,
+          "start": 6701,
+          "version": "Carrallangar teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Carrallangar teleport (item)|Carrallangar teleports]]",
+          "category": "Processing",
+          "members": null,
+          "intensity": "Low"
+        },
+        {
+          "recurring": false,
+          "start": 8225,
+          "version": "Annakarl teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Annakarl teleport (item)|Annakarl teleports]]",
+          "category": "Processing",
+          "members": null,
+          "intensity": "Low"
+        },
+        {
+          "recurring": false,
+          "start": 9724,
+          "version": "Ghorrock teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Ghorrock teleport (item)|Ghorrock teleports]]",
+          "category": "Processing",
+          "members": null,
+          "intensity": "Low"
+        }
+      ],
+      "bucketRowCount": 8,
+      "storedRowCount": 8,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "Paddewwa teleport",
+          "matchedStoredId": 3838,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ancient magicks teleport tablets (Paddewwa teleport)",
+              "live": "Making ancient magicks teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Paddewwa teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Paddewwa teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 812760
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Senntisten teleport",
+          "matchedStoredId": 3839,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ancient magicks teleport tablets (Senntisten teleport)",
+              "live": "Making ancient magicks teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Senntisten teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Senntisten teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 4463160
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Kharyrll teleport",
+          "matchedStoredId": 3840,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ancient magicks teleport tablets (Kharyrll teleport)",
+              "live": "Making ancient magicks teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Kharyrll teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Kharyrll teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 9618960
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Lassar teleport",
+          "matchedStoredId": 3841,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ancient magicks teleport tablets (Lassar teleport)",
+              "live": "Making ancient magicks teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Lassar teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Lassar teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 1499160
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Dareeyak teleport",
+          "matchedStoredId": 3842,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ancient magicks teleport tablets (Dareeyak teleport)",
+              "live": "Making ancient magicks teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Dareeyak teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Dareeyak teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 3081780
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Carrallangar teleport",
+          "matchedStoredId": 3843,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ancient magicks teleport tablets (Carrallangar teleport)",
+              "live": "Making ancient magicks teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Carrallangar teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Carrallangar teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 2016300
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Annakarl teleport",
+          "matchedStoredId": 3844,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ancient magicks teleport tablets (Annakarl teleport)",
+              "live": "Making ancient magicks teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Annakarl teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Annakarl teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 9154080
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Ghorrock teleport",
+          "matchedStoredId": 3845,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ancient magicks teleport tablets (Ghorrock teleport)",
+              "live": "Making ancient magicks teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Ghorrock teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Ghorrock teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 9315540
+            }
+          ]
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 3982588628,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    },
+    {
+      "page": "Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren:7e9cb790662937a9"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 1871,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 7,
+        "distinctTemplates": [
+          [
+            "mmgreq",
+            5
+          ],
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "mmgwarning",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|The items may not trade exactly at listed GE prices and may be subject to heavy market fluctuations. Please check prices on GE before doing this method as small price discrepancies might make this method unprofitable despite the guide claiming high margins."
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 273,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Making [[Blood Reaver scroll (Blood Siphon)]]s during the [[Voice of Seren]] in the [[Amlodd district]]",
+          "category": "Processing",
+          "members": null,
+          "intensity": "High"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "7e9cb790662937a9",
+          "matchedStoredId": 4116,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 1201804962,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    },
+    {
+      "page": "Money making guide/Making blue dye",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making blue dye:ae68a53746d71929"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making blue dye",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 1382,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 3,
+        "distinctTemplates": [
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "mmgwarning",
+            1
+          ],
+          [
+            "npc map",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 40,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Making [[blue dye]]",
+          "category": "Processing",
+          "members": "No",
+          "intensity": "High"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "ae68a53746d71929",
+          "matchedStoredId": 3955,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 1817377982,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    },
+    {
+      "page": "Money making guide/Making bomb vials",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making bomb vials:8f4732b66b556b18"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making bomb vials",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 704,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 2,
+        "distinctTemplates": [
+          [
+            "mmgreq",
+            1
+          ],
+          [
+            "mmgtable",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [],
+      "flagWordByteCounts": {},
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 0,
+          "version": null,
+          "exclude": null,
+          "activity": "Blowing [[Molten glass]] into [[Bomb vial]]s",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Low"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "8f4732b66b556b18",
+          "matchedStoredId": 3933,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 2305237322,
+      "inLiveObsoleteCategory": false,
+      "relevantCategories": []
+    },
+    {
+      "page": "Money making guide/Making botanist's amulets",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making botanist's amulets:Balls of wool",
+        "method:rs3:Money making guide/Making botanist's amulets:String Jewellery"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making botanist's amulets",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 4062,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 14,
+        "distinctTemplates": [
+          [
+            "mmgreq",
+            12
+          ],
+          [
+            "mmgtable",
+            2
+          ]
+        ]
+      },
+      "flagInvocations": [],
+      "flagWordByteCounts": {},
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 26,
+          "version": "Balls of wool",
+          "exclude": null,
+          "activity": "Making [[botanist's amulet]]s",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "High"
+        },
+        {
+          "recurring": false,
+          "start": 1955,
+          "version": "String Jewellery",
+          "exclude": null,
+          "activity": "Making [[botanist's amulet]]s with [[String Jewellery]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "High"
+        }
+      ],
+      "bucketRowCount": 2,
+      "storedRowCount": 2,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "Balls of wool",
+          "matchedStoredId": 3678,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making botanist's amulets (Balls of wool)",
+              "live": "Making botanist's amulets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Balls of wool",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Balls of wool"
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "String Jewellery",
+          "matchedStoredId": 3679,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making botanist's amulets (String Jewellery)",
+              "live": "Making botanist's amulets"
+            },
+            {
+              "field": "version_label",
+              "stored": "String Jewellery",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "String Jewellery"
+            }
+          ]
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 392318398,
+      "inLiveObsoleteCategory": false,
+      "relevantCategories": []
+    },
+    {
+      "page": "Money making guide/Making bread dough",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making bread dough:af778f88db2e354a"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making bread dough",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 1203,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 2,
+        "distinctTemplates": [
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "mmgwarning",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 40,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Making bread dough",
+          "category": "Processing",
+          "members": "No",
+          "intensity": "Moderate"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "af778f88db2e354a",
+          "matchedStoredId": 4010,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 2088074724,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    },
+    {
+      "page": "Money making guide/Making combat bracelets",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making combat bracelets:dd9704dab747b20f"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making combat bracelets",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 1070,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 6,
+        "distinctTemplates": [
+          [
+            "mmgreq",
+            4
+          ],
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "mmgwarning",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 40,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Making [[combat bracelet]]s",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Low"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "dd9704dab747b20f",
+          "matchedStoredId": 3902,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 3010668202,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    },
+    {
+      "page": "Money making guide/Making divination potions",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making divination potions:010a50708fce748f"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making divination potions",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 3185,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 55,
+        "distinctTemplates": [
+          [
+            "#expr:{{#var:rate",
+            4
+          ],
+          [
+            "#ifexpr:{{gep",
+            1
+          ],
+          [
+            "#var:dose",
+            10
+          ],
+          [
+            "#var:rate",
+            11
+          ],
+          [
+            "#vardefine:dose",
+            1
+          ],
+          [
+            "#vardefineecho:rate",
+            1
+          ],
+          [
+            "coins",
+            7
+          ],
+          [
+            "gep",
+            10
+          ],
+          [
+            "inventory",
+            1
+          ],
+          [
+            "mmgreq",
+            7
+          ],
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "mmgwarning",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 40,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Making [[Divination potion ({{#var:dose}})|Divination potions]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Moderate"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "010a50708fce748f",
+          "matchedStoredId": 4083,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 3114448411,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    },
+    {
+      "page": "Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren:558f2393662628f4"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 3151,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 7,
+        "distinctTemplates": [
+          [
+            "mmgreq",
+            5
+          ],
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "mmgwarning",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 40,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Making [[Smoke Devil scroll (Dust Cloud)]]s during the the Amlodd [[Voice of Seren]]",
+          "category": "Processing",
+          "members": null,
+          "intensity": "High"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "558f2393662628f4",
+          "matchedStoredId": 3881,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 1139543053,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    },
+    {
+      "page": "Money making guide/Making extra fine sand with Telekinetic Grind",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making extra fine sand with Telekinetic Grind:c39e0d9b7ad7431c"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making extra fine sand with Telekinetic Grind",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 3637,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 16,
+        "distinctTemplates": [
+          [
+            "#expr: (.1 + .2 + .5 + 1) / 4",
+            1
+          ],
+          [
+            "#expr:28 * {{#var:sand avg",
+            1
+          ],
+          [
+            "#expr:3600 / 0.6 / 3",
+            1
+          ],
+          [
+            "#expr:7 * 28 * 1.06",
+            1
+          ],
+          [
+            "#var:sand avg",
+            1
+          ],
+          [
+            "#vardefine:sand avg",
+            1
+          ],
+          [
+            "mmgreq",
+            7
+          ],
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "mmgwarning",
+            1
+          ],
+          [
+            "ticks",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|This method may not work all the time. Sandstone may be hard to buy in the Grand Exchange."
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 211,
+          "version": null,
+          "exclude": null,
+          "activity": "Making [[extra fine sand]] with [[Telekinetic Grind]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "High"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "c39e0d9b7ad7431c",
+          "matchedStoredId": 3906,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 22308000
+            }
+          ]
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 4194858412,
+      "inLiveObsoleteCategory": false,
+      "relevantCategories": []
+    },
+    {
+      "page": "Money making guide/Making ghostly ink",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making ghostly ink:Greater",
+        "method:rs3:Money making guide/Making ghostly ink:Powerful",
+        "method:rs3:Money making guide/Making ghostly ink:Regular"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making ghostly ink",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 2397,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 9,
+        "distinctTemplates": [
+          [
+            "mmgreq",
+            6
+          ],
+          [
+            "mmgtable",
+            3
+          ]
+        ]
+      },
+      "flagInvocations": [],
+      "flagWordByteCounts": {},
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 18,
+          "version": "Regular",
+          "exclude": null,
+          "activity": "Making [[regular ghostly ink]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Moderate"
+        },
+        {
+          "recurring": false,
+          "start": 609,
+          "version": "Greater",
+          "exclude": null,
+          "activity": "Making [[greater ghostly ink]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Moderate"
+        },
+        {
+          "recurring": false,
+          "start": 1202,
+          "version": "Powerful",
+          "exclude": null,
+          "activity": "Making [[powerful ghostly ink]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Moderate"
+        }
+      ],
+      "bucketRowCount": 3,
+      "storedRowCount": 3,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "Regular",
+          "matchedStoredId": 4112,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ghostly ink (Regular)",
+              "live": "Making ghostly ink"
+            },
+            {
+              "field": "version_label",
+              "stored": "Regular",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Regular"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 8062500
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Greater",
+          "matchedStoredId": 4113,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ghostly ink (Greater)",
+              "live": "Making ghostly ink"
+            },
+            {
+              "field": "version_label",
+              "stored": "Greater",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Greater"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 8132500
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Powerful",
+          "matchedStoredId": 4114,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making ghostly ink (Powerful)",
+              "live": "Making ghostly ink"
+            },
+            {
+              "field": "version_label",
+              "stored": "Powerful",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Powerful"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 9160000
+            }
+          ]
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 457126601,
+      "inLiveObsoleteCategory": false,
+      "relevantCategories": []
+    },
+    {
+      "page": "Money making guide/Making guam potions",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making guam potions:0ceb57f2e26f5657"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making guam potions",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 1280,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 5,
+        "distinctTemplates": [
+          [
+            "coins",
+            1
+          ],
+          [
+            "gep",
+            2
+          ],
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "skill xp",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [],
+      "flagWordByteCounts": {},
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 0,
+          "version": null,
+          "exclude": null,
+          "activity": "Making [[Guam potion (unfinished)|guam potions]]",
+          "category": "Processing",
+          "members": "No",
+          "intensity": "Moderate"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "0ceb57f2e26f5657",
+          "matchedStoredId": 3610,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 3387405628,
+      "inLiveObsoleteCategory": false,
+      "relevantCategories": []
+    },
+    {
+      "page": "Money making guide/Making harralander tar with Telekinetic Grind",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making harralander tar with Telekinetic Grind:a6b1b4898adafc7b"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making harralander tar with Telekinetic Grind",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 1914,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 10,
+        "distinctTemplates": [
+          [
+            "#expr:3600/5",
+            1
+          ],
+          [
+            "#expr:72.5 * 25",
+            1
+          ],
+          [
+            "#var:default kph",
+            1
+          ],
+          [
+            "mmgreq",
+            5
+          ],
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "mmgwarning",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 40,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Making [[harralander tar]] with [[Telekinetic Grind]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "High"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "a6b1b4898adafc7b",
+          "matchedStoredId": 3905,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 15568153,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    },
+    {
+      "page": "Money making guide/Making infernal magic incense sticks",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making infernal magic incense sticks:80ad844d2ac3311a"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making infernal magic incense sticks",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 931,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 8,
+        "distinctTemplates": [
+          [
+            "mmgreq",
+            7
+          ],
+          [
+            "mmgtable",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [],
+      "flagWordByteCounts": {},
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 0,
+          "version": null,
+          "exclude": null,
+          "activity": "Making [[infernal magic incense sticks]]",
+          "category": "Processing",
+          "members": "yes",
+          "intensity": "Moderate"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "80ad844d2ac3311a",
+          "matchedStoredId": 3852,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 8023600
+            }
+          ]
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 2490932343,
+      "inLiveObsoleteCategory": false,
+      "relevantCategories": []
+    },
+    {
+      "page": "Money making guide/Making large historic component crates",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making large historic component crates:61e3d75c2297509a"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making large historic component crates",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 7600,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 63,
+        "distinctTemplates": [
+          [
+            "#expr:({{gep",
+            4
+          ],
+          [
+            "#expr:{{#var:mats per artefact",
+            1
+          ],
+          [
+            "#expr:{{gep",
+            1
+          ],
+          [
+            "#expr:0.8*20*{{#var:hist lg",
+            1
+          ],
+          [
+            "#expr:1/63",
+            1
+          ],
+          [
+            "#expr:1/63*100",
+            1
+          ],
+          [
+            "#expr:1/63*2",
+            1
+          ],
+          [
+            "#expr:14*.945",
+            2
+          ],
+          [
+            "#expr:150/63",
+            1
+          ],
+          [
+            "#expr:57/63",
+            1
+          ],
+          [
+            "#expr:60/80",
+            1
+          ],
+          [
+            "#expr:742/50",
+            1
+          ],
+          [
+            "#var:class lg",
+            1
+          ],
+          [
+            "#var:componentvalue",
+            2
+          ],
+          [
+            "#var:hist lg",
+            1
+          ],
+          [
+            "#var:matcost",
+            1
+          ],
+          [
+            "#var:mats per artefact",
+            1
+          ],
+          [
+            "#var:tw lg",
+            1
+          ],
+          [
+            "#var:vint lg",
+            1
+          ],
+          [
+            "#vardefine:class lg",
+            1
+          ],
+          [
+            "#vardefine:componentvalue",
+            1
+          ],
+          [
+            "#vardefine:hist lg",
+            1
+          ],
+          [
+            "#vardefine:mats per artefact",
+            1
+          ],
+          [
+            "#vardefine:tw lg",
+            1
+          ],
+          [
+            "#vardefine:vint lg",
+            1
+          ],
+          [
+            "#vardefineecho:matcost",
+            1
+          ],
+          [
+            "coins",
+            3
+          ],
+          [
+            "gep",
+            6
+          ],
+          [
+            "matcost",
+            10
+          ],
+          [
+            "mmgreq",
+            12
+          ],
+          [
+            "mmgtable",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [],
+      "flagWordByteCounts": {},
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 0,
+          "version": null,
+          "exclude": null,
+          "activity": "Making [[Large crate (historic components)|large historic component crates]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Low"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "61e3d75c2297509a",
+          "matchedStoredId": 4039,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 7854631
+            }
+          ]
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 391068708,
+      "inLiveObsoleteCategory": false,
+      "relevantCategories": []
+    },
+    {
+      "page": "Money making guide/Making luck potions",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making luck potions:fa591265bf7b10ca"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making luck potions",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 1738,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 24,
+        "distinctTemplates": [
+          [
+            "#expr:{{#var:rate",
+            3
+          ],
+          [
+            "#var:rate",
+            7
+          ],
+          [
+            "#vardefineecho:rate",
+            1
+          ],
+          [
+            "coins",
+            3
+          ],
+          [
+            "gep",
+            3
+          ],
+          [
+            "inventory",
+            1
+          ],
+          [
+            "mmgreq",
+            4
+          ],
+          [
+            "mmgtable",
+            1
+          ],
+          [
+            "mmgwarning",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|Very low trading volumes"
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 40,
+          "version": null,
+          "exclude": "Yes",
+          "activity": "Making [[luck potion]]s",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Moderate"
+        }
+      ],
+      "bucketRowCount": 1,
+      "storedRowCount": 1,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "fa591265bf7b10ca",
+          "matchedStoredId": 3967,
+          "matchedBy": "variant_key",
+          "diffs": []
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 1653466940,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    },
+    {
+      "page": "Money making guide/Making lunar magic teleport tablets",
+      "worksheetRows": [
+        "method:rs3:Money making guide/Making lunar magic teleport tablets:Catherby teleport",
+        "method:rs3:Money making guide/Making lunar magic teleport tablets:Fishing guild teleport"
+      ],
+      "titleResolution": {
+        "canonical": "Money making guide/Making lunar magic teleport tablets",
+        "missing": false,
+        "redirected": false
+      },
+      "pageIdMatches": true,
+      "rawPage": {
+        "length": 4036,
+        "readable": true
+      },
+      "census": {
+        "invocationCount": 20,
+        "distinctTemplates": [
+          [
+            "mmgreq",
+            16
+          ],
+          [
+            "mmgtable",
+            3
+          ],
+          [
+            "mmgwarning",
+            1
+          ]
+        ]
+      },
+      "flagInvocations": [
+        {
+          "name": "MMGWarning",
+          "position": 0,
+          "placement": "before the first Mmgtable",
+          "inner": "MMGWarning|Low trading volumes"
+        }
+      ],
+      "flagWordByteCounts": {
+        "mmgwarning": 1
+      },
+      "mmgtableBlocks": [
+        {
+          "recurring": false,
+          "start": 68,
+          "version": "Fishing guild teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Fishing guild teleport (item)|Fishing guild teleports]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Low"
+        },
+        {
+          "recurring": false,
+          "start": 1177,
+          "version": "Catherby teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Catherby teleport (item)|Catherby teleports]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Low"
+        },
+        {
+          "recurring": false,
+          "start": 2162,
+          "version": "Trollheim farm teleport",
+          "exclude": "Yes",
+          "activity": "Making [[Trollheim farm teleport (item)|Trollheim farm teleports]]",
+          "category": "Processing",
+          "members": "Yes",
+          "intensity": "Low"
+        }
+      ],
+      "bucketRowCount": 3,
+      "storedRowCount": 3,
+      "rowComparisons": [
+        {
+          "derivedVariantKey": "Fishing guild teleport",
+          "matchedStoredId": 3973,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making lunar magic teleport tablets (Fishing guild teleport)",
+              "live": "Making lunar magic teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Fishing guild teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Fishing guild teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 4631640
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Catherby teleport",
+          "matchedStoredId": 3974,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making lunar magic teleport tablets (Catherby teleport)",
+              "live": "Making lunar magic teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Catherby teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Catherby teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 10879440
+            }
+          ]
+        },
+        {
+          "derivedVariantKey": "Trollheim farm teleport",
+          "matchedStoredId": 3975,
+          "matchedBy": "variant_key",
+          "diffs": [
+            {
+              "field": "name",
+              "stored": "Making lunar magic teleport tablets (Trollheim farm teleport)",
+              "live": "Making lunar magic teleport tablets"
+            },
+            {
+              "field": "version_label",
+              "stored": "Trollheim farm teleport",
+              "live": null
+            },
+            {
+              "field": "variant_label",
+              "stored": null,
+              "live": "Trollheim farm teleport"
+            },
+            {
+              "field": "stated_profit",
+              "stored": null,
+              "live": 4093440
+            }
+          ]
+        }
+      ],
+      "unmatchedStoredRows": [],
+      "fingerprintRecomputes": 1344244595,
+      "inLiveObsoleteCategory": true,
+      "relevantCategories": [
+        "Category:Obsolete money making guides"
+      ]
+    }
+  ]
+}
