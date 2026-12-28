@@ -141,7 +141,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   **Guide price movers** (the largest moves over each item's stored history, with the two
   prices), **Live trade movers** (the 5-minute against the 1-hour reported average) and
   **Volume anomalies** (the last hour's trades against the stored average an hour) — each
-  entry opens the item's own page, and each panel's chip says how old its figures are. The
+  entry opens the item's own page, and each panel's chip says how old its figures are. Below
+  them **100 most traded** ranks every item the app's own stored history has seen on its mean
+  daily volume — the whole served list (up to 100) flows in columns one scroll away, each row
+  carrying the window's total beside the mean and opening the item's page. The
   list filters
   by name, a minimum volume, a maximum price (`500k`, `2.5m`) and members; a failed load
   offers a Retry, and an empty screen shows the way out. The list loads in chunks as you

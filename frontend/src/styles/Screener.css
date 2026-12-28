@@ -2,9 +2,9 @@
    one (the Stat strip, Panels, the ranked rows, the FormControls toolbar, the
    badges, the DataTable, the Money and Change figures, the shared drawer);
    this file only arranges them: the page's rows, the one row two panels
-   share, the Signal chips' place in the toolbar, and its one quiet caption.
-   Built from tokens. What changes per app layout lives in
-   styles/layouts/<layout>/screener.css. */
+   share, the Signal chips' place in the toolbar, its one quiet caption, and
+   the columns the 100 most traded flow in. Built from tokens. What changes
+   per app layout lives in styles/layouts/<layout>/screener.css. */
 
 .screener-page {
   display: grid;
@@ -41,6 +41,29 @@
   gap: var(--space-2);
 }
 
+/* The 100 most traded: the whole served list in columns inside a scroll
+   frame, so the full ranking is on screen and one scroll away without
+   pushing the filters and results down the page. The rows a column holds is
+   the list's own — one custom property the page sets from the served count —
+   so the columns balance at whatever size the store holds yet. */
+.screener-most-frame {
+  max-height: 26rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* A row's wash reaches past the list on each side; the frame reaches with
+     it, so nothing is clipped mid-wash. */
+  margin: 0 calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+}
+
+.screener-most-traded .rs-ranked {
+  display: grid;
+  grid-template-rows: repeat(var(--most-rows, 34), auto);
+  grid-auto-flow: column;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--space-6);
+}
+
 /* The Signal filter takes the toolbar's whole second row, its label leading
    the chips: seven chips never fit beside the fields on a page this width,
    and a row that always wraps the same way never jumps. */
@@ -73,5 +96,13 @@
   .screener-page > .screener-panel-most,
   .screener-page > .screener-panel-deals {
     grid-column: 1;
+  }
+
+  /* The 100 most traded flow in one column when the page does. */
+  .screener-most-traded .rs-ranked {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    column-gap: 0;
   }
 }

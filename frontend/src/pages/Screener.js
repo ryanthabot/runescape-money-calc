@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getApiErrorMessage, getMarketSummary, getScreener } from '../api';
 import { formatGp, formatNumber } from '../money';
+import { formatDay } from '../timeAgo';
 import { useLayout } from '../context/LayoutContext';
 import Change from '../components/Change';
 import Chip from '../components/Chip';
@@ -19,10 +20,12 @@ import MoneyInput from '../components/MoneyInput';
 import Note from '../components/Note';
 import { PageDataStatus, guidePricesUpdatedAt, useMarketStatus } from '../components/DataStatus';
 import Panel from '../components/Panel';
+import RankedList from '../components/RankedList';
 import SignalBadges from '../components/SignalBadges';
+import UnknownFigure from '../components/UnknownFigure';
 import WikiAttribution from '../components/WikiAttribution';
 import WikiLink from '../components/WikiLink';
-import { ClockIcon, InboxIcon, SearchIcon, SearchXIcon, TrendIcon } from '../components/icons';
+import { BarsIcon, ClockIcon, InboxIcon, SearchIcon, SearchXIcon, TrendIcon } from '../components/icons';
 import { signalDetail, signalHint, signalLabelsOf, signalName } from '../marketSignals';
 import useChunkedList, { CHUNK_FAILED_MESSAGE } from '../useChunkedList';
 import '../styles/Screener.css';
@@ -65,6 +68,42 @@ const itemName = (item) => (
     <ItemName className="item-name" name={item.name} wikiUrl={item.wiki_url} />
   </>
 );
+
+// The columns the 100 most traded flow in, and the rows a column holds — the
+// page sets the latter from the served count, so the columns balance at
+// whatever size the store holds yet (styles/Screener.css).
+const MOST_COLUMNS = 3;
+
+const COMPACT = { compact: true };
+
+const known = (value) => typeof value === 'number' && Number.isFinite(value);
+
+// The summary's 100 most traded (Goal 5): the trailing mean daily volume of
+// the app's own stored history — deliberately not the live feed, so the
+// ranking stays truthful offline — with the window's total beside it. Both
+// are compact here; the row's tooltip has them in full, with the stored
+// window and their kind (docs/design/direction.md, section 6.24). A figure
+// the answer does not name is the em dash, never 0.
+function mostTradedEntries(list) {
+  return (Array.isArray(list) ? list : []).map((row) => {
+    const trailing = row.trailing_volume || {};
+    const total = row.total_volume || {};
+    const window = row.window || {};
+    const toDay = window.to_day ? formatDay(window.to_day) : '';
+    return {
+      id: row.id,
+      name: row.name,
+      icon: row.icon,
+      leading: known(trailing.value) ? formatNumber(trailing.value, COMPACT) : <UnknownFigure />,
+      support: known(total.value) ? formatNumber(total.value, COMPACT) : <UnknownFigure />,
+      detail:
+        `${row.name}: ${formatNumber(trailing.value)} a day on average` +
+        `${known(total.value) ? `, ${formatNumber(total.value)} in all` : ''}` +
+        `${known(window.days) ? ` over ${formatNumber(window.days)} stored days` : ''}` +
+        `${toDay ? ` to ${toDay}` : ''}. Stored daily volume (mean and sum over window).`
+    };
+  });
+}
 
 // Table column -> the server's sort key. The two figures that repeat in a card
 // (the price and both deviations) say where they land; the averages and the
@@ -333,6 +372,7 @@ function Screener() {
   const summaryData = summary.status === 'ready' ? summary.data : null;
   const mostActive = (summaryData && summaryData.most_active) || [];
   const potentialDeals = (summaryData && summaryData.potential_deals) || [];
+  const mostTraded = (summaryData && summaryData.most_traded) || [];
   const refresh = summaryData ? summaryData.refresh || null : null;
   const backfill = summaryData && summaryData.backfill;
   const backfillRunning = Boolean(backfill && backfill.state === 'running');
@@ -519,6 +559,44 @@ function Screener() {
       {/* What is moving: the three lists the summary serves beside the pulse,
           each a panel of ranked rows. A failed summary is said once above. */}
       <MarketMovers status={summary.status} data={summaryData} />
+
+      {/* The 100 most traded (Goal 5): the summary's own-data ranking, the
+          whole served list in columns inside a scroll frame, so it is on
+          screen without pushing the tool below it down. A failed summary is
+          said once above; the stored data's age is the chip in the head. */}
+      {summary.status !== 'error' && (
+        <Panel
+          title="100 most traded"
+          caption="Mean daily volume, and the window's total"
+          className="screener-most-traded"
+          action={
+            summary.status === 'loading' ? (
+              <DataStatusPlaceholder />
+            ) : mostTraded.length > 0 ? (
+              <DataStatus updatedAt={refresh} />
+            ) : undefined
+          }
+        >
+          {summary.status === 'loading' && (
+            <RankedList loading rows={5} loadingLabel="Loading the 100 most traded" />
+          )}
+          {summary.status === 'ready' && mostTraded.length === 0 && (
+            <EmptyState
+              icon={BarsIcon}
+              title="No stored history yet"
+              hint="The 100 most traded are ranked on the app's own stored daily volume — they appear after the first market snapshot, a few seconds after the app starts."
+            />
+          )}
+          {summary.status === 'ready' && mostTraded.length > 0 && (
+            <div
+              className="screener-most-frame"
+              style={{ '--most-rows': Math.ceil(mostTraded.length / MOST_COLUMNS) }}
+            >
+              <RankedList entries={mostTradedEntries(mostTraded)} />
+            </div>
+          )}
+        </Panel>
+      )}
 
       {backfillRunning && backfill && (
         <Note className="screener-history" role="status" icon={<span className="loading-spinner" aria-hidden="true" />}>
