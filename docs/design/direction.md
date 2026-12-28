@@ -2666,8 +2666,9 @@ kind covers the whole flow (set, fires, listed, re-armed) on the real backend.
   (`formatTimestamp`, the stored instant read as the UTC it is); a waiting alert reads
   `Not yet` in the muted ink — a known empty, not an unknown.
 - **The row's controls are the small shared buttons at the trailing edge**, as the Yours
-  pages share them: **Re-arm** (the refresh glyph, named for the row) and **Delete** (the
-  trash glyph) behind `ConfirmModal`, which names the item. Re-arm is offered on every
+  pages share them: **Re-arm** — the family's text button for what changes a row, named
+  for the row — and **Delete** (the trash glyph) behind `ConfirmModal`, which names the
+  item. Re-arm is offered on every
   row, not only fired ones: it re-bases a rule on today's guide price, which is exactly
   what a percent rule armed weeks ago needs, and the route takes it the same way. Re-arm
   asks nothing — it loses nothing (the fired row's when and what-price return to null,

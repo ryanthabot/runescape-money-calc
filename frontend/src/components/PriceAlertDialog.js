@@ -54,8 +54,10 @@ function PriceAlertDialog({ item = null, onClose, onSaved }) {
   // Field errors: the client's mirrors of the route's rules, and (when the
   // server refuses anyway) its message landing on the field it names.
   const [errors, setErrors] = useState({});
-  // A failure that is not one field's: the red plate inside the dialog, with
-  // a Retry that asks again with what was typed.
+  // A failure that is not one field's: the red plate inside the dialog holds
+  // the message only. Its Retry is the current render's save — never a
+  // closure of the failed attempt — so it sends what the form says now, the
+  // way Trades's and MyMethods's dialogs do.
   const [saveError, setSaveError] = useState(null);
   const [saving, setSaving] = useState(false);
 
@@ -132,9 +134,9 @@ function PriceAlertDialog({ item = null, onClose, onSaved }) {
                   ? 'item'
                   : null;
         if (field) setErrors({ [field]: message });
-        else setSaveError({ message, retry: () => save() });
+        else setSaveError(message);
       } else {
-        setSaveError({ message: getApiErrorMessage(err, 'Could not set the alert'), retry: () => save() });
+        setSaveError(getApiErrorMessage(err, 'Could not set the alert'));
       }
     } finally {
       setSaving(false);
@@ -167,7 +169,7 @@ function PriceAlertDialog({ item = null, onClose, onSaved }) {
         </>
       }
     >
-      {saveError && <ErrorState message={saveError.message} onRetry={saveError.retry} />}
+      {saveError && <ErrorState message={saveError} onRetry={save} />}
 
       {/* The item, picked here when the dialog opened without one: the picker
           stays, its row marked, so another pick changes the alert's item. */}

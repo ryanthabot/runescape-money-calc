@@ -646,7 +646,7 @@ describe('alerts page: the add dialog', () => {
     expect(await within(dialog).findByText('direction must be one of up|down')).toBeInTheDocument();
   });
 
-  it('any other failure is the red plate inside the dialog, with a Retry that asks again', async () => {
+  it('any other failure is the red plate inside the dialog, and Retry sends what the form says now', async () => {
     const user = userEvent.setup();
     renderTable();
     await screen.findByText('Abyssal whip');
@@ -658,11 +658,28 @@ describe('alerts page: the add dialog', () => {
 
     const retry = await within(dialog).findByRole('button', { name: 'Retry' });
     expect(within(dialog).getByText('Backend unavailable')).toBeInTheDocument();
+    expect(api.createPriceAlert).toHaveBeenLastCalledWith({
+      item_id: 4151,
+      kind: 'above',
+      threshold: 150000
+    });
 
+    // The player may edit the form before asking again: the red plate's Retry
+    // is the current render's save, not the failed attempt's, so the second
+    // call carries the edited value.
+    const field = within(dialog).getByLabelText('Alert me above (gp)');
+    await user.clear(field);
+    await user.type(field, '2m');
     api.createPriceAlert.mockResolvedValueOnce({ status: 201, data: { alert: { id: 9 } } });
     await user.click(retry);
 
-    await waitFor(() => expect(api.createPriceAlert).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(api.createPriceAlert).toHaveBeenLastCalledWith({
+        item_id: 4151,
+        kind: 'above',
+        threshold: 2000000
+      })
+    );
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
