@@ -1,0 +1,4448 @@
+{
+  "batch": 18,
+  "rows": [
+    {
+      "page": "Money making guide/Picking glowing fungus",
+      "title": "Picking glowing fungus",
+      "storedPageId": 922891,
+      "livePageId": 922891,
+      "resolvedTitle": "Money making guide/Picking glowing fungus",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Picking glowing fungus",
+        "liveName": "Picking glowing fungus",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 1162000,
+        "liveProfit": 1162000,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "item",
+            "label": "Underworld Grimoire 1"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "item",
+            "label": "Underworld Grimoire 1"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 1204173681,
+        "worksheet": 1204173681,
+        "recomputedFromLive": 1204173681
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Picking papayas",
+      "title": "Picking papayas",
+      "storedPageId": 457596,
+      "livePageId": 457596,
+      "resolvedTitle": "Money making guide/Picking papayas",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Picking papayas",
+        "liveName": "Picking papayas",
+        "category": true,
+        "storedCategory": "Gathering",
+        "liveCategory": "Gathering",
+        "members": true,
+        "storedMembers": null,
+        "liveMembers": null,
+        "profit": true,
+        "storedProfit": 206372,
+        "liveProfit": 206372,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 57"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 78"
+          },
+          {
+            "type": "item",
+            "label": "Attuned crystal teleport seed"
+          },
+          {
+            "type": "item",
+            "label": "Ring of duelling (6)"
+          },
+          {
+            "type": "item",
+            "label": "Witchdoctor mask"
+          },
+          {
+            "type": "item",
+            "label": "Juju teleport spiritbag"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "quest",
+            "label": "The Path of Glouphrie"
+          },
+          {
+            "type": "quest",
+            "label": "The Prisoner of Glouphrie"
+          },
+          {
+            "type": "other",
+            "label": "Sydekix's Shop of Balance#Upgrades"
+          },
+          {
+            "type": "other",
+            "label": "Bountiful Harvest 2"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 57"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 78"
+          },
+          {
+            "type": "item",
+            "label": "Attuned crystal teleport seed"
+          },
+          {
+            "type": "item",
+            "label": "Ring of duelling (6)"
+          },
+          {
+            "type": "item",
+            "label": "Witchdoctor mask"
+          },
+          {
+            "type": "item",
+            "label": "Juju teleport spiritbag"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "quest",
+            "label": "The Path of Glouphrie"
+          },
+          {
+            "type": "quest",
+            "label": "The Prisoner of Glouphrie"
+          },
+          {
+            "type": "other",
+            "label": "Sydekix's Shop of Balance#Upgrades"
+          },
+          {
+            "type": "other",
+            "label": "Bountiful Harvest 2"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 3528214730,
+        "worksheet": 3528214730,
+        "recomputedFromLive": 3528214730
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 12,
+        "Fairycode": 1,
+        "Checklist": 1,
+        "Fruit tree patch locations": 1,
+        "Mmgtable recurring": 1
+      }
+    },
+    {
+      "page": "Money making guide/Picking potatoes",
+      "title": "Picking potatoes",
+      "storedPageId": 365878,
+      "livePageId": 365878,
+      "resolvedTitle": "Money making guide/Picking potatoes",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Picking potatoes",
+        "liveName": "Picking potatoes",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 0,
+        "liveMembers": 0,
+        "profit": true,
+        "storedProfit": 617918,
+        "liveProfit": 617918,
+        "requirements": true,
+        "storedRequirements": [],
+        "liveRequirements": [],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 2109062327,
+        "worksheet": 2109062327,
+        "recomputedFromLive": 2109062327
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Picking primal fruit",
+      "title": "Picking primal fruit",
+      "storedPageId": 751154,
+      "livePageId": 751154,
+      "resolvedTitle": "Money making guide/Picking primal fruit",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Picking primal fruit",
+        "liveName": "Picking primal fruit",
+        "category": true,
+        "storedCategory": "Gathering",
+        "liveCategory": "Gathering",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 686892,
+        "liveProfit": 686892,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 95"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 101"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 78"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 92"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 72"
+          },
+          {
+            "type": "item",
+            "label": "Farming cape"
+          },
+          {
+            "type": "item",
+            "label": "Witchdoctor mask"
+          },
+          {
+            "type": "item",
+            "label": "Spirit tree re-rooter"
+          },
+          {
+            "type": "item",
+            "label": "Combat bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Attuned crystal teleport seed"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sydekix's Shop of Balance#Upgrades"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "quest",
+            "label": "The Prisoner of Glouphrie"
+          },
+          {
+            "type": "quest",
+            "label": "The Jack of Spades"
+          },
+          {
+            "type": "other",
+            "label": "Totem of the Abyss"
+          },
+          {
+            "type": "other",
+            "label": "Love Story"
+          },
+          {
+            "type": "other",
+            "label": "Easy Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "The Lute of Love"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 95"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 101"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 78"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 92"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 72"
+          },
+          {
+            "type": "item",
+            "label": "Farming cape"
+          },
+          {
+            "type": "item",
+            "label": "Witchdoctor mask"
+          },
+          {
+            "type": "item",
+            "label": "Spirit tree re-rooter"
+          },
+          {
+            "type": "item",
+            "label": "Combat bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Attuned crystal teleport seed"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "item",
+            "label": "Sydekix's Shop of Balance#Upgrades"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "quest",
+            "label": "The Prisoner of Glouphrie"
+          },
+          {
+            "type": "quest",
+            "label": "The Jack of Spades"
+          },
+          {
+            "type": "other",
+            "label": "Totem of the Abyss"
+          },
+          {
+            "type": "other",
+            "label": "Love Story"
+          },
+          {
+            "type": "other",
+            "label": "Easy Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "The Lute of Love"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 477257022,
+        "worksheet": 477257022,
+        "recomputedFromLive": 477257022
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 20,
+        "Plink": 11,
+        "Skill clickpic": 4,
+        "Mmgtable recurring": 1
+      }
+    },
+    {
+      "page": "Money making guide/Picking spirit weed with supreme growth potions",
+      "title": "Farming spirit weed with supreme growth potion (leafy)",
+      "storedPageId": 761577,
+      "livePageId": 761577,
+      "resolvedTitle": "Money making guide/Picking spirit weed with supreme growth potions",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Farming spirit weed with supreme growth potion (leafy)",
+        "liveName": "Farming spirit weed with supreme growth potion (leafy)",
+        "category": true,
+        "storedCategory": "Processing",
+        "liveCategory": "Processing",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": -22176314,
+        "liveProfit": -22176314,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 36"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 25"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Farming cape"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer hat"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Patch bomb"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 36"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 25"
+          },
+          {
+            "type": "item",
+            "label": "Magic secateurs"
+          },
+          {
+            "type": "item",
+            "label": "Bountiful Harvest 2"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of life"
+          },
+          {
+            "type": "item",
+            "label": "Farming cape"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer hat"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Patch bomb"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 366911960,
+        "worksheet": 366911960,
+        "recomputedFromLive": 366911960
+      },
+      "flags": [],
+      "mmgWarnings": [
+        "{{MMGWarning| Adolescent dragons can be easily sold to other players at 200gp/bean, giving potions a value of 200K each, this means that it is more profitable to sell animals than to use this method. All other animals have a higher GP/bean value. }}"
+      ],
+      "excludes": [],
+      "inObsoleteCategory": true,
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 9,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Picking up eggs at Fred's Farm",
+      "title": "Picking up eggs at Fred's Farm",
+      "storedPageId": 807737,
+      "livePageId": 807737,
+      "resolvedTitle": "Money making guide/Picking up eggs at Fred's Farm",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Picking up eggs at Fred's Farm",
+        "liveName": "Picking up eggs at Fred's Farm",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 0,
+        "liveMembers": 0,
+        "profit": true,
+        "storedProfit": 200700,
+        "liveProfit": 200700,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "item",
+            "label": "Chargebow"
+          },
+          {
+            "type": "item",
+            "label": "Staff of air"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "item",
+            "label": "Chargebow"
+          },
+          {
+            "type": "item",
+            "label": "Staff of air"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 3338196492,
+        "worksheet": 3338196492,
+        "recomputedFromLive": 3338196492
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 2
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing Archaeology professors",
+      "title": "Pickpocketing archaeology professors",
+      "storedPageId": 1096416,
+      "livePageId": 1096416,
+      "resolvedTitle": "Money making guide/Pickpocketing Archaeology professors",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing archaeology professors",
+        "liveName": "Pickpocketing archaeology professors",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 3006485,
+        "liveProfit": 3006485,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 520027518,
+        "worksheet": 520027518,
+        "recomputedFromLive": 520027518
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 152,
+        "CVP": 9,
+        "Mmgtable": 9,
+        "Skillreq": 4,
+        "AncientCasketValue": 1,
+        "GEP": 5,
+        "#expr: {{AncientCasketValue|binding=y|excludeclues=y|excludetony=y}} - 30 * ( {{GEP|Malachite green}} + {{GEP| Cadmium red}} + {{GEP|Cobalt blue}} + {{GEP| Armadylean yellow}} + {{GEP|Tyrian purple}} )": 1,
+        "NoCoins": 1,
+        "Pickpocketing success calculator": 1
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing Crux Eqal Knights",
+      "title": "Pickpocketing Crux Eqal Knights",
+      "storedPageId": 894094,
+      "livePageId": 894094,
+      "resolvedTitle": "Money making guide/Pickpocketing Crux Eqal Knights",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing Crux Eqal Knights",
+        "liveName": "Pickpocketing Crux Eqal Knights",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": null,
+        "liveMembers": null,
+        "profit": true,
+        "storedProfit": 1045063,
+        "liveProfit": 1045063,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 83"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 103"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 93"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 83"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 103"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 93"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 2069794776,
+        "worksheet": 2069794776,
+        "recomputedFromLive": 2069794776
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 17,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing Gnomes",
+      "title": "Pickpocketing Gnomes",
+      "storedPageId": 1111731,
+      "livePageId": 1111731,
+      "resolvedTitle": "Money making guide/Pickpocketing Gnomes",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing Gnomes",
+        "liveName": "Pickpocketing Gnomes",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 2100881,
+        "liveProfit": 2100881,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 99"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 105"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 95"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 99"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 105"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 95"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 1398752856,
+        "worksheet": 1398752856,
+        "recomputedFromLive": 1398752856
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 13,
+        "GEP": 2,
+        "Coins": 2,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing Goebie scavengers",
+      "title": "Pickpocketing Goebie scavengers",
+      "storedPageId": 1095909,
+      "livePageId": 1095909,
+      "resolvedTitle": "Money making guide/Pickpocketing Goebie scavengers",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing Goebie scavengers",
+        "liveName": "Pickpocketing Goebie scavengers",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": null,
+        "liveMembers": null,
+        "profit": true,
+        "storedProfit": 4419334,
+        "liveProfit": 4419334,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 102"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          },
+          {
+            "type": "other",
+            "label": "Reputation (Mazcab)"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 102"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          },
+          {
+            "type": "other",
+            "label": "Reputation (Mazcab)"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 1435544222,
+        "worksheet": 1435544222,
+        "recomputedFromLive": 1435544222
+      },
+      "flags": [],
+      "mmgWarnings": [
+        "{{MMGWarning|Most of the profit relies on buying the Mazcab ability codex for 25,000 teci, meaning that players will have to spend hours on this method before getting returns.}}"
+      ],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "MMGWarning": 1,
+        "GEP": 1,
+        "#expr:{{GEP|Mazcab ability codex}}/25000": 1,
+        "Max": 1,
+        "#vardefine:tecival": 1,
+        "Mmgreq": 17,
+        "#var:tecival": 4,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing Menaphos market guards",
+      "title": "Pickpocketing Menaphos market guards",
+      "storedPageId": 1095925,
+      "livePageId": 1095925,
+      "resolvedTitle": "Money making guide/Pickpocketing Menaphos market guards",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing Menaphos market guards",
+        "liveName": "Pickpocketing Menaphos market guards",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": null,
+        "liveMembers": null,
+        "profit": true,
+        "storedProfit": 2477506,
+        "liveProfit": 2477506,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 104"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Jack of Spades"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 104"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Jack of Spades"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 2356923069,
+        "worksheet": 2356923069,
+        "recomputedFromLive": 2356923069
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 17,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing TzHaar-Hur traders",
+      "title": "Pickpocketing TzHaar-Hur traders",
+      "storedPageId": 1092668,
+      "livePageId": 1092668,
+      "resolvedTitle": "Money making guide/Pickpocketing TzHaar-Hur traders",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing TzHaar-Hur traders",
+        "liveName": "Pickpocketing TzHaar-Hur traders",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": null,
+        "liveMembers": null,
+        "profit": true,
+        "storedProfit": 2629911,
+        "liveProfit": 2629911,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 111"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Luck of the Dwarves"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          },
+          {
+            "type": "other",
+            "label": "Luck of the Dwarves"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 111"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Luck of the Dwarves"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          },
+          {
+            "type": "other",
+            "label": "Luck of the Dwarves"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 4170854344,
+        "worksheet": 4170854344,
+        "recomputedFromLive": 4170854344
+      },
+      "flags": [],
+      "mmgWarnings": [
+        "{{MMGWarning|As of May 2026, the Jal-tok-yt GE guide price is still catching up to the real price, which is about 1/3 less.}}"
+      ],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 18,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing Vyrewatch tither",
+      "title": "Pickpocketing Vyrewatch tithers",
+      "storedPageId": 1096281,
+      "livePageId": 1096281,
+      "resolvedTitle": "Money making guide/Pickpocketing Vyrewatch tither",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing Vyrewatch tithers",
+        "liveName": "Pickpocketing Vyrewatch tithers",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 2568722,
+        "liveProfit": 2568722,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 100"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Vitur"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Branches of Darkmeyer"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 100"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Vitur"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Branches of Darkmeyer"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 2563000046,
+        "worksheet": 2563000046,
+        "recomputedFromLive": 2563000046
+      },
+      "flags": [],
+      "mmgWarnings": [
+        "{{MMGWarning|Vyrewatch might enter the room and be aggressive}}"
+      ],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 18,
+        "Average drop value": 1,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing Wizards' Tower master mages",
+      "title": "Pickpocketing Wizards' Tower master mages",
+      "storedPageId": 1096539,
+      "livePageId": 1096539,
+      "resolvedTitle": "Money making guide/Pickpocketing Wizards' Tower master mages",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing Wizards' Tower master mages",
+        "liveName": "Pickpocketing Wizards' Tower master mages",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 3141928,
+        "liveProfit": 3141928,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 106"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 106"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 1450753932,
+        "worksheet": 1450753932,
+        "recomputedFromLive": 1450753932
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 15,
+        "FloorNumber": 1,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing elven workers",
+      "title": "Pickpocketing elven clan workers",
+      "storedPageId": 571065,
+      "livePageId": 571065,
+      "resolvedTitle": "Money making guide/Pickpocketing elven workers",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing elven clan workers",
+        "liveName": "Pickpocketing elven clan workers",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": null,
+        "liveMembers": null,
+        "profit": true,
+        "storedProfit": 1621337,
+        "liveProfit": 1621337,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 91"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 99"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Attuned crystal teleport seed"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Totem of Crystal"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 91"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 99"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Attuned crystal teleport seed"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Totem of Crystal"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 1051808582,
+        "worksheet": 1051808582,
+        "recomputedFromLive": 1051808582
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 160,
+        "Mmgtable": 8
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing fairy traders",
+      "title": "Pickpocketing fairy traders",
+      "storedPageId": 1113975,
+      "livePageId": 1113975,
+      "resolvedTitle": "Money making guide/Pickpocketing fairy traders",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing fairy traders",
+        "liveName": "Pickpocketing fairy traders",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 3394870,
+        "liveProfit": 3394870,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 113"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "Lost City"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale III - Battle at Ork's Rift"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 113"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "Lost City"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale III - Battle at Ork's Rift"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 29067314,
+        "worksheet": 29067314,
+        "recomputedFromLive": 29067314
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 18,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing paladins",
+      "title": "Pickpocketing Paladins",
+      "storedPageId": 898598,
+      "livePageId": 898598,
+      "resolvedTitle": "Money making guide/Pickpocketing paladins",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing Paladins",
+        "liveName": "Pickpocketing Paladins",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 1352107,
+        "liveProfit": 1352107,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 70"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "item",
+            "label": "Gloves of silence"
+          },
+          {
+            "type": "other",
+            "label": "Medium Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 70"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "item",
+            "label": "Gloves of silence"
+          },
+          {
+            "type": "other",
+            "label": "Medium Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 1230360433,
+        "worksheet": 1230360433,
+        "recomputedFromLive": 1230360433
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 5,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Pickpocketing vyrelord and vyrelady consumers",
+      "title": "Pickpocketing vyrelords and vyrelady consumers",
+      "storedPageId": 1094783,
+      "livePageId": 1094783,
+      "resolvedTitle": "Money making guide/Pickpocketing vyrelord and vyrelady consumers",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Pickpocketing vyrelords and vyrelady consumers",
+        "liveName": "Pickpocketing vyrelords and vyrelady consumers",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 4379398,
+        "liveProfit": 4379398,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 118"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Luck of the Dwarves"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Vitur"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Branches of Darkmeyer"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          },
+          {
+            "type": "other",
+            "label": "Luck of the Dwarves"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 118"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80"
+          },
+          {
+            "type": "item",
+            "label": "Thieving cape"
+          },
+          {
+            "type": "item",
+            "label": "Master camouflage outfit"
+          },
+          {
+            "type": "item",
+            "label": "Luck of the Dwarves"
+          },
+          {
+            "type": "item",
+            "label": "Ring of Vitur"
+          },
+          {
+            "type": "item",
+            "label": "Grasping rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Dark Facet of Grace"
+          },
+          {
+            "type": "item",
+            "label": "Ancient elven ritual shard"
+          },
+          {
+            "type": "quest",
+            "label": "The Branches of Darkmeyer"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within"
+          },
+          {
+            "type": "other",
+            "label": "Hard Ardougne achievements"
+          },
+          {
+            "type": "other",
+            "label": "Five finger discount"
+          },
+          {
+            "type": "other",
+            "label": "Crystal Mask"
+          },
+          {
+            "type": "other",
+            "label": "Light Form"
+          },
+          {
+            "type": "other",
+            "label": "Sticky Fingers"
+          },
+          {
+            "type": "other",
+            "label": "Luck of the Dwarves"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 1507427294,
+        "worksheet": 1507427294,
+        "recomputedFromLive": 1507427294
+      },
+      "flags": [],
+      "mmgWarnings": [
+        "{{MMGWarning|Vyrewatch might enter the room and be aggressive}}"
+      ],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 23,
+        "Average drop value": 1,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Raising black dragons to adolescent",
+      "title": "Raising black dragons to adolescent",
+      "storedPageId": 807634,
+      "livePageId": 807634,
+      "resolvedTitle": "Money making guide/Raising black dragons to adolescent",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Raising black dragons to adolescent",
+        "liveName": "Raising black dragons to adolescent",
+        "category": true,
+        "storedCategory": "Processing",
+        "liveCategory": "Processing",
+        "members": true,
+        "storedMembers": null,
+        "liveMembers": null,
+        "profit": true,
+        "storedProfit": 1078422,
+        "liveProfit": 1078422,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 92"
+          },
+          {
+            "type": "skill",
+            "label": "Construction 60"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 92"
+          },
+          {
+            "type": "skill",
+            "label": "Construction 60"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 48520880,
+        "worksheet": 48520880,
+        "recomputedFromLive": 48520880
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 2,
+        "Mmgtable recurring": 1
+      }
+    },
+    {
+      "page": "Money making guide/Raising frogs",
+      "title": "Raising Frogs",
+      "storedPageId": 747658,
+      "livePageId": 747658,
+      "resolvedTitle": "Money making guide/Raising frogs",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Raising Frogs",
+        "liveName": "Raising Frogs",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 63180,
+        "liveProfit": 63180,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 42"
+          },
+          {
+            "type": "skill",
+            "label": "Construction 45"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 42"
+          },
+          {
+            "type": "skill",
+            "label": "Construction 45"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 138886395,
+        "worksheet": 138886395,
+        "recomputedFromLive": 138886395
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [
+        {
+          "value": "Yes",
+          "template": "Mmgtable recurring"
+        }
+      ],
+      "inObsoleteCategory": true,
+      "census": {
+        "Mmgreq": 2,
+        "Scm": 1,
+        "Mmgtable recurring": 1
+      }
+    },
+    {
+      "page": "Money making guide/Raising rex dinosaurs",
+      "title": "Raising rex dinosaurs for bottled dinosaur roars",
+      "storedPageId": 764452,
+      "livePageId": 764452,
+      "resolvedTitle": "Money making guide/Raising rex dinosaurs",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Raising rex dinosaurs for bottled dinosaur roars",
+        "liveName": "Raising rex dinosaurs for bottled dinosaur roars",
+        "category": true,
+        "storedCategory": "Gathering",
+        "liveCategory": "Gathering",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 775514,
+        "liveProfit": 775514,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 106"
+          },
+          {
+            "type": "skill",
+            "label": "Construction 90"
+          },
+          {
+            "type": "item",
+            "label": "Bagrada rex (player-owned farm)"
+          },
+          {
+            "type": "item",
+            "label": "Corbicula rex (player-owned farm)"
+          },
+          {
+            "type": "item",
+            "label": "Pavosaurus rex (player-owned farm)"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "other",
+            "label": "Farm totem"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Farming 106"
+          },
+          {
+            "type": "skill",
+            "label": "Construction 90"
+          },
+          {
+            "type": "item",
+            "label": "Bagrada rex (player-owned farm)"
+          },
+          {
+            "type": "item",
+            "label": "Corbicula rex (player-owned farm)"
+          },
+          {
+            "type": "item",
+            "label": "Pavosaurus rex (player-owned farm)"
+          },
+          {
+            "type": "item",
+            "label": "Master farmer outfit"
+          },
+          {
+            "type": "other",
+            "label": "Farm totem"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 3352284298,
+        "worksheet": 3352284298,
+        "recomputedFromLive": 3352284298
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 6,
+        "#expr:24*9": 1,
+        "#expr:(255/15906*60*24*7) round 2": 1,
+        "#expr:(2520/15906*60*24*7) round 2": 1,
+        "!": 21,
+        "Scm": 3,
+        "Plink": 3,
+        "Fe": 6,
+        "GEP": 6,
+        "!}}} A comparison of all dinosaurs can be found on [[Money making guide/Raising rex dinosaurs/Other dinosaurs": 1
+      }
+    },
+    {
+      "page": "Money making guide/Recharging rings of Wealth",
+      "title": "Recharging Rings of Wealth",
+      "storedPageId": 479293,
+      "livePageId": 479293,
+      "resolvedTitle": "Money making guide/Recharging rings of Wealth",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Recharging Rings of Wealth",
+        "liveName": "Recharging Rings of Wealth",
+        "category": true,
+        "storedCategory": "Processing",
+        "liveCategory": "Processing",
+        "members": true,
+        "storedMembers": null,
+        "liveMembers": null,
+        "profit": true,
+        "storedProfit": 2272000,
+        "liveProfit": 2272000,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "quest",
+            "label": "Heroes' Quest"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "quest",
+            "label": "Heroes' Quest"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 3349324695,
+        "worksheet": 3349324695,
+        "recomputedFromLive": 3349324695
+      },
+      "flags": [],
+      "mmgWarnings": [
+        "{{MMGWarning|Low trading volumes}}"
+      ],
+      "excludes": [
+        {
+          "value": "Yes",
+          "template": "Mmgtable recurring"
+        },
+        {
+          "value": "Yes",
+          "template": "Mmgtable recurring"
+        },
+        {
+          "value": "Yes",
+          "template": "Mmgtable recurring"
+        }
+      ],
+      "inObsoleteCategory": true,
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 4,
+        "Map": 2,
+        "Mmgtable recurring": 3
+      }
+    },
+    {
+      "page": "Money making guide/Running the Anachronia Agility Course for codex pages",
+      "title": "Running the Anachronia Agility Course for codex pages",
+      "storedPageId": 733523,
+      "livePageId": 733523,
+      "resolvedTitle": "Money making guide/Running the Anachronia Agility Course for codex pages",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Running the Anachronia Agility Course for codex pages",
+        "liveName": "Running the Anachronia Agility Course for codex pages",
+        "category": true,
+        "storedCategory": "Collecting",
+        "liveCategory": "Collecting",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 14713848,
+        "liveProfit": 14713848,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Agility 85"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Luck"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Agility 85"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Luck"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 300214539,
+        "worksheet": 300214539,
+        "recomputedFromLive": 300214539
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 6,
+        "Boostable": 1,
+        "GEP": 5,
+        "#ifexpr:{{GEP|Double Surge codex}} > {{GEP|Double Escape codex}}": 1,
+        "Skill clickpic": 2
+      }
+    },
+    {
+      "page": "Money making guide/Scavenging",
+      "title": "Obtaining rare components using Scavenging from Lumbridge Catacomb skeletons",
+      "storedPageId": 1113841,
+      "livePageId": 1113841,
+      "resolvedTitle": "Money making guide/Scavenging",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Obtaining rare components using Scavenging from Lumbridge Catacomb skeletons",
+        "liveName": "Obtaining rare components using Scavenging from Lumbridge Catacomb skeletons",
+        "category": true,
+        "storedCategory": "Combat/Mid",
+        "liveCategory": "Combat/Mid",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 4821785,
+        "liveProfit": 4821785,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Invention 85"
+          },
+          {
+            "type": "skill",
+            "label": "Combat 80"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 92"
+          },
+          {
+            "type": "item",
+            "label": "Scavenging"
+          },
+          {
+            "type": "item",
+            "label": "Twisted bird skull necklace"
+          },
+          {
+            "type": "quest",
+            "label": "The Blood Pact"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Invention 85"
+          },
+          {
+            "type": "skill",
+            "label": "Combat 80"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 92"
+          },
+          {
+            "type": "item",
+            "label": "Scavenging"
+          },
+          {
+            "type": "item",
+            "label": "Twisted bird skull necklace"
+          },
+          {
+            "type": "quest",
+            "label": "The Blood Pact"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 3423311929,
+        "worksheet": 3423311929,
+        "recomputedFromLive": 3423311929
+      },
+      "flags": [],
+      "mmgWarnings": [
+        "{{MMGWarning|Components have no sellable value, as they are untradeable items, so the \"profit\" that this guide mentions is the saved cost of obtaining these components via standard means. Additionally, there is a high amount of variance since obtaining the specifically valuable components is very rare.}}"
+      ],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 6,
+        "Matcost": 5,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Screening aerated sediment",
+      "title": "Screening aerated sediment",
+      "storedPageId": 767673,
+      "livePageId": 767673,
+      "resolvedTitle": "Money making guide/Screening aerated sediment",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Screening aerated sediment",
+        "liveName": "Screening aerated sediment",
+        "category": true,
+        "storedCategory": "Processing",
+        "liveCategory": "Processing",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 5896368,
+        "liveProfit": 5896368,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 110"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 68"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Sign of the porter VI"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Diviner's outfit"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 110"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 68"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Sign of the porter VI"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Diviner's outfit"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 4061596168,
+        "worksheet": 4061596168,
+        "recomputedFromLive": 4061596168
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 9,
+        "#expr:73*1.05*1.07": 1,
+        "#expr:162*1.05*1.07": 1,
+        "#expr:214*1.05*1.07": 1,
+        "#expr:161*1.05*1.07": 1,
+        "#expr:144*1.05*1.07": 1,
+        "#expr:158*1.05*1.07": 1,
+        "#expr:43*1.05*1.07": 1,
+        "#expr:297*1.05*1.07": 1,
+        "#expr:312*1.05*1.07": 1,
+        "#expr:268*1.05*1.07": 1,
+        "#expr:93*1.05*1.07": 1,
+        "#expr:358*1.05*1.07": 1,
+        "#expr:383*1.05*1.07": 1,
+        "#expr:89*1.05*1.07": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Screening ancient gravel",
+      "title": "Screening ancient gravel",
+      "storedPageId": 767450,
+      "livePageId": 767450,
+      "resolvedTitle": "Money making guide/Screening ancient gravel",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Screening ancient gravel",
+        "liveName": "Screening ancient gravel",
+        "category": true,
+        "storedCategory": "Processing",
+        "liveCategory": "Processing",
+        "members": true,
+        "storedMembers": 0,
+        "liveMembers": 0,
+        "profit": true,
+        "storedProfit": 213204,
+        "liveProfit": 213204,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 20"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 20"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 2153399122,
+        "worksheet": 2153399122,
+        "recomputedFromLive": 2153399122
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 11,
+        "Mmgtable": 2,
+        "#expr:376*1.05*1.07": 1,
+        "#expr:437*1.05*1.07": 1,
+        "#expr:363*1.05*1.07": 1,
+        "#expr:156*1.05*1.07": 1,
+        "#expr:166*1.05*1.07": 1,
+        "#expr:216*1.05*1.07": 1,
+        "#expr:217*1.05*1.07": 1,
+        "#expr:442*1.05*1.07": 1,
+        "#expr:176*1.05*1.07": 1,
+        "#expr:200*1.05*1.07": 1
+      }
+    },
+    {
+      "page": "Money making guide/Screening earthen clay",
+      "title": "Screening earthen clay",
+      "storedPageId": 767661,
+      "livePageId": 767661,
+      "resolvedTitle": "Money making guide/Screening earthen clay",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Screening earthen clay",
+        "liveName": "Screening earthen clay",
+        "category": true,
+        "storedCategory": "Processing",
+        "liveCategory": "Processing",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 5241068,
+        "liveProfit": 5241068,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 110"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 68"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Sign of the porter VI"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Diviner's outfit"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 110"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 68"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Sign of the porter VI"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Diviner's outfit"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 3412958036,
+        "worksheet": 3412958036,
+        "recomputedFromLive": 3412958036
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 9,
+        "#expr:167*1.05*1.07": 1,
+        "#expr:47*1.05*1.07": 1,
+        "#expr:181*1.05*1.07": 1,
+        "#expr:40*1.05*1.07": 1,
+        "#expr:387*1.05*1.07": 1,
+        "#expr:200*1.05*1.07": 1,
+        "#expr:308*1.05*1.07": 1,
+        "#expr:504*1.05*1.07": 1,
+        "#expr:342*1.05*1.07": 1,
+        "#expr:402*1.05*1.07": 1,
+        "#expr:50*1.05*1.07": 2,
+        "#expr:71*1.05*1.07": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Screening fiery brimstone",
+      "title": "Screening fiery brimstone",
+      "storedPageId": 767451,
+      "livePageId": 767451,
+      "resolvedTitle": "Money making guide/Screening fiery brimstone",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Screening fiery brimstone",
+        "liveName": "Screening fiery brimstone",
+        "category": true,
+        "storedCategory": "Processing",
+        "liveCategory": "Processing",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 4802601,
+        "liveProfit": 4802601,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 110"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 68"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Sign of the porter VI"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Diviner's outfit"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 110"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 68"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Sign of the porter VI"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Diviner's outfit"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 2760564115,
+        "worksheet": 2760564115,
+        "recomputedFromLive": 2760564115
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 9,
+        "#expr:364*1.05*1.07": 1,
+        "#expr:89*1.05*1.07": 1,
+        "#expr:164*1.05*1.07": 1,
+        "#expr:254*1.05*1.07": 2,
+        "#expr:201*1.05*1.07": 1,
+        "#expr:334*1.05*1.07": 1,
+        "#expr:52*1.05*1.07": 1,
+        "#expr:120*1.05*1.07": 1,
+        "#expr:171*1.05*1.07": 1,
+        "#expr:311*1.05*1.07": 1,
+        "#expr:405*1.05*1.07": 1,
+        "#expr:51*1.05*1.07": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Screening saltwater mud",
+      "title": "Screening saltwater mud",
+      "storedPageId": 767940,
+      "livePageId": 767940,
+      "resolvedTitle": "Money making guide/Screening saltwater mud",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Screening saltwater mud",
+        "liveName": "Screening saltwater mud",
+        "category": true,
+        "storedCategory": "Processing",
+        "liveCategory": "Processing",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 6056843,
+        "liveProfit": 6056843,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 110"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 68"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Sign of the porter VI"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Diviner's outfit"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 110"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 68"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Sign of the porter VI"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Diviner's outfit"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 2647420570,
+        "worksheet": 2647420570,
+        "recomputedFromLive": 2647420570
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 9,
+        "#expr:193*1.05*1.07": 1,
+        "#expr:143*1.05*1.07": 1,
+        "#expr:153*1.05*1.07": 1,
+        "#expr:368*1.05*1.07": 1,
+        "#expr:36*1.05*1.07": 1,
+        "#expr:157*1.05*1.07": 1,
+        "#expr:121*1.05*1.07": 1,
+        "#expr:272*1.05*1.07": 1,
+        "#expr:329*1.05*1.07": 1,
+        "#expr:241*1.05*1.07": 1,
+        "#expr:263*1.05*1.07": 1,
+        "#expr:473*1.05*1.07": 1,
+        "Mmgtable": 1
+      }
+    },
+    {
+      "page": "Money making guide/Screening soil using Sift Soil",
+      "title": "Screening ancient gravel using Sift Soil",
+      "storedPageId": 808567,
+      "livePageId": 808567,
+      "resolvedTitle": "Money making guide/Screening soil using Sift Soil",
+      "missing": false,
+      "redirect": false,
+      "compare": {
+        "pageId": true,
+        "name": true,
+        "storedName": "Screening ancient gravel using Sift Soil",
+        "liveName": "Screening ancient gravel using Sift Soil",
+        "category": true,
+        "storedCategory": "Processing",
+        "liveCategory": "Processing",
+        "members": true,
+        "storedMembers": 1,
+        "liveMembers": 1,
+        "profit": true,
+        "storedProfit": 11972158,
+        "liveProfit": 11972158,
+        "requirements": true,
+        "storedRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 99"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 120"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 91"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Large rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Mud battlestaff"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          }
+        ],
+        "liveRequirements": [
+          {
+            "type": "skill",
+            "label": "Archaeology 99"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 120"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 91"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 50"
+          },
+          {
+            "type": "item",
+            "label": "Archaeological soil box"
+          },
+          {
+            "type": "item",
+            "label": "Master archaeologist's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Large rune pouch"
+          },
+          {
+            "type": "item",
+            "label": "Mud battlestaff"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          }
+        ],
+        "description": true,
+        "wikitextByteEqual": true
+      },
+      "fingerprint": {
+        "stored": 630321153,
+        "worksheet": 630321153,
+        "recomputedFromLive": 630321153
+      },
+      "flags": [],
+      "mmgWarnings": [],
+      "excludes": [],
+      "inObsoleteCategory": false,
+      "census": {
+        "Mmgreq": 54,
+        "#expr:684*0.9*1.05*1.07": 1,
+        "#expr:738*0.9*1.05*1.07": 1,
+        "#expr:716*0.9*1.05*1.07": 2,
+        "#expr:305*0.9*1.05*1.07": 2,
+        "#expr:272*0.9*1.05*1.07": 1,
+        "#expr:398*0.9*1.05*1.07": 1,
+        "#expr:378*0.9*1.05*1.07": 2,
+        "#expr:825*0.9*1.05*1.07": 1,
+        "#expr:278*0.9*1.05*1.07": 2,
+        "#expr:311*0.9*1.05*1.07": 1,
+        "Mmgtable": 6,
+        "#expr:617*0.9*1.05*1.07": 1,
+        "#expr:133*0.9*1.05*1.07": 1,
+        "#expr:346*0.9*1.05*1.07": 1,
+        "#expr:437*0.9*1.05*1.07": 1,
+        "#expr:345*0.9*1.05*1.07": 1,
+        "#expr:601*0.9*1.05*1.07": 1,
+        "#expr:97*0.9*1.05*1.07": 1,
+        "#expr:245*0.9*1.05*1.07": 1,
+        "#expr:461*0.9*1.05*1.07": 1,
+        "#expr:270*0.9*1.05*1.07": 2,
+        "#expr:543*0.9*1.05*1.07": 1,
+        "#expr:712*0.9*1.05*1.07": 1,
+        "#expr:108*0.9*1.05*1.07": 1,
+        "#expr:360*0.9*1.05*1.07": 1,
+        "#expr:237*0.9*1.05*1.07": 1,
+        "#expr:283*0.9*1.05*1.07": 1,
+        "#expr:63*0.9*1.05*1.07": 1,
+        "#expr:652*0.9*1.05*1.07": 1,
+        "#expr:190*0.9*1.05*1.07": 1,
+        "#expr:297*0.9*1.05*1.07": 1,
+        "#expr:522*0.9*1.05*1.07": 1,
+        "#expr:603*0.9*1.05*1.07": 1,
+        "#expr:426*0.9*1.05*1.07": 1,
+        "#expr:475*0.9*1.05*1.07": 1,
+        "#expr:803*0.9*1.05*1.07": 1,
+        "#expr:128*0.9*1.05*1.07": 1,
+        "#expr:290*0.9*1.05*1.07": 1,
+        "#expr:365*0.9*1.05*1.07": 1,
+        "#expr:231*0.9*1.05*1.07": 1,
+        "#expr:94*0.9*1.05*1.07": 1,
+        "#expr:269*0.9*1.05*1.07": 1,
+        "#expr:575*0.9*1.05*1.07": 1,
+        "#expr:621*0.9*1.05*1.07": 1,
+        "#expr:498*0.9*1.05*1.07": 1,
+        "#expr:171*0.9*1.05*1.07": 1,
+        "#expr:663*0.9*1.05*1.07": 1,
+        "#expr:606*0.9*1.05*1.07": 1,
+        "#expr:157*0.9*1.05*1.07": 1,
+        "#expr:101*0.9*1.05*1.07": 1,
+        "#expr:78*0.9*1.05*1.07": 2,
+        "#expr:632*0.9*1.05*1.07": 1,
+        "#expr:554*0.9*1.05*1.07": 1,
+        "#expr:977*0.9*1.05*1.07": 1,
+        "#expr:84*0.9*1.05*1.07": 1,
+        "#expr:610*0.9*1.05*1.07": 1,
+        "#expr:120*0.9*1.05*1.07": 1,
+        "#expr:797*0.9*1.05*1.07": 1,
+        "#expr:255*0.9*1.05*1.07": 1,
+        "#expr:476*0.9*1.05*1.07": 1,
+        "#expr:600*0.9*1.05*1.07": 1,
+        "#expr:1302*0.9*1.05*1.07": 1,
+        "#expr:44*0.9*1.05*1.07": 1,
+        "#expr:1129*0.9*1.05*1.07": 1,
+        "#expr:319*0.9*1.05*1.07": 1
+      }
+    }
+  ],
+  "duplicateGroups": [],
+  "obsoleteCategoryMembers": [
+    "Money making guide/Brewing greenman's ale",
+    "Money making guide/Buying bagged plants",
+    "Money making guide/Buying beer from Surula",
+    "Money making guide/Buying beer in Varrock",
+    "Money making guide/Buying broad arrowheads",
+    "Money making guide/Buying feathers of Ma'at",
+    "Money making guide/Buying harpoons from Gerrant",
+    "Money making guide/Buying kebabs from Karim",
+    "Money making guide/Buying pickaxes from Nurmof",
+    "Money making guide/Buying seaweed and pineapples from Arhein",
+    "Money making guide/Buying summoning pouches",
+    "Money making guide/Buying supplies from the Hunter shop",
+    "Money making guide/Casting string jewellery",
+    "Money making guide/Catching whirligigs",
+    "Money making guide/Charging dinarrows",
+    "Money making guide/Charging water orbs",
+    "Money making guide/Claiming buckets of sand from Bert",
+    "Money making guide/Claiming flax from Geoffrey",
+    "Money making guide/Claiming fruit from Dell Monti",
+    "Money making guide/Claiming planks from Razmire",
+    "Money making guide/Claiming pure essence from Wizard Cromperty",
+    "Money making guide/Collecting Wine of Zamorak",
+    "Money making guide/Collecting logs from Coeden",
+    "Money making guide/Collecting sandstone (5kg)",
+    "Money making guide/Crafting carapace legs",
+    "Money making guide/Crafting dust runes",
+    "Money making guide/Crafting emerald jewellery",
+    "Money making guide/Crafting mist runes",
+    "Money making guide/Crafting mud runes",
+    "Money making guide/Crafting mystic robe tops",
+    "Money making guide/Crafting ruby jewellery",
+    "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+    "Money making guide/Crafting sapphire jewellery",
+    "Money making guide/Crafting spider silk boots",
+    "Money making guide/Crafting spider silk gloves",
+    "Money making guide/Crafting spider silk robe bottoms",
+    "Money making guide/Crafting spider silk robe top",
+    "Money making guide/Crafting steam runes",
+    "Money making guide/Crafting wooden cats",
+    "Money making guide/Creating divine charges",
+    "Money making guide/Creating equipment siphons",
+    "Money making guide/Enchanting Enlightened amulets",
+    "Money making guide/Enchanting Traveller's necklaces",
+    "Money making guide/Enchanting amulets of defence",
+    "Money making guide/Enchanting bakriminel bolts",
+    "Money making guide/Enchanting rings of respawn",
+    "Money making guide/Farming bloodweed",
+    "Money making guide/Farming with harvest potion",
+    "Money making guide/Fishing a divine rocktail bubble",
+    "Money making guide/Fishing karambwan",
+    "Money making guide/Fletching ascendri bolts",
+    "Money making guide/Generating compost with a compost mound familiar",
+    "Money making guide/Gnome Restaurant",
+    "Money making guide/Grinding chocolate bars",
+    "Money making guide/High level private Grenwall hunting",
+    "Money making guide/Hiring Adam Antite the tracker",
+    "Money making guide/Humidifying clay",
+    "Money making guide/Humidifying vials",
+    "Money making guide/Hunting graahks",
+    "Money making guide/Hunting kyatt",
+    "Money making guide/Hunting larupia",
+    "Money making guide/Hunting orange salamanders",
+    "Money making guide/Hunting red salamanders",
+    "Money making guide/Hunting sabre-toothed kebbits",
+    "Money making guide/Hunting white rabbits",
+    "Money making guide/Killing bulbous crawlers",
+    "Money making guide/Killing camel warriors",
+    "Money making guide/Killing chaos dwarves and hand cannoneers",
+    "Money making guide/Killing cockroach soldiers",
+    "Money making guide/Killing cows and tanning cowhide",
+    "Money making guide/Killing fiyr shades",
+    "Money making guide/Killing gargoyles",
+    "Money making guide/Killing glacors",
+    "Money making guide/Killing skogres and zogres",
+    "Money making guide/Killing smoke nihils",
+    "Money making guide/Killing snakes",
+    "Money making guide/Killing soulgazers",
+    "Money making guide/Killing the Abomination",
+    "Money making guide/Looting ogre coffins",
+    "Money making guide/Mage Training Arena",
+    "Money making guide/Making Hunter potions",
+    "Money making guide/Making Menaphos teleport tablets",
+    "Money making guide/Making Saradomin brew flasks",
+    "Money making guide/Making Sophanem Slayer Dungeon Teleports",
+    "Money making guide/Making acadia incense sticks",
+    "Money making guide/Making ancient magicks teleport tablets",
+    "Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren",
+    "Money making guide/Making blue dye",
+    "Money making guide/Making bread dough",
+    "Money making guide/Making combat bracelets",
+    "Money making guide/Making divination potions",
+    "Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren",
+    "Money making guide/Making harralander tar with Telekinetic Grind",
+    "Money making guide/Making luck potions",
+    "Money making guide/Making lunar magic teleport tablets",
+    "Money making guide/Making molten glass with a desert amulet",
+    "Money making guide/Making pastry dough",
+    "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+    "Money making guide/Making planks in Fort Forinthry",
+    "Money making guide/Making portents of restoration X",
+    "Money making guide/Making powerbursts of sorcery",
+    "Money making guide/Making pyre logs",
+    "Money making guide/Making raw admiral pie",
+    "Money making guide/Making raw summer pies",
+    "Money making guide/Making raw wild pies",
+    "Money making guide/Making runecrafting potions",
+    "Money making guide/Making scentless potions",
+    "Money making guide/Making steel of legends scrolls during the Amlodd Voice of Seren",
+    "Money making guide/Making super energy potions",
+    "Money making guide/Making super prayer potions",
+    "Money making guide/Making super runecrafting potions",
+    "Money making guide/Making the Spear of Annihilation",
+    "Money making guide/Making vis wax",
+    "Money making guide/Making waterfiend binding contracts",
+    "Money making guide/Operating high capacity plank maker",
+    "Money making guide/Operating optimised hide tanner",
+    "Money making guide/Picking a divine herb patch III",
+    "Money making guide/Picking bananas",
+    "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+    "Money making guide/Picking cactus spines",
+    "Money making guide/Picking spirit weed with supreme growth potions",
+    "Money making guide/Raising frogs",
+    "Money making guide/Recharging rings of Wealth",
+    "Money making guide/Smelting primal bars",
+    "Money making guide/Smithing adamant arrowheads",
+    "Money making guide/Smithing mithril spears",
+    "Money making guide/Smithing rune knives",
+    "Money making guide/Stringing longbows",
+    "Money making guide/Stringing oak shortbows",
+    "Money making guide/Stringing shortbows",
+    "Money making guide/Stringing yew shortbows",
+    "Money making guide/Taking onions from larder",
+    "Money making guide/Taking vials of water from the botanist's workbench",
+    "Money making guide/Tanning cowhides into leather",
+    "Money making guide/Tipping bakriminel bolts"
+  ],
+  "allTemplateNames": [
+    "!",
+    "!}}} A comparison of all dinosaurs can be found on [[Money making guide/Raising rex dinosaurs/Other dinosaurs",
+    "#expr: {{AncientCasketValue|binding=y|excludeclues=y|excludetony=y}} - 30 * ( {{GEP|Malachite green}} + {{GEP| Cadmium red}} + {{GEP|Cobalt blue}} + {{GEP| Armadylean yellow}} + {{GEP|Tyrian purple}} )",
+    "#expr:(2520/15906*60*24*7) round 2",
+    "#expr:(255/15906*60*24*7) round 2",
+    "#expr:101*0.9*1.05*1.07",
+    "#expr:108*0.9*1.05*1.07",
+    "#expr:1129*0.9*1.05*1.07",
+    "#expr:120*0.9*1.05*1.07",
+    "#expr:120*1.05*1.07",
+    "#expr:121*1.05*1.07",
+    "#expr:128*0.9*1.05*1.07",
+    "#expr:1302*0.9*1.05*1.07",
+    "#expr:133*0.9*1.05*1.07",
+    "#expr:143*1.05*1.07",
+    "#expr:144*1.05*1.07",
+    "#expr:153*1.05*1.07",
+    "#expr:156*1.05*1.07",
+    "#expr:157*0.9*1.05*1.07",
+    "#expr:157*1.05*1.07",
+    "#expr:158*1.05*1.07",
+    "#expr:161*1.05*1.07",
+    "#expr:162*1.05*1.07",
+    "#expr:164*1.05*1.07",
+    "#expr:166*1.05*1.07",
+    "#expr:167*1.05*1.07",
+    "#expr:171*0.9*1.05*1.07",
+    "#expr:171*1.05*1.07",
+    "#expr:176*1.05*1.07",
+    "#expr:181*1.05*1.07",
+    "#expr:190*0.9*1.05*1.07",
+    "#expr:193*1.05*1.07",
+    "#expr:200*1.05*1.07",
+    "#expr:201*1.05*1.07",
+    "#expr:214*1.05*1.07",
+    "#expr:216*1.05*1.07",
+    "#expr:217*1.05*1.07",
+    "#expr:231*0.9*1.05*1.07",
+    "#expr:237*0.9*1.05*1.07",
+    "#expr:24*9",
+    "#expr:241*1.05*1.07",
+    "#expr:245*0.9*1.05*1.07",
+    "#expr:254*1.05*1.07",
+    "#expr:255*0.9*1.05*1.07",
+    "#expr:263*1.05*1.07",
+    "#expr:268*1.05*1.07",
+    "#expr:269*0.9*1.05*1.07",
+    "#expr:270*0.9*1.05*1.07",
+    "#expr:272*0.9*1.05*1.07",
+    "#expr:272*1.05*1.07",
+    "#expr:278*0.9*1.05*1.07",
+    "#expr:283*0.9*1.05*1.07",
+    "#expr:290*0.9*1.05*1.07",
+    "#expr:297*0.9*1.05*1.07",
+    "#expr:297*1.05*1.07",
+    "#expr:305*0.9*1.05*1.07",
+    "#expr:308*1.05*1.07",
+    "#expr:311*0.9*1.05*1.07",
+    "#expr:311*1.05*1.07",
+    "#expr:312*1.05*1.07",
+    "#expr:319*0.9*1.05*1.07",
+    "#expr:329*1.05*1.07",
+    "#expr:334*1.05*1.07",
+    "#expr:342*1.05*1.07",
+    "#expr:345*0.9*1.05*1.07",
+    "#expr:346*0.9*1.05*1.07",
+    "#expr:358*1.05*1.07",
+    "#expr:36*1.05*1.07",
+    "#expr:360*0.9*1.05*1.07",
+    "#expr:363*1.05*1.07",
+    "#expr:364*1.05*1.07",
+    "#expr:365*0.9*1.05*1.07",
+    "#expr:368*1.05*1.07",
+    "#expr:376*1.05*1.07",
+    "#expr:378*0.9*1.05*1.07",
+    "#expr:383*1.05*1.07",
+    "#expr:387*1.05*1.07",
+    "#expr:398*0.9*1.05*1.07",
+    "#expr:40*1.05*1.07",
+    "#expr:402*1.05*1.07",
+    "#expr:405*1.05*1.07",
+    "#expr:426*0.9*1.05*1.07",
+    "#expr:43*1.05*1.07",
+    "#expr:437*0.9*1.05*1.07",
+    "#expr:437*1.05*1.07",
+    "#expr:44*0.9*1.05*1.07",
+    "#expr:442*1.05*1.07",
+    "#expr:461*0.9*1.05*1.07",
+    "#expr:47*1.05*1.07",
+    "#expr:473*1.05*1.07",
+    "#expr:475*0.9*1.05*1.07",
+    "#expr:476*0.9*1.05*1.07",
+    "#expr:498*0.9*1.05*1.07",
+    "#expr:50*1.05*1.07",
+    "#expr:504*1.05*1.07",
+    "#expr:51*1.05*1.07",
+    "#expr:52*1.05*1.07",
+    "#expr:522*0.9*1.05*1.07",
+    "#expr:543*0.9*1.05*1.07",
+    "#expr:554*0.9*1.05*1.07",
+    "#expr:575*0.9*1.05*1.07",
+    "#expr:600*0.9*1.05*1.07",
+    "#expr:601*0.9*1.05*1.07",
+    "#expr:603*0.9*1.05*1.07",
+    "#expr:606*0.9*1.05*1.07",
+    "#expr:610*0.9*1.05*1.07",
+    "#expr:617*0.9*1.05*1.07",
+    "#expr:621*0.9*1.05*1.07",
+    "#expr:63*0.9*1.05*1.07",
+    "#expr:632*0.9*1.05*1.07",
+    "#expr:652*0.9*1.05*1.07",
+    "#expr:663*0.9*1.05*1.07",
+    "#expr:684*0.9*1.05*1.07",
+    "#expr:71*1.05*1.07",
+    "#expr:712*0.9*1.05*1.07",
+    "#expr:716*0.9*1.05*1.07",
+    "#expr:73*1.05*1.07",
+    "#expr:738*0.9*1.05*1.07",
+    "#expr:78*0.9*1.05*1.07",
+    "#expr:797*0.9*1.05*1.07",
+    "#expr:803*0.9*1.05*1.07",
+    "#expr:825*0.9*1.05*1.07",
+    "#expr:84*0.9*1.05*1.07",
+    "#expr:89*1.05*1.07",
+    "#expr:93*1.05*1.07",
+    "#expr:94*0.9*1.05*1.07",
+    "#expr:97*0.9*1.05*1.07",
+    "#expr:977*0.9*1.05*1.07",
+    "#expr:{{GEP|Mazcab ability codex}}/25000",
+    "#ifexpr:{{GEP|Double Surge codex}} > {{GEP|Double Escape codex}}",
+    "#var:tecival",
+    "#vardefine:tecival",
+    "AncientCasketValue",
+    "Average drop value",
+    "Boostable",
+    "CVP",
+    "Checklist",
+    "Coins",
+    "Fairycode",
+    "Fe",
+    "FloorNumber",
+    "Fruit tree patch locations",
+    "GEP",
+    "MMGWarning",
+    "Map",
+    "Matcost",
+    "Max",
+    "Mmgreq",
+    "Mmgtable",
+    "Mmgtable recurring",
+    "NoCoins",
+    "Pickpocketing success calculator",
+    "Plink",
+    "Scm",
+    "Skill clickpic",
+    "Skillreq"
+  ],
+  "allTemplateCounts": {
+    "Mmgreq": 644,
+    "Mmgtable": 43,
+    "Fairycode": 1,
+    "Checklist": 1,
+    "Fruit tree patch locations": 1,
+    "Mmgtable recurring": 7,
+    "Plink": 14,
+    "Skill clickpic": 6,
+    "MMGWarning": 7,
+    "CVP": 9,
+    "Skillreq": 4,
+    "AncientCasketValue": 1,
+    "GEP": 19,
+    "#expr: {{AncientCasketValue|binding=y|excludeclues=y|excludetony=y}} - 30 * ( {{GEP|Malachite green}} + {{GEP| Cadmium red}} + {{GEP|Cobalt blue}} + {{GEP| Armadylean yellow}} + {{GEP|Tyrian purple}} )": 1,
+    "NoCoins": 1,
+    "Pickpocketing success calculator": 11,
+    "Coins": 2,
+    "#expr:{{GEP|Mazcab ability codex}}/25000": 1,
+    "Max": 1,
+    "#vardefine:tecival": 1,
+    "#var:tecival": 4,
+    "Average drop value": 2,
+    "FloorNumber": 1,
+    "Scm": 4,
+    "#expr:24*9": 1,
+    "#expr:(255/15906*60*24*7) round 2": 1,
+    "#expr:(2520/15906*60*24*7) round 2": 1,
+    "!": 21,
+    "Fe": 6,
+    "!}}} A comparison of all dinosaurs can be found on [[Money making guide/Raising rex dinosaurs/Other dinosaurs": 1,
+    "Map": 2,
+    "Boostable": 1,
+    "#ifexpr:{{GEP|Double Surge codex}} > {{GEP|Double Escape codex}}": 1,
+    "Matcost": 5,
+    "#expr:73*1.05*1.07": 1,
+    "#expr:162*1.05*1.07": 1,
+    "#expr:214*1.05*1.07": 1,
+    "#expr:161*1.05*1.07": 1,
+    "#expr:144*1.05*1.07": 1,
+    "#expr:158*1.05*1.07": 1,
+    "#expr:43*1.05*1.07": 1,
+    "#expr:297*1.05*1.07": 1,
+    "#expr:312*1.05*1.07": 1,
+    "#expr:268*1.05*1.07": 1,
+    "#expr:93*1.05*1.07": 1,
+    "#expr:358*1.05*1.07": 1,
+    "#expr:383*1.05*1.07": 1,
+    "#expr:89*1.05*1.07": 2,
+    "#expr:376*1.05*1.07": 1,
+    "#expr:437*1.05*1.07": 1,
+    "#expr:363*1.05*1.07": 1,
+    "#expr:156*1.05*1.07": 1,
+    "#expr:166*1.05*1.07": 1,
+    "#expr:216*1.05*1.07": 1,
+    "#expr:217*1.05*1.07": 1,
+    "#expr:442*1.05*1.07": 1,
+    "#expr:176*1.05*1.07": 1,
+    "#expr:200*1.05*1.07": 2,
+    "#expr:167*1.05*1.07": 1,
+    "#expr:47*1.05*1.07": 1,
+    "#expr:181*1.05*1.07": 1,
+    "#expr:40*1.05*1.07": 1,
+    "#expr:387*1.05*1.07": 1,
+    "#expr:308*1.05*1.07": 1,
+    "#expr:504*1.05*1.07": 1,
+    "#expr:342*1.05*1.07": 1,
+    "#expr:402*1.05*1.07": 1,
+    "#expr:50*1.05*1.07": 2,
+    "#expr:71*1.05*1.07": 1,
+    "#expr:364*1.05*1.07": 1,
+    "#expr:164*1.05*1.07": 1,
+    "#expr:254*1.05*1.07": 2,
+    "#expr:201*1.05*1.07": 1,
+    "#expr:334*1.05*1.07": 1,
+    "#expr:52*1.05*1.07": 1,
+    "#expr:120*1.05*1.07": 1,
+    "#expr:171*1.05*1.07": 1,
+    "#expr:311*1.05*1.07": 1,
+    "#expr:405*1.05*1.07": 1,
+    "#expr:51*1.05*1.07": 1,
+    "#expr:193*1.05*1.07": 1,
+    "#expr:143*1.05*1.07": 1,
+    "#expr:153*1.05*1.07": 1,
+    "#expr:368*1.05*1.07": 1,
+    "#expr:36*1.05*1.07": 1,
+    "#expr:157*1.05*1.07": 1,
+    "#expr:121*1.05*1.07": 1,
+    "#expr:272*1.05*1.07": 1,
+    "#expr:329*1.05*1.07": 1,
+    "#expr:241*1.05*1.07": 1,
+    "#expr:263*1.05*1.07": 1,
+    "#expr:473*1.05*1.07": 1,
+    "#expr:684*0.9*1.05*1.07": 1,
+    "#expr:738*0.9*1.05*1.07": 1,
+    "#expr:716*0.9*1.05*1.07": 2,
+    "#expr:305*0.9*1.05*1.07": 2,
+    "#expr:272*0.9*1.05*1.07": 1,
+    "#expr:398*0.9*1.05*1.07": 1,
+    "#expr:378*0.9*1.05*1.07": 2,
+    "#expr:825*0.9*1.05*1.07": 1,
+    "#expr:278*0.9*1.05*1.07": 2,
+    "#expr:311*0.9*1.05*1.07": 1,
+    "#expr:617*0.9*1.05*1.07": 1,
+    "#expr:133*0.9*1.05*1.07": 1,
+    "#expr:346*0.9*1.05*1.07": 1,
+    "#expr:437*0.9*1.05*1.07": 1,
+    "#expr:345*0.9*1.05*1.07": 1,
+    "#expr:601*0.9*1.05*1.07": 1,
+    "#expr:97*0.9*1.05*1.07": 1,
+    "#expr:245*0.9*1.05*1.07": 1,
+    "#expr:461*0.9*1.05*1.07": 1,
+    "#expr:270*0.9*1.05*1.07": 2,
+    "#expr:543*0.9*1.05*1.07": 1,
+    "#expr:712*0.9*1.05*1.07": 1,
+    "#expr:108*0.9*1.05*1.07": 1,
+    "#expr:360*0.9*1.05*1.07": 1,
+    "#expr:237*0.9*1.05*1.07": 1,
+    "#expr:283*0.9*1.05*1.07": 1,
+    "#expr:63*0.9*1.05*1.07": 1,
+    "#expr:652*0.9*1.05*1.07": 1,
+    "#expr:190*0.9*1.05*1.07": 1,
+    "#expr:297*0.9*1.05*1.07": 1,
+    "#expr:522*0.9*1.05*1.07": 1,
+    "#expr:603*0.9*1.05*1.07": 1,
+    "#expr:426*0.9*1.05*1.07": 1,
+    "#expr:475*0.9*1.05*1.07": 1,
+    "#expr:803*0.9*1.05*1.07": 1,
+    "#expr:128*0.9*1.05*1.07": 1,
+    "#expr:290*0.9*1.05*1.07": 1,
+    "#expr:365*0.9*1.05*1.07": 1,
+    "#expr:231*0.9*1.05*1.07": 1,
+    "#expr:94*0.9*1.05*1.07": 1,
+    "#expr:269*0.9*1.05*1.07": 1,
+    "#expr:575*0.9*1.05*1.07": 1,
+    "#expr:621*0.9*1.05*1.07": 1,
+    "#expr:498*0.9*1.05*1.07": 1,
+    "#expr:171*0.9*1.05*1.07": 1,
+    "#expr:663*0.9*1.05*1.07": 1,
+    "#expr:606*0.9*1.05*1.07": 1,
+    "#expr:157*0.9*1.05*1.07": 1,
+    "#expr:101*0.9*1.05*1.07": 1,
+    "#expr:78*0.9*1.05*1.07": 2,
+    "#expr:632*0.9*1.05*1.07": 1,
+    "#expr:554*0.9*1.05*1.07": 1,
+    "#expr:977*0.9*1.05*1.07": 1,
+    "#expr:84*0.9*1.05*1.07": 1,
+    "#expr:610*0.9*1.05*1.07": 1,
+    "#expr:120*0.9*1.05*1.07": 1,
+    "#expr:797*0.9*1.05*1.07": 1,
+    "#expr:255*0.9*1.05*1.07": 1,
+    "#expr:476*0.9*1.05*1.07": 1,
+    "#expr:600*0.9*1.05*1.07": 1,
+    "#expr:1302*0.9*1.05*1.07": 1,
+    "#expr:44*0.9*1.05*1.07": 1,
+    "#expr:1129*0.9*1.05*1.07": 1,
+    "#expr:319*0.9*1.05*1.07": 1
+  }
+}

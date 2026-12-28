@@ -1,0 +1,383 @@
+{
+  "pages": {
+    "Money making guide/Picking glowing fungus": {
+      "census": {
+        "Mmgreq": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Picking papayas": {
+      "census": {
+        "Mmgreq": 12,
+        "Fairycode": 1,
+        "Checklist": 1,
+        "Fruit tree patch locations": 1,
+        "Mmgtable recurring": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Picking potatoes": {
+      "census": {
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Picking primal fruit": {
+      "census": {
+        "Mmgreq": 20,
+        "Plink": 11,
+        "Skill clickpic": 4,
+        "Mmgtable recurring": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Picking spirit weed with supreme growth potions": {
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 9,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {
+        "mmgwarning": [
+          "{{MMGWarning| Adolescent dragons can be easily sold to other players at 200gp/bean, giving potions a v"
+        ]
+      }
+    },
+    "Money making guide/Picking up eggs at Fred's Farm": {
+      "census": {
+        "Mmgreq": 3,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Pickpocketing Archaeology professors": {
+      "census": {
+        "Mmgreq": 152,
+        "CVP": 9,
+        "Mmgtable": 9,
+        "Skillreq": 4,
+        "AncientCasketValue": 1,
+        "GEP": 5,
+        "#expr": 1,
+        "NoCoins": 1,
+        "Pickpocketing success calculator": 1
+      },
+      "flagWordHits": {
+        "exclude": [
+          "ves a net value of {{NoCoins| {{#expr: {{AncientCasketValue|binding=y|excludeclues=y|excludetony=y}} - 30 * ( {{GEP|Malachite green}} + {{GEP| Cadmium red}} + {{GEP|Co",
+          " of {{NoCoins| {{#expr: {{AncientCasketValue|binding=y|excludeclues=y|excludetony=y}} - 30 * ( {{GEP|Malachite green}} + {{GEP| Cadmium red}} + {{GEP|Cobalt blue}} + {"
+        ]
+      }
+    },
+    "Money making guide/Pickpocketing Crux Eqal Knights": {
+      "census": {
+        "Mmgreq": 17,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Pickpocketing Gnomes": {
+      "census": {
+        "Mmgreq": 13,
+        "GEP": 2,
+        "Coins": 2,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Pickpocketing Goebie scavengers": {
+      "census": {
+        "MMGWarning": 1,
+        "GEP": 1,
+        "#expr": 1,
+        "Max": 1,
+        "#vardefine": 1,
+        "Mmgreq": 17,
+        "#var": 4,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {
+        "mmgwarning": [
+          "{{MMGWarning|Most of the profit relies on buying the Mazcab ability codex for 25,000 teci, meaning tha"
+        ]
+      }
+    },
+    "Money making guide/Pickpocketing Menaphos market guards": {
+      "census": {
+        "Mmgreq": 17,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Pickpocketing TzHaar-Hur traders": {
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 18,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {
+        "mmgwarning": [
+          "{{MMGWarning|As of May 2026, the Jal-tok-yt GE guide price is still catching up to the real price, whi"
+        ]
+      }
+    },
+    "Money making guide/Pickpocketing Vyrewatch tither": {
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 18,
+        "Average drop value": 1,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {
+        "mmgwarning": [
+          "{{MMGWarning|Vyrewatch might enter the room and be aggressive}} {{Mmgtable |Activity = Pickpocketing ["
+        ]
+      }
+    },
+    "Money making guide/Pickpocketing Wizards' Tower master mages": {
+      "census": {
+        "Mmgreq": 15,
+        "FloorNumber": 1,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Pickpocketing elven workers": {
+      "census": {
+        "Mmgreq": 160,
+        "Mmgtable": 8
+      },
+      "flagWordHits": {
+        "exclude": [
+          " the clans which have them (Ithell, Trahaern, Hefin, Meilyr<!--Cadarn excluded as it is in the Max Guild, so you would already have the Thieving cape-->), unless they "
+        ]
+      }
+    },
+    "Money making guide/Pickpocketing fairy traders": {
+      "census": {
+        "Mmgreq": 18,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Pickpocketing paladins": {
+      "census": {
+        "Mmgreq": 5,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Pickpocketing vyrelord and vyrelady consumers": {
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 23,
+        "Average drop value": 1,
+        "Pickpocketing success calculator": 1,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {
+        "mmgwarning": [
+          "{{MMGWarning|Vyrewatch might enter the room and be aggressive}} {{Mmgtable |Activity = Pickpocketing ["
+        ]
+      }
+    },
+    "Money making guide/Raising black dragons to adolescent": {
+      "census": {
+        "Mmgreq": 2,
+        "Mmgtable recurring": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Raising frogs": {
+      "census": {
+        "Mmgreq": 2,
+        "Scm": 1,
+        "Mmgtable recurring": 1
+      },
+      "flagWordHits": {
+        "exclude": [
+          "ry = Collecting |Members = Yes |Intensity = Low |Exclude = Yes |Details = Every 12 hours you can buy 6 [[frogs]] using [[beans]] from [[Pr"
+        ]
+      }
+    },
+    "Money making guide/Raising rex dinosaurs": {
+      "census": {
+        "Mmgreq": 8,
+        "#expr": 3,
+        "!": 22,
+        "Scm": 6,
+        "Plink": 3,
+        "Fe": 12,
+        "GEP": 6,
+        "Coins": 3,
+        "Mmgtable recurring": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Recharging rings of Wealth": {
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 4,
+        "Map": 2,
+        "Mmgtable recurring": 3
+      },
+      "flagWordHits": {
+        "mmgwarning": [
+          "{{MMGWarning|Low trading volumes}} <tabber> Heroes' guild={{Mmgtable recurring |Activity = Recharging "
+        ],
+        "exclude": [
+          "Location = {{Map|mtype=square|x=2910|y=3513}} |Category = Processing |Exclude = Yes |Details = Charged [[Ring of Wealth|Rings of Wealth]] are used to teleport to the [",
+          "cation = {{map|mapID=28|mtype=pin|2248,3345}} |Category = Processing |Exclude = Yes |Details = Charged [[Ring of Wealth|Rings of Wealth]] are used to teleport to the [",
+          "4) |Output1num = 500 |Location = Any [[bank]] |Category = Processing |Exclude = Yes |Details = Charged [[Ring of Wealth|Rings of Wealth]] are used to teleport to the ["
+        ]
+      }
+    },
+    "Money making guide/Running the Anachronia Agility Course for codex pages": {
+      "census": {
+        "Mmgreq": 6,
+        "Boostable": 1,
+        "GEP": 6,
+        "#ifexpr": 1,
+        "Skill clickpic": 2,
+        "Nocoins": 2,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Scavenging": {
+      "census": {
+        "MMGWarning": 1,
+        "Mmgreq": 6,
+        "Matcost": 5,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {
+        "mmgwarning": [
+          "{{MMGWarning|Components have no sellable value, as they are untradeable items, so the \"profit\" that th"
+        ]
+      }
+    },
+    "Money making guide/Screening aerated sediment": {
+      "census": {
+        "Mmgreq": 9,
+        "#expr": 14,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Screening ancient gravel": {
+      "census": {
+        "Mmgreq": 11,
+        "Mmgtable": 2,
+        "#expr": 10
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Screening earthen clay": {
+      "census": {
+        "Mmgreq": 9,
+        "#expr": 13,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Screening fiery brimstone": {
+      "census": {
+        "Mmgreq": 9,
+        "#expr": 13,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Screening saltwater mud": {
+      "census": {
+        "Mmgreq": 9,
+        "#expr": 12,
+        "Mmgtable": 1
+      },
+      "flagWordHits": {}
+    },
+    "Money making guide/Screening soil using Sift Soil": {
+      "census": {
+        "Mmgreq": 54,
+        "#expr": 70,
+        "Mmgtable": 6
+      },
+      "flagWordHits": {}
+    }
+  },
+  "aggregate": {
+    "Mmgreq": 647,
+    "Mmgtable": 45,
+    "Fairycode": 1,
+    "Checklist": 1,
+    "Fruit tree patch locations": 1,
+    "Mmgtable recurring": 8,
+    "Plink": 14,
+    "Skill clickpic": 6,
+    "MMGWarning": 7,
+    "CVP": 9,
+    "Skillreq": 4,
+    "AncientCasketValue": 1,
+    "GEP": 20,
+    "#expr": 137,
+    "NoCoins": 1,
+    "Pickpocketing success calculator": 11,
+    "Coins": 5,
+    "Max": 1,
+    "#vardefine": 1,
+    "#var": 4,
+    "Average drop value": 2,
+    "FloorNumber": 1,
+    "Scm": 7,
+    "!": 22,
+    "Fe": 12,
+    "Map": 2,
+    "Boostable": 1,
+    "#ifexpr": 1,
+    "Nocoins": 2,
+    "Matcost": 5
+  },
+  "unmatchedStacks": {
+    "Money making guide/Picking glowing fungus": [],
+    "Money making guide/Picking papayas": [],
+    "Money making guide/Picking potatoes": [],
+    "Money making guide/Picking primal fruit": [],
+    "Money making guide/Picking spirit weed with supreme growth potions": [],
+    "Money making guide/Picking up eggs at Fred's Farm": [],
+    "Money making guide/Pickpocketing Archaeology professors": [],
+    "Money making guide/Pickpocketing Crux Eqal Knights": [],
+    "Money making guide/Pickpocketing Gnomes": [],
+    "Money making guide/Pickpocketing Goebie scavengers": [],
+    "Money making guide/Pickpocketing Menaphos market guards": [],
+    "Money making guide/Pickpocketing TzHaar-Hur traders": [],
+    "Money making guide/Pickpocketing Vyrewatch tither": [],
+    "Money making guide/Pickpocketing Wizards' Tower master mages": [],
+    "Money making guide/Pickpocketing elven workers": [],
+    "Money making guide/Pickpocketing fairy traders": [],
+    "Money making guide/Pickpocketing paladins": [],
+    "Money making guide/Pickpocketing vyrelord and vyrelady consumers": [],
+    "Money making guide/Raising black dragons to adolescent": [],
+    "Money making guide/Raising frogs": [],
+    "Money making guide/Raising rex dinosaurs": [],
+    "Money making guide/Recharging rings of Wealth": [],
+    "Money making guide/Running the Anachronia Agility Course for codex pages": [],
+    "Money making guide/Scavenging": [],
+    "Money making guide/Screening aerated sediment": [],
+    "Money making guide/Screening ancient gravel": [],
+    "Money making guide/Screening earthen clay": [],
+    "Money making guide/Screening fiery brimstone": [],
+    "Money making guide/Screening saltwater mud": [],
+    "Money making guide/Screening soil using Sift Soil": []
+  }
+}
