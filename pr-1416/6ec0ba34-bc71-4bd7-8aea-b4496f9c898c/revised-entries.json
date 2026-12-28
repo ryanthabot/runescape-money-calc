@@ -1,0 +1,57 @@
+{
+ "revisedEntry_frostDragons": {
+  "kind": "method",
+  "identity": {
+   "game": "rs3",
+   "page": "Money making guide/Killing frost dragons",
+   "version": null,
+   "pageId": 460897,
+   "variantKey": "6eb334991ab72c51"
+  },
+  "status": "verified",
+  "reviewer": "factory-audit",
+  "reviewedAt": "2026-12-28",
+  "wikiRevisionId": 2082845254,
+  "reason": null,
+  "duplicateOf": null,
+  "history": [
+   {
+    "status": "verified",
+    "at": "2026-12-28",
+    "by": "factory-audit",
+    "note": "page re-read live (runescape.wiki): page id, activity name, skill, category, members flag, requirements, inputs and outputs with their quantities, description, base xp, hourly rate, intensity and the variant labels equal the stored row, confirmed against an independent second full harvest through the app's own services; the recorded page fingerprint is unchanged (the second harvest recomputes the same value) and the page neither redirects nor is missing; the page's {{Mmgtable}} invocation (it carries no Version label — the app serves it as the page's one label-less variant row) carries no Exclude; the page's only maintenance flag is {{incomplete|It doesn't work when you actually use it. Also missing essential info on action bars, etc.}}, which sits inside the Ranged tab of the recommended-equipment tabber (|-|Ranged=, directly above {{Recommended equipment|style = ranged}}) — a note on the ranged equipment list, not over the method, stated profit or requirements the row mirrors; the wiki files the page under Category:Incomplete articles (and still under Category:Profitable money making guides) because of it, both confirmed live through action=query&prop=categories, and it is quoted here so the caution travels with the entry (batch-011's guide entry for this same page rules the identical banner a caution)"
+   }
+  ]
+ },
+ "legionesEntry": {
+  "kind": "method",
+  "identity": {
+   "game": "rs3",
+   "page": "Money making guide/Killing legiones to make ascension crossbows",
+   "version": null,
+   "pageId": 714523,
+   "variantKey": "3468036d6b6350bb"
+  },
+  "status": "outdated",
+  "reviewer": null,
+  "reviewedAt": "2026-12-28",
+  "wikiRevisionId": 2922133125,
+  "reason": "The wiki flags the page outdated ({{Outdated|Signet drop rates were reduced to 1/30 on the 23rd of November.}}): the page's stated profit is computed from the old signet drop rate, so the stored stated profit/hour overstates the method.",
+  "duplicateOf": null,
+  "history": [
+   {
+    "status": "outdated",
+    "at": "2026-12-28",
+    "by": "factory-audit",
+    "note": "page re-read live (runescape.wiki): the stored row still matches the page on every reviewed-content field — both independent harvests agree field by field, the recorded page fingerprint recomputes to the recorded value in both, and the live page-grain Bucket re-read matches the stored row on description, members flag, stated profit and intensity — but the page carries {{Outdated|Signet drop rates were reduced to 1/30 on the 23rd of November.}} — a wiki maintenance flag; the banner opens the page, above its {{Mmgtable}} invocation — the wiki's own dated correction of the drop rate the page's stated profit rests on; the page's {{Mmgtable}} invocation carries no Exclude and the live Category:Obsolete money making guides does not list the page"
+   }
+  ]
+ },
+ "counts": {
+  "verified": 24,
+  "outdated": 6,
+  "duplicate": 0,
+  "unreviewed": 0
+ },
+ "reviewNoteCounts": "Counts: 24 verified, 6 outdated, 0 duplicate, 0 unreviewed."
+}
