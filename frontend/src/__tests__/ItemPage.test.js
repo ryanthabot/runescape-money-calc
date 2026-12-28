@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import * as api from '../api';
 import Search from '../pages/Search';
+import GlobalSearch from '../components/GlobalSearch';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -297,6 +298,55 @@ describe('the item page: Set an alert', () => {
     expect(note.closest('.rs-note')).toHaveAttribute('role', 'status');
     const link = within(note).getByRole('link', { name: 'Alerts page' });
     expect(link).toHaveAttribute('href', '/alerts');
+  });
+
+  it('the armed note belongs to its item: it does not follow the player to the next one', async () => {
+    const user = userEvent.setup();
+    const coins = {
+      ...ITEM,
+      id: 995,
+      name: 'Coins',
+      description: 'Lovely money!',
+      members: false,
+      wiki_url: 'https://runescape.wiki/w/Coins',
+      current: { price: 1, trend: 'neutral' },
+      highAlch: 0,
+      lowAlch: 0,
+      buyLimit: 2000000000
+    };
+    api.getSearchItem.mockImplementation((id) => Promise.resolve({ data: id === 995 ? coins : ITEM }));
+    api.searchAll.mockResolvedValue({ data: { items: [coins] } });
+    api.createPriceAlert.mockResolvedValue({
+      status: 201,
+      data: { message: 'Price alert created', alert: { id: 5, item_name: 'Abyssal whip' } }
+    });
+
+    // The palette mounted beside the page, as the shell does: Ctrl+K from an
+    // item page navigates straight to the next one without leaving /search,
+    // so the page is never unmounted for the player.
+    render(
+      <MemoryRouter initialEntries={['/search?item=4151']}>
+        <Search />
+        <GlobalSearch open onOpenChange={() => {}} />
+      </MemoryRouter>
+    );
+    await screen.findByRole('heading', { level: 2, name: 'Abyssal whip' });
+
+    const dialog = await openDialog(user);
+    await user.type(within(dialog).getByLabelText('Alert me above (gp)'), '2m');
+    await user.click(within(dialog).getByRole('button', { name: 'Set alert' }));
+    await screen.findByText(/Alert armed for Abyssal whip/, { selector: '.item-alert-note span' });
+
+    // Straight from the whip's page to the next item — the same in-place
+    // navigation the browser's back and forward buttons make.
+    await user.type(screen.getByRole('combobox', { name: 'Search items, methods and guides' }), 'coins');
+    await user.click(await screen.findByRole('option', { name: 'Coins' }));
+
+    await screen.findByRole('heading', { level: 2, name: 'Coins' });
+    expect(document.querySelector('.item-alert-note')).toBeNull();
+    expect(
+      screen.queryByText(/Alert armed for Abyssal whip/, { selector: '.item-alert-note span' })
+    ).not.toBeInTheDocument();
   });
 
   it('a save the route refuses stays in the dialog with the field saying it', async () => {
