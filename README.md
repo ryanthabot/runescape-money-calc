@@ -394,17 +394,22 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   and answers either the trade fields for the page to show for confirmation - item
   resolved against the catalogue, side, quantity, price each, plus the panel's total as
   a cross-check - or an honest reason: below the confidence floor (80 of 100, the
-  weakest OCR word behind the fields), a number that fails the grouped-digits grammar,
-  a total that disagrees with `quantity x price`, an item the catalogue does not know.
-  The reader never guesses a number, and the route records nothing itself. The
-  screenshot is never saved and never sent anywhere: the bytes live in memory for the
-  one parse and are dropped, the data directory gains no file (pinned by a test), and
-  the OCR engine's language model ships inside the app (about 3 MB of bundled English
-  trained data plus the wasm runtime it loads from the app's own files - about 46 MB
-  unpacked across the packaged app's `node_modules`, no runtime download). Requests
-  must be `image/png` no larger than 8 MB: anything else - or a body that is not a PNG
-  - answers 415, an oversized body 413, and a cross-site request is refused by the
-  local API guard like every write. Posting the confirmed fields to
+  weakest OCR word behind the recorded fields), a number that fails the grouped-digits
+  grammar, a total that disagrees with `quantity x price`, an item the catalogue does
+  not know. The total itself is never recorded - it is verified against
+  `quantity x price`, which also carries a total the OCR read weakly or read as
+  several fragments of one long figure - and a read the OCR engine could not run
+  answers a reason too, never a crash. The reader never guesses a number, and the
+  route records nothing itself. The screenshot is never saved and never sent anywhere:
+  the bytes live in memory for the one parse and are dropped, the data directory gains
+  no file (pinned by a test that hashes every file before and after), and the OCR
+  engine's language model ships inside the app (about 3 MB of bundled English trained
+  data plus the wasm runtime it loads from the app's own files - about 46 MB unpacked
+  across the packaged app's `node_modules`, no runtime download). Requests must be
+  `image/png` no larger than 8 MB: anything else - or a body that is not a PNG -
+  answers 415, an oversized body 413, a body whose PNG header declares more than
+  4096 x 4096 pixels is refused 413 before it is decoded, and a cross-site request is
+  refused by the local API guard like every write. Posting the confirmed fields to
   `POST /api/trades/ingest` keys the entry on item, side, quantity, price and the
   capture instant, so re-reading the same open offer cannot count it twice.
 - **Settings** - the look of the app and what it knows about its data. Choose the light or dark

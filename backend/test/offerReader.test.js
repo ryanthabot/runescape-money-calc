@@ -23,6 +23,25 @@ function fixture(name) {
   return fs.readFileSync(path.join(FIXTURES_DIR, name));
 }
 
+// A body of exactly one PNG: the signature and an IHDR chunk declaring the
+// given dimensions - a header, and nothing else. Decoding it would fail (no
+// pixel data follows), so any answer that comes from the declared size alone
+// proves the size was checked before the decode.
+function ihdrOnlyBody(width, height) {
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const type = Buffer.from('IHDR', 'latin1');
+  const data = Buffer.alloc(13);
+  data.writeUInt32BE(width, 0);
+  data.writeUInt32BE(height, 4);
+  data[8] = 8; // bit depth
+  data[9] = 6; // colour type: RGBA
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(require('zlib').crc32(Buffer.concat([type, data])) >>> 0, 0);
+  return Buffer.concat([signature, length, type, data, crc]);
+}
+
 // The catalogue the tests resolve against is the mock's own FIXTURE_ITEMS,
 // warmed through getItemMappingCached in beforeAll: the same entries the
 // fixture panels draw (Magic logs, Abyssal whip, Rune sword, Coal).
@@ -38,12 +57,16 @@ const OFFER_FIXTURES = [
     fields: { api_item_id: '4151', item_name: 'Abyssal whip', direction: 'sell', quantity: 5, price_each: 137000000 }
   },
   {
+    // The spec's hard shape at 150%: the OCR reads the total below the
+    // confidence floor, and the quantity x price agreement carries it.
     file: 'offer-buy-150.png',
-    fields: { api_item_id: '1342', item_name: 'Rune sword', direction: 'buy', quantity: 2500, price_each: 1020 }
+    fields: { api_item_id: '1342', item_name: 'Rune sword', direction: 'buy', quantity: 12500, price_each: 1020 }
   },
   {
+    // The spec's other hard shape at 150%: the ten-digit total arrives as
+    // two adjacent fragments, which the reader joins and verifies.
     file: 'offer-sell-150.png',
-    fields: { api_item_id: '453', item_name: 'Coal', direction: 'sell', quantity: 3, price_each: 1200000 }
+    fields: { api_item_id: '4151', item_name: 'Abyssal whip', direction: 'sell', quantity: 2, price_each: 2147483647 }
   }
 ];
 
@@ -96,6 +119,33 @@ describe('readOffer over the constructed fixtures', () => {
     expect(result.details.other_words).toEqual(['OFFER', 'GUIDE', 'PRICE', '210']);
   });
 
+  test('the 150% buy crop carries its total by the quantity x price agreement, not by its confidence', async () => {
+    // The spec's shape: this total reads below MIN_WORD_CONFIDENCE - the
+    // fixture test above would fail with 'total did not read cleanly' if
+    // the arithmetic verification were removed - and it is never recorded:
+    // its confidence is reported, the offer's own confidence stays the
+    // weakest of the recorded fields.
+    const result = await readOffer(fixture('offer-buy-150.png'));
+    expect(result.ok).toBe(true);
+    expect(result.fields.quantity).toBe(12500);
+    expect(result.fields.price_each).toBe(1020);
+    expect(result.details.total).toBe(12500 * 1020);
+    expect(result.details.per_field.total).toBeLessThan(MIN_WORD_CONFIDENCE);
+    expect(result.confidence).toBeGreaterThanOrEqual(MIN_WORD_CONFIDENCE);
+  });
+
+  test('the 150% sell crop joins the fragments its ten-digit total arrives as', async () => {
+    // The spec's other shape: the total reads as two adjacent words, neither
+    // alone the total. The joined reading is what the cross-check verifies.
+    const result = await readOffer(fixture('offer-sell-150.png'));
+    expect(result.ok).toBe(true);
+    expect(result.fields.quantity).toBe(2);
+    expect(result.fields.price_each).toBe(2147483647);
+    expect(result.details.total).toBe(2 * 2147483647);
+    expect(parseGroupedNumber(result.details.read_text.total)).toBe(2 * 2147483647);
+    expect(result.details.cross_check).toMatch(/quantity x price/);
+  });
+
   test.each(NEGATIVE_FIXTURES)('%s answers a reason and no fields', async (file) => {
     const result = await readOffer(fixture(file));
     expect(result.ok).toBe(false);
@@ -110,13 +160,36 @@ describe('readOffer over the constructed fixtures', () => {
     expect(result.ok).toBe(false);
     expect(result.reason).toMatch(/not a PNG/i);
   });
+
+  test('a header declaring more than one offer panel is refused before the decode', async () => {
+    // The body is signature + IHDR only: a decode of it could never
+    // succeed, so the reason naming the declared size proves the size was
+    // checked first - pngjs would otherwise size its decode work straight
+    // from this header.
+    const result = await readOffer(ihdrOnlyBody(60000, 60000));
+    expect(result.ok).toBe(false);
+    expect(result.reason).toMatch(/declares 60000 x 60000 pixels/);
+    expect(result.reason).toMatch(/at most 4096 x 4096/);
+    expect(result.fields).toBeUndefined();
+  });
+
+  test('a header within the bound is not refused by it', async () => {
+    // 4096 x 4096 is allowed: the dimension gate lets it through to the
+    // decode, which fails on the truncated body - the plain decode reason,
+    // not the size one.
+    const result = await readOffer(ihdrOnlyBody(4096, 4096));
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('the image could not be decoded as a PNG');
+  });
 });
 
-describe('readOffer purity: no file, clock, network or Electron access', () => {
+describe('readOffer purity: the main thread touches no file, clock, network or Electron', () => {
   // The engine was warmed in beforeAll, so the model lives in wasm memory
-  // inside its worker thread. Everything readOffer itself does afterwards is
-  // in-memory: these stubs make any relapse - reading a file, touching the
-  // clock, opening a socket, loading Electron - fail the test loudly.
+  // inside its worker thread, where these stubs cannot see (and where the
+  // recognition itself calls performance.now()). Everything readOffer's own
+  // thread does afterwards is in-memory: these stubs make any relapse on it -
+  // reading a file, touching the clock, opening a socket, loading Electron -
+  // fail the test loudly.
   function forbidTheWorld() {
     const restore = [];
     const boom = (what) => () => {
@@ -266,6 +339,109 @@ describe('scanOfferWords honesty rules (pure, no engine)', () => {
     expect(result.ok).toBe(false);
     expect(result.reason).toMatch(/numbers on the screen disagree/);
     expect(result.reason).toContain('169058');
+  });
+
+  test('a total the OCR read below the floor is carried by the exact quantity x price agreement', () => {
+    // The spec's shape: the total word reads 78 - the old rule failed the
+    // whole read on it. The total is never recorded, and the arithmetic
+    // (12,500 x 1,020 = 12,750,000, exactly what the strict-grammar parse
+    // says) is what verifies the digits, so the read stands and the weak
+    // confidence is reported honestly.
+    const result = scanOfferWords(
+      offerScan({
+        quantity: word('12,500', 95, 20, 160, 160, 188),
+        price: word('1,020', 96, 20, 256, 130, 284),
+        totalLabel: word('Total', 96, 20, 304, 120, 332),
+        total: word('12,750,000', 78, 20, 352, 220, 380)
+      }),
+      { lookup, catalogueReady: true }
+    );
+    expect(result.ok).toBe(true);
+    expect(result.fields.quantity).toBe(12500);
+    expect(result.fields.price_each).toBe(1020);
+    expect(result.details.total).toBe(12750000);
+    expect(result.details.per_field.total).toBe(78);
+    expect(result.confidence).toBeGreaterThanOrEqual(80);
+  });
+
+  test('a weak total that does not match the product still fails the cross-check', () => {
+    // One digit off: 12,750,001 never equals quantity x price, so the
+    // arithmetic cannot carry it and the disagreement is the answer.
+    const result = scanOfferWords(
+      offerScan({
+        quantity: word('12,500', 95, 20, 160, 160, 188),
+        price: word('1,020', 96, 20, 256, 130, 284),
+        totalLabel: word('Total', 96, 20, 304, 120, 332),
+        total: word('12,750,001', 70, 20, 352, 220, 380)
+      }),
+      { lookup, catalogueReady: true }
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reason).toMatch(/numbers on the screen disagree/);
+    expect(result.reason).toContain('12750000');
+  });
+
+  test('a ten-digit total read as adjacent fragments is joined and verified', () => {
+    // The spec's other shape: the OCR split 4,294,967,294 into "4.294" and
+    // ".967.294". Neither alone is the total; the join parses to exactly
+    // 2 x 2,147,483,647, which is what carries it (both fragments read at
+    // confidence 0 - the arithmetic is the verification, and the weak
+    // confidence is reported).
+    const result = scanOfferWords(
+      offerScan({
+        quantity: word('2', 92, 20, 160, 60, 188),
+        price: word('2,147,483,647', 89, 20, 256, 320, 284),
+        totalLabel: word('Total', 96, 20, 304, 120, 332),
+        total: word('4.294', 0, 20, 352, 110, 380),
+        totalFragment: word('.967.294', 0, 130, 352, 320, 380)
+      }),
+      { lookup, catalogueReady: true }
+    );
+    expect(result.ok).toBe(true);
+    expect(result.fields.quantity).toBe(2);
+    expect(result.fields.price_each).toBe(2147483647);
+    expect(result.details.total).toBe(4294967294);
+    expect(result.details.read_text.total).toBe('4.294.967.294');
+    expect(result.details.per_field.total).toBe(0);
+    // Both fragments are consumed by the reading - neither leaks into
+    // other_words as an unexplained figure.
+    expect(result.details.other_words).toEqual([]);
+  });
+
+  test('fragments that join to a number the product does not reproduce fail the cross-check', () => {
+    // The join is a candidate, not a licence: "4.294" parses alone, the
+    // fragments join to 4,294,967,294, and neither equals 169,058 - the
+    // first parse is named in the disagreement.
+    const result = scanOfferWords(
+      offerScan({
+        totalLabel: word('Total', 96, 20, 304, 120, 332),
+        total: word('4.294', 90, 20, 352, 110, 380),
+        totalFragment: word('.967.294', 90, 130, 352, 320, 380)
+      }),
+      { lookup, catalogueReady: true }
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reason).toMatch(/numbers on the screen disagree/);
+    expect(result.reason).toContain('4294');
+  });
+
+  test('a fragment beyond one row gap is never joined into the total', () => {
+    // A number sitting far to the right of the total's own word (another
+    // column's figure) stays out of the join: the anchor alone parses, and
+    // the far word is reported, not consumed.
+    const result = scanOfferWords(
+      offerScan({
+        quantity: word('12,500', 95, 20, 160, 160, 188),
+        price: word('1,020', 96, 20, 256, 130, 284),
+        totalLabel: word('Total', 96, 20, 304, 120, 332),
+        total: word('12,750,000', 78, 20, 352, 220, 380),
+        stray: word('1,024', 95, 400, 352, 460, 380)
+      }),
+      { lookup, catalogueReady: true }
+    );
+    expect(result.ok).toBe(true);
+    expect(result.details.total).toBe(12750000);
+    expect(result.details.other_words).toEqual(['1,024']);
   });
 
   test('a cold catalogue and an unknown item answer differently', () => {

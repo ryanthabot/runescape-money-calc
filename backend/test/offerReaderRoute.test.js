@@ -3,7 +3,9 @@ const dataDir = useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 
 const fs = require('fs');
+const crypto = require('crypto');
 const path = require('path');
+const zlib = require('zlib');
 const request = require('supertest');
 
 const weirdgloopMock = require('./weirdgloopMock');
@@ -20,6 +22,23 @@ function fixture(name) {
   return fs.readFileSync(path.join(FIXTURES_DIR, name));
 }
 
+// A body of exactly one PNG: the signature and an IHDR chunk declaring the
+// given dimensions - a header, and nothing else (see offerReader.test.js).
+function ihdrOnlyBody(width, height) {
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const type = Buffer.from('IHDR', 'latin1');
+  const data = Buffer.alloc(13);
+  data.writeUInt32BE(width, 0);
+  data.writeUInt32BE(height, 4);
+  data[8] = 8; // bit depth
+  data[9] = 6; // colour type: RGBA
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(zlib.crc32(Buffer.concat([type, data])) >>> 0, 0);
+  return Buffer.concat([signature, length, type, data, crc]);
+}
+
 function postImage(buffer, contentType = 'image/png') {
   return request(app)
     .post('/api/trades/offer-reader')
@@ -27,8 +46,11 @@ function postImage(buffer, contentType = 'image/png') {
     .send(buffer);
 }
 
-// Every file under the data directory, as path+size pairs - the shape the
-// nothing-stored assertion compares between requests.
+// Every file under the data directory, as path+size+sha256 triples - the
+// shape the nothing-stored assertion compares between requests: names,
+// sizes and contents, so a rewrite that kept a file's size would still be
+// caught (the docs call the directory byte-identical, and this is what
+// proves it).
 function dataDirListing(dir = dataDir, prefix = '') {
   const entries = [];
   for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -36,7 +58,9 @@ function dataDirListing(dir = dataDir, prefix = '') {
     if (item.isDirectory()) {
       entries.push(...dataDirListing(path.join(dir, item.name), relative));
     } else {
-      entries.push(`${relative}:${fs.statSync(path.join(dir, item.name)).size}`);
+      const bytes = fs.readFileSync(path.join(dir, item.name));
+      const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+      entries.push(`${relative}:${bytes.length}:${digest}`);
     }
   }
   return entries.sort();
@@ -119,6 +143,28 @@ describe('POST /api/trades/offer-reader', () => {
     expect(res.status).toBe(413);
     expect(res.body.error.message.length).toBeGreaterThan(0);
     expect(res.body.error.status).toBe(413);
+  });
+
+  test('a body whose header declares huge dimensions is 413 before the decode', async () => {
+    // 34 bytes: signature + IHDR declaring 60000 x 60000, no pixel data at
+    // all. pngjs would size its decode work (inflate chunk size, filter and
+    // bitmapper buffers) straight from that header - a decode of this body
+    // could never succeed - so the 413 naming the declared size proves the
+    // header was checked and the image refused before any decode work.
+    const res = await postImage(ihdrOnlyBody(60000, 60000));
+    expect(res.status).toBe(413);
+    expect(res.body.error.status).toBe(413);
+    expect(res.body.error.message).toMatch(/declares 60000 x 60000 pixels/);
+    expect(res.body.error.message).toMatch(/at most 4096 x 4096 pixels/);
+  });
+
+  test('a header within the dimension bound is not refused by it', async () => {
+    // One past the refusal on the allowed side: 4096 x 4096 passes the
+    // gate and reaches the decode, which fails on the truncated body - 415
+    // with the decode reason, not the size one.
+    const res = await postImage(ihdrOnlyBody(4096, 4096));
+    expect(res.status).toBe(415);
+    expect(res.body.error.message).toMatch(/could not be decoded/i);
   });
 
   test('a foreign Origin is refused by the local API guard', async () => {

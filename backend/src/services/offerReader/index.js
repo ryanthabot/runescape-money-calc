@@ -13,7 +13,7 @@
 // reason). This file wires the three together with the app's existing warm
 // catalogue lookup.
 
-const { looksLikePng, decodePng } = require('./image');
+const { looksLikePng, decodePng, readPngSize, pngExceedsDimensionLimit, PNG_MAX_DIMENSION } = require('./image');
 const { scanOfferWords, normalizeName } = require('./scan');
 const weirdgloop = require('../weirdgloop');
 
@@ -54,6 +54,18 @@ async function readOffer(imageBuffer) {
   if (!looksLikePng(imageBuffer)) {
     return { ok: false, reason: 'not a PNG image' };
   }
+  // The declared size is checked before the decode: pngjs sizes its decode
+  // work from the IHDR before reading a pixel (the bound and why are stated
+  // in image.js), so an image declaring more than one offer panel can ever
+  // need is refused without spending the work. The route answers the same
+  // verdict as a 413; readOffer answers it as a reason.
+  const declaredSize = readPngSize(imageBuffer);
+  if (pngExceedsDimensionLimit(declaredSize)) {
+    return {
+      ok: false,
+      reason: `the image declares ${declaredSize.width} x ${declaredSize.height} pixels - the offer reader reads one offer panel, at most ${PNG_MAX_DIMENSION} x ${PNG_MAX_DIMENSION}`
+    };
+  }
   try {
     decodePng(imageBuffer);
   } catch {
@@ -65,7 +77,17 @@ async function readOffer(imageBuffer) {
   const mapping = weirdgloop.getItemMappingCached();
 
   const engine = require('./engine');
-  const scan = await engine.scanImage(imageBuffer);
+  // A read the OCR worker could not run - a crop its decoder refuses, a
+  // worker that failed to start or errored mid-read - is an honest reason,
+  // never an exception out of readOffer: the route answers 200 and the next
+  // read starts with a fresh worker (engine.js drops the poisoned one).
+  let scan;
+  try {
+    scan = await engine.scanImage(imageBuffer);
+  } catch (error) {
+    const detail = error && error.message ? error.message : 'unknown error';
+    return { ok: false, reason: `the offer could not be scanned (${detail})` };
+  }
 
   return scanOfferWords(scan, {
     lookup: catalogueLookup(mapping),

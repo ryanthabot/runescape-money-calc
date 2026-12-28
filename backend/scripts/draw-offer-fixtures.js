@@ -17,8 +17,12 @@
 // The four offer crops cover the game's common UI scales (scale 1 = 100%,
 // scale 1.5 = 150%, drawn as 2 and 3 px per font unit), a buy and a sell
 // offer, a sub-1k price and a 100m+ price, an optional guide-price row and an
-// optional status row. The two negative crops are the game but not an offer
-// slot (a chat box) and not the game at all (a gradient with a caption).
+// optional status row. The 150% pair carries the spec's hard shapes: a
+// five-figure quantity whose total reads below the confidence floor, and a
+// max-price offer whose ten-digit total the OCR reads as two adjacent
+// fragments - the scan core verifies both totals against quantity x price,
+// which is what carries them. The two negative crops are the game but not an
+// offer slot (a chat box) and not the game at all (a gradient with a caption).
 
 const fs = require('fs');
 const path = require('path');
@@ -318,9 +322,9 @@ const FIXTURES = [
     panel: offerRows({
       side: 'BUY',
       item: 'Rune sword',
-      quantity: '2,500',
+      quantity: '12,500', // the spec's shape: the total reads below the floor
       price: '1,020',
-      total: '2,550,000',
+      total: '12,750,000',
       guide: '1,024',
       status: null
     })
@@ -330,10 +334,10 @@ const FIXTURES = [
     unit: 3,
     panel: offerRows({
       side: 'SELL',
-      item: 'Coal',
-      quantity: '3',
-      price: '1,200,000',
-      total: '3,600,000',
+      item: 'Abyssal whip',
+      quantity: '2', // the spec's shape: a max-price offer
+      price: '2,147,483,647', // the game's 32-bit price cap
+      total: '4,294,967,294', // ten digits - the OCR reads it as two fragments
       guide: null,
       status: 'OFFER COMPLETE'
     })

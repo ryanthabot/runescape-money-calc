@@ -18,8 +18,8 @@ the script draws, so a layout or number change goes through the script.
 | --- | --- |
 | `offer-buy-100.png` | Buy offer at the 100% UI scale: 12,000 Magic logs at 211 gp each (sub-1k price), total 2,532,000, a guide-price row |
 | `offer-sell-100.png` | Sell offer at the 100% UI scale: 5 Abyssal whip at 137,000,000 gp each (100m+ price), total 685,000,000, a status row |
-| `offer-buy-150.png` | Buy offer at the 150% UI scale: 2,500 Rune sword at 1,020 gp each, total 2,550,000, a guide-price row |
-| `offer-sell-150.png` | Sell offer at the 150% UI scale: 3 Coal at 1,200,000 gp each, total 3,600,000, a status row |
+| `offer-buy-150.png` | Buy offer at the 150% UI scale: 12,500 Rune sword at 1,020 gp each, total 12,750,000, a guide-price row. The spec's hard shape: the OCR reads the total below the confidence floor, and the scan core carries it on the quantity x price agreement |
+| `offer-sell-150.png` | Sell offer at the 150% UI scale: 2 Abyssal whip at 2,147,483,647 gp each (the game's 32-bit price cap), total 4,294,967,294, a status row. The spec's other hard shape: the OCR reads the ten-digit total as two adjacent fragments, which the scan core joins and verifies against quantity x price |
 | `not-an-offer.png` | The game but not an offer slot: a chat box with numbers in it |
 | `not-a-game.png` | Not the game at all: a gradient with a caption |
 

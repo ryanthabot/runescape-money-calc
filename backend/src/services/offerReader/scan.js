@@ -4,11 +4,14 @@
 // fields or a reason. No file, clock, network or Electron access lives here;
 // the purity test runs it with all of those stubbed to throw.
 //
-// The confidence rule (the issue's honesty bar): every field is built from
-// OCR words whose confidence must read at or above MIN_WORD_CONFIDENCE, every
-// number must pass a strict grouped-digits grammar, the item name must resolve
-// in the catalogue through the app's existing warm-cache lookup, and when the
-// screen shows a total it must equal quantity x price. Any miss answers
+// The confidence rule (the issue's honesty bar): every recorded field is
+// built from OCR words whose confidence must read at or above
+// MIN_WORD_CONFIDENCE, every number must pass a strict grouped-digits
+// grammar, the item name must resolve in the catalogue through the app's
+// existing warm-cache lookup, and when the screen shows a total it must
+// equal quantity x price - the arithmetic is what verifies the total, so a
+// total the OCR read weakly or split into adjacent fragments can still
+// carry its read, while one that disagrees fails it. Any miss answers
 // { ok: false, reason } naming what failed - the reader never guesses a
 // number and never fills one in from another source.
 
@@ -91,6 +94,45 @@ function valueWordFor(label, words) {
   return best;
 }
 
+// A fragment of a number the OCR split into several words: digits and the
+// group separators only. The grammar below still decides what parses.
+const NUMBER_FRAGMENT_RE = /^[\d.,\x20]+$/;
+
+// Candidate readings of the total, best first. The first is the best single
+// number word under the label (the normal case). A long total - a ten-digit
+// figure at the 150% UI scale, say - can arrive as several adjacent words
+// instead, so the remaining candidate joins the anchor word with the digit
+// fragments beside it on its row (within one anchor height, left or right,
+// at most four words in all, in reading order). Each reading is
+// { text, words, confidence }: the text is what the grammar parses, words
+// are the OCR words behind it, confidence the weakest of them. Which
+// reading is the total is decided by the cross-check against quantity x
+// price, not by the OCR (see scanOfferWords step 4).
+function totalReadingsFor(label, words) {
+  const anchor = valueWordFor(label, words);
+  if (!anchor) return [];
+  const readings = [{ text: anchor.text, words: [anchor], confidence: wordConfidence(anchor) }];
+  const reach = anchor.box.y1 - anchor.box.y0;
+  const fragments = words
+    .filter((word) => word !== anchor
+      && word !== label
+      && sameRow(anchor, word)
+      && NUMBER_FRAGMENT_RE.test(word.text)
+      && (word.box.x0 >= anchor.box.x1
+        ? word.box.x0 - anchor.box.x1
+        : anchor.box.x0 - word.box.x1) <= reach)
+    .sort((a, b) => (a.box.x0 - b.box.x0) || (a.box.x1 - b.box.x1));
+  if (fragments.length === 0) return readings;
+  const joined = [anchor, ...fragments.slice(0, 3)]
+    .sort((a, b) => (a.box.x0 - b.box.x0) || (a.box.x1 - b.box.x1));
+  readings.push({
+    text: joined.map((word) => word.text).join(''),
+    words: joined,
+    confidence: Math.min(...joined.map(wordConfidence))
+  });
+  return readings;
+}
+
 function wordConfidence(word) {
   const confidence = Number(word.confidence);
   return Number.isFinite(confidence) ? confidence : 0;
@@ -154,20 +196,42 @@ function scanOfferWords(scan, deps) {
     return fail(`the price did not read cleanly ("${priceWord.text}")`);
   }
 
+  // 3b. The trade log's own bound, before any total is read: quantity x
+  // price must stay exact (the same rule POST /api/trades/ingest applies),
+  // so a read that would come out rounded fails here instead of recording
+  // an approximation - and it is the product the total's reading below is
+  // checked against.
+  const product = quantity * priceEach;
+  if (!Number.isSafeInteger(product)) {
+    return fail('quantity x price is too large to record exactly in the trade log');
+  }
+
   // 4. The optional total: read when the screen shows it, and checked
   // against quantity x price - the one cross-check the panel itself offers.
+  // A screen's own total can arrive weakly read (a low OCR confidence) or
+  // split into several adjacent words (a ten-digit figure), so the readings
+  // (totalReadingsFor) are matched against the product: the reading that
+  // quantity x price reproduces exactly is the total, however weakly the
+  // OCR read it - the arithmetic, not the confidence, is what verifies it,
+  // and the total is never recorded (ingest takes none of it). A reading
+  // that parses but does not reproduce the product fails the cross-check
+  // in step 7; one that cannot parse at all fails here.
   const totalLabel = words.find((word) => word.upper === 'TOTAL');
   let total = null;
-  let totalWord = null;
+  let totalReading = null;
   if (totalLabel) {
-    totalWord = valueWordFor(totalLabel, words);
-    if (!totalWord) {
+    const candidates = totalReadingsFor(totalLabel, words);
+    if (candidates.length === 0) {
       return fail('the total did not read cleanly - no number under the total label');
     }
-    total = parseGroupedNumber(totalWord.text);
-    if (total === null || total <= 0) {
-      return fail(`the total did not read cleanly ("${totalWord.text}")`);
+    const parsed = candidates
+      .map((reading) => ({ ...reading, value: parseGroupedNumber(reading.text) }))
+      .filter((reading) => reading.value !== null && reading.value > 0);
+    if (parsed.length === 0) {
+      return fail(`the total did not read cleanly ("${candidates[0].text}")`);
     }
+    totalReading = parsed.find((reading) => reading.value === product) || parsed[0];
+    total = totalReading.value;
   }
 
   // 5. The item name: the words between the side word's row and the quantity
@@ -184,17 +248,17 @@ function scanOfferWords(scan, deps) {
   }
   const nameText = nameWords.map((word) => word.text).join(' ');
 
-  // 6. The confidence floor: the field is only as strong as its weakest
-  // word. One answer names the weakest field, never a guessed correction.
+  // 6. The confidence floor over the recorded fields: the field is only as
+  // strong as its weakest word. One answer names the weakest field, never a
+  // guessed correction. (The total is deliberately not among them: it is
+  // never recorded, and step 4 verified it against quantity x price
+  // exactly - its OCR confidence is reported beside the fields, not gating.)
   const fields = [
     { field: 'direction', words: [sideWord] },
     { field: 'quantity', words: [quantityWord] },
     { field: 'price_each', words: [priceWord] },
     { field: 'item_name', words: nameWords }
   ];
-  if (total !== null) {
-    fields.push({ field: 'total', words: [totalWord] });
-  }
   let weakest = null;
   for (const entry of fields) {
     const confidence = Math.min(...entry.words.map(wordConfidence));
@@ -206,13 +270,9 @@ function scanOfferWords(scan, deps) {
     return fail(`${weakest.field} did not read cleanly (confidence ${Math.round(weakest.confidence)} of ${threshold} needed)`);
   }
 
-  // 7. The trade log's own bound: quantity x price must stay exact (the
-  // same rule POST /api/trades/ingest applies), so a read that would come
-  // out rounded fails here instead of recording an approximation.
-  const product = quantity * priceEach;
-  if (!Number.isSafeInteger(product)) {
-    return fail('quantity x price is too large to record exactly in the trade log');
-  }
+  // 7. The cross-check: a parsed total that does not reproduce the product
+  // is a screen the reader cannot trust (a misread digit, another row's
+  // figure) - the disagreement, not a guess, is the answer.
   if (total !== null && product !== total) {
     return fail(`the numbers on the screen disagree: quantity x price is ${product} but the total reads ${total}`);
   }
@@ -232,7 +292,9 @@ function scanOfferWords(scan, deps) {
   // reported, never recorded: the ingest endpoint takes none of it.
   const consumed = new Set([sideWord, quantityLabel, priceLabel, quantityWord, priceWord, ...nameWords]);
   if (totalLabel) consumed.add(totalLabel);
-  if (totalWord) consumed.add(totalWord);
+  if (totalReading) {
+    for (const word of totalReading.words) consumed.add(word);
+  }
   const otherWords = words.filter((word) => !consumed.has(word)).map((word) => word.text);
 
   return {
@@ -251,13 +313,18 @@ function scanOfferWords(scan, deps) {
         quantity: Math.round(wordConfidence(quantityWord)),
         price_each: Math.round(wordConfidence(priceWord)),
         item_name: Math.round(Math.min(...nameWords.map(wordConfidence))),
-        ...(total !== null ? { total: Math.round(wordConfidence(totalWord)) } : {})
+        // The total's own OCR confidence - the weakest word behind its
+        // reading - is reported, never gating (step 4 verified it against
+        // quantity x price exactly).
+        ...(total !== null ? { total: Math.round(totalReading.confidence) } : {})
       },
       read_text: {
         item_name: nameText,
         quantity: quantityWord.text,
         price_each: priceWord.text,
-        ...(total !== null ? { total: totalWord.text } : {})
+        // What the screen showed: for a ten-digit total read as adjacent
+        // fragments, the joined reading - what the cross-check verified.
+        ...(total !== null ? { total: totalReading.text } : {})
       },
       total: total,
       cross_check: total !== null ? `quantity x price = ${product}, matching the total the screen shows` : null,
