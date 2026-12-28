@@ -1,0 +1,21 @@
+DATA_DIR = C:/Users/ourde/AppData/Local/Temp/opencode/batch031/scratch-data2
+REVIEW_LEDGER = C:\Users\ourde\AppData\Local\Temp\opencode\batch031\ledger\method-reviews.json
+Database initialized at C:\Users\ourde\AppData\Local\Temp\opencode\batch031\scratch-data2\runescape_calc.db
+[driver] methods harvest finished: {"status":"done","failed_at":null,"last_success":{"status":"done","harvested_at":"2026-12-28T18:29:58.632Z","imported_recipes":3441,"imported_mmg":820,"skipped":12829},"stage":"complete"}
+[driver] guides sync started: true
+[wiki-titles] resolution failed, will retry next time: Wiki API error: toomanyvalues
+[driver] guides sync: syncing 69/596 errors=0
+[driver] guides sync: syncing 144/596 errors=0
+[driver] guides sync: syncing 219/596 errors=0
+[driver] guides sync: syncing 294/596 errors=0
+[driver] guides sync: syncing 369/596 errors=0
+[driver] guides sync: syncing 444/596 errors=0
+[driver] guides sync: syncing 519/596 errors=0
+[driver] guides sync: syncing 594/596 errors=0
+[wiki-titles] resolution failed, will retry next time: Wiki API error: toomanyvalues
+[driver] guides sync: done 596/596 errors=0
+[driver] guides sync finished: {"status":"done","synced":596,"total":596,"errors":0,"last_sync":"2026-12-28T18:31:58.973Z"}
+[driver] counts: {"methods":820,"recipes":3441,"guides":596,"unreviewedMethods":4261,"unreviewedGuides":596}
+[driver] started 2026-12-28T18:29:37.329Z finished 2026-12-28T18:32:13.716Z
+[driver] FAILED: TypeError: database.closeDatabase is not a function
+    at C:\Users\ourde\AppData\Local\Temp\opencode\batch031\run-harvest.js:60:12

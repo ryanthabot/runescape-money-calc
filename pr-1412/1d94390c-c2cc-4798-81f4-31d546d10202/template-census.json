@@ -1,0 +1,582 @@
+{
+  "batch": 31,
+  "pages": 19,
+  "totalInvocations": 641,
+  "totals": {
+    "see also": 5,
+    "mmgreq": 326,
+    "Mmgtable recurring": 13,
+    "Checklist": 6,
+    "MMGWarning": 3,
+    "Mmgtable": 17,
+    "GEP": 79,
+    "coins": 45,
+    "Allotment-Flower-Herb patch locations": 1,
+    "Allotment only patch locations": 1,
+    "#expr: 6000": 1,
+    "#expr:1/8": 1,
+    "#expr:1/5": 1,
+    "Chat options": 1,
+    "Action bar": 1,
+    "plink": 13,
+    "coords": 3,
+    "Map": 3,
+    "GEPrice": 1,
+    "Fairycode": 2,
+    "#expr:floor(3600 / (1.8 * 28 + 1<!--banking time using a preset-->)) * 28": 1,
+    "#vardefine:logs_ph": 1,
+    "#var:logs_ph": 2,
+    "#expr:1.8 * 28": 1,
+    "fe": 1,
+    "Skill clickpic": 1,
+    "MmgCoins": 12,
+    "x": 1,
+    "plinkx": 2,
+    "NoCoins": 2,
+    "#vardefine:logsCut": 1,
+    "perk link": 2,
+    "#var:logsCut": 4,
+    "#expr:320*": 1,
+    "#expr:130*": 1,
+    "#expr:*10": 1,
+    "#expr:*10*1.0075": 1,
+    "{!": 1,
+    "!": 48,
+    "map": 9,
+    "fairycode": 1,
+    "Inventory": 1,
+    "#vardefine:xpFletching": 1,
+    "#vardefine:rate": 1,
+    "#var:xpFletching": 1,
+    "#var:rate": 11,
+    "#expr: *": 1,
+    "#expr:15 *": 2,
+    "#expr:(15 * ) * 1.0175": 1,
+    "'Accidental' Fletching and Firemaking": 1,
+    "#expr:*9.4": 1,
+    "#vardefineecho:rate": 1,
+    "#expr:/100*0.75": 1,
+    "#expr:/100*3": 1
+  },
+  "categoryChecked": "Category:Obsolete money making guides (live, list=categorymembers, 2026-12-28, 135 members)",
+  "perPage": [
+    {
+      "page": "Money making guide/Farming snapdragon",
+      "pageId": 457439,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 44,
+      "templates": {
+        "see also": 1,
+        "mmgreq": 40,
+        "Mmgtable recurring": 2,
+        "Checklist": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable recurring",
+          "version": "With Plant Power T4",
+          "exclude": null
+        },
+        {
+          "name": "Mmgtable recurring",
+          "version": "Without Plant Power T4",
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Farming spirit weed",
+      "pageId": 457444,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 40,
+      "templates": {
+        "see also": 1,
+        "mmgreq": 36,
+        "Mmgtable recurring": 2,
+        "Checklist": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable recurring",
+          "version": "With Plant Power T4",
+          "exclude": null
+        },
+        {
+          "name": "Mmgtable recurring",
+          "version": "Without Plant Power T4",
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Farming starbloom flowers",
+      "pageId": 1073247,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 14,
+      "templates": {
+        "MMGWarning": 1,
+        "mmgreq": 11,
+        "Mmgtable recurring": 1,
+        "Checklist": 1
+      },
+      "byteScanFlagWords": {
+        "MMGWarning": 1
+      },
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable recurring",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Farming toadflax",
+      "pageId": 457441,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 44,
+      "templates": {
+        "see also": 1,
+        "mmgreq": 40,
+        "Mmgtable recurring": 2,
+        "Checklist": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null
+        },
+        {
+          "name": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Farming torstol",
+      "pageId": 457433,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 44,
+      "templates": {
+        "see also": 1,
+        "mmgreq": 40,
+        "Mmgtable recurring": 2,
+        "Checklist": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null
+        },
+        {
+          "name": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Farming wergali",
+      "pageId": 457442,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 44,
+      "templates": {
+        "see also": 1,
+        "mmgreq": 40,
+        "Mmgtable recurring": 2,
+        "Checklist": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable recurring",
+          "version": "with Plant Power T4",
+          "exclude": null
+        },
+        {
+          "name": "Mmgtable recurring",
+          "version": "without Plant Power T4",
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Farming with harvest potion",
+      "pageId": 901766,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": true,
+      "invocationCount": 53,
+      "templates": {
+        "MMGWarning": 1,
+        "mmgreq": 41,
+        "Mmgtable": 7,
+        "GEP": 1,
+        "coins": 1,
+        "Allotment-Flower-Herb patch locations": 1,
+        "Allotment only patch locations": 1
+      },
+      "byteScanFlagWords": {
+        "MMGWarning": 1,
+        "exclude": 7
+      },
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": "Sweet potato",
+          "exclude": "Yes"
+        },
+        {
+          "name": "Mmgtable",
+          "version": "Red onion",
+          "exclude": "Yes"
+        },
+        {
+          "name": "Mmgtable",
+          "version": "Cannonball cabbage",
+          "exclude": "Yes"
+        },
+        {
+          "name": "Mmgtable",
+          "version": "Heirloom tomato",
+          "exclude": "Yes"
+        },
+        {
+          "name": "Mmgtable",
+          "version": "Rainbow sweetcorn",
+          "exclude": "Yes"
+        },
+        {
+          "name": "Mmgtable",
+          "version": "White strawberry",
+          "exclude": "Yes"
+        },
+        {
+          "name": "Mmgtable",
+          "version": "Golden watermelon",
+          "exclude": "Yes"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Finding mjolnirs by enchanted key",
+      "pageId": 720481,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 32,
+      "templates": {
+        "mmgreq": 17,
+        "#expr: 6000": 1,
+        "#expr:1/8": 1,
+        "#expr:1/5": 1,
+        "Chat options": 1,
+        "Action bar": 1,
+        "Mmgtable": 1,
+        "plink": 3,
+        "coords": 3,
+        "Map": 3
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fishing a divine rocktail bubble",
+      "pageId": 501707,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": true,
+      "invocationCount": 4,
+      "templates": {
+        "mmgreq": 2,
+        "GEPrice": 1,
+        "Mmgtable recurring": 1
+      },
+      "byteScanFlagWords": {
+        "exclude": 1
+      },
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable recurring",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fishing karambwan",
+      "pageId": 621345,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": true,
+      "invocationCount": 11,
+      "templates": {
+        "MMGWarning": 1,
+        "mmgreq": 7,
+        "Fairycode": 2,
+        "Mmgtable": 1
+      },
+      "byteScanFlagWords": {
+        "MMGWarning": 1,
+        "exclude": 1
+      },
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching arrow shafts",
+      "pageId": 534730,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 140,
+      "templates": {
+        "#expr:floor(3600 / (1.8 * 28 + 1<!--banking time using a preset-->)) * 28": 1,
+        "#vardefine:logs_ph": 1,
+        "mmgreq": 2,
+        "#var:logs_ph": 2,
+        "#expr:1.8 * 28": 1,
+        "fe": 1,
+        "Mmgtable": 1,
+        "Skill clickpic": 1,
+        "plink": 10,
+        "GEP": 70,
+        "coins": 40,
+        "MmgCoins": 10
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching ascendri bolts",
+      "pageId": 877142,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": true,
+      "invocationCount": 13,
+      "templates": {
+        "mmgreq": 4,
+        "x": 1,
+        "plinkx": 1,
+        "GEP": 3,
+        "NoCoins": 1,
+        "MmgCoins": 2,
+        "Mmgtable": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching bakriminel bolts",
+      "pageId": 706907,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 102,
+      "templates": {
+        "#vardefine:logsCut": 1,
+        "mmgreq": 31,
+        "perk link": 2,
+        "#var:logsCut": 4,
+        "#expr:320*": 1,
+        "#expr:130*": 1,
+        "#expr:*10": 1,
+        "#expr:*10*1.0075": 1,
+        "{!": 1,
+        "!": 48,
+        "map": 9,
+        "fairycode": 1,
+        "Mmgtable recurring": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable recurring",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching elder headless arrows",
+      "pageId": 763208,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 3,
+      "templates": {
+        "mmgreq": 2,
+        "Mmgtable": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching headless arrows",
+      "pageId": 366725,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 6,
+      "templates": {
+        "Inventory": 1,
+        "GEP": 2,
+        "coins": 2,
+        "Mmgtable": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching headless dinarrows",
+      "pageId": 945218,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 17,
+      "templates": {
+        "#vardefine:xpFletching": 1,
+        "#vardefine:rate": 1,
+        "mmgreq": 4,
+        "#var:xpFletching": 1,
+        "#var:rate": 4,
+        "#expr: *": 1,
+        "#expr:15 *": 2,
+        "#expr:(15 * ) * 1.0175": 1,
+        "Mmgtable": 1,
+        "'Accidental' Fletching and Firemaking": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching onyx bolts",
+      "pageId": 635489,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 24,
+      "templates": {
+        "mmgreq": 5,
+        "#var:rate": 7,
+        "#expr:*9.4": 1,
+        "#vardefineecho:rate": 1,
+        "#expr:/100*0.75": 1,
+        "#expr:/100*3": 1,
+        "plinkx": 1,
+        "GEP": 3,
+        "NoCoins": 1,
+        "coins": 2,
+        "Mmgtable": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching sapphire bolt tips",
+      "pageId": 1144486,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 2,
+      "templates": {
+        "mmgreq": 1,
+        "Mmgtable": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Folding glorious bars",
+      "pageId": 752751,
+      "redirected": null,
+      "missing": false,
+      "inObsoleteCategory": false,
+      "invocationCount": 4,
+      "templates": {
+        "mmgreq": 3,
+        "Mmgtable": 1
+      },
+      "byteScanFlagWords": {},
+      "mmgInvocations": [
+        {
+          "name": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    }
+  ]
+}

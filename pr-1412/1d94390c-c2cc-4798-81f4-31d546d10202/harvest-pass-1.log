@@ -1,0 +1,33 @@
+DATA_DIR = C:/Users/ourde/AppData/Local/Temp/opencode/batch031/scratch-data
+REVIEW_LEDGER = C:\Users\ourde\AppData\Local\Temp\opencode\batch031\ledger\method-reviews.json
+Database initialized at C:\Users\ourde\AppData\Local\Temp\opencode\batch031\scratch-data\runescape_calc.db
+[driver] methods harvest finished: {"status":"done","failed_at":null,"last_success":{"status":"done","harvested_at":"2026-12-28T18:16:42.330Z","imported_recipes":3441,"imported_mmg":820,"skipped":12829},"stage":"complete"}
+[driver] guides sync started: true
+[wiki-titles] resolution failed, will retry next time: Wiki API error: toomanyvalues
+[driver] guides sync: syncing 12/596 errors=0
+[driver] guides sync: syncing 25/596 errors=0
+[driver] guides sync: syncing 48/596 errors=0
+[driver] guides sync: syncing 80/596 errors=0
+[driver] guides sync: syncing 108/596 errors=0
+[driver] guides sync: syncing 135/596 errors=0
+[driver] guides sync: syncing 160/596 errors=0
+[driver] guides sync: syncing 185/596 errors=0
+[driver] guides sync: syncing 210/596 errors=0
+[driver] guides sync: syncing 238/596 errors=0
+[driver] guides sync: syncing 268/596 errors=0
+[driver] guides sync: syncing 300/596 errors=0
+[driver] guides sync: syncing 336/596 errors=0
+[driver] guides sync: syncing 384/596 errors=0
+[driver] guides sync: syncing 409/596 errors=0
+[driver] guides sync: syncing 448/596 errors=0
+[driver] guides sync: syncing 482/596 errors=0
+[driver] guides sync: syncing 515/596 errors=0
+[driver] guides sync: syncing 559/596 errors=0
+[driver] guides sync: syncing 584/596 errors=0
+[wiki-titles] resolution failed, will retry next time: Wiki API error: toomanyvalues
+[driver] guides sync: done 596/596 errors=0
+[driver] guides sync finished: {"status":"done","synced":596,"total":596,"errors":0,"last_sync":"2026-12-28T18:21:44.786Z"}
+[driver] counts: {"methods":820,"recipes":3441,"guides":596,"unreviewedMethods":4261,"unreviewedGuides":596}
+[driver] started 2026-12-28T18:15:52.180Z finished 2026-12-28T18:21:57.517Z
+[driver] FAILED: TypeError: database.closeDatabase is not a function
+    at C:\Users\ourde\AppData\Local\Temp\opencode\batch031\run-harvest.js:57:12

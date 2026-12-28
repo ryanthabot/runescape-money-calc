@@ -1,0 +1,69 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch031\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch031\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\1d94390c\\backend\\src\\data\\method-reviews\\batch-031.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch031\\scratch-data",
+  "batch": 31,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Cannonball cabbage",
+      "title": "Farming with harvest potion (Cannonball cabbage)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the method from the live money-making guides: this variant's own {{Mmgtable}} (Version: Cannonball cabbage) carries |Exclude = Yes, as do all seven of the page's invocations, and the wiki's Mmgtable template files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Golden watermelon",
+      "title": "Farming with harvest potion (Golden watermelon)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the method from the live money-making guides: this variant's own {{Mmgtable}} (Version: Golden watermelon) carries |Exclude = Yes, as do all seven of the page's invocations, and the wiki's Mmgtable template files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Heirloom tomato",
+      "title": "Farming with harvest potion (Heirloom tomato)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the method from the live money-making guides: this variant's own {{Mmgtable}} (Version: Heirloom tomato) carries |Exclude = Yes, as do all seven of the page's invocations, and the wiki's Mmgtable template files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Rainbow sweetcorn",
+      "title": "Farming with harvest potion (Rainbow sweetcorn)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the method from the live money-making guides: this variant's own {{Mmgtable}} (Version: Rainbow sweetcorn) carries |Exclude = Yes, as do all seven of the page's invocations, and the wiki's Mmgtable template files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Red onion",
+      "title": "Farming with harvest potion (Red onion)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the method from the live money-making guides: this variant's own {{Mmgtable}} (Version: Red onion) carries |Exclude = Yes, as do all seven of the page's invocations, and the wiki's Mmgtable template files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Sweet potato",
+      "title": "Farming with harvest potion (Sweet potato)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the method from the live money-making guides: this variant's own {{Mmgtable}} (Version: Sweet potato) carries |Exclude = Yes, as do all seven of the page's invocations, and the wiki's Mmgtable template files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:White strawberry",
+      "title": "Farming with harvest potion (White strawberry)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the method from the live money-making guides: this variant's own {{Mmgtable}} (Version: White strawberry) carries |Exclude = Yes, as do all seven of the page's invocations, and the wiki's Mmgtable template files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Fishing a divine rocktail bubble:7e334363193d9dbd",
+      "title": "Fishing a divine rocktail bubble",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Mmgtable template files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Fishing karambwan:aaae737651dd72f9",
+      "title": "Fishing karambwan",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable template files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

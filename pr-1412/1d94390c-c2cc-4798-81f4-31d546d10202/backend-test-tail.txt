@@ -1,0 +1,60 @@
+PASS test/copyName.test.js
+PASS test/verifyNicknames.test.js
+PASS test/geCatalogue.test.js
+PASS test/pageSourceRevisionId.test.js
+PASS test/wikiBucket.test.js
+PASS test/weirdgloopMockIndex.test.js
+PASS test/priceAlertsEvaluate.test.js
+PASS test/weirdgloopMockTracking.test.js
+PASS test/publish-release.test.js
+PASS test/codec.test.js
+PASS test/updateMatcher.test.js
+PASS test/build-desktop.test.js
+PASS test/linkCheck.test.js
+PASS test/release-notes.test.js
+PASS test/rebuild-native.test.js
+PASS test/hiscores.test.js
+PASS test/desktop-updater.test.js
+PASS test/requirementLevels.test.js
+PASS test/farmingYield.test.js
+PASS test/upstreamLimiter.test.js
+PASS test/queryParams.test.js
+PASS test/positions.test.js
+PASS test/archaeologyCost.test.js
+PASS test/poller.test.js
+PASS test/itemData.test.js
+PASS test/wikiBucketShapes.test.js
+PASS test/flipFinder.test.js
+PASS test/disassemblyCost.test.js
+PASS test/desktop-alerts.test.js
+  ΓùÅ Console
+
+    console.log
+      Downloading Electron binary...
+
+      at downloadElectron (../node_modules/electron/index.js:8:11)
+
+PASS test/offerReaderImage.test.js
+PASS test/marketSignals.test.js
+PASS test/wikiBucketPaging.test.js
+PASS test/xpCalculator.test.js
+PASS test/upstreamPolite.test.js
+PASS test/positionsUnsafeProduct.test.js
+PASS test/desktop-link-policy.test.js
+PASS test/geTax.test.js
+PASS test/release-config.test.js
+PASS test/chartStats.test.js
+PASS test/livePrices.test.js
+PASS test/geCatalogueCategories.test.js
+PASS test/compareCodeUnits.test.js
+PASS test/e2eNewsFeedFixture.test.js
+PASS test/repro151.test.js
+PASS test/e2e-build-order.test.js
+PASS test/wikiUrl.test.js
+PASS test/release-publish-step.test.js
+
+Test Suites: 203 passed, 203 total
+Tests:       3193 passed, 3193 total
+Snapshots:   0 total
+Time:        56.454 s
+Ran all test suites.

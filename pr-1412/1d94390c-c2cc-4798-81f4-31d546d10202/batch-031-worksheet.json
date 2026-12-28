@@ -1,0 +1,308 @@
+{
+  "batch": 31,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming snapdragon:With Plant Power T4",
+      "page": "Money making guide/Farming snapdragon",
+      "version": "With Plant Power T4",
+      "pageId": 457439,
+      "wikiRevisionId": 2948917032,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20snapdragon",
+      "title": "Farming snapdragon (With Plant Power T4)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming snapdragon:Without Plant Power T4",
+      "page": "Money making guide/Farming snapdragon",
+      "version": "Without Plant Power T4",
+      "pageId": 457439,
+      "wikiRevisionId": 2948917032,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20snapdragon",
+      "title": "Farming snapdragon (Without Plant Power T4)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming spirit weed:With Plant Power T4",
+      "page": "Money making guide/Farming spirit weed",
+      "version": "With Plant Power T4",
+      "pageId": 457444,
+      "wikiRevisionId": 2230550146,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20spirit%20weed",
+      "title": "Farming spirit weed (With Plant Power T4)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming spirit weed:Without Plant Power T4",
+      "page": "Money making guide/Farming spirit weed",
+      "version": "Without Plant Power T4",
+      "pageId": 457444,
+      "wikiRevisionId": 2230550146,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20spirit%20weed",
+      "title": "Farming spirit weed (Without Plant Power T4)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming starbloom flowers:c084272159bb69c1",
+      "page": "Money making guide/Farming starbloom flowers",
+      "version": null,
+      "pageId": 1073247,
+      "wikiRevisionId": 2635029983,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20starbloom%20flowers",
+      "title": "Farming starbloom flowers"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming toadflax:with Plant Power T4",
+      "page": "Money making guide/Farming toadflax",
+      "version": "with Plant Power T4",
+      "pageId": 457441,
+      "wikiRevisionId": 1414734530,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20toadflax",
+      "title": "Farming toadflax (with Plant Power T4)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming toadflax:without Plant Power T4",
+      "page": "Money making guide/Farming toadflax",
+      "version": "without Plant Power T4",
+      "pageId": 457441,
+      "wikiRevisionId": 1414734530,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20toadflax",
+      "title": "Farming toadflax (without Plant Power T4)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming torstol:with Plant Power T4",
+      "page": "Money making guide/Farming torstol",
+      "version": "with Plant Power T4",
+      "pageId": 457433,
+      "wikiRevisionId": 1372975456,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20torstol",
+      "title": "Farming torstol (with Plant Power T4)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming torstol:without Plant Power T4",
+      "page": "Money making guide/Farming torstol",
+      "version": "without Plant Power T4",
+      "pageId": 457433,
+      "wikiRevisionId": 1372975456,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20torstol",
+      "title": "Farming torstol (without Plant Power T4)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming wergali:with Plant Power T4",
+      "page": "Money making guide/Farming wergali",
+      "version": "with Plant Power T4",
+      "pageId": 457442,
+      "wikiRevisionId": 1975818508,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20wergali",
+      "title": "Farming wergali (with Plant Power T4)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming wergali:without Plant Power T4",
+      "page": "Money making guide/Farming wergali",
+      "version": "without Plant Power T4",
+      "pageId": 457442,
+      "wikiRevisionId": 1975818508,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20wergali",
+      "title": "Farming wergali (without Plant Power T4)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Cannonball cabbage",
+      "page": "Money making guide/Farming with harvest potion",
+      "version": "Cannonball cabbage",
+      "pageId": 901766,
+      "wikiRevisionId": 3679783703,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20with%20harvest%20potion",
+      "title": "Farming with harvest potion (Cannonball cabbage)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Golden watermelon",
+      "page": "Money making guide/Farming with harvest potion",
+      "version": "Golden watermelon",
+      "pageId": 901766,
+      "wikiRevisionId": 3679783703,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20with%20harvest%20potion",
+      "title": "Farming with harvest potion (Golden watermelon)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Heirloom tomato",
+      "page": "Money making guide/Farming with harvest potion",
+      "version": "Heirloom tomato",
+      "pageId": 901766,
+      "wikiRevisionId": 3679783703,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20with%20harvest%20potion",
+      "title": "Farming with harvest potion (Heirloom tomato)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Rainbow sweetcorn",
+      "page": "Money making guide/Farming with harvest potion",
+      "version": "Rainbow sweetcorn",
+      "pageId": 901766,
+      "wikiRevisionId": 3679783703,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20with%20harvest%20potion",
+      "title": "Farming with harvest potion (Rainbow sweetcorn)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Red onion",
+      "page": "Money making guide/Farming with harvest potion",
+      "version": "Red onion",
+      "pageId": 901766,
+      "wikiRevisionId": 3679783703,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20with%20harvest%20potion",
+      "title": "Farming with harvest potion (Red onion)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:Sweet potato",
+      "page": "Money making guide/Farming with harvest potion",
+      "version": "Sweet potato",
+      "pageId": 901766,
+      "wikiRevisionId": 3679783703,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20with%20harvest%20potion",
+      "title": "Farming with harvest potion (Sweet potato)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Farming with harvest potion:White strawberry",
+      "page": "Money making guide/Farming with harvest potion",
+      "version": "White strawberry",
+      "pageId": 901766,
+      "wikiRevisionId": 3679783703,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Farming%20with%20harvest%20potion",
+      "title": "Farming with harvest potion (White strawberry)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Finding mjolnirs by enchanted key:6c98e1cb69fbc560",
+      "page": "Money making guide/Finding mjolnirs by enchanted key",
+      "version": null,
+      "pageId": 720481,
+      "wikiRevisionId": 1076710851,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Finding%20mjolnirs%20by%20enchanted%20key",
+      "title": "Finding mjolnirs by enchanted key"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Fishing a divine rocktail bubble:7e334363193d9dbd",
+      "page": "Money making guide/Fishing a divine rocktail bubble",
+      "version": null,
+      "pageId": 501707,
+      "wikiRevisionId": 78005601,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Fishing%20a%20divine%20rocktail%20bubble",
+      "title": "Fishing a divine rocktail bubble"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Fishing karambwan:aaae737651dd72f9",
+      "page": "Money making guide/Fishing karambwan",
+      "version": null,
+      "pageId": 621345,
+      "wikiRevisionId": 3353875822,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Fishing%20karambwan",
+      "title": "Fishing karambwan"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Fletching arrow shafts:42305472b9c77f82",
+      "page": "Money making guide/Fletching arrow shafts",
+      "version": null,
+      "pageId": 534730,
+      "wikiRevisionId": 3806746450,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Fletching%20arrow%20shafts",
+      "title": "Fletching arrow shafts"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Fletching ascendri bolts:eca2ab67f6b451b0",
+      "page": "Money making guide/Fletching ascendri bolts",
+      "version": null,
+      "pageId": 877142,
+      "wikiRevisionId": 3947228259,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Fletching%20ascendri%20bolts",
+      "title": "Fletching ascendri bolts"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Fletching bakriminel bolts:3504e555ee8c628b",
+      "page": "Money making guide/Fletching bakriminel bolts",
+      "version": null,
+      "pageId": 706907,
+      "wikiRevisionId": 13904677,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Fletching%20bakriminel%20bolts",
+      "title": "Fletching bakriminel bolts"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Fletching elder headless arrows:ba76a407a99b6961",
+      "page": "Money making guide/Fletching elder headless arrows",
+      "version": null,
+      "pageId": 763208,
+      "wikiRevisionId": 1508861180,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Fletching%20elder%20headless%20arrows",
+      "title": "Fletching elder headless arrows"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Fletching headless arrows:22c23883d1f92630",
+      "page": "Money making guide/Fletching headless arrows",
+      "version": null,
+      "pageId": 366725,
+      "wikiRevisionId": 2790776447,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Fletching%20headless%20arrows",
+      "title": "Fletching headless arrows"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Fletching headless dinarrows:b9c0646b5988079e",
+      "page": "Money making guide/Fletching headless dinarrows",
+      "version": null,
+      "pageId": 945218,
+      "wikiRevisionId": 825679371,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Fletching%20headless%20dinarrows",
+      "title": "Fletching headless dinarrows"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Fletching onyx bolts:b10e5e5839991a44",
+      "page": "Money making guide/Fletching onyx bolts",
+      "version": null,
+      "pageId": 635489,
+      "wikiRevisionId": 137860432,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Fletching%20onyx%20bolts",
+      "title": "Fletching onyx bolts"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Fletching sapphire bolt tips:fc7593418bc3deee",
+      "page": "Money making guide/Fletching sapphire bolt tips",
+      "version": null,
+      "pageId": 1144486,
+      "wikiRevisionId": 2905828136,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Fletching%20sapphire%20bolt%20tips",
+      "title": "Fletching sapphire bolt tips"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Folding glorious bars:ee7f04aba0b2419b",
+      "page": "Money making guide/Folding glorious bars",
+      "version": null,
+      "pageId": 752751,
+      "wikiRevisionId": 3221571849,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Folding%20glorious%20bars",
+      "title": "Folding glorious bars"
+    }
+  ]
+}
