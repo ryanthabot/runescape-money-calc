@@ -177,4 +177,14 @@ export const deleteTrade = (id) => api.delete(`/api/trades/${id}`);
 export const exportTrades = (params) =>
   api.get('/api/trades/export', { params, responseType: 'blob' });
 
+// The offer reader (Vision Goal 9). `readOffer` sends one crop of a Grand
+// Exchange offer slot — the only bytes the flow ever sends, to the local
+// backend — as image/png, and answers { ok, fields, confidence, details } or
+// { ok, reason }. `ingestOffer` records the confirmed fields once; the same
+// offer again answers duplicate: true and adds nothing. offer_placed_at is
+// not on the offer screen: the page supplies the instant.
+export const readOffer = (blob) =>
+  api.post('/api/trades/offer-reader', blob, { headers: { 'Content-Type': 'image/png' } });
+export const ingestOffer = (data) => api.post('/api/trades/ingest', data);
+
 export default api;

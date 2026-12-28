@@ -600,12 +600,15 @@ describe('Trades filters', () => {
 });
 
 describe('Trades empty state', () => {
-  it('with nothing yet, the empty state teaches the first trade and carries the page’s one Add button; the header offers none', async () => {
+  it('with nothing yet, the empty state teaches the first trade and carries the page’s one Add button; the header offers only the offer reader', async () => {
     api.getTrades.mockResolvedValue({ data: { count: 0, trades: [], non_iso_count: 0 } });
     renderPage();
     expect(await screen.findByText('No trades yet')).toBeInTheDocument();
     expect(screen.getByText(/Record a buy or a sell to start your log/)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Add trade' })).toHaveLength(1);
+    // The offer flow is reachable from the first minute: the header's one
+    // action on an empty log is the reader's entry (issue #1355).
+    expect(screen.getByRole('button', { name: 'Read an offer' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Export CSV' })).toBeNull();
     expect(screen.queryByRole('list', { name: 'Trade totals' })).toBeNull();
     expect(screen.getByText('0 trades')).toBeInTheDocument();
@@ -628,6 +631,18 @@ describe('Trades empty state', () => {
     expect(screen.getAllByRole('button', { name: 'Add trade' })).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument();
     expect(screen.queryByText('No trades yet')).toBeNull();
+  });
+
+  it('the header’s Read an offer opens the offer reader, which stands on the file path without the bridge', async () => {
+    api.getTrades.mockResolvedValue(page([WHIP_BUY]));
+    renderPage();
+    await screen.findByRole('row', { name: /first flip/ });
+    expect(screen.getByRole('button', { name: 'Read an offer' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Read an offer' }));
+
+    const reader = await screen.findByRole('dialog', { name: 'Read an offer' });
+    // jsdom has no desktop bridge: the file path is the flow (issue #1355).
+    expect(within(reader).getByLabelText(/Screenshot file/)).toBeInTheDocument();
   });
 });
 

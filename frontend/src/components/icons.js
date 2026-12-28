@@ -292,3 +292,16 @@ export const BellIcon = (props) => (
     <path d="M13.7 21a2 2 0 0 1-3.4 0" />
   </Svg>
 );
+
+// The offer reader: a crop frame over a line — the box the player draws
+// around one Grand Exchange offer slot on the screenshot.
+export const ScanIcon = (props) => (
+  <Svg {...props}>
+    <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+    <path d="M7 12h10" />
+  </Svg>
+);
+

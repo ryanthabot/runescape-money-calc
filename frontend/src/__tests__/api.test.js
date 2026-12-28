@@ -18,7 +18,9 @@ import {
   createTrade,
   updateTrade,
   deleteTrade,
-  exportTrades
+  exportTrades,
+  readOffer,
+  ingestOffer
 } from '../api';
 
 describe('getItemDetail', () => {
@@ -132,5 +134,40 @@ describe('the trade log calls', () => {
     expect(http.post).toHaveBeenCalledWith('/api/trades', expect.objectContaining({ api_item_id: 453 }));
     expect(http.put).toHaveBeenCalledWith('/api/trades/7', { note: 'flipped' });
     expect(http.delete).toHaveBeenCalledWith('/api/trades/7');
+  });
+});
+
+// The offer reader's two calls (issue #1355): the crop the player confirmed
+// is the only bytes the flow ever sends, as image/png to the parse half; the
+// confirmed fields go to the ingest that records once.
+describe('the offer reader calls', () => {
+  beforeEach(() => {
+    http.post.mockReset();
+    http.post.mockResolvedValue({ data: {} });
+  });
+
+  it('posts one crop Blob as image/png, and nothing else, to /api/trades/offer-reader', async () => {
+    const crop = new Blob(['crop'], { type: 'image/png' });
+    await readOffer(crop);
+    expect(http.post).toHaveBeenCalledTimes(1);
+    expect(http.post).toHaveBeenCalledWith('/api/trades/offer-reader', crop, {
+      headers: { 'Content-Type': 'image/png' }
+    });
+  });
+
+  it('posts the confirmed fields, with offer_placed_at, to /api/trades/ingest', async () => {
+    await ingestOffer({
+      api_item_id: '4151',
+      item_name: 'Abyssal whip',
+      direction: 'sell',
+      quantity: 5,
+      price_each: 137000000,
+      offer_placed_at: '2026-12-28T10:15:00'
+    });
+    expect(http.post).toHaveBeenCalledTimes(1);
+    expect(http.post).toHaveBeenCalledWith(
+      '/api/trades/ingest',
+      expect.objectContaining({ offer_placed_at: '2026-12-28T10:15:00' })
+    );
   });
 });
