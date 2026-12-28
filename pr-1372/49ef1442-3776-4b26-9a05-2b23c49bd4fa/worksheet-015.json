@@ -1,0 +1,308 @@
+{
+  "batch": 15,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making planks in Fort Forinthry:",
+      "page": "Money making guide/Making planks in Fort Forinthry",
+      "version": null,
+      "pageId": 931711,
+      "wikiRevisionId": 2763976299,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20planks%20in%20Fort%20Forinthry",
+      "title": "Making planks in Fort Forinthry"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making portents of restoration X:",
+      "page": "Money making guide/Making portents of restoration X",
+      "version": null,
+      "pageId": 717946,
+      "wikiRevisionId": 4196496713,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20portents%20of%20restoration%20X",
+      "title": "Making portents of restoration X"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making potion flasks:",
+      "page": "Money making guide/Making potion flasks",
+      "version": null,
+      "pageId": 497947,
+      "wikiRevisionId": 4065427594,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20potion%20flasks",
+      "title": "Making potion flasks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making powerbursts of sorcery:",
+      "page": "Money making guide/Making powerbursts of sorcery",
+      "version": null,
+      "pageId": 934842,
+      "wikiRevisionId": 3529421542,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20powerbursts%20of%20sorcery",
+      "title": "Making Powerburst of sorcery"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making prayer potions:",
+      "page": "Money making guide/Making prayer potions",
+      "version": null,
+      "pageId": 855032,
+      "wikiRevisionId": 2980267111,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20prayer%20potions",
+      "title": "Making prayer potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making primal extracts:",
+      "page": "Money making guide/Making primal extracts",
+      "version": null,
+      "pageId": 1064971,
+      "wikiRevisionId": 107908755,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20primal%20extracts",
+      "title": "Making primal extracts"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making pyre logs:",
+      "page": "Money making guide/Making pyre logs",
+      "version": null,
+      "pageId": 457674,
+      "wikiRevisionId": 4288409034,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20pyre%20logs",
+      "title": "Making teak pyre logs"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making raw admiral pie:",
+      "page": "Money making guide/Making raw admiral pie",
+      "version": null,
+      "pageId": 604342,
+      "wikiRevisionId": 2392207764,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20raw%20admiral%20pie",
+      "title": "Making raw admiral pies"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making raw summer pies:",
+      "page": "Money making guide/Making raw summer pies",
+      "version": null,
+      "pageId": 365916,
+      "wikiRevisionId": 81006395,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20raw%20summer%20pies",
+      "title": "Making raw summer pies"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making raw wild pies:",
+      "page": "Money making guide/Making raw wild pies",
+      "version": null,
+      "pageId": 379938,
+      "wikiRevisionId": 2543621915,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20raw%20wild%20pies",
+      "title": "Making Raw wild pies"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making refined planks at Fort Forinthry:",
+      "page": "Money making guide/Making refined planks at Fort Forinthry",
+      "version": null,
+      "pageId": 931715,
+      "wikiRevisionId": 2866963417,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20refined%20planks%20at%20Fort%20Forinthry",
+      "title": "Making Refined magic planks in Fort Forinthry"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making ritual candles:",
+      "page": "Money making guide/Making ritual candles",
+      "version": null,
+      "pageId": 920526,
+      "wikiRevisionId": 466245275,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20ritual%20candles",
+      "title": "Making Regular ritual candles"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making runecrafting potions:",
+      "page": "Money making guide/Making runecrafting potions",
+      "version": null,
+      "pageId": 855036,
+      "wikiRevisionId": 3154026387,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20runecrafting%20potions",
+      "title": "Making runecrafting potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making sacred oil:",
+      "page": "Money making guide/Making sacred oil",
+      "version": null,
+      "pageId": 716653,
+      "wikiRevisionId": 986222224,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20sacred%20oil",
+      "title": "Making sacred oil"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making scentless potions:",
+      "page": "Money making guide/Making scentless potions",
+      "version": null,
+      "pageId": 630210,
+      "wikiRevisionId": 984709240,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20scentless%20potions",
+      "title": "Making Scentless potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making spiritual prayer potions:",
+      "page": "Money making guide/Making spiritual prayer potions",
+      "version": null,
+      "pageId": 836935,
+      "wikiRevisionId": 3661292467,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20spiritual%20prayer%20potions",
+      "title": "Making spiritual prayer potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making standard teleport tablets:",
+      "page": "Money making guide/Making standard teleport tablets",
+      "version": null,
+      "pageId": 739316,
+      "wikiRevisionId": 4245982328,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20standard%20teleport%20tablets",
+      "title": "Making Varrock teleports"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making steel of legends scrolls during the Amlodd Voice of Seren:",
+      "page": "Money making guide/Making steel of legends scrolls during the Amlodd Voice of Seren",
+      "version": null,
+      "pageId": 595926,
+      "wikiRevisionId": 4073104282,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20steel%20of%20legends%20scrolls%20during%20the%20Amlodd%20Voice%20of%20Seren",
+      "title": "Making steel of legends scrolls during the the Amlodd Voice of Seren"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making stone wall segments:",
+      "page": "Money making guide/Making stone wall segments",
+      "version": null,
+      "pageId": 904349,
+      "wikiRevisionId": 978288431,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20stone%20wall%20segments",
+      "title": "Making Stone wall segments"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making summoning potions:",
+      "page": "Money making guide/Making summoning potions",
+      "version": null,
+      "pageId": 749695,
+      "wikiRevisionId": 3191706429,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20summoning%20potions",
+      "title": "Making summoning potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making super Saradomin brew flasks:",
+      "page": "Money making guide/Making super Saradomin brew flasks",
+      "version": null,
+      "pageId": 815078,
+      "wikiRevisionId": 1577877506,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20super%20Saradomin%20brew%20flasks",
+      "title": "Making Super Saradomin brew flasks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making super antipoisons:",
+      "page": "Money making guide/Making super antipoisons",
+      "version": null,
+      "pageId": 855035,
+      "wikiRevisionId": 2436302572,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20super%20antipoisons",
+      "title": "Making super antipoisons"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making super attack potions:",
+      "page": "Money making guide/Making super attack potions",
+      "version": null,
+      "pageId": 855033,
+      "wikiRevisionId": 354335738,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20super%20attack%20potions",
+      "title": "Making super attack potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making super defence potions:",
+      "page": "Money making guide/Making super defence potions",
+      "version": null,
+      "pageId": 739219,
+      "wikiRevisionId": 107716028,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20super%20defence%20potions",
+      "title": "Making super defence potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making super energy potions:",
+      "page": "Money making guide/Making super energy potions",
+      "version": null,
+      "pageId": 855034,
+      "wikiRevisionId": 3514490220,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20super%20energy%20potions",
+      "title": "Making super energy potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making super prayer potions:",
+      "page": "Money making guide/Making super prayer potions",
+      "version": null,
+      "pageId": 830407,
+      "wikiRevisionId": 990632767,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20super%20prayer%20potions",
+      "title": "Making super prayer potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making super prayer renewal potions:",
+      "page": "Money making guide/Making super prayer renewal potions",
+      "version": null,
+      "pageId": 849942,
+      "wikiRevisionId": 1247842303,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20super%20prayer%20renewal%20potions",
+      "title": "Making super prayer renewal potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making super runecrafting potions:",
+      "page": "Money making guide/Making super runecrafting potions",
+      "version": null,
+      "pageId": 934843,
+      "wikiRevisionId": 2007452003,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20super%20runecrafting%20potions",
+      "title": "Making super runecrafting potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making super strength potions:",
+      "page": "Money making guide/Making super strength potions",
+      "version": null,
+      "pageId": 855030,
+      "wikiRevisionId": 1576131186,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20super%20strength%20potions",
+      "title": "Making super strength potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making the Spear of Annihilation:",
+      "page": "Money making guide/Making the Spear of Annihilation",
+      "version": null,
+      "pageId": 763152,
+      "wikiRevisionId": 2794141584,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20the%20Spear%20of%20Annihilation",
+      "title": "Making the Spear of Annihilation"
+    }
+  ]
+}
