@@ -1,0 +1,752 @@
+{
+  "scannedAt": "2026-12-28T20:13:32.917Z",
+  "rule": "batch-006 (issue #1316) via PR #1410: Exclude = Yes in Mmgtable, or Category: Obsolete money making guides membership, makes a verified entry outdated",
+  "batches": [
+    "batch-001.json",
+    "batch-002.json",
+    "batch-003.json",
+    "batch-004.json",
+    "batch-005.json",
+    "batch-006.json",
+    "batch-007.json",
+    "batch-008.json",
+    "batch-009.json",
+    "batch-010.json",
+    "batch-011.json",
+    "batch-012.json",
+    "batch-013.json",
+    "batch-014.json",
+    "batch-015.json",
+    "batch-016.json",
+    "batch-017.json",
+    "batch-018.json",
+    "batch-019.json",
+    "batch-020.json",
+    "batch-021.json",
+    "batch-022.json",
+    "batch-023.json",
+    "batch-024.json",
+    "batch-025.json",
+    "batch-026.json",
+    "batch-028.json",
+    "batch-029.json",
+    "batch-030.json",
+    "batch-031.json",
+    "batch-032.json",
+    "batch-033.json"
+  ],
+  "verifiedEntries": 748,
+  "distinctPages": 466,
+  "categoryMembers": 135,
+  "categorySample": [
+    "Money making guide/Buying broad arrowheads",
+    "Money making guide/Buying feathers of Ma'at",
+    "Money making guide/Buying pickaxes from Nurmof",
+    "Money making guide/Catching whirligigs",
+    "Money making guide/Charging dinarrows",
+    "Money making guide/Charging water orbs",
+    "Money making guide/Collecting sandstone (5kg)",
+    "Money making guide/Crafting emerald jewellery",
+    "Money making guide/Crafting ruby jewellery",
+    "Money making guide/Crafting sapphire jewellery",
+    "Money making guide/Creating divine charges",
+    "Money making guide/Creating equipment siphons",
+    "Money making guide/Farming bloodweed",
+    "Money making guide/Fletching ascendri bolts",
+    "Money making guide/Humidifying clay",
+    "Money making guide/Humidifying vials",
+    "Money making guide/Killing soulgazers",
+    "Money making guide/Making harralander tar with Telekinetic Grind",
+    "Money making guide/Making planks in Fort Forinthry",
+    "Money making guide/Making powerbursts of sorcery",
+    "Money making guide/Making Saradomin brew flasks",
+    "Money making guide/Making vis wax",
+    "Money making guide/Brewing greenman's ale",
+    "Money making guide/Buying bagged plants",
+    "Money making guide/Buying beer from Surula",
+    "Money making guide/Buying beer in Varrock",
+    "Money making guide/Buying harpoons from Gerrant",
+    "Money making guide/Buying kebabs from Karim",
+    "Money making guide/Buying seaweed and pineapples from Arhein",
+    "Money making guide/Buying summoning pouches",
+    "Money making guide/Buying supplies from the Hunter shop",
+    "Money making guide/Casting string jewellery",
+    "Money making guide/Claiming buckets of sand from Bert",
+    "Money making guide/Claiming flax from Geoffrey",
+    "Money making guide/Claiming fruit from Dell Monti",
+    "Money making guide/Claiming planks from Razmire",
+    "Money making guide/Claiming pure essence from Wizard Cromperty",
+    "Money making guide/Collecting logs from Coeden",
+    "Money making guide/Collecting Wine of Zamorak",
+    "Money making guide/Crafting carapace legs"
+  ],
+  "errors": [],
+  "hits": [
+    {
+      "page": "Money making guide/Buying broad arrowheads",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-001.json",
+          "index": 10,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-021.json",
+          "index": 12,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Buying feathers of Ma'at",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-001.json",
+          "index": 15,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-021.json",
+          "index": 17,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Buying pickaxes from Nurmof",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-001.json",
+          "index": 27,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-022.json",
+          "index": 2,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Catching whirligigs",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-002.json",
+          "index": 18,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-022.json",
+          "index": 25,
+          "kind": "method"
+        },
+        {
+          "file": "batch-022.json",
+          "index": 26,
+          "kind": "method"
+        },
+        {
+          "file": "batch-022.json",
+          "index": 27,
+          "kind": "method"
+        },
+        {
+          "file": "batch-022.json",
+          "index": 28,
+          "kind": "method"
+        },
+        {
+          "file": "batch-022.json",
+          "index": 29,
+          "kind": "method"
+        },
+        {
+          "file": "batch-023.json",
+          "index": 0,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Charging dinarrows",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-002.json",
+          "index": 19,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-023.json",
+          "index": 1,
+          "kind": "method"
+        },
+        {
+          "file": "batch-023.json",
+          "index": 2,
+          "kind": "method"
+        },
+        {
+          "file": "batch-023.json",
+          "index": 3,
+          "kind": "method"
+        },
+        {
+          "file": "batch-023.json",
+          "index": 4,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Charging water orbs",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-002.json",
+          "index": 21,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-023.json",
+          "index": 6,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Collecting sandstone (5kg)",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-003.json",
+          "index": 25,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-024.json",
+          "index": 10,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Crafting emerald jewellery",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-005.json",
+          "index": 3,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-026.json",
+          "index": 28,
+          "kind": "method"
+        },
+        {
+          "file": "batch-026.json",
+          "index": 29,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Crafting ruby jewellery",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-005.json",
+          "index": 17,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Crafting sapphire jewellery",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-005.json",
+          "index": 19,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Creating equipment siphons",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-006.json",
+          "index": 3,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Farming bloodweed",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-007.json",
+          "index": 12,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-030.json",
+          "index": 11,
+          "kind": "method"
+        },
+        {
+          "file": "batch-030.json",
+          "index": 12,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching ascendri bolts",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-008.json",
+          "index": 4,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-031.json",
+          "index": 22,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "evidence": "both",
+      "flagLines": [
+        "|Exclude         = Yes"
+      ],
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-008.json",
+          "index": 13,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-032.json",
+          "index": 1,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Humidifying vials",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-008.json",
+          "index": 28,
+          "kind": "guide"
+        },
+        {
+          "file": "batch-032.json",
+          "index": 17,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing soulgazers",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-013.json",
+          "index": 4,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Making planks in Fort Forinthry",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-015.json",
+          "index": 0,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Operating high capacity plank maker",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-017.json",
+          "index": 14,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Operating optimised hide tanner",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-017.json",
+          "index": 15,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-017.json",
+          "index": 24,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Picking spirit weed with supreme growth potions",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-018.json",
+          "index": 4,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Smelting primal bars",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-019.json",
+          "index": 12,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Smithing adamant arrowheads",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-019.json",
+          "index": 17,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Smithing rune knives",
+      "evidence": "category",
+      "flagLines": null,
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-019.json",
+          "index": 27,
+          "kind": "guide"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Crafting dust runes",
+      "evidence": "both",
+      "flagLines": [
+        "|Exclude = Yes"
+      ],
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-026.json",
+          "index": 25,
+          "kind": "method"
+        },
+        {
+          "file": "batch-026.json",
+          "index": 27,
+          "kind": "method"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Enchanting bakriminel bolts",
+      "evidence": "both",
+      "flagLines": [
+        "|Exclude = Yes",
+        "|Exclude = Yes",
+        "|Exclude = Yes",
+        "|Exclude = Yes",
+        "|Exclude = Yes",
+        "|Exclude = Yes",
+        "|Exclude = Yes"
+      ],
+      "category": true,
+      "categoryPrefixOnly": false,
+      "entries": [
+        {
+          "file": "batch-029.json",
+          "index": 14,
+          "kind": "method"
+        },
+        {
+          "file": "batch-029.json",
+          "index": 16,
+          "kind": "method"
+        },
+        {
+          "file": "batch-029.json",
+          "index": 20,
+          "kind": "method"
+        },
+        {
+          "file": "batch-029.json",
+          "index": 23,
+          "kind": "method"
+        }
+      ]
+    }
+  ],
+  "hitCount": 52,
+  "perBatch": {
+    "batch-001.json": {
+      "entries": 3,
+      "pages": [
+        "Money making guide/Buying broad arrowheads [entry 10] category",
+        "Money making guide/Buying feathers of Ma'at [entry 15] category",
+        "Money making guide/Buying pickaxes from Nurmof [entry 27] category"
+      ]
+    },
+    "batch-021.json": {
+      "entries": 2,
+      "pages": [
+        "Money making guide/Buying broad arrowheads [entry 12] category",
+        "Money making guide/Buying feathers of Ma'at [entry 17] category"
+      ]
+    },
+    "batch-022.json": {
+      "entries": 6,
+      "pages": [
+        "Money making guide/Buying pickaxes from Nurmof [entry 2] category",
+        "Money making guide/Catching whirligigs [entry 25] category",
+        "Money making guide/Catching whirligigs [entry 26] category",
+        "Money making guide/Catching whirligigs [entry 27] category",
+        "Money making guide/Catching whirligigs [entry 28] category",
+        "Money making guide/Catching whirligigs [entry 29] category"
+      ]
+    },
+    "batch-002.json": {
+      "entries": 3,
+      "pages": [
+        "Money making guide/Catching whirligigs [entry 18] category",
+        "Money making guide/Charging dinarrows [entry 19] category",
+        "Money making guide/Charging water orbs [entry 21] category"
+      ]
+    },
+    "batch-023.json": {
+      "entries": 6,
+      "pages": [
+        "Money making guide/Catching whirligigs [entry 0] category",
+        "Money making guide/Charging dinarrows [entry 1] category",
+        "Money making guide/Charging dinarrows [entry 2] category",
+        "Money making guide/Charging dinarrows [entry 3] category",
+        "Money making guide/Charging dinarrows [entry 4] category",
+        "Money making guide/Charging water orbs [entry 6] category"
+      ]
+    },
+    "batch-003.json": {
+      "entries": 1,
+      "pages": [
+        "Money making guide/Collecting sandstone (5kg) [entry 25] category"
+      ]
+    },
+    "batch-024.json": {
+      "entries": 1,
+      "pages": [
+        "Money making guide/Collecting sandstone (5kg) [entry 10] category"
+      ]
+    },
+    "batch-005.json": {
+      "entries": 3,
+      "pages": [
+        "Money making guide/Crafting emerald jewellery [entry 3] category",
+        "Money making guide/Crafting ruby jewellery [entry 17] category",
+        "Money making guide/Crafting sapphire jewellery [entry 19] category"
+      ]
+    },
+    "batch-026.json": {
+      "entries": 4,
+      "pages": [
+        "Money making guide/Crafting emerald jewellery [entry 28] category",
+        "Money making guide/Crafting emerald jewellery [entry 29] category",
+        "Money making guide/Crafting dust runes [entry 25] both :: |Exclude = Yes",
+        "Money making guide/Crafting dust runes [entry 27] both :: |Exclude = Yes"
+      ]
+    },
+    "batch-006.json": {
+      "entries": 1,
+      "pages": [
+        "Money making guide/Creating equipment siphons [entry 3] category"
+      ]
+    },
+    "batch-007.json": {
+      "entries": 1,
+      "pages": [
+        "Money making guide/Farming bloodweed [entry 12] category"
+      ]
+    },
+    "batch-030.json": {
+      "entries": 2,
+      "pages": [
+        "Money making guide/Farming bloodweed [entry 11] category",
+        "Money making guide/Farming bloodweed [entry 12] category"
+      ]
+    },
+    "batch-008.json": {
+      "entries": 3,
+      "pages": [
+        "Money making guide/Fletching ascendri bolts [entry 4] category",
+        "Money making guide/Generating compost with a compost mound familiar [entry 13] both :: |Exclude         = Yes",
+        "Money making guide/Humidifying vials [entry 28] category"
+      ]
+    },
+    "batch-031.json": {
+      "entries": 1,
+      "pages": [
+        "Money making guide/Fletching ascendri bolts [entry 22] category"
+      ]
+    },
+    "batch-032.json": {
+      "entries": 2,
+      "pages": [
+        "Money making guide/Generating compost with a compost mound familiar [entry 1] both :: |Exclude         = Yes",
+        "Money making guide/Humidifying vials [entry 17] category"
+      ]
+    },
+    "batch-013.json": {
+      "entries": 1,
+      "pages": [
+        "Money making guide/Killing soulgazers [entry 4] category"
+      ]
+    },
+    "batch-015.json": {
+      "entries": 1,
+      "pages": [
+        "Money making guide/Making planks in Fort Forinthry [entry 0] category"
+      ]
+    },
+    "batch-017.json": {
+      "entries": 3,
+      "pages": [
+        "Money making guide/Operating high capacity plank maker [entry 14] category",
+        "Money making guide/Operating optimised hide tanner [entry 15] category",
+        "Money making guide/Picking bloodweed with supreme growth potion (leafy) [entry 24] category"
+      ]
+    },
+    "batch-018.json": {
+      "entries": 1,
+      "pages": [
+        "Money making guide/Picking spirit weed with supreme growth potions [entry 4] category"
+      ]
+    },
+    "batch-019.json": {
+      "entries": 3,
+      "pages": [
+        "Money making guide/Smelting primal bars [entry 12] category",
+        "Money making guide/Smithing adamant arrowheads [entry 17] category",
+        "Money making guide/Smithing rune knives [entry 27] category"
+      ]
+    },
+    "batch-029.json": {
+      "entries": 4,
+      "pages": [
+        "Money making guide/Enchanting bakriminel bolts [entry 14] both :: |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes",
+        "Money making guide/Enchanting bakriminel bolts [entry 16] both :: |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes",
+        "Money making guide/Enchanting bakriminel bolts [entry 20] both :: |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes",
+        "Money making guide/Enchanting bakriminel bolts [entry 23] both :: |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes | |Exclude = Yes"
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+=== Money making guide/Crafting dust runes ΓÇö 3 Mmgtable block(s)
+  block 0: Version="Earth altar with Fort Forinthry Teleport" Exclude="Yes" Activity="Crafting [[dust rune]]s"
+  block 1: Version="Earth altar with hot air balloon" Exclude=null Activity="Crafting [[dust rune]]s"
+  block 2: Version="Air altar" Exclude=null Activity="Crafting [[dust rune]]s"
+=== Money making guide/Enchanting bakriminel bolts ΓÇö 11 Mmgtable block(s)
+  block 0: Version="Opal" Exclude=null Activity="Enchanting [[Opal bakriminel bolts (e)]]"
+  block 1: Version="Sapphire" Exclude="Yes" Activity="Enchanting [[Sapphire bakriminel bolts (e)]]"
+  block 2: Version="Jade" Exclude="Yes" Activity="Enchanting [[Jade bakriminel bolts (e)]]"
+  block 3: Version="Pearl" Exclude="Yes" Activity="Enchanting [[Pearl bakriminel bolts (e)]]"
+  block 4: Version="Emerald" Exclude=null Activity="Enchanting [[Emerald bakriminel bolts (e)]]"
+  block 5: Version="Red topaz" Exclude="Yes" Activity="Enchanting [[Red topaz bakriminel bolts (e)]]"
+  block 6: Version="Ruby" Exclude=null Activity="Enchanting [[Ruby bakriminel bolts (e)]]"
+  block 7: Version="Diamond" Exclude=null Activity="Enchanting [[Diamond bakriminel bolts (e)]]"
+  block 8: Version="Dragonstone" Exclude="Yes" Activity="Enchanting [[Dragonstone bakriminel bolts (e)]]"
+  block 9: Version="Onyx" Exclude="Yes" Activity="Enchanting [[Onyx bakriminel bolts (e)]]"
+  block 10: Version="Hydrix" Exclude="Yes" Activity="Enchanting [[Hydrix bakriminel bolts (e)]]"
+=== Money making guide/Generating compost with a compost mound familiar ΓÇö 2 Mmgtable block(s)
+  block 0: Version="Normal account" Exclude=null Activity="Generating [[compost]] with a [[compost mound]] familiar"
+  block 1: Version="Ironman" Exclude="Yes" Activity="Generating [[compost]] with a [[compost mound]] familiar"

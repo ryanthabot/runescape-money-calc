@@ -1,0 +1,4 @@
+Money making guide/Catching whirligigs -> per-table profits: [285990,17846730,13257870,7419600,-124020,17977770]
+Money making guide/Charging dinarrows -> per-table profits: [1046688,125000,-2103719,-2787500,-6311781,-6775000,2911688,1937500,15]
+Money making guide/Charging water orbs -> per-table profits: [-287175]
+Money making guide/Crafting emerald jewellery -> per-table profits: [4818240,-388080,2963520,796320,1558200,2168064]

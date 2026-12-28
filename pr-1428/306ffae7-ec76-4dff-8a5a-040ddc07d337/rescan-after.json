@@ -1,0 +1,235 @@
+{
+  "scannedAt": "2026-12-28T20:26:34.710Z",
+  "grain": "row (the wiki's own per-table obsolete field: args.Exclude or profit <= 0; guides page-grain)",
+  "batches": 32,
+  "verifiedEntries": 747,
+  "distinctPages": 466,
+  "categoryMembers": 135,
+  "ownFlagHits": [],
+  "unresolved": [],
+  "siblingViolations": [],
+  "errors": [],
+  "categoryListedVerifiedPages": [
+    {
+      "page": "Money making guide/Buying broad arrowheads",
+      "entries": 2,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Buying feathers of Ma'at",
+      "entries": 2,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Buying pickaxes from Nurmof",
+      "entries": 2,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Catching whirligigs",
+      "entries": 7,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Charging dinarrows",
+      "entries": 5,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Charging water orbs",
+      "entries": 2,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Collecting sandstone (5kg)",
+      "entries": 2,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Crafting emerald jewellery",
+      "entries": 3,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Crafting ruby jewellery",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Crafting sapphire jewellery",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Creating equipment siphons",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Farming bloodweed",
+      "entries": 3,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Fletching ascendri bolts",
+      "entries": 2,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Humidifying vials",
+      "entries": 2,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Killing soulgazers",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Making planks in Fort Forinthry",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Operating high capacity plank maker",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Operating optimised hide tanner",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Picking spirit weed with supreme growth potions",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Smelting primal bars",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Smithing adamant arrowheads",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Smithing rune knives",
+      "entries": 1,
+      "flagOnPage": false,
+      "flaggedOccurrences": [],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Crafting dust runes",
+      "entries": 2,
+      "flagOnPage": true,
+      "flaggedOccurrences": [
+        {
+          "version": "Earth altar with Fort Forinthry Teleport",
+          "flagLine": "|Exclude = Yes"
+        }
+      ],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Enchanting bakriminel bolts",
+      "entries": 4,
+      "flagOnPage": true,
+      "flaggedOccurrences": [
+        {
+          "version": "Sapphire",
+          "flagLine": "|Exclude = Yes"
+        },
+        {
+          "version": "Jade",
+          "flagLine": "|Exclude = Yes"
+        },
+        {
+          "version": "Pearl",
+          "flagLine": "|Exclude = Yes"
+        },
+        {
+          "version": "Red topaz",
+          "flagLine": "|Exclude = Yes"
+        },
+        {
+          "version": "Dragonstone",
+          "flagLine": "|Exclude = Yes"
+        },
+        {
+          "version": "Onyx",
+          "flagLine": "|Exclude = Yes"
+        },
+        {
+          "version": "Hydrix",
+          "flagLine": "|Exclude = Yes"
+        }
+      ],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    },
+    {
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "entries": 1,
+      "flagOnPage": true,
+      "flaggedOccurrences": [
+        {
+          "version": "Ironman",
+          "flagLine": "|Exclude         = Yes"
+        }
+      ],
+      "verifiedRowsOnFlaggedOccurrences": 0
+    }
+  ]
+}
