@@ -284,3 +284,11 @@ export const EyeIcon = (props) => (
     <circle cx="12" cy="12" r="3" />
   </Svg>
 );
+
+// Alerting: a bell, for the price rules the player has armed.
+export const BellIcon = (props) => (
+  <Svg {...props}>
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
+    <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+  </Svg>
+);

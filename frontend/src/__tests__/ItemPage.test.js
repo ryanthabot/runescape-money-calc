@@ -235,3 +235,86 @@ describe('the item page (/search?item=)', () => {
     expect(screen.queryByText('Removed from the Grand Exchange')).not.toBeInTheDocument();
   });
 });
+
+describe('the item page: Set an alert', () => {
+  // The header action opens the shared dialog with the item prefilled: the
+  // read-only item line instead of a picker, then the kind's own fields.
+  async function openDialog(user) {
+    await user.click(screen.getByRole('button', { name: 'Set an alert' }));
+    return screen.findByRole('dialog', { name: 'Set an alert' });
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    api.getApiErrorMessage.mockImplementation(
+      (err, fallback) => err?.response?.data?.error?.message || err?.message || fallback
+    );
+    api.getSearchItem.mockResolvedValue({ data: ITEM });
+    api.getLivePrices.mockResolvedValue({ data: LIVE });
+  });
+
+  it('opens the shared dialog with the item prefilled, and no picker to search again', async () => {
+    const user = userEvent.setup();
+    renderAt('/search?item=4151');
+    await screen.findByRole('heading', { level: 2, name: 'Abyssal whip' });
+
+    const dialog = await openDialog(user);
+
+    // The item is named in the dialog's own line, and the picker that the
+    // Alerts page's dialog opens with is not here.
+    expect(within(dialog).getAllByText('Abyssal whip').length).toBeGreaterThan(0);
+    expect(within(dialog).queryByLabelText('Search items')).not.toBeInTheDocument();
+    // The default kind asks only for its gp threshold.
+    expect(within(dialog).getByLabelText('Alert me above (gp)')).toBeInTheDocument();
+  });
+
+  it('arms the alert with the page’s item, closes, and says the alert is active with a link to the Alerts page', async () => {
+    const user = userEvent.setup();
+    api.createPriceAlert.mockResolvedValue({
+      status: 201,
+      data: { message: 'Price alert created', alert: { id: 5, item_name: 'Abyssal whip' } }
+    });
+    renderAt('/search?item=4151');
+    await screen.findByRole('heading', { level: 2, name: 'Abyssal whip' });
+
+    const dialog = await openDialog(user);
+    await user.type(within(dialog).getByLabelText('Alert me above (gp)'), '2m');
+    await user.click(within(dialog).getByRole('button', { name: 'Set alert' }));
+
+    await waitFor(() =>
+      expect(api.createPriceAlert).toHaveBeenCalledWith({
+        item_id: 4151,
+        kind: 'above',
+        threshold: 2000000
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    // The quiet note says the alert is active and links to the Alerts page.
+    const note = await screen.findByText(/Alert armed for Abyssal whip/, {
+      selector: '.item-alert-note span'
+    });
+    expect(note.closest('.rs-note')).toHaveAttribute('role', 'status');
+    const link = within(note).getByRole('link', { name: 'Alerts page' });
+    expect(link).toHaveAttribute('href', '/alerts');
+  });
+
+  it('a save the route refuses stays in the dialog with the field saying it', async () => {
+    const user = userEvent.setup();
+    renderAt('/search?item=4151');
+    await screen.findByRole('heading', { level: 2, name: 'Abyssal whip' });
+
+    const dialog = await openDialog(user);
+    await user.type(within(dialog).getByLabelText('Alert me above (gp)'), '2m');
+    api.createPriceAlert.mockRejectedValueOnce({
+      response: { status: 422, data: { error: { message: 'threshold must be a number above 0 and at most 2147483647', status: 422 } } }
+    });
+    await user.click(within(dialog).getByRole('button', { name: 'Set alert' }));
+
+    expect(
+      await within(dialog).findByText('threshold must be a number above 0 and at most 2147483647')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Set an alert' })).toBeInTheDocument();
+    expect(document.querySelector('.item-alert-note')).toBeNull();
+  });
+});

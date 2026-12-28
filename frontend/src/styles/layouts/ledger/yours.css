@@ -17,6 +17,7 @@
 html[data-layout='ledger'] .saved-page,
 html[data-layout='ledger'] .frequent-page,
 html[data-layout='ledger'] .watchlist-page,
+html[data-layout='ledger'] .alerts-page,
 html[data-layout='ledger'] .collections-page,
 html[data-layout='ledger'] .collection-detail-page {
   gap: var(--space-2);
