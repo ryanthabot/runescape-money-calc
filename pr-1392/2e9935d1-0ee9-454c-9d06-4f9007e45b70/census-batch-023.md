@@ -101,7 +101,7 @@ The live category held 135 members at the audit’s first read. The batch’s pa
 | Money making guide/Claiming all daily area task rewards | no | listed at the first read, left the category by the re-read; no exclusion in its wikitext |
 | Money making guide/Claiming potato cacti from the Weird Old Man | no | listed at the first read, left the category by the re-read; no exclusion in its wikitext |
 
-Module:Mmgtable (fetched live today) writes the category only in its Exclude branch — `if yesno(args.Exclude) and on_main() then ret:wikitext('[[Category:Obsolete money making guides]]') end` (lines 843-844 and 1163-1164); its Bucket `obsolete` field is `args.Exclude or (profit <= 0)` (lines 893 and 1198).
+The page-level category comes from the template wrappers: Template:Mmgtable and Template:Mmgtable recurring (fetched live today) wrap each table in `{{#ifexpr: profit > 0 | [[Category:Profitable money making guides]] | [[Category:Obsolete money making guides]] }}`, so a page is filed under the obsolete category whenever any of its tables computes a profit not above zero; Module:Mmgtable additionally writes the same category in its Exclude branch (`if yesno(args.Exclude) and on_main() then ret:wikitext('[[Category:Obsolete money making guides]]') end`, lines 843-844 and 1163-1164) and stores the row flag `obsolete = args.Exclude or (profit <= 0)` in the Bucket (lines 893 and 1198).
 
 ## Template census (every invocation over the 27 pages)
 
