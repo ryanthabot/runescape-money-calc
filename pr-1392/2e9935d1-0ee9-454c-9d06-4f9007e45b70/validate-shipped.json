@@ -1,0 +1,193 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\2e9935d1\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\2e9935d1\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-batch023\\data",
+  "batch": 23,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Charging inert adrenaline crystals:fde401f01fe0f8c4",
+      "title": "Charging inert adrenaline crystals",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|Portable well listed}}): the method needs the portable well, which the wiki marks obsolete, so the stored method is no longer playable as described."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Claiming buckets of sand from Bert:771d136ed8bc32dd",
+      "title": "Claiming buckets of sand from Bert",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Claiming flax from Geoffrey:08f9d054626ad106",
+      "title": "Claiming flax from Geoffrey",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Claiming fruit from Dell Monti:12e737e2b4053437",
+      "title": "Claiming fruit from Dell Monti",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Claiming planks from Razmire:072a14c3e8cbde79",
+      "title": "Claiming planks from Razmire",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Claiming pure essence from Wizard Cromperty:c130caaff4984c6e",
+      "title": "Claiming pure essence from Wizard Cromperty",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting Wine of Zamorak:a4332c896d365314",
+      "title": "Collecting Wine of Zamorak",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing glacytes:",
+      "page": "Money making guide/Killing glacytes",
+      "recorded": 3504768901
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing gladii:",
+      "page": "Money making guide/Killing gladii",
+      "recorded": 575000321
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing green dragons:",
+      "page": "Money making guide/Killing green dragons",
+      "recorded": 1346379340
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing grifolapines:",
+      "page": "Money making guide/Killing grifolapines",
+      "recorded": 1581460626
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing guards:",
+      "page": "Money making guide/Killing guards",
+      "recorded": 3494936395
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing hellhounds:",
+      "page": "Money making guide/Killing hellhounds",
+      "recorded": 2632246730
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing kal'gerion demons:",
+      "page": "Money making guide/Killing kal'gerion demons",
+      "recorded": 3302608574
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing lava strykewyrms:",
+      "page": "Money making guide/Killing lava strykewyrms",
+      "recorded": 1977856922
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing liverworts:",
+      "page": "Money making guide/Killing liverworts",
+      "recorded": 3532958871
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing luminous snagglers:",
+      "page": "Money making guide/Killing luminous snagglers",
+      "recorded": 2022217437
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing mature grotworms:",
+      "page": "Money making guide/Killing mature grotworms",
+      "recorded": 1430486433
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing mithril dragons:",
+      "page": "Money making guide/Killing mithril dragons",
+      "recorded": 3380728898
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing moss golems (On Task):",
+      "page": "Money making guide/Killing moss golems (On Task)",
+      "recorded": 4037236921
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing moss golems:",
+      "page": "Money making guide/Killing moss golems",
+      "recorded": 1553082622
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing muspah:",
+      "page": "Money making guide/Killing muspah",
+      "recorded": 941799097
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing nechryael:",
+      "page": "Money making guide/Killing nechryael",
+      "recorded": 2808428397
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing nightmares:",
+      "page": "Money making guide/Killing nightmares",
+      "recorded": 4094073030
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing pyrefiends:",
+      "page": "Money making guide/Killing pyrefiends",
+      "recorded": 2370063957
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing rabbits:",
+      "page": "Money making guide/Killing rabbits",
+      "recorded": 898794313
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing ravenous ghouls:",
+      "page": "Money making guide/Killing ravenous ghouls",
+      "recorded": 1996532852
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing ravenous strigoi (on task):",
+      "page": "Money making guide/Killing ravenous strigoi (on task)",
+      "recorded": 3600070425
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing red dragons:",
+      "page": "Money making guide/Killing red dragons",
+      "recorded": 1206650687
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing revenants:",
+      "page": "Money making guide/Killing revenants",
+      "recorded": 2973057107
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing ripper demons:",
+      "page": "Money making guide/Killing ripper demons",
+      "recorded": 888645078
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing rorarii:",
+      "page": "Money making guide/Killing rorarii",
+      "recorded": 1898674800
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing rune dragons:",
+      "page": "Money making guide/Killing rune dragons",
+      "recorded": 2077315908
+    },
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing sanguine werewolves in a player-owned Slayer dungeon:",
+      "page": "Money making guide/Killing sanguine werewolves in a player-owned Slayer dungeon",
+      "recorded": 2993006414
+    }
+  ],
+  "duplicateCount": 0,
+  "ok": true
+}
