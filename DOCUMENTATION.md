@@ -1633,9 +1633,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   sent anywhere**: the module has no network path - the OCR engine's English language
   model ships inside the app (`@tesseract.js-data/eng`, the 2.9 MB `best_int` LSTM,
   resolved from this install's own `node_modules`, `cacheMethod: 'none'` so no engine
-  cache file is ever written; tesseract.js + core + data add about 46 MB unpacked to
-  the packaged app's `node_modules` - wasm 30.6, data 13.9, driver 1.4 - with no
-  runtime download), and the backend test suite's offline guard fails loudly if the
+  cache file is ever written; tesseract.js + core + data add about 58 MB unpacked to
+  the packaged app's `node_modules` as installed - wasm core 43.2, data 13.2 (the 2.8
+  MB `best_int` model the reader uses plus the 10.4 MB standard model it never loads),
+  driver 1.3 - with no runtime download), and the backend test suite's offline guard
+  fails loudly if the
   reader's own code opens a connection during a read. The guard's stubs bind the test
   process only - it cannot see inside the OCR worker's thread, where a dropped or
   remote model path would fall back to tesseract.js's CDN - so the bundling is pinned
@@ -1644,12 +1646,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
     capped at 8 MB (the issue pointed at "the icon cache's limit"; no icon cache exists
     in the codebase yet, so the reader states its own bound). A wrong content type, an
     empty body, bytes without the PNG signature or a PNG that cannot decode answer 415
-    with `{ error: { message } }`; a body above the cap answers 413 the same shape, and
-    so does a body whose PNG header declares more than 4096 x 4096 pixels - the header
-    is read first and the image refused before any decode, because pngjs sizes its
-    decode work (inflate chunk size, filter and bitmapper buffers) straight from the
-    declared header: without the gate, a tiny body with a rewritten header drives a
-    multi-gigabyte allocation and minutes of CPU inside the request. The bound is
+    with `{ error: { message } }`; a body above the cap answers 413 the same shape. The
+    header is validated before any decode by a walk over the whole chunk list
+    (`services/offerReader/image.js`): a body whose header declares more than
+    4096 x 4096 pixels answers 413, a body carrying a second IHDR header chunk answers
+    413, and an interlaced body answers 415 - all before pngjs reads a pixel, because
+    pngjs sizes its decode work from the LAST IHDR (its metadata handler overwrites the
+    dimensions on every header it parses, so a tiny honest header followed by a huge
+    one walked straight past a fixed-offset check: a 91-byte body decoded to a
+    12000 x 12000 bitmap and +1.7 GB of buffers) and inflates an interlaced image with
+    no length bound at all (plain `zlib.inflateSync` of the whole stream: half a
+    megabyte of interlaced body inflates to half a gigabyte and more). The bound is
     chosen for the use - one offer-slot screenshot: the game's largest UI scale on a
     4K monitor is 3840 x 2160 for the whole screen and a single offer panel is a
     fraction of that, so 4096 on a side is generous headroom above any real crop, and
@@ -1701,8 +1708,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
     stubbing all of those to throw in the test process, with the engine warmed once
     so the model sits in wasm memory - the recognition itself runs in the worker's
     own thread, where those stubs and the offline guard cannot see);
-    `offerReader/image.js` is the pure PNG check/decode (signature, declared size,
-    decode);
+    `offerReader/image.js` is the pure PNG check/decode (signature, a walk over the
+    chunk list that validates the IHDR - one header only, not interlaced, within the
+    bound - and the decode);
     `offerReader/engine.js` is the one impure piece - the OCR worker's lifecycle; and
     `offerReader/index.js` wires them into `readOffer(imageBuffer)`.
   - **Fixtures.** `backend/test/fixtures/offer-reader/` holds six constructed crops

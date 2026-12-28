@@ -434,12 +434,15 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   the bytes live in memory for the one parse and are dropped, the data directory gains
   no file (pinned by a test that hashes every file before and after), and the OCR
   engine's language model ships inside the app (about 3 MB of bundled English trained
-  data plus the wasm runtime it loads from the app's own files - about 46 MB unpacked
-  across the packaged app's `node_modules`, no runtime download). Requests must be
-  `image/png` no larger than 8 MB: anything else - or a body that is not a PNG -
-  answers 415, an oversized body 413, a body whose PNG header declares more than
-  4096 x 4096 pixels is refused 413 before it is decoded, and a cross-site request is
-  refused by the local API guard like every write. Posting the confirmed fields to
+  data plus the wasm runtime it loads from the app's own files - about 58 MB unpacked
+  across the packaged app's `node_modules` as installed, wasm core 43.2 MB and 13.2 MB
+  of trained data, of which the reader uses the 2.8 MB model, no runtime download).
+  Requests must be `image/png` no larger than 8 MB: anything else - or a body that is
+  not a PNG - answers 415, an oversized body 413, and the header is validated by a
+  walk over the whole chunk list before anything is decoded: a body whose PNG header
+  declares more than 4096 x 4096 pixels, or carries a second IHDR header chunk, is
+  refused 413 before it is decoded, an interlaced body 415, and a cross-site request
+  is refused by the local API guard like every write. Posting the confirmed fields to
   `POST /api/trades/ingest` keys the entry on item, side, quantity, price and the
   capture instant, so re-reading the same open offer cannot count it twice.
 - **Settings** - the look of the app and what it knows about its data. Choose the light or dark
