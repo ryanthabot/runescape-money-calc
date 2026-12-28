@@ -124,6 +124,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   stale: on startup the app re-runs the methods harvest and guides sync that are older than
   7 days, and an interrupted sync resumes from where it stopped. Each synced guide carries the
   same review status as the methods above; a copy of yours carries none.
+  `GET /api/guides?profile=<name>&can_do=1` narrows the list to what a stored character
+  can do, and every listed guide then names what it needs that the character lacks
+  (see Player profile).
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
   running — 7/30-day deviation stats that flag potential deals, plus per-item market
   signals (surge, dump, accumulation, wide spread, thin, alch, overpriced) that each state
@@ -258,9 +261,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   match the stored quest titles by name (case, punctuation and a leading "The" folded,
   parent labels spanning their subquests), so a method behind an uncompleted quest is
   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
-  character can do; an unknown profile is 404. The machine calculators take the same
-  parameters (see Calculators). Item-possession filtering is out of scope: the app holds
-  no inventory data. The profile's screen waits for the design lead.
+  character can do; an unknown profile is 404. The guides list and the machine
+  calculators take the same parameters (see Guides, Calculators). Item-possession
+  filtering is out of scope: the app holds no inventory data. The profile's screen waits
+  for the design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
   placement hint: the suggested buy is the lower of the instant-buy price and the
   5-minute buy average, the suggested sell the higher of the instant-sell price and the
