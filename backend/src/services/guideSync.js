@@ -198,7 +198,8 @@ function mergeNullFields(page, stored) {
 // deliberately excluded (their price bot rewrites them as Grand Exchange
 // prices move), and so is the page's revision id: it moves on every edit,
 // price-only ones included, so a review recorded against it could never
-// survive a refresh.
+// survive a refresh. Written on every sync, new and existing rows alike
+// (issue #1334), so one page records one value everywhere.
 function guideContentFingerprint(guide) {
   const crypto = require('crypto');
   const payload = JSON.stringify({
@@ -211,23 +212,6 @@ function guideContentFingerprint(guide) {
   const hash = crypto.createHash('sha256').update(payload).digest('hex');
   const n = parseInt(hash.slice(0, 8), 16);
   return Number.isFinite(n) && n > 0 ? n : 1;
-}
-
-// Whether the guide's reviewed content is about to change: the fields the
-// sync writes (a null page field is backfilled from the stored row) against
-// the fields stored. Only a change here may move guides.wiki_revision_id —
-// a price-only refresh leaves the recorded state (and with it every verified
-// ledger entry recorded against it, including values written before this
-// rule, when it was the page's revid) untouched until a reviewer re-records
-// it after a real content change.
-function guideContentChanged(merged, existing) {
-  return (
-    merged.name !== existing.name ||
-    merged.category !== existing.category ||
-    normalizeMembers(merged.members) !== existing.members ||
-    JSON.stringify(merged.requirements || []) !== existing.requirements ||
-    merged.description !== existing.description
-  );
 }
 
 function upsertWikiGuide(key, page) {
@@ -267,12 +251,15 @@ function upsertWikiGuide(key, page) {
 
   const merged = mergeNullFields(page, existing);
   const requirementsJson = JSON.stringify(merged.requirements || []);
-  // The recorded source state moves only when the reviewed content it covers
-  // is about to change (issue #1308); otherwise whatever the row records —
-  // including a value written by the earlier revid rule — stays.
-  const revisionId = guideContentChanged(merged, existing)
-    ? guideContentFingerprint(merged)
-    : existing.wiki_revision_id;
+  // The recorded source state is always the live page's fingerprint (issue
+  // #1308, re-keyed by #1334): computed from the page on every sync, for an
+  // existing row exactly as for a new one — never the row's previous value,
+  // whatever convention wrote it, and never the backfilled merged row. One
+  // page records one value on every install, so a ledger entry verifies on a
+  // fresh install and on one that synced under the earlier revid rule alike;
+  // an entry recorded under the older convention no longer matches anything
+  // and its batch is re-recorded against the live value.
+  const revisionId = guideContentFingerprint(page);
 
   if (existing.is_modified) {
     // User edits win; refresh the stored original and the wikitext anchor.

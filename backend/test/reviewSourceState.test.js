@@ -209,19 +209,43 @@ describe('the guide source state (issue #1308)', () => {
     expect(after.profit_per_hour_stated).toBe(9876543); // the stated figure did
   });
 
-  it('keeps a value recorded by the earlier revid rule until content changes', async () => {
-    // Rows synced before #1308 store the page's revid, and the merged audit
-    // batches record it. An unchanged page must keep that value, so those
-    // entries keep holding.
+  it('records one value per page whatever the row held before', async () => {
+    // A fresh row records the live page's fingerprint...
     await syncGuides();
+    const fresh = guideRow(GUIDE_PAGE).wiki_revision_id;
+    expect(fresh).toBeGreaterThan(0);
+
+    // ...and so does a row that synced before #1308 and still holds the
+    // earlier revid rule's value: the next sync rewrites it from the live
+    // page — a price-only refresh included — so one page records one value on
+    // every install and a new-convention entry verifies on both.
     const db = getDatabase();
     db.prepare('UPDATE guides SET wiki_revision_id = ? WHERE wiki_key = ?').run(3485127135, GUIDE_PAGE);
 
     GUIDE_PAGES[GUIDE_PAGE].profitPerHourStated = 111;
     GUIDE_PAGES[GUIDE_PAGE].revisionId = 777999;
     await syncGuides();
+    expect(guideRow(GUIDE_PAGE).wiki_revision_id).toBe(fresh);
 
-    expect(guideRow(GUIDE_PAGE).wiki_revision_id).toBe(3485127135);
+    reviewLedger.applyReviewLedger({
+      ledger: { version: 1, entries: [verifiedEntry('guide', GUIDE_PAGE, fresh)] }
+    });
+    expect(guideRow(GUIDE_PAGE)).toMatchObject({ review_status: 'verified', review_reason: null });
+
+    // The old convention's entry no longer matches any synced row: the value
+    // it recorded is stale, so its batch is re-recorded against the live one.
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      reviewLedger.applyReviewLedger({
+        ledger: { version: 1, entries: [verifiedEntry('guide', GUIDE_PAGE, 3485127135)] }
+      });
+    } finally {
+      error.mockRestore();
+    }
+    expect(guideRow(GUIDE_PAGE)).toMatchObject({
+      review_status: 'unreviewed',
+      review_reason: 'source changed since review'
+    });
   });
 
   it('ignores the page revision id even when nothing else is available', async () => {
