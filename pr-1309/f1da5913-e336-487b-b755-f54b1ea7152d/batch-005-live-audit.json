@@ -1,0 +1,3677 @@
+{
+  "auditedAt": "2026-12-28T04:47:53.442Z",
+  "results": [
+    {
+      "page": "Money making guide/Crafting diamond jewellery",
+      "title": "Crafting diamond rings",
+      "pageId_worksheet": 714765,
+      "fingerprint_worksheet": 2062578327,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting diamond jewellery",
+        "pageId": 714765,
+        "redirected": false
+      },
+      "stored": {
+        "id": 122,
+        "name": "Crafting diamond rings",
+        "category": "Processing",
+        "members": 0,
+        "profit": 253232,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 43"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          }
+        ],
+        "description": "Diamond rings are made by combining a gold bar and a diamond. It is highly recommended you make a bank preset with 28 diamonds, which you can store gold bars in the metal bank. \n\nThe process is fairly click intensive, and very tedious. You'll need a furnace to craft the diamond rings, this can be done at the Lumbridge furnace, across the street from the Lumbridge market bank chest.\n\nThe time taken to craft and bank is about 64 seconds for 28 rings. This brings the number made per hour to 1,680 (60 trips average), giving per hour.\n\nGrand Exchange has a buy limit of per 4 hours for diamonds, so to utilise this method for an hour, you will need to pre-buy the diamonds over time (e.g. overnight). It is also possible to work around the limit by directly trading with other players or by using alternate accounts. The profit for making 1,250 rings is .",
+        "wikiPageId": 714765,
+        "wikiRevisionId": 2062578327,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 714765,
+        "name": "Crafting diamond rings",
+        "category": "Processing",
+        "members": 0,
+        "profit": 253232,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 43"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          }
+        ],
+        "description": "Diamond rings are made by combining a gold bar and a diamond. It is highly recommended you make a bank preset with 28 diamonds, which you can store gold bars in the metal bank. \n\nThe process is fairly click intensive, and very tedious. You'll need a furnace to craft the diamond rings, this can be done at the Lumbridge furnace, across the street from the Lumbridge market bank chest.\n\nThe time taken to craft and bank is about 64 seconds for 28 rings. This brings the number made per hour to 1,680 (60 trips average), giving per hour.\n\nGrand Exchange has a buy limit of per 4 hours for diamonds, so to utilise this method for an hour, you will need to pre-buy the diamonds over time (e.g. overnight). It is also possible to work around the limit by directly trading with other players or by using alternate accounts. The profit for making 1,250 rings is .",
+        "revisionId": null,
+        "fingerprint": 2062578327
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting dragonstone jewellery",
+      "title": "Crafting dragonstone rings",
+      "pageId_worksheet": 901445,
+      "fingerprint_worksheet": 87216540,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting dragonstone jewellery",
+        "pageId": 901445,
+        "redirected": false
+      },
+      "stored": {
+        "id": 121,
+        "name": "Crafting dragonstone rings",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1782480,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 55"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Deposit the gold bars into the metal bank at the furnace. Create a bank preset with an inventory filled with 28 dragonstones. Run to the furnace and use it to craft an inventory of dragonstone rings. Run back to bank, reload your preset and repeat. \n\nThe Workshop in Fort Forinthry contains the closest furnace to any bank in RuneScape, and also contains multiple other useful utilities, including two anvils and forges, an inventor's workbench, remote access to Invention machines (at tier 2 or 3), an archaeologist's workbench and a sawmill. Skilling here will also allow players to gain additional bonus experience over time via rested XP, granted that the Town Hall is built in the fort as well. Requires completion of New Foundations to access.\n\nFull process requires 4 actions per minute:\n\n- Click the furnace\n- Press space to begin project\n- Click banker (after crafting)\n- Press bank preset to reload it\n\nThese actions account for roughly 8 seconds. 52 seconds are spent waiting for the rings to craft.",
+        "wikiPageId": 901445,
+        "wikiRevisionId": 87216540,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": false,
+      "differences": [
+        "profit_eq",
+        "fingerprint_eq"
+      ],
+      "live": {
+        "pageId": 901445,
+        "name": "Crafting dragonstone rings",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1854720,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 55"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          },
+          {
+            "type": "quest",
+            "label": "New Foundations"
+          }
+        ],
+        "description": "Deposit the gold bars into the metal bank at the furnace. Create a bank preset with an inventory filled with 28 dragonstones. Run to the furnace and use it to craft an inventory of dragonstone rings. Run back to bank, reload your preset and repeat. \n\nThe Workshop in Fort Forinthry contains the closest furnace to any bank in RuneScape, and also contains multiple other useful utilities, including two anvils and forges, an inventor's workbench, remote access to Invention machines (at tier 2 or 3), an archaeologist's workbench and a sawmill. Skilling here will also allow players to gain additional bonus experience over time via rested XP, granted that the Town Hall is built in the fort as well. Requires completion of New Foundations to access.\n\nFull process requires 4 actions per minute:\n\n- Click the furnace\n- Press space to begin project\n- Click banker (after crafting)\n- Press bank preset to reload it\n\nThese actions account for roughly 8 seconds. 52 seconds are spent waiting for the rings to craft.",
+        "revisionId": null,
+        "fingerprint": 1323500887
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": false,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": false,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting dust runes",
+      "title": "Crafting dust runes",
+      "pageId_worksheet": 594878,
+      "fingerprint_worksheet": 2000305769,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting dust runes",
+        "pageId": 594878,
+        "redirected": false
+      },
+      "stored": {
+        "id": 123,
+        "name": "Crafting dust runes",
+        "category": "Processing",
+        "members": null,
+        "profit": 3739856,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 10"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 82"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 60"
+          },
+          {
+            "type": "skill",
+            "label": "Crafting 60"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 60"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Steam battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "Elemental battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "Wicked hood"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "TokKul-Zo"
+          },
+          {
+            "type": "item",
+            "label": "War's Retreat Teleport"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          }
+        ],
+        "description": "The profit rate assumes trips per hour. Your actual profit rate may be higher or lower depending on your speed.\n\nA sample backpack and worn equipment is shown on the right, with:\n- Astral runes stored in the equipped rune pouch (any size)\n- All runecrafting pouches filled with pure essence, 48 total\n- Abyssal titan filled with 20 pure essence\n- Full infinity ethereal outfit filled with 12 pure essence\n\nThis yields a total of 101 essence per trip. The step-by-step instructions for each trip are as follows:\n- Start at a convenient bank, such as the War's Retreat or the TzHaar Fight Cave bank via the TokKul-Zo.\n- Fill your inventory, pouches, outfit, and beast of burden by using a bank preset.\n- Activate the Fort Forinthry Teleport scroll.\n- Surge south and enter the earth altar entrance.\n- Just before crafting, cast the Magic Imbue spell.\n- Use an air rune on the earth altar to craft the dust runes.\n- Teleport back to your bank of choice and repeat.\n\nAfter each 48th trip, the Repair Rune Pouch spell should be cast in order to prevent pouch degradation, although this will not affect the massive pouch.",
+        "wikiPageId": 594878,
+        "wikiRevisionId": 2000305769,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 594878,
+        "name": "Crafting dust runes",
+        "category": "Processing",
+        "members": null,
+        "profit": 3739856,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 10"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 82"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 60"
+          },
+          {
+            "type": "skill",
+            "label": "Crafting 60"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 60"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Steam battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "Elemental battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "Wicked hood"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "TokKul-Zo"
+          },
+          {
+            "type": "item",
+            "label": "War's Retreat Teleport"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          }
+        ],
+        "description": "The profit rate assumes trips per hour. Your actual profit rate may be higher or lower depending on your speed.\n\nA sample backpack and worn equipment is shown on the right, with:\n- Astral runes stored in the equipped rune pouch (any size)\n- All runecrafting pouches filled with pure essence, 48 total\n- Abyssal titan filled with 20 pure essence\n- Full infinity ethereal outfit filled with 12 pure essence\n\nThis yields a total of 101 essence per trip. The step-by-step instructions for each trip are as follows:\n- Start at a convenient bank, such as the War's Retreat or the TzHaar Fight Cave bank via the TokKul-Zo.\n- Fill your inventory, pouches, outfit, and beast of burden by using a bank preset.\n- Activate the Fort Forinthry Teleport scroll.\n- Surge south and enter the earth altar entrance.\n- Just before crafting, cast the Magic Imbue spell.\n- Use an air rune on the earth altar to craft the dust runes.\n- Teleport back to your bank of choice and repeat.\n\nAfter each 48th trip, the Repair Rune Pouch spell should be cast in order to prevent pouch degradation, although this will not affect the massive pouch.",
+        "revisionId": null,
+        "fingerprint": 2000305769
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting emerald jewellery",
+      "title": "Stringing emerald amulets",
+      "pageId_worksheet": 714762,
+      "fingerprint_worksheet": 2886731951,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting emerald jewellery",
+        "pageId": 714762,
+        "redirected": false
+      },
+      "stored": {
+        "id": 125,
+        "name": "Stringing emerald amulets",
+        "category": "Processing",
+        "members": 0,
+        "profit": 4818240,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 31"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          }
+        ],
+        "description": "For this method the player needs to stand close to a bank. Make a preset of 14 emerald amulets (unstrung) and 14 ball of wool. To string the amulets simply left click a ball of wool and then left click an emerald amulet (unstrung), the interface will open up and you'll just have to press \"spacebar\" to begin the action. This process should take around 10 seconds per inventory meaning you can string 5,040 amulets an hour.\n\nIt should be noted that emerald amulet (unstrung) have a buy limit of every 4 hours meaning you'll have to stack up beforehand or create your own amulets if you want to do this for more than 1 hour at a time. It is also possible to work around the limit by directly trading with other players or by using alternate accounts.",
+        "wikiPageId": 714762,
+        "wikiRevisionId": 2886731951,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 714762,
+        "name": "Stringing emerald amulets",
+        "category": "Processing",
+        "members": 0,
+        "profit": 4818240,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 31"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          }
+        ],
+        "description": "For this method the player needs to stand close to a bank. Make a preset of 14 emerald amulets (unstrung) and 14 ball of wool. To string the amulets simply left click a ball of wool and then left click an emerald amulet (unstrung), the interface will open up and you'll just have to press \"spacebar\" to begin the action. This process should take around 10 seconds per inventory meaning you can string 5,040 amulets an hour.\n\nIt should be noted that emerald amulet (unstrung) have a buy limit of every 4 hours meaning you'll have to stack up beforehand or create your own amulets if you want to do this for more than 1 hour at a time. It is also possible to work around the limit by directly trading with other players or by using alternate accounts.",
+        "revisionId": null,
+        "fingerprint": 2886731951
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting fire runes through the Abyss",
+      "title": "Crafting Fire runes through the Abyss",
+      "pageId_worksheet": 549759,
+      "fingerprint_worksheet": 2960915897,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting fire runes through the Abyss",
+        "pageId": 549759,
+        "redirected": false
+      },
+      "stored": {
+        "id": 124,
+        "name": "Crafting Fire runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 16605167,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 14"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 80"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 98"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "description": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, and running trips per hour while using the powerburst of sorcery every fourth trip. It also assumes that the player has completed Wilderness elite tasks for increased magical thread chance.\n\nWith optimised dives and surges, one can expect around 105–128 trips an hour, while without using any mobility abilities, one can expect 85–100 trips an hour.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery, you can hold up to 128 essence per trip, resulting in a profit of coins per trip (assuming 105 Runecrafting).\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Angle yourself in the Abyss and activate Surge to go diagonal toward the Fire portal.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n- Repeat from step 1.\n\nHere is the list of possible boosts to number of runes crafted:\n- for 10% more rune output\n- perk for +2 rune multiplier\n- quest, when completed, offers a 5% boost\n\nOther helpful items and abilities:\n- Nexus Mod relic will change the Zamorak mage's teleport so that you arrive an the centre of the Abyss\n- Pouch Protector relic will prevent pouches from degrading\n- Dive and Double Surge codex allow for faster trips by speeding up movement",
+        "wikiPageId": 549759,
+        "wikiRevisionId": 2960915897,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 549759,
+        "name": "Crafting Fire runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 16605167,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 14"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 80"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 98"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "description": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, and running trips per hour while using the powerburst of sorcery every fourth trip. It also assumes that the player has completed Wilderness elite tasks for increased magical thread chance.\n\nWith optimised dives and surges, one can expect around 105–128 trips an hour, while without using any mobility abilities, one can expect 85–100 trips an hour.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery, you can hold up to 128 essence per trip, resulting in a profit of coins per trip (assuming 105 Runecrafting).\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Angle yourself in the Abyss and activate Surge to go diagonal toward the Fire portal.\n- Drink a powerburst of sorcery if off cooldown, then craft the runes\n- Teleport to Edgeville bank with the wilderness sword.\n- Repeat from step 1.\n\nHere is the list of possible boosts to number of runes crafted:\n- for 10% more rune output\n- perk for +2 rune multiplier\n- quest, when completed, offers a 5% boost\n\nOther helpful items and abilities:\n- Nexus Mod relic will change the Zamorak mage's teleport so that you arrive an the centre of the Abyss\n- Pouch Protector relic will prevent pouches from degrading\n- Dive and Double Surge codex allow for faster trips by speeding up movement",
+        "revisionId": null,
+        "fingerprint": 2960915897
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting ganodermic leggings",
+      "title": "Crafting ganodermic leggings",
+      "pageId_worksheet": 631494,
+      "fingerprint_worksheet": 152231815,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting ganodermic leggings",
+        "pageId": 631494,
+        "redirected": false
+      },
+      "stored": {
+        "id": 126,
+        "name": "Crafting ganodermic leggings",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1965926,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 92"
+          },
+          {
+            "type": "item",
+            "label": "Crafting cape"
+          }
+        ],
+        "description": "Ganodermic flakes are used on one piece of Mycelium leggings web to create a Ganodermic leggings. The Mycelium poncho web can be bought from the Merchant in the Polypore dungeon, near the entrance for 200 gold each, with a stock at 40.\n\nKeep in mind that the buy limit on Ganodermic flakes is 28,000. This means that, without help from friends, you may only use this method once per four hours.\n\nSince there is no make-x interface, using the flakes on each leggings web can be annoying.",
+        "wikiPageId": 631494,
+        "wikiRevisionId": 152231815,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 631494,
+        "name": "Crafting ganodermic leggings",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1965926,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 92"
+          },
+          {
+            "type": "item",
+            "label": "Crafting cape"
+          }
+        ],
+        "description": "Ganodermic flakes are used on one piece of Mycelium leggings web to create a Ganodermic leggings. The Mycelium poncho web can be bought from the Merchant in the Polypore dungeon, near the entrance for 200 gold each, with a stock at 40.\n\nKeep in mind that the buy limit on Ganodermic flakes is 28,000. This means that, without help from friends, you may only use this method once per four hours.\n\nSince there is no make-x interface, using the flakes on each leggings web can be annoying.",
+        "revisionId": null,
+        "fingerprint": 152231815
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting ganodermic ponchos",
+      "title": "Crafting ganodermic ponchos",
+      "pageId_worksheet": 631491,
+      "fingerprint_worksheet": 590329865,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting ganodermic ponchos",
+        "pageId": 631491,
+        "redirected": false
+      },
+      "stored": {
+        "id": 128,
+        "name": "Crafting ganodermic ponchos",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1116799,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 98"
+          },
+          {
+            "type": "item",
+            "label": "Crafting cape"
+          }
+        ],
+        "description": "Ganodermic flakes are used with one piece of Mycelium poncho web to create a Ganodermic poncho. The Mycelium poncho web can be bought from the Merchant in the Polypore dungeon, near the entrance for 300 gold each, with a stock of 40.\n\nKeep in mind that the buy limit on Ganodermic flakes is 28,000. This means that, without help from friends, you may only use this method once per four hours.\n\nSince there is no make-x interface, using the flakes on each web poncho can be a slow and click intensive process.",
+        "wikiPageId": 631491,
+        "wikiRevisionId": 590329865,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 631491,
+        "name": "Crafting ganodermic ponchos",
+        "category": "Processing",
+        "members": 1,
+        "profit": 1116799,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 98"
+          },
+          {
+            "type": "item",
+            "label": "Crafting cape"
+          }
+        ],
+        "description": "Ganodermic flakes are used with one piece of Mycelium poncho web to create a Ganodermic poncho. The Mycelium poncho web can be bought from the Merchant in the Polypore dungeon, near the entrance for 300 gold each, with a stock of 40.\n\nKeep in mind that the buy limit on Ganodermic flakes is 28,000. This means that, without help from friends, you may only use this method once per four hours.\n\nSince there is no make-x interface, using the flakes on each web poncho can be a slow and click intensive process.",
+        "revisionId": null,
+        "fingerprint": 590329865
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting ganodermic visors",
+      "title": "Crafting ganodermic visors",
+      "pageId_worksheet": 631493,
+      "fingerprint_worksheet": 3055998214,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting ganodermic visors",
+        "pageId": 631493,
+        "redirected": false
+      },
+      "stored": {
+        "id": 127,
+        "name": "Crafting ganodermic visors",
+        "category": "Processing",
+        "members": 1,
+        "profit": 4320283,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 86"
+          },
+          {
+            "type": "item",
+            "label": "Crafting cape"
+          }
+        ],
+        "description": "Ganodermic flakes are used on one piece of Mycelium visor web to create a Ganodermic visor. The Mycelium visor web can be bought from the Merchant in the Polypore dungeon, near the entrance for 90 gold each, with a stock at 40.\n\nKeep in mind that the buy limit on Ganodermic flakes is 28,000. This means that, without help from friends or alternate accounts, using different energy types, or buying them while doing other activities, you may only use this method once per four hours.\n\nSince there is no make-x interface, using the flakes on each web visor can be annoying.",
+        "wikiPageId": 631493,
+        "wikiRevisionId": 3055998214,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 631493,
+        "name": "Crafting ganodermic visors",
+        "category": "Processing",
+        "members": 1,
+        "profit": 4320283,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 86"
+          },
+          {
+            "type": "item",
+            "label": "Crafting cape"
+          }
+        ],
+        "description": "Ganodermic flakes are used on one piece of Mycelium visor web to create a Ganodermic visor. The Mycelium visor web can be bought from the Merchant in the Polypore dungeon, near the entrance for 90 gold each, with a stock at 40.\n\nKeep in mind that the buy limit on Ganodermic flakes is 28,000. This means that, without help from friends or alternate accounts, using different energy types, or buying them while doing other activities, you may only use this method once per four hours.\n\nSince there is no make-x interface, using the flakes on each web visor can be annoying.",
+        "revisionId": null,
+        "fingerprint": 3055998214
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting infernal urns (no rune)",
+      "title": "Crafting infernal urns (no rune)",
+      "pageId_worksheet": 720801,
+      "fingerprint_worksheet": 3326401530,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting infernal urns (no rune)",
+        "pageId": 720801,
+        "redirected": false
+      },
+      "stored": {
+        "id": 129,
+        "name": "Crafting infernal urns (no rune)",
+        "category": "Processing",
+        "members": 1,
+        "profit": 7585984,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 62"
+          },
+          {
+            "type": "item",
+            "label": "Soft clay"
+          }
+        ],
+        "description": "This guide assumes urns per hour. The result may differ from player to player. \n\nThe urns can be made by going to the Crafting Guild and making them at a potter's wheel. After that, go to a potter's oven and turn them into infernal urn (no rune). They can then be deposited in the nearby bank deposit box (or bank chest if hard Falador achievements have been completed).\n\nYou can combine mining clay and making soft clay to earn more profit.",
+        "wikiPageId": 720801,
+        "wikiRevisionId": 3326401530,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 720801,
+        "name": "Crafting infernal urns (no rune)",
+        "category": "Processing",
+        "members": 1,
+        "profit": 7585984,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 62"
+          },
+          {
+            "type": "item",
+            "label": "Soft clay"
+          }
+        ],
+        "description": "This guide assumes urns per hour. The result may differ from player to player. \n\nThe urns can be made by going to the Crafting Guild and making them at a potter's wheel. After that, go to a potter's oven and turn them into infernal urn (no rune). They can then be deposited in the nearby bank deposit box (or bank chest if hard Falador achievements have been completed).\n\nYou can combine mining clay and making soft clay to earn more profit.",
+        "revisionId": null,
+        "fingerprint": 3326401530
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting law runes through the Abyss",
+      "title": "Crafting law runes through the Abyss",
+      "pageId_worksheet": 461170,
+      "fingerprint_worksheet": 3779083724,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting law runes through the Abyss",
+        "pageId": 461170,
+        "redirected": false
+      },
+      "stored": {
+        "id": 130,
+        "name": "Crafting law runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 28503804,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 93"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Amulet of glory (4)"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          }
+        ],
+        "description": "Using the expansive pouch, the full infinity ethereal outfit, and reserving one space for a powerburst of sorcery, you can hold up to 128 essence per trip. If you do not have the expansive pouch, then be sure to regularly repair the pouches as the giant pouch degrades after 12 uses or use the Pouch Protector relic power. is required to use an extreme runecrafting potion to boost to level 110, which doubles the amount of law runes.\n\nWith optimised dives and surges, one can expect around 120–150 trips an hour, while without using any mobility abilities, one can expect 94–112 trips an hour.\n\nThe Mage of Zamorak is located low-level wilderness, near the source of the River Lum. See Abyss#Strategy for more information on how to navigate the abyss. Alternatively, the Nexus Mod relic power allows you to enter the Abyss directly at the centre.\n\nThe suggested equipment is as follows (make sure the off-hand that is used has Mobile perk on it, and Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him\n- Enter the Law rune portal and craft the runes\n- Teleport to Edgeville with amulet of glory or Wilderness sword\n- Repeat from step 1\n\nCompleting the quest Hero's Welcome allows the player to make 5% more runes. Players also have a chance of receiving magical thread (currently worth each) while crafting runes via the Abyss.\n\nYou cannot leave the law rune temple with weapons or armour from the portal because it is located on Entrana.",
+        "wikiPageId": 461170,
+        "wikiRevisionId": 3779083724,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 461170,
+        "name": "Crafting law runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 28503804,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 93"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Amulet of glory (4)"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          }
+        ],
+        "description": "Using the expansive pouch, the full infinity ethereal outfit, and reserving one space for a powerburst of sorcery, you can hold up to 128 essence per trip. If you do not have the expansive pouch, then be sure to regularly repair the pouches as the giant pouch degrades after 12 uses or use the Pouch Protector relic power. is required to use an extreme runecrafting potion to boost to level 110, which doubles the amount of law runes.\n\nWith optimised dives and surges, one can expect around 120–150 trips an hour, while without using any mobility abilities, one can expect 94–112 trips an hour.\n\nThe Mage of Zamorak is located low-level wilderness, near the source of the River Lum. See Abyss#Strategy for more information on how to navigate the abyss. Alternatively, the Nexus Mod relic power allows you to enter the Abyss directly at the centre.\n\nThe suggested equipment is as follows (make sure the off-hand that is used has Mobile perk on it, and Wilderness sword is in the inventory):\n\nA typical trip would look like:\n- Open bank and load preset, or load last preset\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Dive immediately after crossing the wall.\n- Surge after passing the tree to go deeper into the wilderness\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him\n- Enter the Law rune portal and craft the runes\n- Teleport to Edgeville with amulet of glory or Wilderness sword\n- Repeat from step 1\n\nCompleting the quest Hero's Welcome allows the player to make 5% more runes. Players also have a chance of receiving magical thread (currently worth each) while crafting runes via the Abyss.\n\nYou cannot leave the law rune temple with weapons or armour from the portal because it is located on Entrana.",
+        "revisionId": null,
+        "fingerprint": 3779083724
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting mist runes",
+      "title": "Crafting mist runes",
+      "pageId_worksheet": 594793,
+      "fingerprint_worksheet": 3563874565,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting mist runes",
+        "pageId": 594793,
+        "redirected": false
+      },
+      "stored": {
+        "id": 131,
+        "name": "Crafting mist runes",
+        "category": "Processing",
+        "members": null,
+        "profit": 4069774,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 82"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 6"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Binding necklace"
+          },
+          {
+            "type": "item",
+            "label": "Abyssal titan"
+          },
+          {
+            "type": "item",
+            "label": "Steam battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "Wicked hood"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          }
+        ],
+        "description": "The profit rate assumes 60 trips per hour (60 second trips from water altar, minus some time to renew summoning points at an altar). Your actual profit rate may be higher or lower depending on your speed.\n\nCrafting mist runes may be incredibly profitable. Their price, however, is fairly unstable and profit rates can change quickly and drastically.\n\nInventory includes:\n- Astral runes\n- Air runes\n- Small pouch, 3 pure essence\n- Medium pouch, 6 pure essence\n- Large pouch, 9 pure essence\n- Giant pouch, 12 pure essence\n- 22 pure essence\n- Abyssal titan, 20 pure essence\n- Full infinity ethereal outfit, 12 pure essence\n- Total 84 essence\n\nAs of the Shattered Worlds update, it may be most efficient to use the bank there, since the bank is just several steps away from the Water Altar. To begin, start at the bank in the Shattered Worlds lobby, fill your pouches, familiar, and Infinity outfit if you have those. Players can add the pouches to their action bar to help maximise efficiency. Pouches and the Infinity set can also be filled while the bank is open using the right-click option on each pouch and right-clicking the torso of the Infinity outfit. A preset can be used to quickly fill your familiar and remaining inventory space. Note that having full pouches in a preset will not automatically refill them when reloading that preset. Run north-west to the Water altar and enter. Once inside, cast Magic Imbue, and craft your mist runes. All of the essences stored in the pouches, the familiar's inventory, and the essence stored in the Infinity torso will be extracted, so you do not need to empty them. You may then exit the altar, and run back to the bank within the Shattered Worlds lobby.\nAlternatively, quick access to just north of the Water Altar is possible with Dave's spellbook, which can be acquired after completing Evil Dave's Big Day Out, and using 'Chipped' Lumbridge teleport tablets.\n\nIf you're using the Repair Rune Pouch, cast it every 50 trips. If you're using the NPC Contact, cast it every ninth trip.\n\nIt is also possible to use greater runic staff and charge it with Magic Imbue to store one more pure essence, thus crafting one more mist rune per trip. Alternatively, the astral runes required for magic imbue can be stored in a large rune pouch and then equipped. In addition, Massive pouches can be used to hold an additional 17 essences per trip.\n\nIf you have Teleport Tokens for your wicked hood, you can teleport to the Water altar with your wicked hood. You will have a limited but generous number of these per day which can also increase output and profit if utilised.",
+        "wikiPageId": 594793,
+        "wikiRevisionId": 3563874565,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 594793,
+        "name": "Crafting mist runes",
+        "category": "Processing",
+        "members": null,
+        "profit": 4069774,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 82"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 6"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Binding necklace"
+          },
+          {
+            "type": "item",
+            "label": "Abyssal titan"
+          },
+          {
+            "type": "item",
+            "label": "Steam battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "Wicked hood"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          }
+        ],
+        "description": "The profit rate assumes 60 trips per hour (60 second trips from water altar, minus some time to renew summoning points at an altar). Your actual profit rate may be higher or lower depending on your speed.\n\nCrafting mist runes may be incredibly profitable. Their price, however, is fairly unstable and profit rates can change quickly and drastically.\n\nInventory includes:\n- Astral runes\n- Air runes\n- Small pouch, 3 pure essence\n- Medium pouch, 6 pure essence\n- Large pouch, 9 pure essence\n- Giant pouch, 12 pure essence\n- 22 pure essence\n- Abyssal titan, 20 pure essence\n- Full infinity ethereal outfit, 12 pure essence\n- Total 84 essence\n\nAs of the Shattered Worlds update, it may be most efficient to use the bank there, since the bank is just several steps away from the Water Altar. To begin, start at the bank in the Shattered Worlds lobby, fill your pouches, familiar, and Infinity outfit if you have those. Players can add the pouches to their action bar to help maximise efficiency. Pouches and the Infinity set can also be filled while the bank is open using the right-click option on each pouch and right-clicking the torso of the Infinity outfit. A preset can be used to quickly fill your familiar and remaining inventory space. Note that having full pouches in a preset will not automatically refill them when reloading that preset. Run north-west to the Water altar and enter. Once inside, cast Magic Imbue, and craft your mist runes. All of the essences stored in the pouches, the familiar's inventory, and the essence stored in the Infinity torso will be extracted, so you do not need to empty them. You may then exit the altar, and run back to the bank within the Shattered Worlds lobby.\nAlternatively, quick access to just north of the Water Altar is possible with Dave's spellbook, which can be acquired after completing Evil Dave's Big Day Out, and using 'Chipped' Lumbridge teleport tablets.\n\nIf you're using the Repair Rune Pouch, cast it every 50 trips. If you're using the NPC Contact, cast it every ninth trip.\n\nIt is also possible to use greater runic staff and charge it with Magic Imbue to store one more pure essence, thus crafting one more mist rune per trip. Alternatively, the astral runes required for magic imbue can be stored in a large rune pouch and then equipped. In addition, Massive pouches can be used to hold an additional 17 essences per trip.\n\nIf you have Teleport Tokens for your wicked hood, you can teleport to the Water altar with your wicked hood. You will have a limited but generous number of these per day which can also increase output and profit if utilised.",
+        "revisionId": null,
+        "fingerprint": 3563874565
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting mud runes",
+      "title": "Crafting Mud runes",
+      "pageId_worksheet": 507804,
+      "fingerprint_worksheet": 3348195844,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting mud runes",
+        "pageId": 507804,
+        "redirected": false
+      },
+      "stored": {
+        "id": 132,
+        "name": "Crafting Mud runes",
+        "category": "Processing",
+        "members": null,
+        "profit": 2018265,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 13"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 82"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Binding necklace"
+          },
+          {
+            "type": "item",
+            "label": "Abyssal titan"
+          },
+          {
+            "type": "item",
+            "label": "Steam battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "Elemental battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "Wicked hood"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Combined Catalyst fragment"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "quest",
+            "label": "Sliske's Endgame"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          }
+        ],
+        "description": "The profit rate assumes 140 trips per hour (~25 second trips to the Earth Altar). Your actual profit rate may be higher or lower depending on your speed although 160 trips can be achieved.\n\nAs ground mud runes are an ingredient in extreme magic potions, crafting mud runes can be incredibly profitable, if using the Magic Imbue spell to negate the need for expensive talismans\n\nInventory includes:\n- Astral runes equipped in a Large rune pouch\n- Water runes\n- Small pouch, 3 pure essence\n- Medium pouch, 6 pure essence\n- Large pouch, 9 pure essence\n- Giant pouch, 12 pure essence\n- Massive pouch, 18 pure essence\n- 21 pure essence\n- Abyssal titan, 20 pure essence\n- Full infinity ethereal outfit, 12 pure essence\n- Total 100 essence (a total of 101 can be stored but only 100 withdrawn in one go)\n\nStart at the TzHaar Fight Cave bank via the TokKul-Zo and fill your inventory by filling the Massive pouch over the bank interface (may be aided by an external screen marker program) and then withdrawing the essence to fill the inventory and Beast of Burden. Next fill the remaining pouches from your inventory and Beast of Burden. Bank presets and keybinds are required and greatly (!) reduce the time needed to around 4 seconds depending on your connection delay to the server (one should prefer a server with low ping here).\nDirectly afterwards activate the Lumber Yard Teleport tablet and Surge south to the Earth altar, enter it, cast Magic Imbue, use water runes on the altar to craft your runes and teleport back using the TokKul-Zo. Repeat. Do not try to refill your pouches if you have made a mistake as the time lost more than decompensates the essences won. Trip durations of less than 25 seconds are easily possible and used for calculations in this guide.\nThe Combined Catalyst fragment and set effect of the Infinity ethereal outfit both reduce the degradation rate of pouches by 50% and stack resulting in all pouches (including Massive pouches) having quadruple capacity before degrading. Massive pouches are therefore required for this method.\n\nSince the buy limit of pure essence and water runes can be reached in well under two hours they should stockpiled beforehand if one considers crafting mud runes over several hours. It is also possible to work around the limit by directly trading with other players or by using alternate accounts.\n\nIt is also possible to use greater runic staff and charge it with Magic Imbue to store one more pure essence, thus crafting one more mud rune per trip. \n\nIf you have Teleport Tokens for your wicked hood, you can teleport to the Earth altar with your wicked hood. You will have a limited but generous number of these per day which can also increase output and profit if utilised.\n\nThose who want to increase their per trip profit may want to creating the following input items in bulk prior to engaging in this method:\n\n- All runes (excluding water runes, due to volume needed) from pure essence purchased from the Grand Exchange.\n- Binding Necklaces, either from scratch or material from the Grand Exchange\n\nWhile the short term profit does not increase by much, for relatively little extra effort added, it will have an effect over time, especially items such as Law runes; which only need one per (roughly) 140 trips. This in turn means that a singular trip to the Law Altar without any pouches can yield enough Law runes for around 3,920 trips.",
+        "wikiPageId": 507804,
+        "wikiRevisionId": 3348195844,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 507804,
+        "name": "Crafting Mud runes",
+        "category": "Processing",
+        "members": null,
+        "profit": 2018265,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 13"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 82"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Binding necklace"
+          },
+          {
+            "type": "item",
+            "label": "Abyssal titan"
+          },
+          {
+            "type": "item",
+            "label": "Steam battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "Elemental battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "Wicked hood"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Combined Catalyst fragment"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "quest",
+            "label": "Sliske's Endgame"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          }
+        ],
+        "description": "The profit rate assumes 140 trips per hour (~25 second trips to the Earth Altar). Your actual profit rate may be higher or lower depending on your speed although 160 trips can be achieved.\n\nAs ground mud runes are an ingredient in extreme magic potions, crafting mud runes can be incredibly profitable, if using the Magic Imbue spell to negate the need for expensive talismans\n\nInventory includes:\n- Astral runes equipped in a Large rune pouch\n- Water runes\n- Small pouch, 3 pure essence\n- Medium pouch, 6 pure essence\n- Large pouch, 9 pure essence\n- Giant pouch, 12 pure essence\n- Massive pouch, 18 pure essence\n- 21 pure essence\n- Abyssal titan, 20 pure essence\n- Full infinity ethereal outfit, 12 pure essence\n- Total 100 essence (a total of 101 can be stored but only 100 withdrawn in one go)\n\nStart at the TzHaar Fight Cave bank via the TokKul-Zo and fill your inventory by filling the Massive pouch over the bank interface (may be aided by an external screen marker program) and then withdrawing the essence to fill the inventory and Beast of Burden. Next fill the remaining pouches from your inventory and Beast of Burden. Bank presets and keybinds are required and greatly (!) reduce the time needed to around 4 seconds depending on your connection delay to the server (one should prefer a server with low ping here).\nDirectly afterwards activate the Lumber Yard Teleport tablet and Surge south to the Earth altar, enter it, cast Magic Imbue, use water runes on the altar to craft your runes and teleport back using the TokKul-Zo. Repeat. Do not try to refill your pouches if you have made a mistake as the time lost more than decompensates the essences won. Trip durations of less than 25 seconds are easily possible and used for calculations in this guide.\nThe Combined Catalyst fragment and set effect of the Infinity ethereal outfit both reduce the degradation rate of pouches by 50% and stack resulting in all pouches (including Massive pouches) having quadruple capacity before degrading. Massive pouches are therefore required for this method.\n\nSince the buy limit of pure essence and water runes can be reached in well under two hours they should stockpiled beforehand if one considers crafting mud runes over several hours. It is also possible to work around the limit by directly trading with other players or by using alternate accounts.\n\nIt is also possible to use greater runic staff and charge it with Magic Imbue to store one more pure essence, thus crafting one more mud rune per trip. \n\nIf you have Teleport Tokens for your wicked hood, you can teleport to the Earth altar with your wicked hood. You will have a limited but generous number of these per day which can also increase output and profit if utilised.\n\nThose who want to increase their per trip profit may want to creating the following input items in bulk prior to engaging in this method:\n\n- All runes (excluding water runes, due to volume needed) from pure essence purchased from the Grand Exchange.\n- Binding Necklaces, either from scratch or material from the Grand Exchange\n\nWhile the short term profit does not increase by much, for relatively little extra effort added, it will have an effect over time, especially items such as Law runes; which only need one per (roughly) 140 trips. This in turn means that a singular trip to the Law Altar without any pouches can yield enough Law runes for around 3,920 trips.",
+        "revisionId": null,
+        "fingerprint": 3348195844
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting mystic robe tops",
+      "title": "Crafting mystic robe tops",
+      "pageId_worksheet": 715948,
+      "fingerprint_worksheet": 3469899760,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting mystic robe tops",
+        "pageId": 715948,
+        "redirected": false
+      },
+      "stored": {
+        "id": 133,
+        "name": "Crafting mystic robe tops",
+        "category": "Processing",
+        "members": 0,
+        "profit": 111024,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 55"
+          }
+        ],
+        "description": "The player should make a preset of 9 threads and 27 mystic cloth. It should take you 21 seconds to craft 9 mystic robe tops (with banking). You should ba able to craft 1,542 mystic robe tops an hour. All of the 1,542 threads won't be needed because 1 thread may be used to craft multiple gloves.",
+        "wikiPageId": 715948,
+        "wikiRevisionId": 3469899760,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 715948,
+        "name": "Crafting mystic robe tops",
+        "category": "Processing",
+        "members": 0,
+        "profit": 111024,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 55"
+          }
+        ],
+        "description": "The player should make a preset of 9 threads and 27 mystic cloth. It should take you 21 seconds to craft 9 mystic robe tops (with banking). You should ba able to craft 1,542 mystic robe tops an hour. All of the 1,542 threads won't be needed because 1 thread may be used to craft multiple gloves.",
+        "revisionId": null,
+        "fingerprint": 3469899760
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting nature runes through the Abyss",
+      "title": "Crafting Nature runes through the Abyss",
+      "pageId_worksheet": 461171,
+      "fingerprint_worksheet": 1623695587,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting nature runes through the Abyss",
+        "pageId": 461171,
+        "redirected": false
+      },
+      "stored": {
+        "id": 134,
+        "name": "Crafting Nature runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 27518153,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 79"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "description": "At average speed, one can do about trips to the nature altar via the Abyss per hour, using the Wilderness sword or Amulet of Glory to teleport back to Edgeville. Up to 150 trips per hour is achievable using expansive pouch, the Infinity etheral outfit, and the Abyssal Titan, while taking advantage of perks such as Mobile, Double Surge, and the Nexus Mod relic.\n\nWith optimised dives and surges, one can expect around 120–150 trips an hour, while without using any mobility abilities, one can expect 94–112 trips an hour.\n\nThe Pouch Protector relic can be used if the expansive pouch is not owned. Alternatively, the combined catalyst fragment and infinity ethereal outfit together also prevent pouches from degrading completely.\n\nIf you don't have 100% pouch degradation reduction, make sure to regularly repair the pouches as the giant pouch degrades after 12 uses. You can repair your pouches for free at the Dark mage in the centre of the Abyss. Alternatively you can cast Repair rune pouch on your pouches, making them last five times as long. The suggested preset is as follows (the Mobile perk is strongly recommended on an off-hand like enhanced excalibur if you do not have the Shadow's Grace relic):\n\n- The ring of imbuing increases the runes crafted by 10%.\n- Powerbursts of sorcery to increase runes crafted\n- Adjust the amount of catalytic anima stones to fit the pouches and familiar being used.\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. See Abyss#Strategy for more information on how to navigate the abyss. Once inside, enter the nature rift and craft the essence in your inventory and your pouches. Teleport back to Edgeville with Amulet of Glory or Wilderness Sword and repeat.\n\nShould you die, your pouches can be retrieved from the dark mage in the abyss, or if using an Abyssal titan they will be in your familiar when you resummon it. You can reclaim your Wilderness sword from Mr Ex(1 & 4) Mandrith(2) or Quercus(3). You can reclaim your catalyst fragment from Relomia, Emissary of Sliske in Draynor.\n\nIf you have completed Hero's Welcome you are able to make 5% more runes. This stacks with double runes effectively giving you 10% more runes, or 20% with a powerburst of sorcery.\n\nYou also have a chance of receiving magical thread (currently worth coins each) while crafting runes via the Abyss. Magical thread is used to make Large rune pouch/Small rune pouch. Thread received is based upon the number of Pure Essence used, not output.\n\nCompleting each tier of the Wilderness Tasks will increase magical thread chance. All versions of the Wilderness sword provide infinite free teleports to Edgeville while the Wilderness sword 3 and above give a chance for the Mage of Zamorak to teleport the player directly to the centre of the Abyss, thus saving time and further increasing the profit per hour. In addition, the Infinity ethereal outfit can store 12 essence, and gives a 50% chance to prevent pouches from degrading.\n\nUsing the Archaeology relic power Nexus Mod allows the player to always teleport to the centre of the Abyss on the north side of the inner ring, near the nature altar portal, while the Pouch Protector power eliminates degradation of rune pouches. With practice and concentration, trips can be made to the nature altar in under 30 seconds.\n\nRunecrafting potions are also useful at lower levels. Although players cannot craft triple nature runes, boosts can allow double nature runes to be crafted at as low as level 79.\n\nThe following table shows how each familiar/potion/pouch affects hourly profit:",
+        "wikiPageId": 461171,
+        "wikiRevisionId": 1623695587,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 461171,
+        "name": "Crafting Nature runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 27518153,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 79"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "description": "At average speed, one can do about trips to the nature altar via the Abyss per hour, using the Wilderness sword or Amulet of Glory to teleport back to Edgeville. Up to 150 trips per hour is achievable using expansive pouch, the Infinity etheral outfit, and the Abyssal Titan, while taking advantage of perks such as Mobile, Double Surge, and the Nexus Mod relic.\n\nWith optimised dives and surges, one can expect around 120–150 trips an hour, while without using any mobility abilities, one can expect 94–112 trips an hour.\n\nThe Pouch Protector relic can be used if the expansive pouch is not owned. Alternatively, the combined catalyst fragment and infinity ethereal outfit together also prevent pouches from degrading completely.\n\nIf you don't have 100% pouch degradation reduction, make sure to regularly repair the pouches as the giant pouch degrades after 12 uses. You can repair your pouches for free at the Dark mage in the centre of the Abyss. Alternatively you can cast Repair rune pouch on your pouches, making them last five times as long. The suggested preset is as follows (the Mobile perk is strongly recommended on an off-hand like enhanced excalibur if you do not have the Shadow's Grace relic):\n\n- The ring of imbuing increases the runes crafted by 10%.\n- Powerbursts of sorcery to increase runes crafted\n- Adjust the amount of catalytic anima stones to fit the pouches and familiar being used.\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by talking to Vala in Edgeville. See Abyss#Strategy for more information on how to navigate the abyss. Once inside, enter the nature rift and craft the essence in your inventory and your pouches. Teleport back to Edgeville with Amulet of Glory or Wilderness Sword and repeat.\n\nShould you die, your pouches can be retrieved from the dark mage in the abyss, or if using an Abyssal titan they will be in your familiar when you resummon it. You can reclaim your Wilderness sword from Mr Ex(1 & 4) Mandrith(2) or Quercus(3). You can reclaim your catalyst fragment from Relomia, Emissary of Sliske in Draynor.\n\nIf you have completed Hero's Welcome you are able to make 5% more runes. This stacks with double runes effectively giving you 10% more runes, or 20% with a powerburst of sorcery.\n\nYou also have a chance of receiving magical thread (currently worth coins each) while crafting runes via the Abyss. Magical thread is used to make Large rune pouch/Small rune pouch. Thread received is based upon the number of Pure Essence used, not output.\n\nCompleting each tier of the Wilderness Tasks will increase magical thread chance. All versions of the Wilderness sword provide infinite free teleports to Edgeville while the Wilderness sword 3 and above give a chance for the Mage of Zamorak to teleport the player directly to the centre of the Abyss, thus saving time and further increasing the profit per hour. In addition, the Infinity ethereal outfit can store 12 essence, and gives a 50% chance to prevent pouches from degrading.\n\nUsing the Archaeology relic power Nexus Mod allows the player to always teleport to the centre of the Abyss on the north side of the inner ring, near the nature altar portal, while the Pouch Protector power eliminates degradation of rune pouches. With practice and concentration, trips can be made to the nature altar in under 30 seconds.\n\nRunecrafting potions are also useful at lower levels. Although players cannot craft triple nature runes, boosts can allow double nature runes to be crafted at as low as level 79.\n\nThe following table shows how each familiar/potion/pouch affects hourly profit:",
+        "revisionId": null,
+        "fingerprint": 1623695587
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting nature runes with spirit graahk",
+      "title": "Crafting nature runes with spirit graahk",
+      "pageId_worksheet": 461084,
+      "fingerprint_worksheet": 639568131,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting nature runes with spirit graahk",
+        "pageId": 461084,
+        "redirected": false
+      },
+      "stored": {
+        "id": 135,
+        "name": "Crafting nature runes with spirit graahk",
+        "category": "Processing",
+        "members": null,
+        "profit": 3268016,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 91"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 57"
+          },
+          {
+            "type": "item",
+            "label": "Nature tiara"
+          },
+          {
+            "type": "item",
+            "label": "Wicked hood"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "quest",
+            "label": "The Elder Kiln"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          }
+        ],
+        "description": "The spirit graahk's teleport function will take you to a hunter area west of the Nature Altar. Using that along with the TokKul-Zo allows round trips of crafting nature runes to take about 40 seconds, totalling around 90 trips per hour. To start, fill your pouches with pure essence, then fill the remaining open inventory slots with pure essence via a quick preset \"2\" that contains filled pouches and a filled inventory of pure essence. Quickly interact with your familiar by placing the Familiar Options that has left click options set to interact in the action bar and key binding to 2. Then teleport with the graahk by hitting 2 twice. Then run east until you reach the Nature Altar, go inside, and craft the runes, essence inside pouches would also be used automatically. Teleport to The Fight Kiln by placing the TokKul-Zo ring in the action bar and key binding it to 4, pressing 4 twice, and then you can bank. After initial setup of the action bar you simply fill your pouches, spam 2 until you teleport to the hunter area with your Spirit graahk, run to the altar, craft the runes, spam 4 until you return to the bank, and repeat.\n\nIt is recommended that you do Hero's Welcome due to the 5% bonus to the amount of runes you can craft, improving coins per hour by . It is also recommended that you use any extra Runespan points that you may have on purchasing massive pouches. It is not advised to farm Runespan points for the pouches though, since it takes quite a while to acquire the points. In addition, the Infinity ethereal outfit can store 12 essence. However, if you do not wish to purchase the massive rune pouches, you will still make roughly 3,200,000 gp per hour with small-giant rune pouches and the Infinity ethereal outfit.\n\nThis method has pros and cons over the crafting nature runes through the Abyss. The cons of this method is that you lose the the chance to receive Magical thread used in crafting Rune pouches, spirit graahks can be hard to purchase on the GE, and you lose the ability to use familiars who store pure essence. The pros of this method is the elimination of the time spent changing out jewellery, elimination of the obstacles involved with the Abyss, and the elimination of all risk involved with the Abyss whether it be from players or mobs. \n\nOccasionally, pouches will degrade requiring the need to repair them (except massive pouches). This can be done by using either Contact NPC and talking to the Dark mage or casting Repair Rune Pouch directly on your degraded pouch; both can be found in the Lunar spellbook. Alternatively if spending Runespan points, the most efficient way of doing this is by wielding a Runic staff charged with Contact NPC.\n\nThe XP shown for this guide assumes a runecrafting level of 44. Higher levels will get a higher savvy runecrafting xp bonus.",
+        "wikiPageId": 461084,
+        "wikiRevisionId": 639568131,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 461084,
+        "name": "Crafting nature runes with spirit graahk",
+        "category": "Processing",
+        "members": null,
+        "profit": 3268016,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 91"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 57"
+          },
+          {
+            "type": "item",
+            "label": "Nature tiara"
+          },
+          {
+            "type": "item",
+            "label": "Wicked hood"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "quest",
+            "label": "The Elder Kiln"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          }
+        ],
+        "description": "The spirit graahk's teleport function will take you to a hunter area west of the Nature Altar. Using that along with the TokKul-Zo allows round trips of crafting nature runes to take about 40 seconds, totalling around 90 trips per hour. To start, fill your pouches with pure essence, then fill the remaining open inventory slots with pure essence via a quick preset \"2\" that contains filled pouches and a filled inventory of pure essence. Quickly interact with your familiar by placing the Familiar Options that has left click options set to interact in the action bar and key binding to 2. Then teleport with the graahk by hitting 2 twice. Then run east until you reach the Nature Altar, go inside, and craft the runes, essence inside pouches would also be used automatically. Teleport to The Fight Kiln by placing the TokKul-Zo ring in the action bar and key binding it to 4, pressing 4 twice, and then you can bank. After initial setup of the action bar you simply fill your pouches, spam 2 until you teleport to the hunter area with your Spirit graahk, run to the altar, craft the runes, spam 4 until you return to the bank, and repeat.\n\nIt is recommended that you do Hero's Welcome due to the 5% bonus to the amount of runes you can craft, improving coins per hour by . It is also recommended that you use any extra Runespan points that you may have on purchasing massive pouches. It is not advised to farm Runespan points for the pouches though, since it takes quite a while to acquire the points. In addition, the Infinity ethereal outfit can store 12 essence. However, if you do not wish to purchase the massive rune pouches, you will still make roughly 3,200,000 gp per hour with small-giant rune pouches and the Infinity ethereal outfit.\n\nThis method has pros and cons over the crafting nature runes through the Abyss. The cons of this method is that you lose the the chance to receive Magical thread used in crafting Rune pouches, spirit graahks can be hard to purchase on the GE, and you lose the ability to use familiars who store pure essence. The pros of this method is the elimination of the time spent changing out jewellery, elimination of the obstacles involved with the Abyss, and the elimination of all risk involved with the Abyss whether it be from players or mobs. \n\nOccasionally, pouches will degrade requiring the need to repair them (except massive pouches). This can be done by using either Contact NPC and talking to the Dark mage or casting Repair Rune Pouch directly on your degraded pouch; both can be found in the Lunar spellbook. Alternatively if spending Runespan points, the most efficient way of doing this is by wielding a Runic staff charged with Contact NPC.\n\nThe XP shown for this guide assumes a runecrafting level of 44. Higher levels will get a higher savvy runecrafting xp bonus.",
+        "revisionId": null,
+        "fingerprint": 639568131
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting necrotic runes",
+      "title": "Crafting spirit runes",
+      "pageId_worksheet": 919513,
+      "fingerprint_worksheet": 3506835464,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting necrotic runes",
+        "pageId": 919513,
+        "redirected": false
+      },
+      "stored": {
+        "id": 136,
+        "name": "Crafting spirit runes",
+        "category": "Processing",
+        "members": null,
+        "profit": 41806722,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 1"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 24"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 50"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 80"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Underworld Grimoire 4"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Passing bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Polishing"
+          },
+          {
+            "type": "quest",
+            "label": "Rune Mythos"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Underworld achievements"
+          },
+          {
+            "type": "other",
+            "label": "Totem of Summoning"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          }
+        ],
+        "description": null,
+        "wikiPageId": 919513,
+        "wikiRevisionId": 3506835464,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": false,
+      "differences": [
+        "profit_eq",
+        "fingerprint_eq"
+      ],
+      "live": {
+        "pageId": 919513,
+        "name": "Crafting spirit runes",
+        "category": "Processing",
+        "members": null,
+        "profit": 41924222,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 1"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 24"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 50"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 80"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Underworld Grimoire 4"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Passing bracelet"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "item",
+            "label": "Grace of the elves"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Polishing"
+          },
+          {
+            "type": "quest",
+            "label": "Rune Mythos"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Underworld achievements"
+          },
+          {
+            "type": "other",
+            "label": "Totem of Summoning"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          }
+        ],
+        "description": null,
+        "revisionId": null,
+        "fingerprint": 1328135165
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": false,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": false,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting royal dragonhide bodies",
+      "title": "Crafting Royal dragonhide bodies",
+      "pageId_worksheet": 859126,
+      "fingerprint_worksheet": 1410101590,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting royal dragonhide bodies",
+        "pageId": 859126,
+        "redirected": false
+      },
+      "stored": {
+        "id": 138,
+        "name": "Crafting Royal dragonhide bodies",
+        "category": "Processing",
+        "members": 1,
+        "profit": 999810,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 65"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of dexterity"
+          },
+          {
+            "type": "item",
+            "label": "Brooch of the Gods"
+          },
+          {
+            "type": "item",
+            "label": "Modified artisan's bandana"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Artificer's measure"
+          },
+          {
+            "type": "item",
+            "label": "Pack yak pouch"
+          },
+          {
+            "type": "item",
+            "label": "Crafting cape"
+          }
+        ],
+        "description": "The rates assume bodies are made per hour with Scroll of dexterity, Brooch of the Gods, Modified artisan's bandana and a Beast of Burden such as a Pack Yak along with bank presets to minimize banking time. This method is viable without any of these, but rates are lower. Each items effect to profits are marked at the end of the guide.\n\nThe player should make a preset of 18 threads and fill rest of the inventory and possible Beast of burden with Royal dragon leathers. It should take you 36 seconds to craft 18 royal dragonhide bodies (with banking). You should be able to craft royal dragonhide bodies an hour. All of the threads won't be needed because 1 thread may be used to craft multiple royal dragonhide bodies. With Crafting cape no threads are needed.\n\nAs Royal dragonhide body has a High alchemy value of , they are in high demand and such there is no risk for price dropping.\n\nLacking recommended and optional items affect profits as follows:\n- Brooch of the Gods (only with Scroll of dexterity) - \n- Scroll of dexterity - \n- Artificer's measures - \n- Modified artisan's bandana - \n- Beast of burden - \n\nWithout any of these, hourly profit is:",
+        "wikiPageId": 859126,
+        "wikiRevisionId": 1410101590,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 859126,
+        "name": "Crafting Royal dragonhide bodies",
+        "category": "Processing",
+        "members": 1,
+        "profit": 999810,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 65"
+          },
+          {
+            "type": "item",
+            "label": "Scroll of dexterity"
+          },
+          {
+            "type": "item",
+            "label": "Brooch of the Gods"
+          },
+          {
+            "type": "item",
+            "label": "Modified artisan's bandana"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          },
+          {
+            "type": "item",
+            "label": "Artificer's measure"
+          },
+          {
+            "type": "item",
+            "label": "Pack yak pouch"
+          },
+          {
+            "type": "item",
+            "label": "Crafting cape"
+          }
+        ],
+        "description": "The rates assume bodies are made per hour with Scroll of dexterity, Brooch of the Gods, Modified artisan's bandana and a Beast of Burden such as a Pack Yak along with bank presets to minimize banking time. This method is viable without any of these, but rates are lower. Each items effect to profits are marked at the end of the guide.\n\nThe player should make a preset of 18 threads and fill rest of the inventory and possible Beast of burden with Royal dragon leathers. It should take you 36 seconds to craft 18 royal dragonhide bodies (with banking). You should be able to craft royal dragonhide bodies an hour. All of the threads won't be needed because 1 thread may be used to craft multiple royal dragonhide bodies. With Crafting cape no threads are needed.\n\nAs Royal dragonhide body has a High alchemy value of , they are in high demand and such there is no risk for price dropping.\n\nLacking recommended and optional items affect profits as follows:\n- Brooch of the Gods (only with Scroll of dexterity) - \n- Scroll of dexterity - \n- Artificer's measures - \n- Modified artisan's bandana - \n- Beast of burden - \n\nWithout any of these, hourly profit is:",
+        "revisionId": null,
+        "fingerprint": 1410101590
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting ruby jewellery",
+      "title": "Making ruby ring",
+      "pageId_worksheet": 714747,
+      "fingerprint_worksheet": 2194301422,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting ruby jewellery",
+        "pageId": 714747,
+        "redirected": false
+      },
+      "stored": {
+        "id": 137,
+        "name": "Making ruby ring",
+        "category": "Processing",
+        "members": 0,
+        "profit": -1735440,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 34"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          }
+        ],
+        "description": "- For analysis on ruby rings made from ore, see Money making guide/Making ruby rings from ores\nRuby rings are made by combining a gold bar and a ruby. It is recommended that you make a bank preset with 28 rubies and set this as a quick preset.\n\nThe time to craft and bank is approximately 64 seconds for 28 rings. Crafting at this rate makes your profit .",
+        "wikiPageId": 714747,
+        "wikiRevisionId": 2194301422,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 714747,
+        "name": "Making ruby ring",
+        "category": "Processing",
+        "members": 0,
+        "profit": -1735440,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 34"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          }
+        ],
+        "description": "- For analysis on ruby rings made from ore, see Money making guide/Making ruby rings from ores\nRuby rings are made by combining a gold bar and a ruby. It is recommended that you make a bank preset with 28 rubies and set this as a quick preset.\n\nThe time to craft and bank is approximately 64 seconds for 28 rings. Crafting at this rate makes your profit .",
+        "revisionId": null,
+        "fingerprint": 2194301422
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+      "title": "Stringing Ruby amulets",
+      "pageId_worksheet": 733376,
+      "fingerprint_worksheet": 2875161879,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+        "pageId": 733376,
+        "redirected": false
+      },
+      "stored": {
+        "id": 140,
+        "name": "Stringing Ruby amulets",
+        "category": "Processing",
+        "members": 0,
+        "profit": 6466320,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 50"
+          }
+        ],
+        "description": "For this method the player needs to stand close to a bank. Make a preset of 14 Ruby amulets (unstrung) and 14 ball of wool. To string the amulets simply left click a ball of wool and then left click a ruby amulet (unstrung), the interface will open up and you'll just have to press \"spacebar\" to begin the action. This process should take around 10 seconds per inventory meaning you can string 5,040 amulets an hour.\n\nIt should be noted that ruby amulet (unstrung) have a buy limit of every 4 hours meaning you'll have to stock up beforehand or create your own amulets if you want to do this for more than 1 hour at a time. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.",
+        "wikiPageId": 733376,
+        "wikiRevisionId": 2875161879,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 733376,
+        "name": "Stringing Ruby amulets",
+        "category": "Processing",
+        "members": 0,
+        "profit": 6466320,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 50"
+          }
+        ],
+        "description": "For this method the player needs to stand close to a bank. Make a preset of 14 Ruby amulets (unstrung) and 14 ball of wool. To string the amulets simply left click a ball of wool and then left click a ruby amulet (unstrung), the interface will open up and you'll just have to press \"spacebar\" to begin the action. This process should take around 10 seconds per inventory meaning you can string 5,040 amulets an hour.\n\nIt should be noted that ruby amulet (unstrung) have a buy limit of every 4 hours meaning you'll have to stock up beforehand or create your own amulets if you want to do this for more than 1 hour at a time. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.",
+        "revisionId": null,
+        "fingerprint": 2875161879
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting sapphire jewellery",
+      "title": "Crafting sapphire rings",
+      "pageId_worksheet": 714749,
+      "fingerprint_worksheet": 4172933824,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting sapphire jewellery",
+        "pageId": 714749,
+        "redirected": false
+      },
+      "stored": {
+        "id": 139,
+        "name": "Crafting sapphire rings",
+        "category": "Processing",
+        "members": 0,
+        "profit": -1702856,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 20"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          }
+        ],
+        "description": "Sapphire rings are made by combining a gold bar and a sapphire. It is highly recommended you make a bank preset with 28 sapphires, which you can store gold bars in the metal bank. \n\nThe process is fairly click intensive, and very tedious. You'll need a furnace to craft the sapphire bracelets, this can be done at the Lumbridge furnace, across the street from the Lumbridge market bank chest.\n\nThe time taken to craft and bank is about 64 seconds for 28 rings. This brings the number made per hour to 1,680 (60 trips average), giving per hour.\n\nIt should be noted that Grand Exchange has a buy limit of per 4 hours for sapphires, so to utilise this method for an hour, you will need to pre-buy the sapphires over time (e.g. overnight). It is also possible to work around the limit by directly trading with other players or by using alternate accounts. The profit for making 1,250 rings is .",
+        "wikiPageId": 714749,
+        "wikiRevisionId": 4172933824,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 714749,
+        "name": "Crafting sapphire rings",
+        "category": "Processing",
+        "members": 0,
+        "profit": -1702856,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 20"
+          },
+          {
+            "type": "item",
+            "label": "Artisan's outfit"
+          }
+        ],
+        "description": "Sapphire rings are made by combining a gold bar and a sapphire. It is highly recommended you make a bank preset with 28 sapphires, which you can store gold bars in the metal bank. \n\nThe process is fairly click intensive, and very tedious. You'll need a furnace to craft the sapphire bracelets, this can be done at the Lumbridge furnace, across the street from the Lumbridge market bank chest.\n\nThe time taken to craft and bank is about 64 seconds for 28 rings. This brings the number made per hour to 1,680 (60 trips average), giving per hour.\n\nIt should be noted that Grand Exchange has a buy limit of per 4 hours for sapphires, so to utilise this method for an hour, you will need to pre-buy the sapphires over time (e.g. overnight). It is also possible to work around the limit by directly trading with other players or by using alternate accounts. The profit for making 1,250 rings is .",
+        "revisionId": null,
+        "fingerprint": 4172933824
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting soul runes",
+      "title": "Crafting soul runes through the Abyss",
+      "pageId_worksheet": 866074,
+      "fingerprint_worksheet": 2569016908,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting soul runes",
+        "pageId": 866074,
+        "redirected": false
+      },
+      "stored": {
+        "id": 141,
+        "name": "Crafting soul runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 4207676,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 80"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Portable fairy ring"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting cape"
+          },
+          {
+            "type": "item",
+            "label": "Abyssal titan pouch"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery (4)"
+          },
+          {
+            "type": "quest",
+            "label": "Pharaoh's Folly"
+          },
+          {
+            "type": "quest",
+            "label": "'Phite Club"
+          },
+          {
+            "type": "quest",
+            "label": "Enter the Abyss (miniquest)"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale II - Cure a Queen"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale III - Battle at Ork's Rift"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Wise"
+          }
+        ],
+        "description": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, the Abyssal Titan, and running trips per hour while using the Powerburst of sorcery and catalytic anima stones every time you go through the abyss. It also assumes that the player has Wilderness elite tasks complete for Magical thread as well as using urns with the urn enhancer.",
+        "wikiPageId": 866074,
+        "wikiRevisionId": 2569016908,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 866074,
+        "name": "Crafting soul runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 4207676,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 80"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Portable fairy ring"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting cape"
+          },
+          {
+            "type": "item",
+            "label": "Abyssal titan pouch"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery (4)"
+          },
+          {
+            "type": "quest",
+            "label": "Pharaoh's Folly"
+          },
+          {
+            "type": "quest",
+            "label": "'Phite Club"
+          },
+          {
+            "type": "quest",
+            "label": "Enter the Abyss (miniquest)"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale II - Cure a Queen"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale III - Battle at Ork's Rift"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Wise"
+          }
+        ],
+        "description": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, the Abyssal Titan, and running trips per hour while using the Powerburst of sorcery and catalytic anima stones every time you go through the abyss. It also assumes that the player has Wilderness elite tasks complete for Magical thread as well as using urns with the urn enhancer.",
+        "revisionId": null,
+        "fingerprint": 2569016908
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting spider silk boots",
+      "title": "Crafting spider silk boots",
+      "pageId_worksheet": 715915,
+      "fingerprint_worksheet": 3353069685,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting spider silk boots",
+        "pageId": 715915,
+        "redirected": false
+      },
+      "stored": {
+        "id": 142,
+        "name": "Crafting spider silk boots",
+        "category": "Processing",
+        "members": 0,
+        "profit": 1889559,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 21"
+          }
+        ],
+        "description": "The player should make a preset of 27 threads and 27 spider silk. It should take you 52 seconds to craft 27 spider silk boots (with banking). You should be able to craft 1.869 spider silk boots an hour. All of the 1,869 threads won't be needed because 1 thread may be used to craft multiple gloves. It should be notet that spider silk may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the spider silk boots may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other spider silk items if spider silk boots are currently selling slow.",
+        "wikiPageId": 715915,
+        "wikiRevisionId": 3353069685,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 715915,
+        "name": "Crafting spider silk boots",
+        "category": "Processing",
+        "members": 0,
+        "profit": 1889559,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 21"
+          }
+        ],
+        "description": "The player should make a preset of 27 threads and 27 spider silk. It should take you 52 seconds to craft 27 spider silk boots (with banking). You should be able to craft 1.869 spider silk boots an hour. All of the 1,869 threads won't be needed because 1 thread may be used to craft multiple gloves. It should be notet that spider silk may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the spider silk boots may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other spider silk items if spider silk boots are currently selling slow.",
+        "revisionId": null,
+        "fingerprint": 3353069685
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting spider silk gloves",
+      "title": "Crafting spider silk gloves",
+      "pageId_worksheet": 715914,
+      "fingerprint_worksheet": 1756554753,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting spider silk gloves",
+        "pageId": 715914,
+        "redirected": false
+      },
+      "stored": {
+        "id": 143,
+        "name": "Crafting spider silk gloves",
+        "category": "Processing",
+        "members": 0,
+        "profit": 2569875,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 20"
+          }
+        ],
+        "description": "The player should make a preset of 27 threads and 27 spider silk. It should take you 52 seconds to craft 27 spider silk gloves (with banking). You should be able to craft 1,869 spider silk gloves an hour. All of the 1,869 threads won't be needed because 1 thread may be used to craft multiple gloves. It should be notet that spider silk may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the spider silk gloves may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other spider silk items if spider silk gloves are currently selling slow.",
+        "wikiPageId": 715914,
+        "wikiRevisionId": 1756554753,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 715914,
+        "name": "Crafting spider silk gloves",
+        "category": "Processing",
+        "members": 0,
+        "profit": 2569875,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 20"
+          }
+        ],
+        "description": "The player should make a preset of 27 threads and 27 spider silk. It should take you 52 seconds to craft 27 spider silk gloves (with banking). You should be able to craft 1,869 spider silk gloves an hour. All of the 1,869 threads won't be needed because 1 thread may be used to craft multiple gloves. It should be notet that spider silk may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the spider silk gloves may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other spider silk items if spider silk gloves are currently selling slow.",
+        "revisionId": null,
+        "fingerprint": 1756554753
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting spider silk robe bottoms",
+      "title": "Crafting spider silk robe bottoms",
+      "pageId_worksheet": 715918,
+      "fingerprint_worksheet": 1310127005,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting spider silk robe bottoms",
+        "pageId": 715918,
+        "redirected": false
+      },
+      "stored": {
+        "id": 144,
+        "name": "Crafting spider silk robe bottoms",
+        "category": "Processing",
+        "members": 0,
+        "profit": 1602000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 23"
+          }
+        ],
+        "description": "The player should make a preset of 13 threads and 26 spider silk. It should take you 26 seconds to craft 13 spider silk robe bottom (with banking). You should be able to craft 1,800 spider silk robe bottom an hour. All of the 1,800 threads won't be needed because 1 thread may be used to craft multiple spider silk robe bottoms. It should be noted that spider silk may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the spider silk robe bottoms may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other spider silk items if spider silk robe bottoms are currently selling slow.",
+        "wikiPageId": 715918,
+        "wikiRevisionId": 1310127005,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 715918,
+        "name": "Crafting spider silk robe bottoms",
+        "category": "Processing",
+        "members": 0,
+        "profit": 1602000,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 23"
+          }
+        ],
+        "description": "The player should make a preset of 13 threads and 26 spider silk. It should take you 26 seconds to craft 13 spider silk robe bottom (with banking). You should be able to craft 1,800 spider silk robe bottom an hour. All of the 1,800 threads won't be needed because 1 thread may be used to craft multiple spider silk robe bottoms. It should be noted that spider silk may be hard to buy at the Grand Exchange. It's recommended to do this 1 hour at a time since the spider silk robe bottoms may be hard to sell but they should be able to sell slow overtime. The player may do other money making methods in the meantime while waiting for the item to buy/sell. It's possible to craft other spider silk items if spider silk robe bottoms are currently selling slow.",
+        "revisionId": null,
+        "fingerprint": 1310127005
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting spider silk robe top",
+      "title": "Crafting spider silk robe top",
+      "pageId_worksheet": 744535,
+      "fingerprint_worksheet": 1688357294,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting spider silk robe top",
+        "pageId": 744535,
+        "redirected": false
+      },
+      "stored": {
+        "id": 145,
+        "name": "Crafting spider silk robe top",
+        "category": "Processing",
+        "members": 0,
+        "profit": 885600,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 24"
+          }
+        ],
+        "description": null,
+        "wikiPageId": 744535,
+        "wikiRevisionId": 1688357294,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 744535,
+        "name": "Crafting spider silk robe top",
+        "category": "Processing",
+        "members": 0,
+        "profit": 885600,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 24"
+          }
+        ],
+        "description": null,
+        "revisionId": null,
+        "fingerprint": 1688357294
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting steam runes",
+      "title": "Crafting steam runes",
+      "pageId_worksheet": 594794,
+      "fingerprint_worksheet": 3472950483,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting steam runes",
+        "pageId": 594794,
+        "redirected": false
+      },
+      "stored": {
+        "id": 146,
+        "name": "Crafting steam runes",
+        "category": "Processing",
+        "members": null,
+        "profit": 805780,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 75"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "TokKul-Zo"
+          },
+          {
+            "type": "item",
+            "label": "Ring of duelling"
+          },
+          {
+            "type": "item",
+            "label": "Ring of duelling (c)"
+          },
+          {
+            "type": "item",
+            "label": "Abyssal titan pouch"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Elemental battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "steam battlestaff"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "other",
+            "label": "Magic Imbue"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "NPC Contact"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          }
+        ],
+        "description": "The profit rate assumes 120 trips per hour (30 second trips to the Fire Altar with Surge minus some time to renew summoning points at an altar). Your actual profit rate may be higher or lower depending on your speed.\n\nCrafting steam runes may be incredibly profitable. Their price, however, is fairly unstable and profit rates can change quickly and drastically.\n\nInventory includes:\n- Astral runes\n- Water runes\n- Large rune pouch\n- Elemental battlestaff, Steam battlestaff or Mystic steam staff\n- Ring of duelling\n- Small pouch, 3 pure essence\n- Medium pouch, 6 pure essence\n- Large pouch, 9 pure essence\n- Giant pouch, 12 pure essence\n- Massive pouch, 18 pure essence\n- 21 pure essence in inventory\n- Abyssal titan, 20 pure essence\n- Full infinity ethereal outfit, 12 pure essence\n- Total 101 essence\n\nStart at the Fight Pit bank via the TokKul-Zo and fill your inventory with your pouches and the amount of Water runes you will be using and have the TokKul-Zo in your inventory. Wear your staff, infinity ethereal outfit, binding necklace and Ring of duelling. Make sure to place your astral, cosmic and law runes into your Large rune pouch and wear it to save space for one more pure essence instead of using that one inventory space for astral runes when using Magic Imbue and to repair your rune pouches. Summon your Beast of Burden and withdraw the pure essence to fill the the inventory of your Beast of Burden and save that BoB's preset. Bank presets and keybinds are required and greatly reduce the time needed. Save this preset and then you may start filling your inventory with pure essence.\n\nSince you have 21 inventory slots for pure essence you can fill your small and medium pouch and your Infinity ethereal body all at once with keybinds or Shortcut keys. Next you need to open your bank again and load the preset again and fill your medium and large rune pouches (simultaneous with keybind). Repeat two more times to fill your massive pouch and inventory. \n\nDirectly afterwards teleport to the Fire Altar via the Ring of duelling. Surge north to the altar, use Magic Imbue, craft your runes and teleport back to the Fight Pit. Then repeat. Your action bar should look something like this:\n\nIf you're using the Repair Rune Pouch spell, cast it every 50 trips. If you're using the NPC Contact spell, cast it every ninth trip.\n\nIt's recommended to store the runes for Magic Imbue and either repair rune pouch or NPC contact in a large rune pouch to save space in your inventory. You can also use a combined catalyst fragment instead of a staff to prevent the rune essence pouches from degrading, but you will have to fill your large rune pouch with runes for the Magic Imbue spell only, which is not recommended unless you use a second preset slots just for filling up the pouches.\n\nA more convenient way to not be bothered with repairing rune pouches, especially buying a new massive pouch, is to acquire the relic power Pouch Protector by doing Archaeology. In this way, all pouches do not degrade and will not stop the player from doing more runecrafting of steam runes.",
+        "wikiPageId": 594794,
+        "wikiRevisionId": 3472950483,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 594794,
+        "name": "Crafting steam runes",
+        "category": "Processing",
+        "members": null,
+        "profit": 805780,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 75"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 36"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "TokKul-Zo"
+          },
+          {
+            "type": "item",
+            "label": "Ring of duelling"
+          },
+          {
+            "type": "item",
+            "label": "Ring of duelling (c)"
+          },
+          {
+            "type": "item",
+            "label": "Abyssal titan pouch"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Elemental battlestaff"
+          },
+          {
+            "type": "item",
+            "label": "steam battlestaff"
+          },
+          {
+            "type": "quest",
+            "label": "Lunar Diplomacy"
+          },
+          {
+            "type": "other",
+            "label": "Magic Imbue"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "NPC Contact"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          }
+        ],
+        "description": "The profit rate assumes 120 trips per hour (30 second trips to the Fire Altar with Surge minus some time to renew summoning points at an altar). Your actual profit rate may be higher or lower depending on your speed.\n\nCrafting steam runes may be incredibly profitable. Their price, however, is fairly unstable and profit rates can change quickly and drastically.\n\nInventory includes:\n- Astral runes\n- Water runes\n- Large rune pouch\n- Elemental battlestaff, Steam battlestaff or Mystic steam staff\n- Ring of duelling\n- Small pouch, 3 pure essence\n- Medium pouch, 6 pure essence\n- Large pouch, 9 pure essence\n- Giant pouch, 12 pure essence\n- Massive pouch, 18 pure essence\n- 21 pure essence in inventory\n- Abyssal titan, 20 pure essence\n- Full infinity ethereal outfit, 12 pure essence\n- Total 101 essence\n\nStart at the Fight Pit bank via the TokKul-Zo and fill your inventory with your pouches and the amount of Water runes you will be using and have the TokKul-Zo in your inventory. Wear your staff, infinity ethereal outfit, binding necklace and Ring of duelling. Make sure to place your astral, cosmic and law runes into your Large rune pouch and wear it to save space for one more pure essence instead of using that one inventory space for astral runes when using Magic Imbue and to repair your rune pouches. Summon your Beast of Burden and withdraw the pure essence to fill the the inventory of your Beast of Burden and save that BoB's preset. Bank presets and keybinds are required and greatly reduce the time needed. Save this preset and then you may start filling your inventory with pure essence.\n\nSince you have 21 inventory slots for pure essence you can fill your small and medium pouch and your Infinity ethereal body all at once with keybinds or Shortcut keys. Next you need to open your bank again and load the preset again and fill your medium and large rune pouches (simultaneous with keybind). Repeat two more times to fill your massive pouch and inventory. \n\nDirectly afterwards teleport to the Fire Altar via the Ring of duelling. Surge north to the altar, use Magic Imbue, craft your runes and teleport back to the Fight Pit. Then repeat. Your action bar should look something like this:\n\nIf you're using the Repair Rune Pouch spell, cast it every 50 trips. If you're using the NPC Contact spell, cast it every ninth trip.\n\nIt's recommended to store the runes for Magic Imbue and either repair rune pouch or NPC contact in a large rune pouch to save space in your inventory. You can also use a combined catalyst fragment instead of a staff to prevent the rune essence pouches from degrading, but you will have to fill your large rune pouch with runes for the Magic Imbue spell only, which is not recommended unless you use a second preset slots just for filling up the pouches.\n\nA more convenient way to not be bothered with repairing rune pouches, especially buying a new massive pouch, is to acquire the relic power Pouch Protector by doing Archaeology. In this way, all pouches do not degrade and will not stop the player from doing more runecrafting of steam runes.",
+        "revisionId": null,
+        "fingerprint": 3472950483
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting time runes through the Abyss",
+      "title": "Crafting Time runes through the Abyss",
+      "pageId_worksheet": 1047837,
+      "fingerprint_worksheet": 665111588,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting time runes through the Abyss",
+        "pageId": 1047837,
+        "redirected": false
+      },
+      "stored": {
+        "id": 147,
+        "name": "Crafting Time runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 23134903,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 100"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 85"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 67"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 1"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          }
+        ],
+        "description": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, and running trips per hour while using the powerburst of sorcery every fourth trip. The quantity of anima stones consumed per hour does not account for the Runecrafting cape perk activating (the cape acts as free anima stones, taking priority over the anima stones in the inventory).\n\nWith optimised dives and surges, one can expect around 92–109 trips an hour, while without using any mobility abilities, one can expect 73–83 trips an hour. Unlike most other methods of runecrafting using the abyss, it is better to not use the Nexus Mod relic here as it places you so far from the portal to the time altar. Going through the outer ring instead saves approximately 2 seconds per trip.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery, you can hold up to 128 essence per trip, resulting in a profit of coins per trip (assuming 105 Runecrafting).\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. This may be accessed without PvP enabled so will be generally safe aside from monsters in the abyss. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk):\n\nA typical trip would look like:\n- Load last preset from bank (manually load it the first time)\n- Click east of the house north of the bank and dive to that square once the character has started running there\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Surge immediately after crossing the wall.\n- If a skeleton is near the Zamorak mage you can use the barge ability\n- Otherwise dive next to the mage as soon as it is off cooldown\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Click on the obstacle north of you to pass through\n- If it is a blockage, use the obstacle to its east and bladed dive in front of the time altar portal.\n- Enter the portal to the time altar and surge up to the altar\n- Drink a powerburst of sorcery if off cooldown, then craft the runes.\n- Teleport to Edgeville bank with the wilderness sword.\n\nThe following list possible boosts to number of runes crafted:\n- for 10% more runes\n- quest, when completed, offers a 5% boost\n\nOther helpful items and abilities:\n- Pouch Protector relic will prevent pouches from degrading\n- Dive and Double Surge codex allow for faster trips by speeding up movement",
+        "wikiPageId": 1047837,
+        "wikiRevisionId": 665111588,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": false,
+      "differences": [
+        "profit_eq",
+        "fingerprint_eq"
+      ],
+      "live": {
+        "pageId": 1047837,
+        "name": "Crafting Time runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 23214957,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 100"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 105"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 85"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 67"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 1"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting pouches"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Ring of imbuing"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Pouch Protector"
+          },
+          {
+            "type": "other",
+            "label": "Repair Rune Pouch"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          }
+        ],
+        "description": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, and running trips per hour while using the powerburst of sorcery every fourth trip. The quantity of anima stones consumed per hour does not account for the Runecrafting cape perk activating (the cape acts as free anima stones, taking priority over the anima stones in the inventory).\n\nWith optimised dives and surges, one can expect around 92–109 trips an hour, while without using any mobility abilities, one can expect 73–83 trips an hour. Unlike most other methods of runecrafting using the abyss, it is better to not use the Nexus Mod relic here as it places you so far from the portal to the time altar. Going through the outer ring instead saves approximately 2 seconds per trip.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery, you can hold up to 128 essence per trip, resulting in a profit of coins per trip (assuming 105 Runecrafting).\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. This may be accessed without PvP enabled so will be generally safe aside from monsters in the abyss. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk):\n\nA typical trip would look like:\n- Load last preset from bank (manually load it the first time)\n- Click east of the house north of the bank and dive to that square once the character has started running there\n- Run to wilderness wall (surge when you can do so in a straight line to the wall)\n- Cross the wall\n- Surge immediately after crossing the wall.\n- If a skeleton is near the Zamorak mage you can use the barge ability\n- Otherwise dive next to the mage as soon as it is off cooldown\n- Click on Zamorak mage to teleport (you can configure teleport to be the left-click option by right-clicking him and selecting configure)\n- Click on the obstacle north of you to pass through\n- If it is a blockage, use the obstacle to its east and bladed dive in front of the time altar portal.\n- Enter the portal to the time altar and surge up to the altar\n- Drink a powerburst of sorcery if off cooldown, then craft the runes.\n- Teleport to Edgeville bank with the wilderness sword.\n\nThe following list possible boosts to number of runes crafted:\n- for 10% more runes\n- quest, when completed, offers a 5% boost\n\nOther helpful items and abilities:\n- Pouch Protector relic will prevent pouches from degrading\n- Dive and Double Surge codex allow for faster trips by speeding up movement",
+        "revisionId": null,
+        "fingerprint": 1163563916
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": false,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": false,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting water runes through the Abyss",
+      "title": "Crafting water runes through the Abyss",
+      "pageId_worksheet": 856063,
+      "fingerprint_worksheet": 1376058153,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting water runes through the Abyss",
+        "pageId": 856063,
+        "redirected": false
+      },
+      "stored": {
+        "id": 149,
+        "name": "Crafting water runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 19225503,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 5"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 80"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 104"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Wild Runes"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "description": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, a level 20 crystal binding rod with Wild Runes 5, and running trips per hour while using the powerburst of sorcery thirty times an hour. It also assumes that the player has Elite Wilderness tasks complete for higher magical thread chance.\n\nWith optimised dives and surges, one can expect around 105–128 trips an hour, while without using any mobility abilities, one can expect 85–100 trips an hour.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery and one space for Elemental anima stones you can hold up to 127 essence per trip, resulting in a profit of coins per trip (assuming 110 Runecrafting).\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by speaking to Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and the Wilderness sword is in inventory):",
+        "wikiPageId": 856063,
+        "wikiRevisionId": 1376058153,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 856063,
+        "name": "Crafting water runes through the Abyss",
+        "category": "Processing",
+        "members": null,
+        "profit": 19225503,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Runecrafting 5"
+          },
+          {
+            "type": "skill",
+            "label": "Runecrafting 110"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 93"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 80"
+          },
+          {
+            "type": "skill",
+            "label": "Farming 104"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 91"
+          },
+          {
+            "type": "item",
+            "label": "Expansive pouch"
+          },
+          {
+            "type": "item",
+            "label": "Wilderness sword 4"
+          },
+          {
+            "type": "item",
+            "label": "Crystal binding rod"
+          },
+          {
+            "type": "item",
+            "label": "Wild Runes"
+          },
+          {
+            "type": "item",
+            "label": "Infinity ethereal outfit"
+          },
+          {
+            "type": "item",
+            "label": "Runecrafting potion"
+          },
+          {
+            "type": "item",
+            "label": "Powerburst of sorcery"
+          },
+          {
+            "type": "quest",
+            "label": "Hero's Welcome"
+          },
+          {
+            "type": "other",
+            "label": "Elite Wilderness achievements"
+          },
+          {
+            "type": "other",
+            "label": "Nexus Mod"
+          },
+          {
+            "type": "other",
+            "label": "Mobile"
+          },
+          {
+            "type": "other",
+            "label": "Shadow's Grace"
+          },
+          {
+            "type": "other",
+            "label": "Dive"
+          },
+          {
+            "type": "other",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "other",
+            "label": "Double Surge codex"
+          },
+          {
+            "type": "other",
+            "label": "Ring of imbuing"
+          }
+        ],
+        "description": "The numbers listed assumes using expansive pouch, the Infinity ethereal outfit, and the Abyssal Titan, a level 20 crystal binding rod with Wild Runes 5, and running trips per hour while using the powerburst of sorcery thirty times an hour. It also assumes that the player has Elite Wilderness tasks complete for higher magical thread chance.\n\nWith optimised dives and surges, one can expect around 105–128 trips an hour, while without using any mobility abilities, one can expect 85–100 trips an hour.\n\nUsing the expansive pouch, an Abyssal titan, the full Infinity ethereal outfit, and reserving one space for a Powerburst of sorcery and one space for Elemental anima stones you can hold up to 127 essence per trip, resulting in a profit of coins per trip (assuming 110 Runecrafting).\n\nThe Mage of Zamorak is located in low-level wilderness, near the source of the River Lum. Make sure PvP is toggled off by speaking to Vala in Edgeville. The suggested outfit is as follows (make sure enhanced excalibur has the Mobile perk and the Wilderness sword is in inventory):",
+        "revisionId": null,
+        "fingerprint": 1376058153
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Crafting wooden cats",
+      "title": "Crafting wooden cats",
+      "pageId_worksheet": 711662,
+      "fingerprint_worksheet": 105966659,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Crafting wooden cats",
+        "pageId": 711662,
+        "redirected": false
+      },
+      "stored": {
+        "id": 148,
+        "name": "Crafting wooden cats",
+        "category": "Processing",
+        "members": null,
+        "profit": 16166388,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 16"
+          },
+          {
+            "type": "quest",
+            "label": "The Great Brain Robbery"
+          }
+        ],
+        "description": "The profit rate assumes 51 trips per hour. \n\nCrafting wooden cats can be profitable due to their use in the quest The Great Brain Robbery, 10 are needed for the quest. Planks are easy to buy, while bear fur can take some time to buy from the GE.\nBe aware that the wooden cats may sell slowly, so you may not be able to do this moneymaker for too many hours before the market is oversaturated with wooden cats.\n\nIdeally your POH should be located close to a bank chest so banking can be faster and to save the cost of directly teleporting. Prifddinas portal (player-owned house) is very convenient as you can teleport with a Crystal teleport seed to Ithell and bank, then run to the portal. If you do need to teleport to your POH using an amulet of glory and wielding an elemental battlestaff means that the only runes used are law runes and glory amulets are easily recharged for free at the Heroes' Guild or The Tears of Seren in the Cadarn section of Prifddinas.\n\nAlso it is advised to relocate the workshop in your POH to the so that it's close to the portal for faster run times.\n\n- Start at Ithell bank chest and withdrawn 14 bear fur and 14 planks\n- Run to the POH house portal and run to the workshop\n- Click on your crafting table and make 14 wooden cats\n- Teleport back to Ithell with the crystal teleport seed and repeat",
+        "wikiPageId": 711662,
+        "wikiRevisionId": 105966659,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 711662,
+        "name": "Crafting wooden cats",
+        "category": "Processing",
+        "members": null,
+        "profit": 16166388,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Crafting 16"
+          },
+          {
+            "type": "quest",
+            "label": "The Great Brain Robbery"
+          }
+        ],
+        "description": "The profit rate assumes 51 trips per hour. \n\nCrafting wooden cats can be profitable due to their use in the quest The Great Brain Robbery, 10 are needed for the quest. Planks are easy to buy, while bear fur can take some time to buy from the GE.\nBe aware that the wooden cats may sell slowly, so you may not be able to do this moneymaker for too many hours before the market is oversaturated with wooden cats.\n\nIdeally your POH should be located close to a bank chest so banking can be faster and to save the cost of directly teleporting. Prifddinas portal (player-owned house) is very convenient as you can teleport with a Crystal teleport seed to Ithell and bank, then run to the portal. If you do need to teleport to your POH using an amulet of glory and wielding an elemental battlestaff means that the only runes used are law runes and glory amulets are easily recharged for free at the Heroes' Guild or The Tears of Seren in the Cadarn section of Prifddinas.\n\nAlso it is advised to relocate the workshop in your POH to the so that it's close to the portal for faster run times.\n\n- Start at Ithell bank chest and withdrawn 14 bear fur and 14 planks\n- Run to the POH house portal and run to the workshop\n- Click on your crafting table and make 14 wooden cats\n- Teleport back to Ithell with the crystal teleport seed and repeat",
+        "revisionId": null,
+        "fingerprint": 105966659
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    },
+    {
+      "page": "Money making guide/Creating XP capacitor 5000s",
+      "title": "Creating XP capacitor 5000",
+      "pageId_worksheet": 1029108,
+      "fingerprint_worksheet": 781147793,
+      "resolve": {
+        "missing": false,
+        "canonicalTitle": "Money making guide/Creating XP capacitor 5000s",
+        "pageId": 1029108,
+        "redirected": false
+      },
+      "stored": {
+        "id": 150,
+        "name": "Creating XP capacitor 5000",
+        "category": "Processing",
+        "members": 1,
+        "profit": 597715,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 106"
+          },
+          {
+            "type": "skill",
+            "label": "Crafting 80"
+          },
+          {
+            "type": "skill",
+            "label": "Smithing 80"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 80"
+          },
+          {
+            "type": "other",
+            "label": "XP capacitor (blueprint)"
+          }
+        ],
+        "description": "The empty capacitors will need to be charged via combat or skilling before becoming tradeable. It assumes that you manufacture and charge one capacitor per hour.",
+        "wikiPageId": 1029108,
+        "wikiRevisionId": 781147793,
+        "isModified": 0
+      },
+      "liveError": null,
+      "banners": [],
+      "sourceEqual": true,
+      "allEqual": true,
+      "differences": [],
+      "live": {
+        "pageId": 1029108,
+        "name": "Creating XP capacitor 5000",
+        "category": "Processing",
+        "members": 1,
+        "profit": 597715,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 106"
+          },
+          {
+            "type": "skill",
+            "label": "Crafting 80"
+          },
+          {
+            "type": "skill",
+            "label": "Smithing 80"
+          },
+          {
+            "type": "skill",
+            "label": "Divination 80"
+          },
+          {
+            "type": "other",
+            "label": "XP capacitor (blueprint)"
+          }
+        ],
+        "description": "The empty capacitors will need to be charged via combat or skilling before becoming tradeable. It assumes that you manufacture and charge one capacitor per hour.",
+        "revisionId": null,
+        "fingerprint": 781147793
+      },
+      "comparisons": {
+        "pageId_eq": true,
+        "name_eq": true,
+        "category_eq": true,
+        "members_eq": true,
+        "profit_eq": true,
+        "requirements_eq": true,
+        "description_eq": true,
+        "fingerprint_eq": true,
+        "wikitextStoredLive_eq": true
+      }
+    }
+  ],
+  "duplicatesByName": []
+}

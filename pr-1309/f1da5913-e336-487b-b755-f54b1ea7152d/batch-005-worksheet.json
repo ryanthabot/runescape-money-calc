@@ -1,0 +1,308 @@
+{
+  "batch": 5,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting diamond jewellery:",
+      "page": "Money making guide/Crafting diamond jewellery",
+      "version": null,
+      "pageId": 714765,
+      "wikiRevisionId": 2062578327,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20diamond%20jewellery",
+      "title": "Crafting diamond rings"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting dragonstone jewellery:",
+      "page": "Money making guide/Crafting dragonstone jewellery",
+      "version": null,
+      "pageId": 901445,
+      "wikiRevisionId": 87216540,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20dragonstone%20jewellery",
+      "title": "Crafting dragonstone rings"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting dust runes:",
+      "page": "Money making guide/Crafting dust runes",
+      "version": null,
+      "pageId": 594878,
+      "wikiRevisionId": 2000305769,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20dust%20runes",
+      "title": "Crafting dust runes"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting emerald jewellery:",
+      "page": "Money making guide/Crafting emerald jewellery",
+      "version": null,
+      "pageId": 714762,
+      "wikiRevisionId": 2886731951,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20emerald%20jewellery",
+      "title": "Stringing emerald amulets"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting fire runes through the Abyss:",
+      "page": "Money making guide/Crafting fire runes through the Abyss",
+      "version": null,
+      "pageId": 549759,
+      "wikiRevisionId": 2960915897,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20fire%20runes%20through%20the%20Abyss",
+      "title": "Crafting Fire runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting ganodermic leggings:",
+      "page": "Money making guide/Crafting ganodermic leggings",
+      "version": null,
+      "pageId": 631494,
+      "wikiRevisionId": 152231815,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20ganodermic%20leggings",
+      "title": "Crafting ganodermic leggings"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting ganodermic ponchos:",
+      "page": "Money making guide/Crafting ganodermic ponchos",
+      "version": null,
+      "pageId": 631491,
+      "wikiRevisionId": 590329865,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20ganodermic%20ponchos",
+      "title": "Crafting ganodermic ponchos"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting ganodermic visors:",
+      "page": "Money making guide/Crafting ganodermic visors",
+      "version": null,
+      "pageId": 631493,
+      "wikiRevisionId": 3055998214,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20ganodermic%20visors",
+      "title": "Crafting ganodermic visors"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting infernal urns (no rune):",
+      "page": "Money making guide/Crafting infernal urns (no rune)",
+      "version": null,
+      "pageId": 720801,
+      "wikiRevisionId": 3326401530,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20infernal%20urns%20(no%20rune)",
+      "title": "Crafting infernal urns (no rune)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting law runes through the Abyss:",
+      "page": "Money making guide/Crafting law runes through the Abyss",
+      "version": null,
+      "pageId": 461170,
+      "wikiRevisionId": 3779083724,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20law%20runes%20through%20the%20Abyss",
+      "title": "Crafting law runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting mist runes:",
+      "page": "Money making guide/Crafting mist runes",
+      "version": null,
+      "pageId": 594793,
+      "wikiRevisionId": 3563874565,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20mist%20runes",
+      "title": "Crafting mist runes"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting mud runes:",
+      "page": "Money making guide/Crafting mud runes",
+      "version": null,
+      "pageId": 507804,
+      "wikiRevisionId": 3348195844,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20mud%20runes",
+      "title": "Crafting Mud runes"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting mystic robe tops:",
+      "page": "Money making guide/Crafting mystic robe tops",
+      "version": null,
+      "pageId": 715948,
+      "wikiRevisionId": 3469899760,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20mystic%20robe%20tops",
+      "title": "Crafting mystic robe tops"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting nature runes through the Abyss:",
+      "page": "Money making guide/Crafting nature runes through the Abyss",
+      "version": null,
+      "pageId": 461171,
+      "wikiRevisionId": 1623695587,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20nature%20runes%20through%20the%20Abyss",
+      "title": "Crafting Nature runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting nature runes with spirit graahk:",
+      "page": "Money making guide/Crafting nature runes with spirit graahk",
+      "version": null,
+      "pageId": 461084,
+      "wikiRevisionId": 639568131,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20nature%20runes%20with%20spirit%20graahk",
+      "title": "Crafting nature runes with spirit graahk"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting necrotic runes:",
+      "page": "Money making guide/Crafting necrotic runes",
+      "version": null,
+      "pageId": 919513,
+      "wikiRevisionId": 3506835464,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20necrotic%20runes",
+      "title": "Crafting spirit runes"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting royal dragonhide bodies:",
+      "page": "Money making guide/Crafting royal dragonhide bodies",
+      "version": null,
+      "pageId": 859126,
+      "wikiRevisionId": 1410101590,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20royal%20dragonhide%20bodies",
+      "title": "Crafting Royal dragonhide bodies"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting ruby jewellery:",
+      "page": "Money making guide/Crafting ruby jewellery",
+      "version": null,
+      "pageId": 714747,
+      "wikiRevisionId": 2194301422,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20ruby%20jewellery",
+      "title": "Making ruby ring"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting ruby jewellery (Stringing amulets):",
+      "page": "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+      "version": null,
+      "pageId": 733376,
+      "wikiRevisionId": 2875161879,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20ruby%20jewellery%20(Stringing%20amulets)",
+      "title": "Stringing Ruby amulets"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting sapphire jewellery:",
+      "page": "Money making guide/Crafting sapphire jewellery",
+      "version": null,
+      "pageId": 714749,
+      "wikiRevisionId": 4172933824,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20sapphire%20jewellery",
+      "title": "Crafting sapphire rings"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting soul runes:",
+      "page": "Money making guide/Crafting soul runes",
+      "version": null,
+      "pageId": 866074,
+      "wikiRevisionId": 2569016908,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20soul%20runes",
+      "title": "Crafting soul runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting spider silk boots:",
+      "page": "Money making guide/Crafting spider silk boots",
+      "version": null,
+      "pageId": 715915,
+      "wikiRevisionId": 3353069685,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20spider%20silk%20boots",
+      "title": "Crafting spider silk boots"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting spider silk gloves:",
+      "page": "Money making guide/Crafting spider silk gloves",
+      "version": null,
+      "pageId": 715914,
+      "wikiRevisionId": 1756554753,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20spider%20silk%20gloves",
+      "title": "Crafting spider silk gloves"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting spider silk robe bottoms:",
+      "page": "Money making guide/Crafting spider silk robe bottoms",
+      "version": null,
+      "pageId": 715918,
+      "wikiRevisionId": 1310127005,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20spider%20silk%20robe%20bottoms",
+      "title": "Crafting spider silk robe bottoms"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting spider silk robe top:",
+      "page": "Money making guide/Crafting spider silk robe top",
+      "version": null,
+      "pageId": 744535,
+      "wikiRevisionId": 1688357294,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20spider%20silk%20robe%20top",
+      "title": "Crafting spider silk robe top"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting steam runes:",
+      "page": "Money making guide/Crafting steam runes",
+      "version": null,
+      "pageId": 594794,
+      "wikiRevisionId": 3472950483,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20steam%20runes",
+      "title": "Crafting steam runes"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting time runes through the Abyss:",
+      "page": "Money making guide/Crafting time runes through the Abyss",
+      "version": null,
+      "pageId": 1047837,
+      "wikiRevisionId": 665111588,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20time%20runes%20through%20the%20Abyss",
+      "title": "Crafting Time runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting water runes through the Abyss:",
+      "page": "Money making guide/Crafting water runes through the Abyss",
+      "version": null,
+      "pageId": 856063,
+      "wikiRevisionId": 1376058153,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20water%20runes%20through%20the%20Abyss",
+      "title": "Crafting water runes through the Abyss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Crafting wooden cats:",
+      "page": "Money making guide/Crafting wooden cats",
+      "version": null,
+      "pageId": 711662,
+      "wikiRevisionId": 105966659,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Crafting%20wooden%20cats",
+      "title": "Crafting wooden cats"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Creating XP capacitor 5000s:",
+      "page": "Money making guide/Creating XP capacitor 5000s",
+      "version": null,
+      "pageId": 1029108,
+      "wikiRevisionId": 781147793,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Creating%20XP%20capacitor%205000s",
+      "title": "Creating XP capacitor 5000"
+    }
+  ]
+}
