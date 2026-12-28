@@ -260,7 +260,15 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the stable page identity (`wiki_page_id`, written by the methods harvest from the
   `wiki_titles` resolution and by the guides sync from the parsed page) are stored on the
   row for the ledger's use and read directly from the database; neither is part of the API
-  view. The columns are added by an idempotent
+  view. The source state is a fingerprint of the row's reviewed content only (issue
+  #1308): for a method or recipe, the harvested name, skill, category, members flag,
+  requirements, inputs/outputs with quantities and description (`wikiHarvest.js`
+  `pageSourceRevisionId`); for a guide, the name, category, members flag, requirements and
+  description (`guideSync.js` `guideContentFingerprint`). The wiki's stated profit and
+  hourly rate are its live Grand Exchange snapshot, not reviewed content, so they are
+  excluded and a refresh that moves only them moves no recorded state — a verified entry
+  stays verified with its review date; a change to a reviewed-content field still returns
+  the entry to `unreviewed`. The columns are added by an idempotent
   PRAGMA-guarded step (SQLite has no `ADD COLUMN IF NOT EXISTS`; the migration file records
   it the way `006_wiki_identity.sql` and `020_offer_reader_ingest.sql` do). Nothing is
   hidden, ranked or labelled by the status yet.

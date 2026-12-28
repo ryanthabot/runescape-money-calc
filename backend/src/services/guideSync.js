@@ -191,25 +191,43 @@ function mergeNullFields(page, stored) {
   return merged;
 }
 
-// The recorded source state for a guide row: prefer the wiki revision id the
-// page was fetched at, fall back to a content fingerprint of the wiki-derived
-// fields when no revision is available.
-function guideSourceRevision(page) {
-  const candidate = page && (page.revisionId || page.revid || page.wikiRevisionId);
-  if (Number.isInteger(candidate) && candidate > 0) return candidate;
+// The recorded source state for a guide row (issue #1308): a content
+// fingerprint over the guide's reviewed content — name, category, members,
+// requirements, description — the fields an audit checks against the page.
+// The wiki's stated profit per hour and the page's raw wikitext are
+// deliberately excluded (their price bot rewrites them as Grand Exchange
+// prices move), and so is the page's revision id: it moves on every edit,
+// price-only ones included, so a review recorded against it could never
+// survive a refresh.
+function guideContentFingerprint(guide) {
   const crypto = require('crypto');
   const payload = JSON.stringify({
-    name: page && page.name,
-    category: page && page.category,
-    members: page && page.members,
-    profitPerHourStated: page && page.profitPerHourStated,
-    requirements: page && page.requirements,
-    description: page && page.description,
-    rawWikitext: page && page.rawWikitext
+    name: guide && guide.name,
+    category: guide && guide.category,
+    members: normalizeMembers(guide && guide.members),
+    requirements: JSON.stringify((guide && guide.requirements) || []),
+    description: guide && guide.description
   });
   const hash = crypto.createHash('sha256').update(payload).digest('hex');
   const n = parseInt(hash.slice(0, 8), 16);
   return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+// Whether the guide's reviewed content is about to change: the fields the
+// sync writes (a null page field is backfilled from the stored row) against
+// the fields stored. Only a change here may move guides.wiki_revision_id —
+// a price-only refresh leaves the recorded state (and with it every verified
+// ledger entry recorded against it, including values written before this
+// rule, when it was the page's revid) untouched until a reviewer re-records
+// it after a real content change.
+function guideContentChanged(merged, existing) {
+  return (
+    merged.name !== existing.name ||
+    merged.category !== existing.category ||
+    normalizeMembers(merged.members) !== existing.members ||
+    JSON.stringify(merged.requirements || []) !== existing.requirements ||
+    merged.description !== existing.description
+  );
 }
 
 function upsertWikiGuide(key, page) {
@@ -223,7 +241,7 @@ function upsertWikiGuide(key, page) {
 
   if (!existing) {
     const requirementsJson = JSON.stringify(page.requirements || []);
-    const revisionId = guideSourceRevision(page);
+    const revisionId = guideContentFingerprint(page);
     run(
       `INSERT INTO guides (wiki_key, origin, name, category, members, profit_per_hour_stated,
         requirements, description, wiki_url, raw_wikitext, wiki_fetched_at, wiki_revision_id,
@@ -249,6 +267,12 @@ function upsertWikiGuide(key, page) {
 
   const merged = mergeNullFields(page, existing);
   const requirementsJson = JSON.stringify(merged.requirements || []);
+  // The recorded source state moves only when the reviewed content it covers
+  // is about to change (issue #1308); otherwise whatever the row records —
+  // including a value written by the earlier revid rule — stays.
+  const revisionId = guideContentChanged(merged, existing)
+    ? guideContentFingerprint(merged)
+    : existing.wiki_revision_id;
 
   if (existing.is_modified) {
     // User edits win; refresh the stored original and the wikitext anchor.
@@ -261,13 +285,12 @@ function upsertWikiGuide(key, page) {
         snapshotOf(merged),
         page.rawWikitext,
         fetchedAt,
-        guideSourceRevision(page),
+        revisionId,
         page.pageId ?? null,
         existing.id
       ]
     );
   } else {
-    const revisionId = guideSourceRevision(page);
     run(
       `UPDATE guides SET name = ?, category = ?, members = ?, profit_per_hour_stated = ?,
         requirements = ?, description = ?, wiki_url = ?, raw_wikitext = ?, wiki_fetched_at = ?,
