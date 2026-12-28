@@ -1,0 +1,9 @@
+<includeonly>{{DISPLAYTITLE:{{SUBPAGENAME}}}}
+{{#invoke:Mmgtable|mmgtable}}
+
+{{{Details}}}
+{{Clear}}{{#if:{{#var:mmg_uses_refs}}|
+; Notes
+{{Reflist}}
+}}
+{{mainonly|{{#ifexpr:({{,|{{{Profit|{{#invoke:Mmgtable|profit}}}}}}})>0|[[Category:Profitable money making guides|{{SUBPAGENAME}}]]|[[Category:Obsolete money making guides|{{SUBPAGENAME}}]]}}[[Category:Money making guides|{{SUBPAGENAME}}]]{{#ifeq:{{lc:{{{Members|yes}}}}}|no|[[Category:Free-to-play money making guides|{{SUBPAGENAME}}]]|[[Category:Members money making guides|{{SUBPAGENAME}}]]}}}}</includeonly><noinclude>{{/doc}}</noinclude>

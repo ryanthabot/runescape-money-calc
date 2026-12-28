@@ -1,0 +1,57 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-022\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-022\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\7618b964\\backend\\src\\data\\method-reviews\\batch-022.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-022\\data",
+  "batch": 22,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Buying seaweed and pineapples from Arhein:99a1039ac9346032",
+      "title": "Buying seaweed and pineapples from Arhein",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Module:Mmgtable files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Buying summoning pouches:aed2e745fb27ce9e",
+      "title": "Buying summoning pouches",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Module:Mmgtable files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Buying supplies from the Hunter shop:c388383ef3d9ff60",
+      "title": "Buying supplies from the Hunter shop",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Module:Mmgtable files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Casting string jewellery:Diamond",
+      "title": "Casting string jewellery (Diamond)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: all 4 of its {{Mmgtable}} invocations carry |Exclude = Yes, and the wiki's Module:Mmgtable files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Casting string jewellery:Emerald",
+      "title": "Casting string jewellery (Emerald)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: all 4 of its {{Mmgtable}} invocations carry |Exclude = Yes, and the wiki's Module:Mmgtable files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Casting string jewellery:Ruby",
+      "title": "Casting string jewellery (Ruby)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: all 4 of its {{Mmgtable}} invocations carry |Exclude = Yes, and the wiki's Module:Mmgtable files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Casting string jewellery:Sapphire",
+      "title": "Casting string jewellery (Sapphire)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: all 4 of its {{Mmgtable}} invocations carry |Exclude = Yes, and the wiki's Module:Mmgtable files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

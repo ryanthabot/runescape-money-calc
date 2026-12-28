@@ -1,0 +1,2313 @@
+{
+  "generatedAt": "2026-12-28T16:07:59.185Z",
+  "batch": 22,
+  "rowCount": 30,
+  "pageCount": 23,
+  "pages": [
+    {
+      "page": "Money making guide/Buying meat from Chargurr",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        2603310525
+      ],
+      "storedFingerprintsData": [
+        2603310525
+      ],
+      "storedFingerprintsData2": [
+        2603310525
+      ],
+      "fingerprintRecomputedFromDataRows": 2603310525,
+      "fingerprintRecomputedFromData2Rows": 2603310525,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3861,
+          "variantKey": "212b1fba2fe4e0f5",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying meat from Chargurr",
+          "pageId": 746489,
+          "wikiRevisionId": 2603310525,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 1207,
+      "templateCensus": [
+        "NPC map",
+        "mmgreq",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying Meat from Oo'glog",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Buying Meat from Oo'glog"
+      ],
+      "resolved": {
+        "title": "Money making guide/Buying meat from Chargurr",
+        "pageId": 746489,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Buying mithril seeds",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        3861932103
+      ],
+      "storedFingerprintsData": [
+        3861932103
+      ],
+      "storedFingerprintsData2": [
+        3861932103
+      ],
+      "fingerprintRecomputedFromDataRows": 3861932103,
+      "fingerprintRecomputedFromData2Rows": 3861932103,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3891,
+          "variantKey": "c7b745466050ff07",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying mithril seeds",
+          "pageId": 767503,
+          "wikiRevisionId": 3861932103,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 670,
+      "templateCensus": [
+        "mmgreq",
+        "Map",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying [[mithril seeds]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Buying [[mithril seeds]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Buying mithril seeds",
+        "pageId": 767503,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Buying pickaxes from Nurmof",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        2404888300
+      ],
+      "storedFingerprintsData": [
+        2404888300
+      ],
+      "storedFingerprintsData2": [
+        2404888300
+      ],
+      "fingerprintRecomputedFromDataRows": 2404888300,
+      "fingerprintRecomputedFromData2Rows": 2404888300,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 4053,
+          "variantKey": "c978b9a85620e270",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying pickaxes from Nurmof",
+          "pageId": 900406,
+          "wikiRevisionId": 2404888300,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 0,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 1401,
+      "templateCensus": [
+        "Map",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying pickaxes from Nurmof",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [],
+      "resolved": {
+        "title": "Money making guide/Buying pickaxes from Nurmof",
+        "pageId": 900406,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Buying plant cures",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        2559989024
+      ],
+      "storedFingerprintsData": [
+        2559989024
+      ],
+      "storedFingerprintsData2": [
+        2559989024
+      ],
+      "fingerprintRecomputedFromDataRows": 2559989024,
+      "fingerprintRecomputedFromData2Rows": 2559989024,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3928,
+          "variantKey": "4c1b83372abbf154",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying plant cures",
+          "pageId": 813581,
+          "wikiRevisionId": 2559989024,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 1242,
+      "templateCensus": [
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Buying plant cures",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [],
+      "resolved": {
+        "title": "Money making guide/Buying plant cures",
+        "pageId": 813581,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Buying scimitars from Daga",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        2360817715
+      ],
+      "storedFingerprintsData": [
+        2360817715
+      ],
+      "storedFingerprintsData2": [
+        2360817715
+      ],
+      "fingerprintRecomputedFromDataRows": 2360817715,
+      "fingerprintRecomputedFromData2Rows": 2360817715,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 4055,
+          "variantKey": "53f75d48a5003f85",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying scimitars from Daga",
+          "pageId": 900409,
+          "wikiRevisionId": 2360817715,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 3017,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Map",
+        "fairycode",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying scimitars from [[Daga's Scimitar Smithy]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Buying scimitars from [[Daga's Scimitar Smithy]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Buying scimitars from Daga",
+        "pageId": 900409,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Buying seaweed and pineapples from Arhein",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        2561309648
+      ],
+      "storedFingerprintsData": [
+        2561309648
+      ],
+      "storedFingerprintsData2": [
+        2561309648
+      ],
+      "fingerprintRecomputedFromDataRows": 2561309648,
+      "fingerprintRecomputedFromData2Rows": 2561309648,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3511,
+          "variantKey": "99a1039ac9346032",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying seaweed and pineapples from Arhein",
+          "pageId": 457510,
+          "wikiRevisionId": 2561309648,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 970,
+      "templateCensus": [
+        "NPC map",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying [[seaweed]] and [[pineapple]]s from [[Arhein]]",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYesCount": 1,
+      "excludeAnyValue": true,
+      "mmgtablActivityOutsideStoredNames": [
+        "Buying [[seaweed]] and [[pineapple]]s from [[Arhein]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Buying seaweed and pineapples from Arhein",
+        "pageId": 457510,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Buying shields from Cassie",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        2272678791
+      ],
+      "storedFingerprintsData": [
+        2272678791
+      ],
+      "storedFingerprintsData2": [
+        2272678791
+      ],
+      "fingerprintRecomputedFromDataRows": 2272678791,
+      "fingerprintRecomputedFromData2Rows": 2272678791,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 4054,
+          "variantKey": "8fa16b8ff5c5a322",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying shields from Cassie",
+          "pageId": 900408,
+          "wikiRevisionId": 2272678791,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 0,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 1894,
+      "templateCensus": [
+        "Map",
+        "GEP",
+        "coins",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying shields from Cassie",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [],
+      "resolved": {
+        "title": "Money making guide/Buying shields from Cassie",
+        "pageId": 900408,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Buying summoning pouches",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        1900156195
+      ],
+      "storedFingerprintsData": [
+        1900156195
+      ],
+      "storedFingerprintsData2": [
+        1900156195
+      ],
+      "fingerprintRecomputedFromDataRows": 1900156195,
+      "fingerprintRecomputedFromData2Rows": 1900156195,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 4082,
+          "variantKey": "aed2e745fb27ce9e",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying summoning pouches",
+          "pageId": 903492,
+          "wikiRevisionId": 1900156195,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 1299,
+      "templateCensus": [
+        "NPC map",
+        "Map",
+        "Multimap",
+        "Checklist",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying summoning pouches",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYesCount": 1,
+      "excludeAnyValue": true,
+      "mmgtablActivityOutsideStoredNames": [],
+      "resolved": {
+        "title": "Money making guide/Buying summoning pouches",
+        "pageId": 903492,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Buying supplies from Razmire",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        689147168
+      ],
+      "storedFingerprintsData": [
+        689147168
+      ],
+      "storedFingerprintsData2": [
+        689147168
+      ],
+      "fingerprintRecomputedFromDataRows": 689147168,
+      "fingerprintRecomputedFromData2Rows": 689147168,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3578,
+          "variantKey": "3d11dfb4ef03df84",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying supplies from Razmire",
+          "pageId": 467052,
+          "wikiRevisionId": 689147168,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 2606,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "{!",
+        "!",
+        "!",
+        "!",
+        "!",
+        "GEP",
+        "!",
+        "!",
+        "!",
+        "!",
+        "GEP",
+        "!",
+        "!",
+        "!",
+        "!",
+        "GEP",
+        "!",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying supplies from [[Razmire]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Buying supplies from [[Razmire]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Buying supplies from Razmire",
+        "pageId": 467052,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Buying supplies from the Hunter shop",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        2579509547
+      ],
+      "storedFingerprintsData": [
+        2579509547
+      ],
+      "storedFingerprintsData2": [
+        2579509547
+      ],
+      "fingerprintRecomputedFromDataRows": 2579509547,
+      "fingerprintRecomputedFromData2Rows": 2579509547,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3522,
+          "variantKey": "c388383ef3d9ff60",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying supplies from the Hunter shop",
+          "pageId": 457611,
+          "wikiRevisionId": 2579509547,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 1235,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying supplies from the [[Nardah Hunter Shop|Hunter shop]]",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYesCount": 1,
+      "excludeAnyValue": true,
+      "mmgtablActivityOutsideStoredNames": [
+        "Buying supplies from the [[Nardah Hunter Shop|Hunter shop]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Buying supplies from the Hunter shop",
+        "pageId": 457611,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Buying supplies from the Stonemason",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        4200561242
+      ],
+      "storedFingerprintsData": [
+        4200561242
+      ],
+      "storedFingerprintsData2": [
+        4200561242
+      ],
+      "fingerprintRecomputedFromDataRows": 4200561242,
+      "fingerprintRecomputedFromData2Rows": 4200561242,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3520,
+          "variantKey": "49d7dd0f935535f2",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying supplies from the Stonemason",
+          "pageId": 457605,
+          "wikiRevisionId": 4200561242,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 2851,
+      "templateCensus": [
+        "GEP",
+        "GEValue",
+        "GEVolume",
+        "#ifexpr:{{GEP",
+        "#vardefine:limestone_qty",
+        "GEP",
+        "GEValue",
+        "GEVolume",
+        "#ifexpr:{{GEP",
+        "#vardefine:marble_qty",
+        "GEP",
+        "GEValue",
+        "GEVolume",
+        "#ifexpr:{{GEP",
+        "#vardefine:gold_qty",
+        "GEP",
+        "GEValue",
+        "GEVolume",
+        "#ifexpr:{{GEP",
+        "#vardefine:magic_qty",
+        "#var:limestone_qty",
+        "GEValue",
+        "#var:marble_qty",
+        "GEValue",
+        "#var:gold_qty",
+        "GEValue",
+        "#var:magic_qty",
+        "GEValue",
+        "#var:limestone_qty",
+        "#var:marble_qty",
+        "#var:gold_qty",
+        "#var:magic_qty",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying supplies from the [[Stonemason]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Buying supplies from the [[Stonemason]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Buying supplies from the Stonemason",
+        "pageId": 457605,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Buying vials of water",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        464324704
+      ],
+      "storedFingerprintsData": [
+        464324704
+      ],
+      "storedFingerprintsData2": [
+        464324704
+      ],
+      "fingerprintRecomputedFromDataRows": 464324704,
+      "fingerprintRecomputedFromData2Rows": 464324704,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3634,
+          "variantKey": "0c97cba4919c5252",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying vials of water",
+          "pageId": 542215,
+          "wikiRevisionId": 464324704,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": null,
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 3813,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "#vardefine:Vial of water total stock",
+        "#vardefine:Bomb vial total stock",
+        "GEValue",
+        "GEP",
+        "#var:Vial of water total stock",
+        "GEValue",
+        "#ifexpr:{{GEValue",
+        "GEValue",
+        "GEP",
+        "#var:Bomb vial total stock",
+        "GEValue",
+        "#ifexpr:{{GEValue",
+        "#expr:0",
+        "GEValue",
+        "GEP",
+        "#var:Vial of water total stock",
+        "#ifexpr:{{GEValue",
+        "GEValue",
+        "GEP",
+        "#ifexpr:{{GEValue",
+        "GEValue",
+        "GEP",
+        "#var:Bomb vial total stock",
+        "#ifexpr:{{GEValue",
+        "GEValue",
+        "GEP",
+        "#ifexpr:{{GEValue",
+        "Mmgtable recurring",
+        "NPC map",
+        "NPC map",
+        "NPC map",
+        "NPC map",
+        "Map"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying vial of water and Bomb vial",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Buying vial of water and Bomb vial"
+      ],
+      "resolved": {
+        "title": "Money making guide/Buying vials of water",
+        "pageId": 542215,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Buying yakhide",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        4139278433
+      ],
+      "storedFingerprintsData": [
+        4139278433
+      ],
+      "storedFingerprintsData2": [
+        4139278433
+      ],
+      "fingerprintRecomputedFromDataRows": 4139278433,
+      "fingerprintRecomputedFromData2Rows": 4139278433,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3512,
+          "variantKey": "ac7c2daab8288a5f",
+          "version": null,
+          "variantLabel": null,
+          "name": "Buying yakhide",
+          "pageId": 457511,
+          "wikiRevisionId": 4139278433,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Fletching",
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 2153,
+      "templateCensus": [
+        "#vardefine:contraband yak produce",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "GEValue",
+        "GEP",
+        "#var:contraband yak produce",
+        "GEValue",
+        "#ifexpr:{{GEValue",
+        "#expr:0{{#ifexpr:{{GEValue",
+        "GEValue",
+        "GEP",
+        "#var:contraband yak produce",
+        "#expr:",
+        "#ifexpr:{{GEValue",
+        "GEValue",
+        "GEP",
+        "#ifexpr:{{GEValue",
+        "NPC map",
+        "Mmgtable recurring"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable recurring",
+          "activity": "Buying [[yakhide pack]]s",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Buying [[yakhide pack]]s"
+      ],
+      "resolved": {
+        "title": "Money making guide/Buying yakhide",
+        "pageId": 457511,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Casting Bones to Bananas",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        4013266060
+      ],
+      "storedFingerprintsData": [
+        4013266060
+      ],
+      "storedFingerprintsData2": [
+        4013266060
+      ],
+      "fingerprintRecomputedFromDataRows": 4013266060,
+      "fingerprintRecomputedFromData2Rows": 4013266060,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3609,
+          "variantKey": "56c264a9b30d416c",
+          "version": null,
+          "variantLabel": null,
+          "name": "Casting Bones to Bananas",
+          "pageId": 494683,
+          "wikiRevisionId": 4013266060,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 0,
+          "skill": "Magic",
+          "category": "processing"
+        }
+      ],
+      "wikitextBytes": 2898,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "GEP",
+        "GEP",
+        "min",
+        "GEP",
+        "#ifeq:{{min",
+        "#vardefineecho:cheapest_bone",
+        "#var:cheapest_bone",
+        "#var:cheapest_bone",
+        "GEP",
+        "coins",
+        "Mmgtable",
+        "GEP",
+        "#var:cheapest_bone",
+        "GEP",
+        "GEP",
+        "GEP",
+        "Coins",
+        "GEP",
+        "#var:cheapest_bone",
+        "GEP",
+        "GEP",
+        "Coins"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Casting [[Bones to Bananas]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Casting [[Bones to Bananas]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Casting Bones to Bananas",
+        "pageId": 494683,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Casting High Level Alchemy on ascendri bolts (e)",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        4272113368
+      ],
+      "storedFingerprintsData": [
+        4272113368
+      ],
+      "storedFingerprintsData2": [
+        4272113368
+      ],
+      "fingerprintRecomputedFromDataRows": 4272113368,
+      "fingerprintRecomputedFromData2Rows": 4272113368,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3646,
+          "variantKey": "574c8e00ba5b94ee",
+          "version": null,
+          "variantLabel": null,
+          "name": "Casting High Level Alchemy on ascendri bolts (e)",
+          "pageId": 587636,
+          "wikiRevisionId": 4272113368,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Magic",
+          "category": "processing"
+        }
+      ],
+      "wikitextBytes": 846,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Casting [[High Level Alchemy]] on [[ascendri bolts (e)]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Casting [[High Level Alchemy]] on [[ascendri bolts (e)]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Casting High Level Alchemy on ascendri bolts (e)",
+        "pageId": 587636,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Casting High Level Alchemy on onyx bolts (e)",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        3227262449
+      ],
+      "storedFingerprintsData": [
+        3227262449
+      ],
+      "storedFingerprintsData2": [
+        3227262449
+      ],
+      "fingerprintRecomputedFromDataRows": 3227262449,
+      "fingerprintRecomputedFromData2Rows": 3227262449,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 4246,
+          "variantKey": "6985929ce6ad102e",
+          "version": null,
+          "variantLabel": null,
+          "name": "Casting High Level Alchemy on onyx bolts (e)",
+          "pageId": 1117663,
+          "wikiRevisionId": 3227262449,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Magic",
+          "category": "processing"
+        }
+      ],
+      "wikitextBytes": 3091,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Casting [[High Level Alchemy]] on [[onyx bolts (e)]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Casting [[High Level Alchemy]] on [[onyx bolts (e)]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Casting High Level Alchemy on onyx bolts (e)",
+        "pageId": 1117663,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Casting Superglass Make",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        1754419939
+      ],
+      "storedFingerprintsData": [
+        1754419939
+      ],
+      "storedFingerprintsData2": [
+        1754419939
+      ],
+      "fingerprintRecomputedFromDataRows": 1754419939,
+      "fingerprintRecomputedFromData2Rows": 1754419939,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3481,
+          "variantKey": "fc83b09189d69b84",
+          "version": null,
+          "variantLabel": null,
+          "name": "Casting Superglass Make",
+          "pageId": 457348,
+          "wikiRevisionId": 1754419939,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Crafting",
+          "category": "processing"
+        }
+      ],
+      "wikitextBytes": 1666,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "plink",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Casting [[Superglass Make]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Casting [[Superglass Make]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Casting Superglass Make",
+        "pageId": 457348,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Casting fruitfall",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        2364789582
+      ],
+      "storedFingerprintsData": [
+        2364789582
+      ],
+      "storedFingerprintsData2": [
+        2364789582
+      ],
+      "fingerprintRecomputedFromDataRows": 2364789582,
+      "fingerprintRecomputedFromData2Rows": 2364789582,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3479,
+          "variantKey": "1272708f2466eb46",
+          "version": null,
+          "variantLabel": null,
+          "name": "Casting fruitfall",
+          "pageId": 414231,
+          "wikiRevisionId": 2364789582,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Summoning",
+          "category": "processing"
+        }
+      ],
+      "wikitextBytes": 1976,
+      "templateCensus": [
+        "mmgreq",
+        "GEP",
+        "GEP",
+        "#ifexpr: {{GEP",
+        "GEP",
+        "GEP",
+        "#ifexpr: {{GEP",
+        "Mmgtable"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Using [[fruitfall]] scrolls",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Using [[fruitfall]] scrolls"
+      ],
+      "resolved": {
+        "title": "Money making guide/Casting fruitfall",
+        "pageId": 414231,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Casting siphon self",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        970315640
+      ],
+      "storedFingerprintsData": [
+        970315640
+      ],
+      "storedFingerprintsData2": [
+        970315640
+      ],
+      "fingerprintRecomputedFromDataRows": 970315640,
+      "fingerprintRecomputedFromData2Rows": 970315640,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3645,
+          "variantKey": "112cece23ee7b108",
+          "version": null,
+          "variantLabel": null,
+          "name": "Casting siphon self",
+          "pageId": 575057,
+          "wikiRevisionId": 970315640,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "summoning",
+          "category": "processing"
+        }
+      ],
+      "wikitextBytes": 4380,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "GEP",
+        "coins",
+        "GEP",
+        "coins",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "coins",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "coins",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "GEP",
+        "coins",
+        "Mmgtable"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Casting [[Muspah scroll (Siphon Self)|siphon self]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Casting [[Muspah scroll (Siphon Self)|siphon self]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Casting siphon self",
+        "pageId": 575057,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Casting string jewellery",
+      "rowsData": 4,
+      "rowsData2": 4,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        2277242938
+      ],
+      "storedFingerprintsData": [
+        2277242938
+      ],
+      "storedFingerprintsData2": [
+        2277242938
+      ],
+      "fingerprintRecomputedFromDataRows": 2277242938,
+      "fingerprintRecomputedFromData2Rows": 2277242938,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3674,
+          "variantKey": "Diamond",
+          "version": "Diamond",
+          "variantLabel": null,
+          "name": "Casting string jewellery (Diamond)",
+          "pageId": 615646,
+          "wikiRevisionId": 2277242938,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Magic",
+          "category": "processing"
+        },
+        {
+          "id": 3672,
+          "variantKey": "Emerald",
+          "version": "Emerald",
+          "variantLabel": null,
+          "name": "Casting string jewellery (Emerald)",
+          "pageId": 615646,
+          "wikiRevisionId": 2277242938,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Magic",
+          "category": "processing"
+        },
+        {
+          "id": 3673,
+          "variantKey": "Ruby",
+          "version": "Ruby",
+          "variantLabel": null,
+          "name": "Casting string jewellery (Ruby)",
+          "pageId": 615646,
+          "wikiRevisionId": 2277242938,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Magic",
+          "category": "processing"
+        },
+        {
+          "id": 3671,
+          "variantKey": "Sapphire",
+          "version": "Sapphire",
+          "variantLabel": null,
+          "name": "Casting string jewellery (Sapphire)",
+          "pageId": 615646,
+          "wikiRevisionId": 2277242938,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Magic",
+          "category": "processing"
+        }
+      ],
+      "wikitextBytes": 5213,
+      "templateCensus": [
+        "MMGWarning",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [
+        "{{MMGWarning|Very low trading volumes}}"
+      ],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Casting [[string jewellery]] on [[sapphire amulet (unstrung)|sapphire amulet]]s",
+          "exclude": "Yes"
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Casting [[string jewellery]] on [[emerald amulet (unstrung)|emerald amulet]]s",
+          "exclude": "Yes"
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Casting [[string jewellery]] on [[ruby amulet (unstrung)|ruby amulet]]s",
+          "exclude": "Yes"
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Casting [[string jewellery]] on [[diamond amulet (unstrung)|diamond amulet]]s",
+          "exclude": "Yes"
+        }
+      ],
+      "excludeYesCount": 4,
+      "excludeAnyValue": true,
+      "mmgtablActivityOutsideStoredNames": [
+        "Casting [[string jewellery]] on [[sapphire amulet (unstrung)|sapphire amulet]]s",
+        "Casting [[string jewellery]] on [[emerald amulet (unstrung)|emerald amulet]]s",
+        "Casting [[string jewellery]] on [[ruby amulet (unstrung)|ruby amulet]]s",
+        "Casting [[string jewellery]] on [[diamond amulet (unstrung)|diamond amulet]]s"
+      ],
+      "resolved": {
+        "title": "Money making guide/Casting string jewellery",
+        "pageId": 615646,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": true
+    },
+    {
+      "page": "Money making guide/Catching blue blubber jellyfish",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        1040489238
+      ],
+      "storedFingerprintsData": [
+        1040489238
+      ],
+      "storedFingerprintsData2": [
+        1040489238
+      ],
+      "fingerprintRecomputedFromDataRows": 1040489238,
+      "fingerprintRecomputedFromData2Rows": 1040489238,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 4088,
+          "variantKey": "4afd57ba47edea44",
+          "version": null,
+          "variantLabel": null,
+          "name": "Catching blue blubber jellyfish",
+          "pageId": 904352,
+          "wikiRevisionId": 1040489238,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Fishing",
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 1480,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Catching [[Raw blue blubber jellyfish]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Catching [[Raw blue blubber jellyfish]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Catching blue blubber jellyfish",
+        "pageId": 904352,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Catching sailfish",
+      "rowsData": 1,
+      "rowsData2": 1,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        3764428124
+      ],
+      "storedFingerprintsData": [
+        3764428124
+      ],
+      "storedFingerprintsData2": [
+        3764428124
+      ],
+      "fingerprintRecomputedFromDataRows": 3764428124,
+      "fingerprintRecomputedFromData2Rows": 3764428124,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 3903,
+          "variantKey": "b20adc37283e03e0",
+          "version": null,
+          "variantLabel": null,
+          "name": "Catching sailfish",
+          "pageId": 772812,
+          "wikiRevisionId": 3764428124,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Fishing",
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 1381,
+      "templateCensus": [
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Catching [[raw sailfish]]",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Catching [[raw sailfish]]"
+      ],
+      "resolved": {
+        "title": "Money making guide/Catching sailfish",
+        "pageId": 772812,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": false
+    },
+    {
+      "page": "Money making guide/Catching whirligigs",
+      "rowsData": 6,
+      "rowsData2": 6,
+      "fieldDiffs": [],
+      "worksheetFingerprints": [
+        1597598857
+      ],
+      "storedFingerprintsData": [
+        1597598857
+      ],
+      "storedFingerprintsData2": [
+        1597598857
+      ],
+      "fingerprintRecomputedFromDataRows": 1597598857,
+      "fingerprintRecomputedFromData2Rows": 1597598857,
+      "fingerprintSelfCheckOk": true,
+      "fingerprintData2MatchesData": true,
+      "fingerprintMatchesWorksheet": true,
+      "profitDiffs": [],
+      "storedRows": [
+        {
+          "id": 4012,
+          "variantKey": "Dazzling",
+          "version": "Dazzling",
+          "variantLabel": null,
+          "name": "Catching whirligigs (Dazzling)",
+          "pageId": 872602,
+          "wikiRevisionId": 1597598857,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": 17846730,
+          "members": 1,
+          "skill": "Hunter",
+          "category": "gathering"
+        },
+        {
+          "id": 4013,
+          "variantKey": "Gliding",
+          "version": "Gliding",
+          "variantLabel": null,
+          "name": "Catching whirligigs (Gliding)",
+          "pageId": 872602,
+          "wikiRevisionId": 1597598857,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": 13257870,
+          "members": 1,
+          "skill": "Hunter",
+          "category": "gathering"
+        },
+        {
+          "id": 4015,
+          "variantKey": "Hasty",
+          "version": "Hasty",
+          "variantLabel": null,
+          "name": "Catching whirligigs (Hasty)",
+          "pageId": 872602,
+          "wikiRevisionId": 1597598857,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": null,
+          "members": 1,
+          "skill": "Hunter",
+          "category": "gathering"
+        },
+        {
+          "id": 4011,
+          "variantKey": "Plain",
+          "version": "Plain",
+          "variantLabel": null,
+          "name": "Catching whirligigs (Plain)",
+          "pageId": 872602,
+          "wikiRevisionId": 1597598857,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": 285990,
+          "members": 1,
+          "skill": "Hunter",
+          "category": "gathering"
+        },
+        {
+          "id": 4016,
+          "variantKey": "Speedy",
+          "version": "Speedy",
+          "variantLabel": null,
+          "name": "Catching whirligigs (Speedy)",
+          "pageId": 872602,
+          "wikiRevisionId": 1597598857,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": 17977770,
+          "members": 1,
+          "skill": "Hunter",
+          "category": "gathering"
+        },
+        {
+          "id": 4014,
+          "variantKey": "Swift",
+          "version": "Swift",
+          "variantLabel": null,
+          "name": "Catching whirligigs (Swift)",
+          "pageId": 872602,
+          "wikiRevisionId": 1597598857,
+          "reviewStatus": "unreviewed",
+          "reviewReason": null,
+          "statedProfit": 7419600,
+          "members": 1,
+          "skill": "Hunter",
+          "category": "gathering"
+        }
+      ],
+      "wikitextBytes": 10201,
+      "templateCensus": [
+        "MMGWarning",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "mmgreq",
+        "Mmgtable",
+        "Object map"
+      ],
+      "flagTemplates": {
+        "Obsolete": false,
+        "Outdated": false,
+        "Cleanup": false,
+        "Under construction": false,
+        "Incomplete": false,
+        "Rfd": false
+      },
+      "mmgWarnings": [
+        "{{MMGWarning|The resource may have low trade volume. The guide price may be overestimated or underestimated.}}"
+      ],
+      "mmgtables": [
+        {
+          "kind": "Mmgtable",
+          "activity": "Catching [[plain whirligig]]s",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Catching [[dazzling whirligig]]s",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Catching [[gliding whirligig]]s",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Catching [[swift whirligig]]s",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Catching [[hasty whirligig]]s",
+          "exclude": null
+        },
+        {
+          "kind": "Mmgtable",
+          "activity": "Catching [[speedy whirligig]]s",
+          "exclude": null
+        }
+      ],
+      "excludeYesCount": 0,
+      "excludeAnyValue": false,
+      "mmgtablActivityOutsideStoredNames": [
+        "Catching [[plain whirligig]]s",
+        "Catching [[dazzling whirligig]]s",
+        "Catching [[gliding whirligig]]s",
+        "Catching [[swift whirligig]]s",
+        "Catching [[hasty whirligig]]s",
+        "Catching [[speedy whirligig]]s"
+      ],
+      "resolved": {
+        "title": "Money making guide/Catching whirligigs",
+        "pageId": 872602,
+        "missing": false
+      },
+      "redirected": false,
+      "pageIdMatchesStored": true,
+      "storedPageIdMissing": false,
+      "inObsoleteCategory": true
+    }
+  ],
+  "categoryMembersCount": 135,
+  "inBatchDuplicates": [],
+  "censusSummary": [
+    [
+      "!",
+      1
+    ],
+    [
+      "#expr:",
+      1
+    ],
+    [
+      "#expr:0",
+      1
+    ],
+    [
+      "#expr:0{{#ifexpr:{{gevalue",
+      1
+    ],
+    [
+      "#ifeq:{{min",
+      1
+    ],
+    [
+      "#ifexpr: {{gep",
+      1
+    ],
+    [
+      "#ifexpr:{{gep",
+      1
+    ],
+    [
+      "#ifexpr:{{gevalue",
+      2
+    ],
+    [
+      "#var:bomb vial total stock",
+      1
+    ],
+    [
+      "#var:cheapest_bone",
+      1
+    ],
+    [
+      "#var:contraband yak produce",
+      1
+    ],
+    [
+      "#var:gold_qty",
+      1
+    ],
+    [
+      "#var:limestone_qty",
+      1
+    ],
+    [
+      "#var:magic_qty",
+      1
+    ],
+    [
+      "#var:marble_qty",
+      1
+    ],
+    [
+      "#var:vial of water total stock",
+      1
+    ],
+    [
+      "#vardefine:bomb vial total stock",
+      1
+    ],
+    [
+      "#vardefine:contraband yak produce",
+      1
+    ],
+    [
+      "#vardefine:gold_qty",
+      1
+    ],
+    [
+      "#vardefine:limestone_qty",
+      1
+    ],
+    [
+      "#vardefine:magic_qty",
+      1
+    ],
+    [
+      "#vardefine:marble_qty",
+      1
+    ],
+    [
+      "#vardefine:vial of water total stock",
+      1
+    ],
+    [
+      "#vardefineecho:cheapest_bone",
+      1
+    ],
+    [
+      "checklist",
+      1
+    ],
+    [
+      "coins",
+      3
+    ],
+    [
+      "fairycode",
+      1
+    ],
+    [
+      "gep",
+      8
+    ],
+    [
+      "gevalue",
+      3
+    ],
+    [
+      "gevolume",
+      1
+    ],
+    [
+      "map",
+      6
+    ],
+    [
+      "min",
+      1
+    ],
+    [
+      "mmgreq",
+      18
+    ],
+    [
+      "mmgtable",
+      11
+    ],
+    [
+      "mmgtable recurring",
+      12
+    ],
+    [
+      "mmgwarning",
+      2
+    ],
+    [
+      "multimap",
+      1
+    ],
+    [
+      "npc map",
+      5
+    ],
+    [
+      "object map",
+      1
+    ],
+    [
+      "plink",
+      1
+    ],
+    [
+      "{!",
+      1
+    ]
+  ],
+  "flagSummary": [
+    {
+      "word": "Obsolete",
+      "pages": []
+    },
+    {
+      "word": "Outdated",
+      "pages": []
+    },
+    {
+      "word": "Cleanup",
+      "pages": []
+    },
+    {
+      "word": "Under construction",
+      "pages": []
+    },
+    {
+      "word": "Incomplete",
+      "pages": []
+    },
+    {
+      "word": "Rfd",
+      "pages": []
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "batch": 22,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying meat from Chargurr:212b1fba2fe4e0f5",
+      "page": "Money making guide/Buying meat from Chargurr",
+      "version": null,
+      "pageId": 746489,
+      "wikiRevisionId": 2603310525,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20meat%20from%20Chargurr",
+      "title": "Buying meat from Chargurr"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying mithril seeds:c7b745466050ff07",
+      "page": "Money making guide/Buying mithril seeds",
+      "version": null,
+      "pageId": 767503,
+      "wikiRevisionId": 3861932103,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20mithril%20seeds",
+      "title": "Buying mithril seeds"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying pickaxes from Nurmof:c978b9a85620e270",
+      "page": "Money making guide/Buying pickaxes from Nurmof",
+      "version": null,
+      "pageId": 900406,
+      "wikiRevisionId": 2404888300,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20pickaxes%20from%20Nurmof",
+      "title": "Buying pickaxes from Nurmof"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying plant cures:4c1b83372abbf154",
+      "page": "Money making guide/Buying plant cures",
+      "version": null,
+      "pageId": 813581,
+      "wikiRevisionId": 2559989024,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20plant%20cures",
+      "title": "Buying plant cures"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying scimitars from Daga:53f75d48a5003f85",
+      "page": "Money making guide/Buying scimitars from Daga",
+      "version": null,
+      "pageId": 900409,
+      "wikiRevisionId": 2360817715,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20scimitars%20from%20Daga",
+      "title": "Buying scimitars from Daga"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying seaweed and pineapples from Arhein:99a1039ac9346032",
+      "page": "Money making guide/Buying seaweed and pineapples from Arhein",
+      "version": null,
+      "pageId": 457510,
+      "wikiRevisionId": 2561309648,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20seaweed%20and%20pineapples%20from%20Arhein",
+      "title": "Buying seaweed and pineapples from Arhein"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying shields from Cassie:8fa16b8ff5c5a322",
+      "page": "Money making guide/Buying shields from Cassie",
+      "version": null,
+      "pageId": 900408,
+      "wikiRevisionId": 2272678791,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20shields%20from%20Cassie",
+      "title": "Buying shields from Cassie"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying summoning pouches:aed2e745fb27ce9e",
+      "page": "Money making guide/Buying summoning pouches",
+      "version": null,
+      "pageId": 903492,
+      "wikiRevisionId": 1900156195,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20summoning%20pouches",
+      "title": "Buying summoning pouches"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying supplies from Razmire:3d11dfb4ef03df84",
+      "page": "Money making guide/Buying supplies from Razmire",
+      "version": null,
+      "pageId": 467052,
+      "wikiRevisionId": 689147168,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20supplies%20from%20Razmire",
+      "title": "Buying supplies from Razmire"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying supplies from the Hunter shop:c388383ef3d9ff60",
+      "page": "Money making guide/Buying supplies from the Hunter shop",
+      "version": null,
+      "pageId": 457611,
+      "wikiRevisionId": 2579509547,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20supplies%20from%20the%20Hunter%20shop",
+      "title": "Buying supplies from the Hunter shop"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying supplies from the Stonemason:49d7dd0f935535f2",
+      "page": "Money making guide/Buying supplies from the Stonemason",
+      "version": null,
+      "pageId": 457605,
+      "wikiRevisionId": 4200561242,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20supplies%20from%20the%20Stonemason",
+      "title": "Buying supplies from the Stonemason"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying vials of water:0c97cba4919c5252",
+      "page": "Money making guide/Buying vials of water",
+      "version": null,
+      "pageId": 542215,
+      "wikiRevisionId": 464324704,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20vials%20of%20water",
+      "title": "Buying vials of water"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Buying yakhide:ac7c2daab8288a5f",
+      "page": "Money making guide/Buying yakhide",
+      "version": null,
+      "pageId": 457511,
+      "wikiRevisionId": 4139278433,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Buying%20yakhide",
+      "title": "Buying yakhide"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Casting Bones to Bananas:56c264a9b30d416c",
+      "page": "Money making guide/Casting Bones to Bananas",
+      "version": null,
+      "pageId": 494683,
+      "wikiRevisionId": 4013266060,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20Bones%20to%20Bananas",
+      "title": "Casting Bones to Bananas"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Casting High Level Alchemy on ascendri bolts (e):574c8e00ba5b94ee",
+      "page": "Money making guide/Casting High Level Alchemy on ascendri bolts (e)",
+      "version": null,
+      "pageId": 587636,
+      "wikiRevisionId": 4272113368,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20High%20Level%20Alchemy%20on%20ascendri%20bolts%20(e)",
+      "title": "Casting High Level Alchemy on ascendri bolts (e)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Casting High Level Alchemy on onyx bolts (e):6985929ce6ad102e",
+      "page": "Money making guide/Casting High Level Alchemy on onyx bolts (e)",
+      "version": null,
+      "pageId": 1117663,
+      "wikiRevisionId": 3227262449,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20High%20Level%20Alchemy%20on%20onyx%20bolts%20(e)",
+      "title": "Casting High Level Alchemy on onyx bolts (e)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Casting Superglass Make:fc83b09189d69b84",
+      "page": "Money making guide/Casting Superglass Make",
+      "version": null,
+      "pageId": 457348,
+      "wikiRevisionId": 1754419939,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20Superglass%20Make",
+      "title": "Casting Superglass Make"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Casting fruitfall:1272708f2466eb46",
+      "page": "Money making guide/Casting fruitfall",
+      "version": null,
+      "pageId": 414231,
+      "wikiRevisionId": 2364789582,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20fruitfall",
+      "title": "Casting fruitfall"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Casting siphon self:112cece23ee7b108",
+      "page": "Money making guide/Casting siphon self",
+      "version": null,
+      "pageId": 575057,
+      "wikiRevisionId": 970315640,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20siphon%20self",
+      "title": "Casting siphon self"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Casting string jewellery:Diamond",
+      "page": "Money making guide/Casting string jewellery",
+      "version": "Diamond",
+      "pageId": 615646,
+      "wikiRevisionId": 2277242938,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20string%20jewellery",
+      "title": "Casting string jewellery (Diamond)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Casting string jewellery:Emerald",
+      "page": "Money making guide/Casting string jewellery",
+      "version": "Emerald",
+      "pageId": 615646,
+      "wikiRevisionId": 2277242938,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20string%20jewellery",
+      "title": "Casting string jewellery (Emerald)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Casting string jewellery:Ruby",
+      "page": "Money making guide/Casting string jewellery",
+      "version": "Ruby",
+      "pageId": 615646,
+      "wikiRevisionId": 2277242938,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20string%20jewellery",
+      "title": "Casting string jewellery (Ruby)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Casting string jewellery:Sapphire",
+      "page": "Money making guide/Casting string jewellery",
+      "version": "Sapphire",
+      "pageId": 615646,
+      "wikiRevisionId": 2277242938,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Casting%20string%20jewellery",
+      "title": "Casting string jewellery (Sapphire)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Catching blue blubber jellyfish:4afd57ba47edea44",
+      "page": "Money making guide/Catching blue blubber jellyfish",
+      "version": null,
+      "pageId": 904352,
+      "wikiRevisionId": 1040489238,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Catching%20blue%20blubber%20jellyfish",
+      "title": "Catching blue blubber jellyfish"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Catching sailfish:b20adc37283e03e0",
+      "page": "Money making guide/Catching sailfish",
+      "version": null,
+      "pageId": 772812,
+      "wikiRevisionId": 3764428124,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Catching%20sailfish",
+      "title": "Catching sailfish"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Catching whirligigs:Dazzling",
+      "page": "Money making guide/Catching whirligigs",
+      "version": "Dazzling",
+      "pageId": 872602,
+      "wikiRevisionId": 1597598857,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Catching%20whirligigs",
+      "title": "Catching whirligigs (Dazzling)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Catching whirligigs:Gliding",
+      "page": "Money making guide/Catching whirligigs",
+      "version": "Gliding",
+      "pageId": 872602,
+      "wikiRevisionId": 1597598857,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Catching%20whirligigs",
+      "title": "Catching whirligigs (Gliding)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Catching whirligigs:Hasty",
+      "page": "Money making guide/Catching whirligigs",
+      "version": "Hasty",
+      "pageId": 872602,
+      "wikiRevisionId": 1597598857,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Catching%20whirligigs",
+      "title": "Catching whirligigs (Hasty)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Catching whirligigs:Plain",
+      "page": "Money making guide/Catching whirligigs",
+      "version": "Plain",
+      "pageId": 872602,
+      "wikiRevisionId": 1597598857,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Catching%20whirligigs",
+      "title": "Catching whirligigs (Plain)"
+    },
+    {
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Catching whirligigs:Speedy",
+      "page": "Money making guide/Catching whirligigs",
+      "version": "Speedy",
+      "pageId": 872602,
+      "wikiRevisionId": 1597598857,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Catching%20whirligigs",
+      "title": "Catching whirligigs (Speedy)"
+    }
+  ]
+}
