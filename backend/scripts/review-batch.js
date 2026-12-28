@@ -24,9 +24,14 @@
 //     review targets.
 //
 //   node backend/scripts/review-batch.js batch <n> [--size 30]
-//     Rows (n-1)*size .. n*size-1 of that order as one JSON document
-//     { batch, size, total, count, rows } -- the worksheet pasted into the
-//     batch's issue. Nothing is ever written under backend/.
+//     Batch n's worksheet as one JSON document { batch, size, total, count,
+//     afterIdentityKey, lastIdentityKey, rows } -- the worksheet pasted into
+//     the batch's issue, whose lastIdentityKey the batch file records. When
+//     the shipped batch folder already holds batch-<n>.json, the worksheet
+//     is exactly that file's own range (a re-key reproduces the batch's rows
+//     even though the list has moved); otherwise it is the first --size rows
+//     after the last merged batch's last identityKey. Nothing is ever
+//     written under backend/.
 //
 //   node backend/scripts/review-batch.js validate [<file>] --batch <n> [--size 30] [--shipped]
 //     Applies a ledger to a COPY of the data directory (a temp folder; the
@@ -44,14 +49,31 @@
 //     usage error, 0 on a complete batch.
 //
 //     Two forms. Without --shipped, <file> is the whole ledger (a
-//     method-reviews.json with every entry in it), as before. With --shipped,
-//     the ledger is the shipped one the app loads -- the main file
-//     (backend/src/data/method-reviews.json, or RS_CALC_REVIEW_LEDGER) plus
-//     every *.json in the backend/src/data/method-reviews/ folder beside it,
-//     in file-name order -- and <file>, when given, is the batch file under
-//     review, appended after the folder's files; a file that already sits in
-//     the folder is not added twice. An audit batch's pull request adds one
-//     batch-<n>.json there, so this is the form that validates it as merged.
+//     method-reviews.json with every entry in it) and batch n stays the
+//     n-th --size slice of the list -- the legacy form, where no batch files
+//     exist to pin boundaries to. With --shipped, the ledger is the shipped
+//     one the app loads -- the main file (backend/src/data/method-reviews.json,
+//     or RS_CALC_REVIEW_LEDGER) plus every *.json in the
+//     backend/src/data/method-reviews/ folder beside it, in file-name order --
+//     and <file>, when given, is the batch file under review, appended after
+//     the folder's files; a file that already sits in the folder is not added
+//     twice. An audit batch's pull request adds one batch-<n>.json there, so
+//     this is the form that validates it as merged.
+//
+// Batch ownership is pinned to identityKeys, not to row indices (issue
+// #1439): batch n owns every list row whose identityKey sorts strictly after
+// the last identityKey of the previous merged batch -- the greatest batch
+// number below n in the shipped folder -- and up to batch n's own end
+// boundary: the lastIdentityKey its batch-<n>.json records (the worksheet
+// stamps it; the file carries it), or, for a file that records none (every
+// batch merged before the pin), the greatest identityKey among its entries.
+// IdentityKeys are stable, so a row the wiki adds or removes mid-list shifts
+// no merged batch's rows: a row added inside a merged batch's range is that
+// batch's unfinished work (record it in a revision of its file), and the
+// next cut simply begins where the last merged batch ended. A batch with no
+// batch-<n>.json in the folder and none named on the command line has no
+// recorded end to own up to, so validate answers exit 2 for it; `batch <n>`
+// is how its worksheet is seen.
 //
 // No command writes the live database: list and batch open it through a
 // read-only handle (a read-only WAL open may still lay an empty -wal and a
@@ -61,16 +83,21 @@
 // The audit procedure this serves is in README.md (Development, "The wiki
 // content audit"): run a methods harvest and a guides sync by hand against a
 // scratch RS_CALC_DATA_DIR, `list` for the count, `batch <n>` for the
-// worksheet, write the batch as backend/src/data/method-reviews/batch-<n>.json
-// (one entry per line, in the worksheet's order) and `validate --shipped` on
+// worksheet (cut after the last merged batch's last identityKey, or, when
+// batch-<n>.json is already in the folder, exactly that file's own range),
+// write the batch as backend/src/data/method-reviews/batch-<n>.json (one
+// entry per line, in the worksheet's order, with the worksheet's
+// lastIdentityKey recorded beside them) and `validate --shipped` on
 // it before opening the pull request -- one pull request per batch of about
 // 30 entries, adding exactly one batch file and touching nothing else under
-// backend/.
+// backend/; batch n is cut only after batch n-1 has merged, since a new
+// batch begins where the last merged one ended.
 //
 // The pure parts (parseArgs, listRows, toOutputRow, compareRows, sliceBatch,
-// versionLabel, rowIdentityKey, resolveDataDir, runValidate, shippedLedger
-// and the constants DEFAULT_BATCH_SIZE, CHANGED_REASON, USAGE) are exported
-// for backend/test/reviewBatch.test.js; requiring this file runs nothing.
+// sliceRange, parseBatchNumber, batchBoundary, versionLabel, rowIdentityKey,
+// resolveDataDir, runValidate, shippedLedger and the constants
+// DEFAULT_BATCH_SIZE, CHANGED_REASON, USAGE) are exported for
+// backend/test/reviewBatch.test.js; requiring this file runs nothing.
 
 const fs = require('fs');
 const os = require('os');
@@ -101,8 +128,12 @@ backend/data).
             (methods, variants, recipes, guides; never seeds, custom methods
             or guide copies), ordered by kind, page and version in UTF-16
             code-unit order.
-  batch     Rows (n-1)*size .. n*size-1 of that order as one JSON document:
-            the worksheet for the batch's issue.
+  batch     Batch n's worksheet: when the shipped batch folder already holds
+            batch-<n>.json, exactly that file's own range (a re-key
+            reproduces the batch's rows even though the list has moved);
+            otherwise the first --size rows after the last merged batch's
+            last identityKey. One JSON document carrying the range's
+            afterIdentityKey and lastIdentityKey.
   validate  Apply a ledger to a copy of the data directory and report batch
             rows still unreviewed, the batch's outdated and duplicate rows
             (review results, not failures), entries that matched no row,
@@ -112,14 +143,18 @@ backend/data).
             batch, 1 when a batch row is still unreviewed, an entry matched
             nothing or the ledger does not hold together, 2 on a usage error.
 
-  Without --shipped, <file> is the whole ledger to apply. With --shipped, the
-  ledger is the shipped one (backend/src/data/method-reviews.json plus every
-  *.json in backend/src/data/method-reviews/ in file-name order;
+  Without --shipped, <file> is the whole ledger to apply and batch n is the
+  n-th --size slice of the list (the legacy form). With --shipped, the ledger
+  is the shipped one (backend/src/data/method-reviews.json plus every *.json
+  in backend/src/data/method-reviews/ in file-name order;
   RS_CALC_REVIEW_LEDGER overrides the main file and moves the folder beside
-  it), and <file> is the batch file under review, appended after the folder's
-  files; a batch file that already sits in the folder is not added twice, so
-  it may be named by path or left out (then it must already sit in the
-  folder).
+  it), <file> is the batch file under review, appended after the folder's
+  files (a batch file that already sits in the folder is not added twice, so
+  it may be named by path or left out -- then it must already sit in the
+  folder), and batch n's rows run from just after the previous merged batch's
+  last identityKey through the last identityKey in batch-n's own file. A
+  batch with no file in the folder and none named has nothing to validate:
+  exit 2.
 
 The data directory must hold a harvested database (run the app or its
 harvest once against it first).`;
@@ -392,12 +427,128 @@ function toOutputRow(row) {
   };
 }
 
-// Rows (n-1)*size .. n*size-1 of the ordered list. n past the end is an
-// empty batch, so the batches stop cleanly after the last one.
+// Rows (n-1)*size .. n*size-1 of the ordered list -- the legacy whole-ledger
+// form's slice. The audit's own batches are not cut by index (issue #1439):
+// sliceRange pins them to identityKey boundaries, which survive a list that
+// gains or loses rows mid-audit.
 function sliceBatch(rows, n, size) {
   const start = (n - 1) * size;
   return rows.slice(start, start + size);
 }
+
+// The batch number of an audit batch file name: batch-041.json -> 41. Any
+// other name (a worksheet, notes) names no batch.
+function parseBatchNumber(fileName) {
+  const match = /^batch-(\d+)\.json$/.exec(fileName);
+  return match ? Number.parseInt(match[1], 10) : null;
+}
+
+// A batch's end boundary derived from its entries: the greatest identityKey
+// among them, in the list's own UTF-16 code-unit order. An entryless (or
+// unreadable-identity) file has no boundary, and null means "to the end of
+// the list".
+function batchBoundary(entries) {
+  let last = null;
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    let key;
+    try {
+      key = reviewLedger.identityKey(entry);
+    } catch {
+      continue;
+    }
+    if (typeof key !== 'string' || key === '') continue;
+    if (last === null || compareCodeUnits(key, last) > 0) last = key;
+  }
+  return last;
+}
+
+// A batch file's own recorded end: the worksheet's lastIdentityKey, copied
+// into the file when it is written (README, "The wiki content audit", step
+// 4). The recorded value holds while the file's entries are still being
+// written, so an unfinished batch fails its own validation instead of
+// leaking its unreviewed tail into the next batch's range. Every batch
+// merged before issue #1439 carries no field; for those (and any file that
+// records nothing usable) the boundary is derived from the entries, which
+// for a complete file is the same row.
+function fileBoundary(data) {
+  return data && typeof data.lastIdentityKey === 'string' && data.lastIdentityKey !== ''
+    ? data.lastIdentityKey
+    : null;
+}
+
+// Whether a row key sits in (afterKey, lastKey]: null afterKey starts at the
+// beginning of the list, null lastKey runs to its end.
+function inRange(key, afterKey, lastKey) {
+  if (afterKey !== null && compareCodeUnits(key, afterKey) <= 0) return false;
+  if (lastKey !== null && compareCodeUnits(key, lastKey) > 0) return false;
+  return true;
+}
+
+// Every list row whose identityKey sits in (afterKey, lastKey], in list
+// order -- batch n's rows under the boundary pin (issue #1439). A row the
+// wiki adds inside the range is the range owner's unfinished work; it never
+// shifts another batch's rows.
+function sliceRange(rows, afterKey, lastKey) {
+  return rows
+    .filter((row) =>
+      inRange(rowIdentityKey(row.kind, row.page, row.version, row.variantKey), afterKey, lastKey)
+    )
+    .map((row) => row);
+}
+
+// Every numbered batch file of the shipped folder, ascending by batch
+// number, with the entries its file carries: the merged batches whose last
+// identityKeys pin the ranges. A folder that is absent contributes nothing;
+// a numbered file that cannot be read or parsed is the ledger's own problem
+// and is raised under its name.
+function numberedBatchFiles(folder) {
+  let names;
+  try {
+    names = fs.readdirSync(folder, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+  return names
+    .filter((entry) => entry.isFile() && parseBatchNumber(entry.name) !== null)
+    .map((entry) => ({ name: entry.name, number: parseBatchNumber(entry.name) }))
+    .sort((a, b) => a.number - b.number)
+    .map((entry) => {
+      const file = path.join(folder, entry.name);
+      let data;
+      try {
+        data = JSON.parse(fs.readFileSync(file, 'utf8'));
+      } catch (readError) {
+        throw new Error(`${file}: ${readError.message}`);
+      }
+      const entries =
+        data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.entries)
+          ? data.entries
+          : [];
+      return { number: entry.number, file, entries, lastIdentityKey: fileBoundary(data) };
+    });
+}
+
+// The boundaries of batch n's range over the shipped folder's numbered
+// files: just after the greatest batch number below n's end boundary,
+// through ownLastKey -- batch n's own recorded (or entry-derived) boundary.
+function batchRangeBounds(folderFiles, batch, ownLastKey) {
+  let prevNumber = null;
+  for (const file of folderFiles) {
+    if (file.number < batch && (prevNumber === null || file.number > prevNumber)) {
+      prevNumber = file.number;
+    }
+  }
+  const prevFile = prevNumber === null ? null : folderFiles.find((file) => file.number === prevNumber);
+  return {
+    afterKey: prevFile ? ownBoundary(prevFile) : null,
+    lastKey: ownLastKey
+  };
+}
+
+// A batch's own end boundary: its recorded lastIdentityKey when the file
+// pins one, else the greatest identityKey among its entries.
+const ownBoundary = (ownFile) => ownFile.lastIdentityKey ?? batchBoundary(ownFile.entries);
 
 // --- validate ----------------------------------------------------------------
 
@@ -409,9 +560,11 @@ function sliceBatch(rows, n, size) {
 // that already sits in the batch folder is not added twice: loadLedger read
 // it, and a second copy would duplicate every identity and fail the ledger.
 //
-// Returns { ledger, label } to apply -- label names what was applied for the
-// report -- or { error } for a file that cannot be read (a usage problem),
-// or { label, problems } for content that does not parse or has no entries
+// Alongside { ledger, label } it returns the shipped folder's numbered batch
+// files (numberedBatchFiles) and the appended file, so the caller can pin
+// batch n's range to the merged batches' last identityKeys (issue #1439) --
+// or { error } for a file that cannot be read (a usage problem), or
+// { label, problems } for content that does not parse or has no entries
 // array (the ledger does not hold together).
 function shippedLedger(batchFile) {
   const mainFile = path.resolve(reviewLedger.ledgerFile());
@@ -425,12 +578,23 @@ function shippedLedger(batchFile) {
   } catch (error) {
     return { label, problems: [{ path: '', message: error.message }] };
   }
-  if (!batchFile) return { ledger, label };
+  let folderFiles;
+  try {
+    folderFiles = numberedBatchFiles(folder);
+  } catch (error) {
+    return { label, problems: [{ path: '', message: error.message }] };
+  }
+  if (!batchFile) return { ledger, label, folderFiles, appendedFile: null };
 
   const batchPath = path.resolve(batchFile);
   const sameDir = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
   if (sameDir(path.dirname(batchPath), path.resolve(folder))) {
-    return { ledger, label: `${label} (the named batch file is already in the folder)` };
+    return {
+      ledger,
+      label: `${label} (the named batch file is already in the folder)`,
+      folderFiles,
+      appendedFile: null
+    };
   }
   let raw;
   try {
@@ -439,8 +603,9 @@ function shippedLedger(batchFile) {
     return { error: `could not read the batch file ${batchPath}: ${error.message}` };
   }
   let entries;
+  let data;
   try {
-    const data = JSON.parse(raw);
+    data = JSON.parse(raw);
     if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.entries)) {
       throw new Error('must be an object with an entries array');
     }
@@ -448,7 +613,12 @@ function shippedLedger(batchFile) {
   } catch (error) {
     return { label, problems: [{ path: '', message: `${batchPath}: ${error.message}` }] };
   }
-  return { ledger: { ...ledger, entries: [...ledger.entries, ...entries] }, label: `${label} + ${batchPath}` };
+  return {
+    ledger: { ...ledger, entries: [...ledger.entries, ...entries] },
+    label: `${label} + ${batchPath}`,
+    folderFiles,
+    appendedFile: { file: batchPath, entries, lastIdentityKey: fileBoundary(data) }
+  };
 }
 
 function changedSourceRows(db) {
@@ -497,13 +667,19 @@ function changedSourceRows(db) {
  * reviewed; 'outdated' and 'duplicate' are review results, not failures), 1
  * when a batch row is still unreviewed, an entry matched nothing, or the
  * ledger itself does not hold together -- or { code: 2, error } on a usage
- * problem (unreadable ledger file, no database in the data directory).
+ * problem (unreadable ledger file, no database in the data directory, or a
+ * --shipped batch with no batch-<n>.json in the folder and none named).
  *
  * @param {{ dataDir: string, ledgerFile?: string, batch: number, size?: number, shipped?: boolean }} options
  */
 function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE, shipped = false }) {
   let ledger;
   let ledgerLabel;
+  // Batch n's range bounds: null/null is the whole list (the legacy form and
+  // the first batch alike). The shipped form pins them to the merged batches'
+  // last identityKeys (issue #1439).
+  let afterKey = null;
+  let lastKey = null;
   if (shipped) {
     const resolved = shippedLedger(ledgerFile);
     if (resolved.error) return { code: 2, error: resolved.error };
@@ -515,12 +691,29 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE, sh
           dataDir: path.resolve(dataDir),
           batch,
           size,
+          afterIdentityKey: null,
+          lastIdentityKey: null,
           problems: resolved.problems,
           ok: false
         }
       };
     }
     ({ ledger, label: ledgerLabel } = resolved);
+    // The batch's own file pins where its rows end: the folder's batch-n
+    // file, else the file named on the command line. When neither exists
+    // there is nothing to validate -- `batch <n>` is how an uncut batch's
+    // worksheet is seen -- so this is a usage problem, not a failing batch.
+    const folderFiles = resolved.folderFiles || [];
+    const ownInFolder = folderFiles.find((file) => file.number === batch);
+    const ownFile = ownInFolder || resolved.appendedFile || null;
+    if (!ownFile) {
+      const mainFile = path.resolve(reviewLedger.ledgerFile());
+      return {
+        code: 2,
+        error: `no batch-${batch}.json in the batch folder beside ${mainFile} and no batch file named: a batch validates only as its own written file (batch ${batch} cuts its worksheet)`
+      };
+    }
+    ({ afterKey, lastKey } = batchRangeBounds(folderFiles, batch, ownBoundary(ownFile)));
   } else {
     const ledgerPath = path.resolve(ledgerFile);
     try {
@@ -547,7 +740,9 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE, sh
     db = new Database(path.join(copyDir, DB_FILENAME));
     ensureMethodColumns(db); // identity columns (a pre-#19 database copied as-is)
     const rows = listRows(db); // the list the batches were cut from, ids intact
-    const batchRows = sliceBatch(rows, batch, size);
+    // The shipped form owns its rows by identityKey boundaries; the legacy
+    // whole-ledger form keeps the n-th --size slice.
+    const batchRows = shipped ? sliceRange(rows, afterKey, lastKey) : sliceBatch(rows, batch, size);
     const result = reviewLedger.applyReviewLedger({ db, ledger });
 
     const report = {
@@ -555,6 +750,8 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE, sh
       dataDir: path.resolve(dataDir),
       batch,
       size,
+      afterIdentityKey: afterKey,
+      lastIdentityKey: lastKey,
       total: rows.length,
       count: batchRows.length,
       unreviewedRows: [],
@@ -634,10 +831,50 @@ function listCommand(db) {
 
 function batchCommand(db, n, size) {
   const rows = listRows(db);
-  const slice = sliceBatch(rows, n, size);
+  // The shipped folder's merged batches pin where batch n starts (issue
+  // #1439): just after the greatest batch number below n's last identityKey.
+  const folderFiles = numberedBatchFiles(reviewLedger.batchDirFor(path.resolve(reviewLedger.ledgerFile())));
+  const ownInFolder = folderFiles.find((file) => file.number === n);
+  let afterKey = null;
+  let lastKey = null;
+  let slice;
+  let effectiveSize = size;
+  if (ownInFolder) {
+    // The folder already holds batch-n's file: re-cut exactly its own range,
+    // whatever the list's indices say now -- a re-key reproduces the rows
+    // the file reviews even though the list has moved under the audit.
+    lastKey = ownBoundary(ownInFolder);
+    afterKey = batchRangeBounds(folderFiles, n, lastKey).afterKey;
+    slice = sliceRange(rows, afterKey, lastKey);
+    effectiveSize = null;
+  } else {
+    // A new batch: the first --size rows after the previous merged batch's
+    // last identityKey (the list's beginning before the first batch).
+    afterKey = batchRangeBounds(folderFiles, n, null).afterKey;
+    const keyed = rows.map((row) => ({
+      row,
+      key: rowIdentityKey(row.kind, row.page, row.version, row.variantKey)
+    }));
+    const startIndex =
+      afterKey === null ? 0 : keyed.findIndex(({ key }) => compareCodeUnits(key, afterKey) > 0);
+    const start = startIndex === -1 ? keyed.length : startIndex;
+    slice = keyed.slice(start, start + size).map(({ row }) => row);
+    const lastRow = slice[slice.length - 1];
+    lastKey = lastRow
+      ? rowIdentityKey(lastRow.kind, lastRow.page, lastRow.version, lastRow.variantKey)
+      : null;
+  }
   console.log(
     JSON.stringify(
-      { batch: n, size, total: rows.length, count: slice.length, rows: slice.map(toOutputRow) },
+      {
+        batch: n,
+        size: effectiveSize,
+        total: rows.length,
+        count: slice.length,
+        afterIdentityKey: afterKey,
+        lastIdentityKey: lastKey,
+        rows: slice.map(toOutputRow)
+      },
       null,
       2
     )
@@ -665,6 +902,11 @@ function main(argv) {
     try {
       if (args.command === 'list') listCommand(db);
       else batchCommand(db, args.batch, args.size);
+    } catch (error) {
+      // A shipped batch file that cannot be read or parsed is a usage
+      // problem: name it, answer 2.
+      console.error(`review-batch: ${error.message}`);
+      process.exitCode = 2;
     } finally {
       db.close();
     }
@@ -698,6 +940,9 @@ module.exports = {
   listRows,
   toOutputRow,
   sliceBatch,
+  sliceRange,
+  parseBatchNumber,
+  batchBoundary,
   shippedLedger,
   runValidate
 };

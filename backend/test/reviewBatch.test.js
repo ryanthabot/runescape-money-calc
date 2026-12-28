@@ -17,6 +17,9 @@ const {
   parseArgs,
   compareRows,
   sliceBatch,
+  sliceRange,
+  parseBatchNumber,
+  batchBoundary,
   listRows,
   toOutputRow,
   runValidate
@@ -349,6 +352,48 @@ describe('sliceBatch', () => {
     expect(sliceBatch(rows, 4, 3)).toEqual([]);
     // The default size covers a short list in one batch.
     expect(sliceBatch(rows, 1, DEFAULT_BATCH_SIZE)).toEqual(rows);
+  });
+});
+
+// --- Boundary pins (issue #1439) -------------------------------------------------
+
+describe('the boundary pins', () => {
+  it('reads a batch number from batch-<digits>.json and from nothing else', () => {
+    expect(parseBatchNumber('batch-041.json')).toBe(41);
+    expect(parseBatchNumber('batch-4.json')).toBe(4);
+    expect(parseBatchNumber('worksheet-batch-4.json')).toBeNull();
+    expect(parseBatchNumber('notes.json')).toBeNull();
+    expect(parseBatchNumber('batch-x.json')).toBeNull();
+    expect(parseBatchNumber('batch-.json')).toBeNull();
+  });
+
+  it('takes the entries\' greatest identityKey as the boundary, none for no entries', () => {
+    expect(batchBoundary([])).toBeNull();
+    expect(batchBoundary(undefined)).toBeNull();
+    // The greatest in the list's own code-unit order, never the array's last.
+    expect(
+      batchBoundary([
+        { kind: 'method', identity: { game: 'rs3', page: MMG_PAGE, version: 'without knife' } },
+        { kind: 'guide', identity: { game: 'rs3', page: GUIDE_PAGE_A } },
+        { kind: 'method', identity: { game: 'rs3', page: MMG_PAGE, version: 'with knife' } }
+      ])
+    ).toBe(`method:rs3:${MMG_PAGE}:without knife`);
+  });
+
+  it('sliceRange selects (afterKey, lastKey] in list order', () => {
+    const rows = listRows(db);
+    const keys = rows.map((row) => toOutputRow(row).identityKey);
+    const ids = (range) => range.map((row) => row.id);
+    // Unbounded on both sides: the whole list.
+    expect(ids(sliceRange(rows, null, null))).toEqual(ids(rows));
+    // No start: everything up to and including the boundary.
+    expect(ids(sliceRange(rows, null, keys[2]))).toEqual(ids(rows.slice(0, 3)));
+    // No end: strictly after the boundary -- the boundary's own row is out.
+    expect(ids(sliceRange(rows, keys[2], null))).toEqual(ids(rows.slice(3)));
+    // Closed range: the rows between two boundaries, ends included.
+    expect(ids(sliceRange(rows, keys[1], keys[4]))).toEqual(ids(rows.slice(2, 5)));
+    // A boundary no row carries (a key past the list) yields nothing extra.
+    expect(ids(sliceRange(rows, keys[7], null))).toEqual([]);
   });
 });
 
@@ -729,6 +774,16 @@ describe('runValidate with --shipped', () => {
     expect(appended.report.ledger).toContain('outside-batch.json');
   });
 
+  it('answers exit 2 when no batch-n file exists in the folder or by name', () => {
+    // An uncut batch has no recorded end to own up to, so there is nothing
+    // to validate: the cutter is how its worksheet is seen (issue #1439).
+    writeShippedMain([]);
+    const missing = runValidate({ dataDir, batch: 2, shipped: true });
+    expect(missing.code).toBe(2);
+    expect(missing.error).toContain('batch-2.json');
+    expect(missing.error).toContain('cuts its worksheet');
+  });
+
   it('fails with exit 1 when the shipped ledger itself does not hold together', () => {
     writeShippedMain([], '{"version": 1, "entries": [oops');
     const { code, report } = runValidate({ dataDir, batch: 1, shipped: true });
@@ -748,6 +803,273 @@ describe('runValidate with --shipped', () => {
     });
     expect(missing.code).toBe(2);
     expect(missing.error).toContain('could not read the batch file');
+  });
+});
+
+// --- Ownership pinned to the last merged batch's last identityKey (#1439) -------
+
+// The audit list moves under the audit (issue #1424 restored "Killing abyssal
+// beasts"' fourth setup, shifting every later row by one), so batch ownership
+// cannot stay index arithmetic. These tests carry the pin: batch n owns the
+// rows from just after the previous merged batch's last identityKey through
+// its own file's last identityKey.
+describe('batch ownership pinned to merged boundaries (issue #1439)', () => {
+  const BOUNDARY_DIR = path.join(dataDir, 'boundary-ledger');
+  const BOUNDARY_MAIN = path.join(BOUNDARY_DIR, 'method-reviews.json');
+  const BOUNDARY_FOLDER = path.join(BOUNDARY_DIR, 'method-reviews');
+
+  function writeMain() {
+    fs.mkdirSync(BOUNDARY_DIR, { recursive: true });
+    fs.writeFileSync(BOUNDARY_MAIN, JSON.stringify({ version: 1, entries: [] }, null, 2));
+    process.env.RS_CALC_REVIEW_LEDGER = BOUNDARY_MAIN;
+  }
+
+  function writeBatch(name, entries, header = {}) {
+    fs.mkdirSync(BOUNDARY_FOLDER, { recursive: true });
+    fs.writeFileSync(path.join(BOUNDARY_FOLDER, name), JSON.stringify({ ...header, entries }, null, 2));
+  }
+
+  // The fixture's first six rows in list order: batch-001 owns the two guides
+  // and the with-knife row; batch-002 the next three methods. Each entry
+  // names its row the way a worksheet entry does -- the identityKey's own
+  // spelling -- and each file records the lastIdentityKey its worksheet
+  // stamped (README step 4), the boundary it was cut to.
+  const RECIPE_TWO_KEY = `recipe:rs3:${RECIPE_PAGE}:recipe-hash-2`;
+  const BATCH_ONE = [
+    verifiedEntry('guide', GUIDE_PAGE_A, 4002),
+    verifiedEntry('guide', GUIDE_PAGE_B, 4001),
+    verifiedEntry('method', MMG_PAGE, 2001, { version: 'with knife' })
+  ];
+  const BATCH_TWO = [
+    verifiedEntry('method', MMG_PAGE, 2003, { version: 'with knife #2' }),
+    verifiedEntry('method', MMG_PAGE, 2002, { version: 'without knife' }),
+    verifiedEntry('method', OTHER_MMG_PAGE, 1001, {
+      identity: { game: 'rs3', page: OTHER_MMG_PAGE, variantKey: 'smelt-hash' }
+    })
+  ];
+  const BATCH_THREE_RECIPES = [
+    verifiedEntry('recipe', RECIPE_PAGE, 3001, {
+      identity: { game: 'rs3', page: RECIPE_PAGE, variantKey: 'recipe-hash-1' }
+    }),
+    verifiedEntry('recipe', RECIPE_PAGE, 3001, {
+      identity: { game: 'rs3', page: RECIPE_PAGE, variantKey: 'recipe-hash-2' }
+    })
+  ];
+  const FUR_KEY = 'method:rs3:Money making guide/Aardvark fur:fur-hash';
+  const WITH_KNIFE_KEY = `method:rs3:${MMG_PAGE}:with knife`;
+  const SMELT_KEY = `method:rs3:${OTHER_MMG_PAGE}:smelt-hash`;
+
+  // A row the wiki regains mid-audit, whose identityKey sorts inside
+  // batch-001's range -- the #1424 Melee row's shape (its page sorts between
+  // the guides and the Fletching logs page).
+  function insertMidRangeRow() {
+    insertMethod({
+      id: 50,
+      name: 'Plucking aardvark fur',
+      source: 'wiki-mmg',
+      wiki_page: 'Money making guide/Aardvark fur',
+      variant_key: 'fur-hash',
+      wiki_page_id: 9200,
+      wiki_revision_id: 6001
+    });
+  }
+
+  function removeMidRangeRow() {
+    db.prepare('DELETE FROM methods WHERE id = 50').run();
+  }
+
+  afterEach(() => {
+    delete process.env.RS_CALC_REVIEW_LEDGER;
+    fs.rmSync(BOUNDARY_DIR, { recursive: true, force: true });
+  });
+
+  it('keeps every merged batch on its own rows when a row lands inside batch 1\'s range', () => {
+    writeMain();
+    writeBatch('batch-001.json', BATCH_ONE, { lastIdentityKey: WITH_KNIFE_KEY });
+    writeBatch('batch-002.json', BATCH_TWO, { lastIdentityKey: SMELT_KEY });
+    const before = runValidate({ dataDir, batch: 2, shipped: true });
+    expect(before.code).toBe(0);
+    expect(before.report.count).toBe(3);
+    expect(before.report.afterIdentityKey).toBe(WITH_KNIFE_KEY);
+    expect(before.report.lastIdentityKey).toBe(SMELT_KEY);
+
+    insertMidRangeRow();
+    try {
+      // Index slicing would move batch 2's slice onto [with knife, with
+      // knife #2, without knife] -- batch 1's reviewed row in, smelt-hash
+      // out. The boundary pin keeps batch 2 on exactly its own three rows:
+      // the same answer, the same boundaries, before and after the shift.
+      const after = runValidate({ dataDir, batch: 2, shipped: true });
+      expect(after.code).toBe(0);
+      expect(after.report.count).toBe(3);
+      expect(after.report.ok).toBe(true);
+      expect(after.report.unreviewedRows).toEqual([]);
+      expect(after.report.afterIdentityKey).toBe(WITH_KNIFE_KEY);
+      expect(after.report.lastIdentityKey).toBe(SMELT_KEY);
+      // And the inserted row is batch 1's unfinished work -- its range grew
+      // by one (four rows, not the index slice's three) -- never batch 2's.
+      const first = runValidate({ dataDir, batch: 1, shipped: true });
+      expect(first.code).toBe(1);
+      expect(first.report.count).toBe(4);
+      expect(first.report.unreviewedRows.map((row) => row.identityKey)).toEqual([FUR_KEY]);
+    } finally {
+      removeMidRangeRow();
+    }
+  });
+
+  it('an unfinished batch file fails its own validation while its boundary holds', () => {
+    writeMain();
+    writeBatch('batch-001.json', BATCH_ONE, { lastIdentityKey: WITH_KNIFE_KEY });
+    // Batch 2 was cut to smelt-hash but its entries do not cover the row
+    // yet. The recorded boundary keeps the row inside batch 2's range, so
+    // the batch fails on its own unfinished work instead of passing with
+    // the row silently leaked into the next batch's range.
+    writeBatch('batch-002.json', BATCH_TWO.slice(0, 2), { lastIdentityKey: SMELT_KEY });
+    const { code, report } = runValidate({ dataDir, batch: 2, shipped: true });
+    expect(code).toBe(1);
+    expect(report.count).toBe(3);
+    expect(report.unreviewedRows.map((row) => row.identityKey)).toEqual([SMELT_KEY]);
+  });
+
+  it('a batch file that records no boundary derives it from its entries', () => {
+    // Every batch merged before issue #1439 carries no lastIdentityKey: for
+    // a complete file the entries' greatest identityKey is the same row.
+    writeMain();
+    writeBatch('batch-001.json', BATCH_ONE);
+    writeBatch('batch-002.json', BATCH_TWO);
+    const { code, report } = runValidate({ dataDir, batch: 2, shipped: true });
+    expect(code).toBe(0);
+    expect(report.count).toBe(3);
+    expect(report.lastIdentityKey).toBe(SMELT_KEY);
+  });
+
+  it('hands a row added inside batch 1\'s range to batch 1, never to batch 2', () => {
+    writeMain();
+    writeBatch('batch-001.json', BATCH_ONE, { lastIdentityKey: WITH_KNIFE_KEY });
+    writeBatch('batch-002.json', BATCH_TWO, { lastIdentityKey: SMELT_KEY });
+    insertMidRangeRow();
+    try {
+      // Batch 1's range grew by the inserted row -- four rows, not the index
+      // slice's three -- and the row is batch 1's own unfinished work; the
+      // rows batch-001 reviewed all stay reviewed.
+      const first = runValidate({ dataDir, batch: 1, shipped: true });
+      expect(first.code).toBe(1);
+      expect(first.report.count).toBe(4);
+      expect(first.report.lastIdentityKey).toBe(WITH_KNIFE_KEY);
+      expect(first.report.unreviewedRows).toEqual([
+        { identityKey: FUR_KEY, title: 'Plucking aardvark fur', reviewStatus: 'unreviewed', reviewReason: null }
+      ]);
+      // Batch 2 is untouched: exactly its own three rows, all reviewed.
+      const second = runValidate({ dataDir, batch: 2, shipped: true });
+      expect(second.code).toBe(0);
+      expect(second.report.count).toBe(3);
+      expect(second.report.ok).toBe(true);
+      expect(second.report.unreviewedRows).toEqual([]);
+    } finally {
+      removeMidRangeRow();
+    }
+  });
+
+  it('a skipped batch number hands its rows to the next merged batch until it merges', () => {
+    writeMain();
+    writeBatch('batch-001.json', BATCH_ONE, { lastIdentityKey: WITH_KNIFE_KEY });
+    // No batch-002 anywhere (the audit's batch-038 gap): batch 3 owns
+    // everything after batch 1's boundary, so the rows only batch 2 would
+    // review are batch 3's unfinished work.
+    writeBatch('batch-003.json', BATCH_THREE_RECIPES, { lastIdentityKey: RECIPE_TWO_KEY });
+    insertMidRangeRow();
+    try {
+      const gapped = runValidate({ dataDir, batch: 3, shipped: true });
+      expect(gapped.code).toBe(1);
+      expect(gapped.report.count).toBe(5);
+      expect(gapped.report.unreviewedRows.map((row) => row.identityKey)).toEqual([
+        `method:rs3:${MMG_PAGE}:with knife #2`,
+        `method:rs3:${MMG_PAGE}:without knife`,
+        SMELT_KEY
+      ]);
+      // Batch-002 merges: batch 3's range shrinks to its own rows and passes.
+      writeBatch('batch-002.json', BATCH_TWO, { lastIdentityKey: SMELT_KEY });
+      const filled = runValidate({ dataDir, batch: 3, shipped: true });
+      expect(filled.code).toBe(0);
+      expect(filled.report.count).toBe(2);
+      expect(filled.report.afterIdentityKey).toBe(SMELT_KEY);
+      expect(filled.report.lastIdentityKey).toBe(RECIPE_TWO_KEY);
+    } finally {
+      removeMidRangeRow();
+    }
+  });
+
+  describe('the worksheet cutter', () => {
+    function runCutter(cliArgs) {
+      return spawnSync(process.execPath, [SCRIPT_PATH, ...cliArgs], {
+        env: {
+          ...process.env,
+          RS_CALC_DATA_DIR: dataDir,
+          RS_CALC_REVIEW_LEDGER: BOUNDARY_MAIN
+        },
+        encoding: 'utf8'
+      });
+    }
+
+    it('cuts the next --size rows after the last merged boundary, not the n-th index slice', () => {
+      writeMain();
+      writeBatch('batch-001.json', BATCH_ONE, { lastIdentityKey: WITH_KNIFE_KEY });
+      insertMidRangeRow();
+      try {
+        const result = runCutter(['batch', '2', '--size', '2']);
+        expect(result.status).toBe(0);
+        const worksheet = JSON.parse(result.stdout);
+        expect(worksheet).toMatchObject({ batch: 2, size: 2, total: 9, count: 2 });
+        // Index slicing would cut [with knife, with knife #2] -- with knife
+        // already merged -- and hand batch 2 a row it must not review again.
+        expect(worksheet.rows.map((row) => row.identityKey)).toEqual([
+          `method:rs3:${MMG_PAGE}:with knife #2`,
+          `method:rs3:${MMG_PAGE}:without knife`
+        ]);
+        expect(worksheet.afterIdentityKey).toBe(WITH_KNIFE_KEY);
+        expect(worksheet.lastIdentityKey).toBe(`method:rs3:${MMG_PAGE}:without knife`);
+      } finally {
+        removeMidRangeRow();
+      }
+    });
+
+    it('re-cutting an existing batch reproduces its own range', () => {
+      writeMain();
+      writeBatch('batch-001.json', BATCH_ONE, { lastIdentityKey: WITH_KNIFE_KEY });
+      writeBatch('batch-002.json', BATCH_TWO, { lastIdentityKey: SMELT_KEY });
+      insertMidRangeRow();
+      try {
+        const result = runCutter(['batch', '2']);
+        expect(result.status).toBe(0);
+        const worksheet = JSON.parse(result.stdout);
+        // A re-key reproduces the rows the file reviews even though the list
+        // moved: size is null (the range is pinned, not counted out).
+        expect(worksheet).toMatchObject({
+          batch: 2,
+          size: null,
+          total: 9,
+          count: 3,
+          afterIdentityKey: WITH_KNIFE_KEY,
+          lastIdentityKey: SMELT_KEY
+        });
+        expect(worksheet.rows.map((row) => row.identityKey)).toEqual([
+          `method:rs3:${MMG_PAGE}:with knife #2`,
+          `method:rs3:${MMG_PAGE}:without knife`,
+          SMELT_KEY
+        ]);
+      } finally {
+        removeMidRangeRow();
+      }
+    });
+
+    it('cuts from the list\'s beginning before the first batch merges', () => {
+      writeMain();
+      const result = runCutter(['batch', '1', '--size', '3']);
+      expect(result.status).toBe(0);
+      const worksheet = JSON.parse(result.stdout);
+      expect(worksheet).toMatchObject({ batch: 1, size: 3, total: 8, count: 3, afterIdentityKey: null });
+      expect(worksheet.rows.map((row) => row.identityKey)).toEqual(auditKeys().slice(0, 3));
+    });
   });
 });
 
@@ -772,11 +1094,32 @@ describe('the review-batch CLI', () => {
   });
 
   it('batch prints the worksheet document', () => {
-    const result = runScript(['batch', '1', '--size', '2']);
-    expect(result.status).toBe(0);
-    const worksheet = JSON.parse(result.stdout);
-    expect(worksheet).toMatchObject({ batch: 1, size: 2, total: 8, count: 2 });
-    expect(worksheet.rows.map((row) => row.identityKey)).toEqual(auditKeys().slice(0, 2));
+    // The cutter reads the shipped batch folder for the merged boundaries,
+    // so this run points RS_CALC_REVIEW_LEDGER at an empty main file with no
+    // folder: batch 1 is a fresh cut from the list's beginning.
+    const isolatedDir = path.join(dataDir, 'cli-batch-ledger');
+    const isolatedMain = path.join(isolatedDir, 'method-reviews.json');
+    fs.mkdirSync(isolatedDir, { recursive: true });
+    fs.writeFileSync(isolatedMain, JSON.stringify({ version: 1, entries: [] }, null, 2));
+    const result = spawnSync(process.execPath, [SCRIPT_PATH, 'batch', '1', '--size', '2'], {
+      env: { ...process.env, RS_CALC_DATA_DIR: dataDir, RS_CALC_REVIEW_LEDGER: isolatedMain },
+      encoding: 'utf8'
+    });
+    try {
+      expect(result.status).toBe(0);
+      const worksheet = JSON.parse(result.stdout);
+      expect(worksheet).toMatchObject({
+        batch: 1,
+        size: 2,
+        total: 8,
+        count: 2,
+        afterIdentityKey: null,
+        lastIdentityKey: auditKeys()[1]
+      });
+      expect(worksheet.rows.map((row) => row.identityKey)).toEqual(auditKeys().slice(0, 2));
+    } finally {
+      fs.rmSync(isolatedDir, { recursive: true, force: true });
+    }
   });
 
   it('validate prints the report and carries the exit code', () => {
@@ -841,15 +1184,16 @@ describe('the review-batch CLI', () => {
       expect(report.ledger).toContain('method-reviews');
     });
 
-    it('exits 1 while a batch row is unreviewed when the folder holds no batch', () => {
+    it('answers exit 2 while the folder holds no batch file for the batch', () => {
       fs.mkdirSync(SHIPPED_DIR, { recursive: true });
       fs.writeFileSync(SHIPPED_MAIN, JSON.stringify({ version: 1, entries: [] }, null, 2));
 
+      // No batch-001.json in the folder and none named: there is nothing to
+      // validate, and the error says so (issue #1439).
       const failed = runShipped(['validate', '--shipped', '--batch', '1']);
-      expect(failed.status).toBe(1);
-      const report = JSON.parse(failed.stdout);
-      expect(report.ok).toBe(false);
-      expect(report.unreviewedRows).toHaveLength(8);
+      expect(failed.status).toBe(2);
+      expect(failed.stderr).toContain('batch-1.json');
+      expect(failed.stderr).toContain('cuts its worksheet');
     });
 
     it('appends a batch file named outside the folder', () => {
