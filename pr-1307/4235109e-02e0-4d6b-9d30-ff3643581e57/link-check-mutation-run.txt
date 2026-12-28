@@ -1,0 +1,136 @@
+[WebServer] (node:6832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] vite v7.3.7 building client environment for production...
+[WebServer] transforming...
+[WebServer] Γ£ô 238 modules transformed.
+[WebServer] rendering chunks...
+[WebServer] computing gzip size...
+[WebServer] dist/index.html                            1.23 kB Γöé gzip:   0.63 kB
+[WebServer] dist/assets/shop-deals-kNrIhVc6.css        0.06 kB Γöé gzip:   0.08 kB
+[WebServer] dist/assets/shop-deals-CiftneW3.css        0.06 kB Γöé gzip:   0.08 kB
+[WebServer] dist/assets/ranked-list-DB7wJHc7.css       0.07 kB Γöé gzip:   0.09 kB
+[WebServer] dist/assets/screener-DXKPYdXt.css          0.12 kB Γöé gzip:   0.10 kB
+[WebServer] dist/assets/trades-CmCekVwh.css            0.12 kB Γöé gzip:   0.11 kB
+[WebServer] dist/assets/guides-GMg9pQ6f.css            0.16 kB Γöé gzip:   0.11 kB
+[WebServer] dist/assets/surfaces-DiIygRwc.css          0.19 kB Γöé gzip:   0.13 kB
+[WebServer] dist/assets/methods-TKy5Ul4s.css           0.20 kB Γöé gzip:   0.15 kB
+[WebServer] dist/assets/guides-CYwEbJCx.css            0.24 kB Γöé gzip:   0.16 kB
+[WebServer] dist/assets/data-table-CLagrvhm.css        0.24 kB Γöé gzip:   0.14 kB
+[WebServer] dist/assets/high-alch-GJlXRgLo.css         0.31 kB Γöé gzip:   0.18 kB
+[WebServer] dist/assets/methods-B4C325mu.css           0.32 kB Γöé gzip:   0.17 kB
+[WebServer] dist/assets/market-indexes-DNy5yNdA.css    0.33 kB Γöé gzip:   0.19 kB
+[WebServer] dist/assets/calculators-DShH2Ojh.css       0.37 kB Γöé gzip:   0.22 kB
+[WebServer] dist/assets/high-alch-bnvD_cCW.css         0.38 kB Γöé gzip:   0.21 kB
+[WebServer] dist/assets/trades-kduNw8_M.css            0.38 kB Γöé gzip:   0.20 kB
+[WebServer] dist/assets/item-sources-D_vtVFFF.css      0.52 kB Γöé gzip:   0.27 kB
+[WebServer] dist/assets/item-sources-RsdowBfZ.css      0.53 kB Γöé gzip:   0.24 kB
+[WebServer] dist/assets/yours-7umAGlBl.css             0.54 kB Γöé gzip:   0.20 kB
+[WebServer] dist/assets/stat-strip-tVUIwROJ.css        0.58 kB Γöé gzip:   0.25 kB
+[WebServer] dist/assets/screener-CQK1h51y.css          0.69 kB Γöé gzip:   0.22 kB
+[WebServer] dist/assets/search-DPMi74LF.css            0.88 kB Γöé gzip:   0.31 kB
+[WebServer] dist/assets/settings-BNM8YQAK.css          0.94 kB Γöé gzip:   0.31 kB
+[WebServer] dist/assets/yours-Dd7xOy95.css             1.08 kB Γöé gzip:   0.35 kB
+[WebServer] dist/assets/search-B5EFcnVt.css            1.09 kB Γöé gzip:   0.33 kB
+[WebServer] dist/assets/settings-BoarfrLM.css          2.14 kB Γöé gzip:   0.54 kB
+[WebServer] dist/assets/index-B8TmPY25.css           110.65 kB Γöé gzip:  17.37 kB
+[WebServer] dist/assets/index-Dn1Q8CfL.js            515.90 kB Γöé gzip: 157.67 kB
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] Γ£ô built in 10.72s
+[WebServer] [e2e] built frontend/dist in 11.2s
+[WebServer] Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-e2e-32264\runescape_calc.db
+[WebServer] [wiki-refresh] methods harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] guides sync is stale or missing ΓÇö starting background sync
+[WebServer] [wiki-refresh] shop harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] drop harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] archaeology harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] equipment bonuses harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] disassembly harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] GE catalogue harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] update index harvest is stale or missing - starting background harvest
+[WebServer] [wiki-refresh] news harvest is stale or missing - starting background harvest
+[WebServer] [wiki-refresh] farming seed harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] seasonal calendar harvest is stale or missing ΓÇö starting background harvest
+[WebServer] (node:23316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] Runescape Calc API server running on http://127.0.0.1:56556
+[WebServer] Database: C:\Users\ourde\AppData\Local\Temp\rscalc-e2e-32264\runescape_calc.db
+[WebServer] (node:32420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:11320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [poller] market snapshot stored 10 items in 0.0s
+[WebServer] [poller] live-price archive stored 4 changed items
+  x  1 [chromium] ΓÇ║ e2e\link-check.spec.js:219:1 ΓÇ║ every view links only to canonical recorded wiki pages (6.4s)
+(node:20988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 [chromium] ΓÇ║ e2e\link-check.spec.js:219:1 ΓÇ║ every view links only to canonical recorded wiki pages (retry #1) (4.0s)
+(node:23032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [backfill] starting 90-day history for 4 items
+  ok 3 [chromium] ΓÇ║ e2e\link-check.spec.js:319:1 ΓÇ║ wiki links open outside the app (7.3s)
+
+
+  1) [chromium] ΓÇ║ e2e\link-check.spec.js:219:1 ΓÇ║ every view links only to canonical recorded wiki pages 
+
+    Error: /screener: "Wiki" -> https://runescape.wiki/w/RuneScape:Grand%20Exchange%20Market%20Watch/Rune%20Index (unknown-title: "RuneScape:Grand Exchange Market Watch/Rune Index" is neither an item of the recorded catalogue mapping nor a title recorded in e2e/fixtures/wiki-titles.json; verify it through the wiki API (action=query&titles=<title>&redirects=1) and record it there, or fix the link.)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      179 |         result.ok ? 'ok' : [result.reason, result.detail].filter(Boolean).join(': ')
+      180 |       })`
+    > 181 |     ).toBe(true);
+          |       ^
+      182 |   }
+      183 |   return links;
+      184 | }
+        at checkWikiLinks (C:\Users\ourde\.codeden\wt\runescape-calc\4235109e\e2e\link-check.spec.js:181:7)
+        at C:\Users\ourde\.codeden\wt\runescape-calc\4235109e\e2e\link-check.spec.js:225:7
+
+    Error Context: test-results\link-check-every-view-link-082bc-nonical-recorded-wiki-pages-chromium\error-context.md
+
+    Error Context: test-results\link-check-every-view-link-082bc-nonical-recorded-wiki-pages-chromium\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: /screener: "Wiki" -> https://runescape.wiki/w/RuneScape:Grand%20Exchange%20Market%20Watch/Rune%20Index (unknown-title: "RuneScape:Grand Exchange Market Watch/Rune Index" is neither an item of the recorded catalogue mapping nor a title recorded in e2e/fixtures/wiki-titles.json; verify it through the wiki API (action=query&titles=<title>&redirects=1) and record it there, or fix the link.)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      179 |         result.ok ? 'ok' : [result.reason, result.detail].filter(Boolean).join(': ')
+      180 |       })`
+    > 181 |     ).toBe(true);
+          |       ^
+      182 |   }
+      183 |   return links;
+      184 | }
+        at checkWikiLinks (C:\Users\ourde\.codeden\wt\runescape-calc\4235109e\e2e\link-check.spec.js:181:7)
+        at C:\Users\ourde\.codeden\wt\runescape-calc\4235109e\e2e\link-check.spec.js:225:7
+
+    Error Context: test-results\link-check-every-view-link-082bc-nonical-recorded-wiki-pages-chromium-retry1\error-context.md
+
+    Error Context: test-results\link-check-every-view-link-082bc-nonical-recorded-wiki-pages-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\link-check-every-view-link-082bc-nonical-recorded-wiki-pages-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\link-check-every-view-link-082bc-nonical-recorded-wiki-pages-chromium-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  1 failed
+    [chromium] ΓÇ║ e2e\link-check.spec.js:219:1 ΓÇ║ every view links only to canonical recorded wiki pages 
+  1 passed (36.0s)
