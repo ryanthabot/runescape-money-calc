@@ -2531,3 +2531,93 @@ supplied by the script and named so, because the fixtures' upstreams never fail:
 refresh (a status answered in the route's shape), the unreadable status and folder (those two
 reads made to fail), and the data folder, shown as a neutral path in every screen because the
 capture's real one carries a personal user name (the end-to-end spec checks the real one).
+
+### 6.22 The replay mode
+
+Decided ahead of its build (issue #1315; Goal 5's "a replay mode that rewinds an item for paper
+trading"): the item page's price history gains a mode that rewinds the item to a stored day, and
+a paper-trade strip that follows it. The decisions below are the contract its pull request
+builds to — the mode's states, the paper-trade model, and how the chart draws "as of" a past
+day — and this file's status line and the page plan gain their entries when it lands. The
+backend needs nothing new: the ranged history read already serves everything the mode draws
+(`GET /api/market/history/:itemId?days=` — points with their kinds and ages, the labelled gaps,
+the overlays), and its 400-day ceiling is the replay's reach. What is left to the design pass
+is said so where it comes up.
+
+**Entering**
+
+- **A `Chip` labelled "Replay" sits beside the range chips**, the mode's one door. It is
+  offered only when the item has stored history to replay: an item whose chart is its empty
+  state has nothing to rewind, so it keeps the empty state and no chip.
+- **Entering asks for a start day within the stored history.** The default is 90 days back,
+  clamped to the first stored day (a newer item's history is shorter than that). The bounds are
+  decided — only a stored day, from the first through today — and the control that asks is the
+  design pass's (*Open*: a bounded day field, or chips over the stored months).
+
+**As of a past day**
+
+- **The chart draws the series as of the chosen day**: every point after it hidden; the
+  30/90/200-day moving averages and the 90-day median recomputed on the visible window only, so
+  no overlay value on screen depends on a day after the one shown; a day with no stored point
+  staying the hatched, labelled gap the chart already draws, the line and every overlay broken
+  across it.
+- **The state is named where the chart's name is**: `Replay · as of 14 Nov 2026` — the day with
+  its year, since a replay reaches into last year — in the history `Section`'s head, calm, in
+  the ordinary ink. No colour of its own and no second badge: the words carry the state, so the
+  past view is never mistakable for the live chart.
+- **The hero prices and What to offer above stay what they are** — live figures with their own
+  kinds and ages, as labelled everywhere. The replay's own figures are all stored days'
+  (below); nothing in the replayed chart quotes them.
+
+**Stepping**
+
+- **Four controls, all buttons in the shared toolbar's row, so the keyboard drives all of it**:
+  Day back, Day forward, Play and Today. Day back and Day forward move one UTC day at a time; a
+  gap day is a position like any other — the chart shows its gap and no trade is offered there.
+  Day back at the first stored day and Day forward at today are off (nothing to move to). Play
+  advances one day per tick toward today and stops there — the mode stays on; Today is leaving
+  it. Pressing Play again pauses, and so does any step. The tick's pace is the design pass's
+  (*Open*).
+- **The position is the address**: `/search?item=<id>&replay=2026-11-14`, so a refresh, the
+  window's back and forward, and a re-open keep it. A `replay` value the stored history cannot
+  answer — not a `YYYY-MM-DD` day, or beyond what the archive holds — is ignored: the live
+  chart shows. Today leaves the mode and the address loses the parameter.
+
+**Paper trading**
+
+- **Paper buy and Paper sell trade one unit at the shown day's own price**: the archived
+  capture's figure when the hour archive holds the day, else the stored daily snapshot's — the
+  price's own kind and age, read from the drawn series. The mode's only reads are history reads
+  (the same `?days=` read a range chip makes, made when the drawn window does not already span
+  the shown day); no live endpoint is fetched or implied anywhere in the mode.
+- **A day with no stored price offers no trade**: the actions are off with their reason, the
+  way a figure with no data is the em dash. A Paper sell with no open trade realizes nothing
+  and says so quietly rather than inventing a loss.
+- **The model is the trade log's, one unit at a time.** A Paper buy opens a trade; a Paper sell
+  closes the oldest open one and realizes its P/L: the shown price less the Grand Exchange sale
+  tax the backend's `geTax.js` states — 2% of the price rounded down per item, under 50 gp and
+  bonds exempt — less what the trade bought at. An open trade's unrealized figure is before tax
+  (nothing has been sold); the realized is after.
+- **The positions strip shows the session**: the open trades with their unrealized P/L at the
+  shown day, the closed ones with their realized P/L after tax, and the running total — the
+  realized so far plus the open trades' unrealized at the shown day. Every figure is the shared
+  `Money` or `Change`, labelled `replay` as its kind — never live-computed, never the page's
+  live figures. **The trades live in memory for the session only, and a `Note` under the strip
+  says so**: nothing is stored, nothing is sent anywhere, and the strip says its own empty
+  words until the first paper trade. The strip's exact shape — a strip of `Stat`s, a small
+  table, a ranked list — is the design pass's (*Open*); the figures, their words and their
+  kinds are decided here.
+
+**The three layouts**
+
+- The mode lives in the item page's history `Section` in every layout: the replay controls as
+  one toolbar row over the chart, the strip under it, arranged by the page's own layout files
+  (`layouts/<layout>/search.css`), tokens only — the mode adds no token, no shared style and no
+  page colour of its own. Below the layouts' narrow widths the controls wrap; the wording and
+  the behaviour never change.
+
+**Open for the design pass.** The start-day control's shape and place; the Play tick's pace,
+and whether a progress readout rides beside it; the positions strip's exact shape; what the
+Replay chip does while the mode is on (pressing it again may re-ask the start day — Today, or
+an address without the parameter, is the decided way out). The wording, the figures, the
+kinds, the address and the honesty rules are decided above and are not the pass's to change.
