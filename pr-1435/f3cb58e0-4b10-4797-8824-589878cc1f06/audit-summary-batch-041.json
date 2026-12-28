@@ -1,0 +1,640 @@
+[
+ {
+  "page": "Money making guide/Making raw summer pies",
+  "pageId_live": 365916,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": true,
+  "censusCount": 3,
+  "flagWordByteHits": {
+   "mmgwarning": 1
+  },
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": "Yes",
+    "excludeYes": true
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": [
+   "MMGWarning"
+  ]
+ },
+ {
+  "page": "Money making guide/Making raw wild pies",
+  "pageId_live": 379938,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": true,
+  "censusCount": 3,
+  "flagWordByteHits": {
+   "mmgwarning": 1
+  },
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": "Yes",
+    "excludeYes": true
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": [
+   "MMGWarning"
+  ]
+ },
+ {
+  "page": "Money making guide/Making refined planks at Fort Forinthry",
+  "pageId_live": 931715,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 8,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": "Magic",
+    "exclude": null,
+    "excludeYes": false
+   },
+   {
+    "i": 1,
+    "version": "Elder",
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 2,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making ritual candles",
+  "pageId_live": 920526,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 7,
+  "flagWordByteHits": {
+   "mmgwarning": 1
+  },
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": "Regular",
+    "exclude": null,
+    "excludeYes": false
+   },
+   {
+    "i": 1,
+    "version": "Greater",
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 2,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": [
+   "MMGWarning"
+  ]
+ },
+ {
+  "page": "Money making guide/Making runecrafting potions",
+  "pageId_live": 855036,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": true,
+  "censusCount": 55,
+  "flagWordByteHits": {
+   "mmgwarning": 1
+  },
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": "Yes",
+    "excludeYes": true
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": [
+   "MMGWarning"
+  ]
+ },
+ {
+  "page": "Money making guide/Making sacred oil",
+  "pageId_live": 716653,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 18,
+  "flagWordByteHits": {
+   "cleanup": 1
+  },
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": [
+   "Cleanup"
+  ]
+ },
+ {
+  "page": "Money making guide/Making scentless potions",
+  "pageId_live": 630210,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": true,
+  "censusCount": 30,
+  "flagWordByteHits": {
+   "mmgwarning": 1
+  },
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": "Yes",
+    "excludeYes": true
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": [
+   "MMGWarning"
+  ]
+ },
+ {
+  "page": "Money making guide/Making spiritual prayer potions",
+  "pageId_live": 836935,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 39,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making standard teleport tablets",
+  "pageId_live": 739316,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 37,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": "Varrock teleport",
+    "exclude": null,
+    "excludeYes": false
+   },
+   {
+    "i": 1,
+    "version": "Lumbridge teleport",
+    "exclude": null,
+    "excludeYes": false
+   },
+   {
+    "i": 2,
+    "version": "Ardougne teleport",
+    "exclude": null,
+    "excludeYes": false
+   },
+   {
+    "i": 3,
+    "version": "Watchtower teleport",
+    "exclude": null,
+    "excludeYes": false
+   },
+   {
+    "i": 4,
+    "version": "House teleport",
+    "exclude": null,
+    "excludeYes": false
+   },
+   {
+    "i": 5,
+    "version": "Heart teleport",
+    "exclude": null,
+    "excludeYes": false
+   },
+   {
+    "i": 6,
+    "version": "North-western anachronia teleport",
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 7,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making steel of legends scrolls during the Amlodd Voice of Seren",
+  "pageId_live": 595926,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": true,
+  "censusCount": 10,
+  "flagWordByteHits": {
+   "mmgwarning": 1
+  },
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": "Yes",
+    "excludeYes": true
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": [
+   "MMGWarning"
+  ]
+ },
+ {
+  "page": "Money making guide/Making stone wall segments",
+  "pageId_live": 904349,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 1,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making summoning potions",
+  "pageId_live": 749695,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 55,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making super Saradomin brew flasks",
+  "pageId_live": 815078,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 11,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making super antipoisons",
+  "pageId_live": 855035,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 55,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making super attack potions",
+  "pageId_live": 855033,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 55,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making super defence potions",
+  "pageId_live": 739219,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 55,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making super energy potions",
+  "pageId_live": 855034,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": true,
+  "censusCount": 55,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": "Yes",
+    "excludeYes": true
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making super prayer potions",
+  "pageId_live": 830407,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": true,
+  "censusCount": 64,
+  "flagWordByteHits": {
+   "mmgwarning": 1
+  },
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": "Yes",
+    "excludeYes": true
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": [
+   "MMGWarning"
+  ]
+ },
+ {
+  "page": "Money making guide/Making super prayer renewal potions",
+  "pageId_live": 849942,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 28,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making super runecrafting potions",
+  "pageId_live": 934843,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": true,
+  "censusCount": 56,
+  "flagWordByteHits": {
+   "mmgwarning": 1
+  },
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": "Yes",
+    "excludeYes": true
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": [
+   "MMGWarning"
+  ]
+ },
+ {
+  "page": "Money making guide/Making super strength potions",
+  "pageId_live": 855030,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 55,
+  "flagWordByteHits": {},
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": []
+ },
+ {
+  "page": "Money making guide/Making torstol incense sticks",
+  "pageId_live": 750289,
+  "pageId_match": true,
+  "redirect": null,
+  "inObsoleteCategory": false,
+  "censusCount": 8,
+  "flagWordByteHits": {
+   "mmgwarning": 1
+  },
+  "excludeBlocks": [
+   {
+    "i": 0,
+    "version": null,
+    "exclude": null,
+    "excludeYes": false
+   }
+  ],
+  "blockCount": 1,
+  "fingerprintMatches": true,
+  "contentDiffs": [],
+  "priceOnlyDiff": false,
+  "unmatchedExpectedRows": [],
+  "unmatchedStoredRows": [],
+  "fetchError": null,
+  "flagInvocationHits": [
+   "MMGWarning"
+  ]
+ }
+]

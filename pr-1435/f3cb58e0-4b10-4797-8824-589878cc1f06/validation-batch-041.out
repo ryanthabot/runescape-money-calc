@@ -1,0 +1,88 @@
+[review-ledger] source changed for method:rs3:Money making guide/Killing abyssal beasts:Low requirements: recorded 863153695, ledger 3371570713
+[review-ledger] source changed for method:rs3:Money making guide/Killing abyssal beasts:Magic: recorded 863153695, ledger 3371570713
+[review-ledger] source changed for method:rs3:Money making guide/Killing abyssal beasts:Necromancy: recorded 863153695, ledger 3371570713
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\f3cb58e0\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\f3cb58e0\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch041\\data",
+  "batch": 41,
+  "size": 30,
+  "total": 4859,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Making raw summer pies:1a56d71670f3e22a",
+      "title": "Making raw summer pies",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making raw wild pies:038e99f3ade4dd03",
+      "title": "Making raw wild pies",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making runecrafting potions:9e6b16da09910134",
+      "title": "Making runecrafting potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making sacred oil:1b0c7a4fae82f002",
+      "title": "Making sacred oil",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page for cleanup ({{Cleanup|Probably needs retesting with necro? and add consumable items into inputs}}): the page probably needs retesting since the necromancy release and is missing its consumable inputs, so the stored stated profit/hour rests on numbers the wiki itself says need retesting."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making scentless potions:dc9c8578bebae252",
+      "title": "Making scentless potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making steel of legends scrolls during the Amlodd Voice of Seren:15ddf97ea0521b82",
+      "title": "Making steel of legends scrolls during the Amlodd Voice of Seren",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making super energy potions:05b21248a04e6d8c",
+      "title": "Making super energy potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making super prayer potions:028008f8d18f70d2",
+      "title": "Making super prayer potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making super runecrafting potions:ff15f6e33c6fbbb2",
+      "title": "Making super runecrafting potions",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Low requirements",
+      "page": "Money making guide/Killing abyssal beasts",
+      "recorded": 863153695
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Magic",
+      "page": "Money making guide/Killing abyssal beasts",
+      "recorded": 863153695
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Necromancy",
+      "page": "Money making guide/Killing abyssal beasts",
+      "recorded": 863153695
+    }
+  ],
+  "duplicateCount": 0,
+  "ok": true
+}
