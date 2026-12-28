@@ -1,0 +1,33 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch044\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch044\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\1bb5a859\\backend\\src\\data\\method-reviews\\batch-044.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch044\\data",
+  "batch": 44,
+  "size": 30,
+  "total": 4859,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Picking a divine herb patch III:65ae79c30a02e9e2",
+      "title": "Picking a divine herb patch III",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Picking bananas:9bcd84a10689a389",
+      "title": "Picking bananas",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Picking cactus spines:e9263abe455ac557",
+      "title": "Picking cactus spines",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

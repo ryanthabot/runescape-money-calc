@@ -1,0 +1,4109 @@
+{
+ "worksheetTotal": 4859,
+ "worksheetBatch": 44,
+ "generatedAt": "2026-12-28T21:56:53.250Z",
+ "pages": {
+  "Money making guide/Operating optimised hide tanner": {
+   "resolvedTitle": "Money making guide/Operating optimised hide tanner",
+   "pageId": 1065405,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 52,
+    "names": {
+     "MMGWarning": 1,
+     "Mmgtable recurring": 9,
+     "#expr: 840 / 140 round 1": 1,
+     "NoCoins": 1,
+     "#expr: 24 * 140": 1,
+     "fe": 2,
+     "#expr: 840 * 24 / 3000 round 1": 1,
+     "#expr: 840 * (24 * 8 + 23) / 3000 round 1": 1,
+     "plinkt": 17,
+     "GEVolume": 18
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable recurring",
+      "version": "Snake hide",
+      "exclude": null,
+      "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+     },
+     {
+      "template": "Mmgtable recurring",
+      "version": "Snake hide (swamp)",
+      "exclude": null,
+      "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+     },
+     {
+      "template": "Mmgtable recurring",
+      "version": "Green dragonhide",
+      "exclude": null,
+      "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+     },
+     {
+      "template": "Mmgtable recurring",
+      "version": "Blue dragonhide",
+      "exclude": null,
+      "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+     },
+     {
+      "template": "Mmgtable recurring",
+      "version": "Red dragonhide",
+      "exclude": null,
+      "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+     },
+     {
+      "template": "Mmgtable recurring",
+      "version": "Black dragonhide",
+      "exclude": null,
+      "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+     },
+     {
+      "template": "Mmgtable recurring",
+      "version": "Royal dragonhide",
+      "exclude": null,
+      "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+     },
+     {
+      "template": "Mmgtable recurring",
+      "version": "Undead dragonhide",
+      "exclude": null,
+      "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+     },
+     {
+      "template": "Mmgtable recurring",
+      "version": "Dinosaur hide",
+      "exclude": null,
+      "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+     }
+    ],
+    "mmgWarnings": [
+     "Be wary, prices can change on this method heavily affecting profitability. These prices can be unstable and may be subject to heavy market fluctuations. Confirm that the market price is accurate before investing heavily into this method"
+    ],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 1,
+     "Mmgtable": 9,
+     "Mmgtable recurring": 9
+    }
+   },
+   "inObsoleteCategory": true,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 1532141603
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 9,
+   "bucketSkipped": [],
+   "storedRowCount": 9,
+   "fingerprintRecomputed": 2069096617,
+   "storedWikiRevisionIds": [
+    2069096617
+   ],
+   "derivedCount": 9,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4199,
+     "storedVersion": "Snake hide",
+     "storedVariantKey": "Snake hide",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    },
+    {
+     "storedId": 4200,
+     "storedVersion": "Snake hide (swamp)",
+     "storedVariantKey": "Snake hide (swamp)",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    },
+    {
+     "storedId": 4201,
+     "storedVersion": "Green dragonhide",
+     "storedVariantKey": "Green dragonhide",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    },
+    {
+     "storedId": 4202,
+     "storedVersion": "Blue dragonhide",
+     "storedVariantKey": "Blue dragonhide",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    },
+    {
+     "storedId": 4203,
+     "storedVersion": "Red dragonhide",
+     "storedVariantKey": "Red dragonhide",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    },
+    {
+     "storedId": 4204,
+     "storedVersion": "Black dragonhide",
+     "storedVariantKey": "Black dragonhide",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    },
+    {
+     "storedId": 4205,
+     "storedVersion": "Royal dragonhide",
+     "storedVariantKey": "Royal dragonhide",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    },
+    {
+     "storedId": 4206,
+     "storedVersion": "Undead dragonhide",
+     "storedVariantKey": "Undead dragonhide",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    },
+    {
+     "storedId": 4207,
+     "storedVersion": "Dinosaur hide",
+     "storedVariantKey": "Dinosaur hide",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Operating partial potion producer DX": {
+   "resolvedTitle": "Money making guide/Operating partial potion producer DX",
+   "pageId": 606410,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 110,
+    "names": {
+     "MMGWarning": 1,
+     "Mmgtable recurring": 1,
+     "#vardefine:ph": 1,
+     "#vardefine:mc": 1,
+     "#vardefine:mce": 1,
+     "plink": 30,
+     "coins": 75
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable recurring",
+      "version": null,
+      "exclude": null,
+      "activity": "Using the [[partial potion producer DX]] to make [[unfinished potion]]s"
+     }
+    ],
+    "mmgWarnings": [
+     "Unstable prices"
+    ],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 1,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 1
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 262372658
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 33850652,
+   "storedWikiRevisionIds": [
+    33850652
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3668,
+     "storedVersion": null,
+     "storedVariantKey": "425191e4c6b4b393",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Operating the Alchemiser mk. II": {
+   "resolvedTitle": "Money making guide/Operating the Alchemiser mk. II",
+   "pageId": 606411,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 2,
+    "names": {
+     "Mmgtable recurring": 1,
+     "Alchemiser mk. II profit": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable recurring",
+      "version": null,
+      "exclude": null,
+      "activity": "Operating the [[Alchemiser mk. II]]"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 1
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 256714261
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 402046397,
+   "storedWikiRevisionIds": [
+    402046397
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3669,
+     "storedVersion": null,
+     "storedVariantKey": "d4bda3170ea59036",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Performing Powerful essence rituals": {
+   "resolvedTitle": "Money making guide/Performing Powerful essence rituals",
+   "pageId": 1076705,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Performing [[powerful essence]] rituals"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 107189476
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 934460746,
+   "storedWikiRevisionIds": [
+    934460746
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4215,
+     "storedVersion": null,
+     "storedVariantKey": "1e7f16ee105f78eb",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Performing greater necroplasm rituals": {
+   "resolvedTitle": "Money making guide/Performing greater necroplasm rituals",
+   "pageId": 921150,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Performing [[greater necroplasm (ritual)|greater necroplasm ritual]]s"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 4163940188
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 363806693,
+   "storedWikiRevisionIds": [
+    363806693
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4119,
+     "storedVersion": null,
+     "storedVariantKey": "02c7a0e9ca89adf4",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": 4276410,
+      "derived": 4276410
+     }
+    }
+   ]
+  },
+  "Money making guide/Performing lesser necroplasm rituals": {
+   "resolvedTitle": "Money making guide/Performing lesser necroplasm rituals",
+   "pageId": 921532,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 15,
+    "names": {
+     "Mmgtable": 2,
+     "skill clickpic": 5,
+     "mmgcoins": 7,
+     "ticks": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": "Free-to-play",
+      "exclude": null,
+      "activity": "Performing [[lesser necroplasm (ritual)|lesser necroplasm ritual]]s"
+     },
+     {
+      "template": "Mmgtable",
+      "version": "Multiply glyphs",
+      "exclude": null,
+      "activity": "Performing [[lesser necroplasm (ritual)|lesser necroplasm ritual]]s"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 2,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 3639928030
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 2,
+   "bucketSkipped": [],
+   "storedRowCount": 2,
+   "fingerprintRecomputed": 2114670354,
+   "storedWikiRevisionIds": [
+    2114670354
+   ],
+   "derivedCount": 2,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4120,
+     "storedVersion": "Free-to-play",
+     "storedVariantKey": "Free-to-play",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": 1667745,
+      "derived": 1667745
+     }
+    },
+    {
+     "storedId": 4121,
+     "storedVersion": "Multiply glyphs",
+     "storedVariantKey": "Multiply glyphs",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": 8386065,
+      "derived": 8386065
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking a divine herb patch III": {
+   "resolvedTitle": "Money making guide/Picking a divine herb patch III",
+   "pageId": 470416,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 2,
+    "names": {
+     "D": 1,
+     "Mmgtable recurring": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable recurring",
+      "version": null,
+      "exclude": "Yes",
+      "activity": "Searching a [[Divine herb patch III]]"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 1
+    }
+   },
+   "inObsoleteCategory": true,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "outdated",
+     "wikiRevisionId": 3935306932
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 3769103585,
+   "storedWikiRevisionIds": [
+    3769103585
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3589,
+     "storedVersion": null,
+     "storedVariantKey": "65ae79c30a02e9e2",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking bananas": {
+   "resolvedTitle": "Money making guide/Picking bananas",
+   "pageId": 461378,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 2,
+    "names": {
+     "MMGWarning": 1,
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": "Yes",
+      "activity": "Picking [[banana]]s"
+     }
+    ],
+    "mmgWarnings": [
+     "There isn't a high demand for baskets of bananas, however unbasketting them is far less profit"
+    ],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 1,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": true,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "outdated",
+     "wikiRevisionId": 1533504333
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 2823767681,
+   "storedWikiRevisionIds": [
+    2823767681
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3565,
+     "storedVersion": null,
+     "storedVariantKey": "9bcd84a10689a389",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking bloodweed with supreme growth potion (leafy)": {
+   "resolvedTitle": "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+   "pageId": 814492,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 2,
+    "names": {
+     "MMGWarning": 1,
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Farming bloodweed with [[supreme growth potion (leafy)]]"
+     }
+    ],
+    "mmgWarnings": [
+     "Adolescent dragons can be easily sold to other players at 200gp/bean, giving potions a value of 200K each, this means that it is more profitable to sell animals than to use this method. All other animals have a higher GP/bean value."
+    ],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 1,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": true,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 3970921984
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 3114886064,
+   "storedWikiRevisionIds": [
+    3114886064
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3930,
+     "storedVersion": null,
+     "storedVariantKey": "b343e8c4eb56ae71",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking cabbages": {
+   "resolvedTitle": "Money making guide/Picking cabbages",
+   "pageId": 901831,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Picking [[cabbage]]s"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 3043692603
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 2051249502,
+   "storedWikiRevisionIds": [
+    2051249502
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4079,
+     "storedVersion": null,
+     "storedVariantKey": "9f050fd09da69dec",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking cactus spines": {
+   "resolvedTitle": "Money making guide/Picking cactus spines",
+   "pageId": 457516,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 2,
+    "names": {
+     "Mmgtable recurring": 1,
+     "Cactus patch locations": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable recurring",
+      "version": null,
+      "exclude": "Yes",
+      "activity": "Picking [[cactus spine]]s"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 1
+    }
+   },
+   "inObsoleteCategory": true,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "outdated",
+     "wikiRevisionId": 3419200894
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 4142934862,
+   "storedWikiRevisionIds": [
+    4142934862
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3516,
+     "storedVersion": null,
+     "storedVariantKey": "e9263abe455ac557",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking cadava berries": {
+   "resolvedTitle": "Money making guide/Picking cadava berries",
+   "pageId": 925118,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Picking [[cadava berries]]"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 1640138886
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 561951930,
+   "storedWikiRevisionIds": [
+    561951930
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4126,
+     "storedVersion": null,
+     "storedVariantKey": "a4ed8421ea5e101a",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking coconuts": {
+   "resolvedTitle": "Money making guide/Picking coconuts",
+   "pageId": 457592,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable recurring": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable recurring",
+      "version": null,
+      "exclude": null,
+      "activity": "Picking [[coconut]]s"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 1
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 2973941895
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 3220304405,
+   "storedWikiRevisionIds": [
+    3220304405
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3518,
+     "storedVersion": null,
+     "storedVariantKey": "14430731b1181d2c",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking curry leaves": {
+   "resolvedTitle": "Money making guide/Picking curry leaves",
+   "pageId": 901693,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable recurring": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable recurring",
+      "version": null,
+      "exclude": null,
+      "activity": "Picking [[curry leaf|curry leave]]s"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 1
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-017.json",
+     "batch": 17,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 2060633900
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 764790319,
+   "storedWikiRevisionIds": [
+    764790319
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4071,
+     "storedVersion": null,
+     "storedVariantKey": "1a88898ff3f7ad16",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking glowing fungus": {
+   "resolvedTitle": "Money making guide/Picking glowing fungus",
+   "pageId": 922891,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Picking [[glowing fungus]]"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-018.json",
+     "batch": 18,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 1204173681
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 846444929,
+   "storedWikiRevisionIds": [
+    846444929
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4124,
+     "storedVersion": null,
+     "storedVariantKey": "f6a87b953643341a",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking papayas": {
+   "resolvedTitle": "Money making guide/Picking papayas",
+   "pageId": 457596,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable recurring": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable recurring",
+      "version": null,
+      "exclude": null,
+      "activity": "Picking [[papaya fruit|papaya]]s"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 1
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-018.json",
+     "batch": 18,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 3528214730
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 1755646651,
+   "storedWikiRevisionIds": [
+    1755646651
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3519,
+     "storedVersion": null,
+     "storedVariantKey": "ef2bc3e5ca8f0bfb",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking potatoes": {
+   "resolvedTitle": "Money making guide/Picking potatoes",
+   "pageId": 365878,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Picking [[raw potato|potatoes]]"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-018.json",
+     "batch": 18,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 2109062327
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 3103622171,
+   "storedWikiRevisionIds": [
+    3103622171
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3456,
+     "storedVersion": null,
+     "storedVariantKey": "25b1bec2b2f2605e",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking primal fruit": {
+   "resolvedTitle": "Money making guide/Picking primal fruit",
+   "pageId": 751154,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable recurring": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable recurring",
+      "version": null,
+      "exclude": null,
+      "activity": "Picking primal fruit"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 1
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-018.json",
+     "batch": 18,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 477257022
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 2591935384,
+   "storedWikiRevisionIds": [
+    2591935384
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3866,
+     "storedVersion": null,
+     "storedVariantKey": "a0fb30e4168ce89f",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking spirit weed with supreme growth potions": {
+   "resolvedTitle": "Money making guide/Picking spirit weed with supreme growth potions",
+   "pageId": 761577,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 2,
+    "names": {
+     "MMGWarning": 1,
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Farming spirit weed with [[supreme growth potion (leafy)]]"
+     }
+    ],
+    "mmgWarnings": [
+     "Adolescent dragons can be easily sold to other players at 200gp/bean, giving potions a value of 200K each, this means that it is more profitable to sell animals than to use this method. All other animals have a higher GP/bean value."
+    ],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 1,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": true,
+   "shippedEntries": [
+    {
+     "file": "batch-018.json",
+     "batch": 18,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 366911960
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 2093960081,
+   "storedWikiRevisionIds": [
+    2093960081
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3877,
+     "storedVersion": null,
+     "storedVariantKey": "8ecce7d4e123caf3",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Picking up eggs at Fred's Farm": {
+   "resolvedTitle": "Money making guide/Picking up eggs at Fred's Farm",
+   "pageId": 807737,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Picking up [[egg]]s at [[Lumbridge#Fred's farm (west farm)|Fred's Farm]]"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-018.json",
+     "batch": 18,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 3338196492
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 356089081,
+   "storedWikiRevisionIds": [
+    356089081
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 3917,
+     "storedVersion": null,
+     "storedVariantKey": "116c70d44d56526a",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": null,
+      "derived": null
+     }
+    }
+   ]
+  },
+  "Money making guide/Pickpocketing Crux Eqal Knights": {
+   "resolvedTitle": "Money making guide/Pickpocketing Crux Eqal Knights",
+   "pageId": 894094,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Pickpocketing [[Crux Eqal Knight]]s"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-018.json",
+     "batch": 18,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 2069794776
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 1704548383,
+   "storedWikiRevisionIds": [
+    1704548383
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4046,
+     "storedVersion": null,
+     "storedVariantKey": "5b7b036874f8c464",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": 1045063,
+      "derived": 1045063
+     }
+    }
+   ]
+  },
+  "Money making guide/Pickpocketing Gnomes": {
+   "resolvedTitle": "Money making guide/Pickpocketing Gnomes",
+   "pageId": 1111731,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 1,
+    "names": {
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Pickpocketing [[Gnome]]s"
+     }
+    ],
+    "mmgWarnings": [],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 0,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-018.json",
+     "batch": 18,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 1398752856
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 3454064744,
+   "storedWikiRevisionIds": [
+    3454064744
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4241,
+     "storedVersion": null,
+     "storedVariantKey": "5b0f69bd352d19f3",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": 2100881,
+      "derived": 2100881
+     }
+    }
+   ]
+  },
+  "Money making guide/Pickpocketing Vyrewatch tither": {
+   "resolvedTitle": "Money making guide/Pickpocketing Vyrewatch tither",
+   "pageId": 1096281,
+   "missing": false,
+   "redirect": false,
+   "census": {
+    "invocationCount": 2,
+    "names": {
+     "MMGWarning": 1,
+     "Mmgtable": 1
+    },
+    "flags": {},
+    "mmgBlocks": [
+     {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "activity": "Pickpocketing [[Vyrewatch tither]]s"
+     }
+    ],
+    "mmgWarnings": [
+     "Vyrewatch might enter the room and be aggressive"
+    ],
+    "byteScan": {
+     "Obsolete": 0,
+     "Outdated": 0,
+     "Cleanup": 0,
+     "Under construction": 0,
+     "Incomplete": 0,
+     "Rfd": 0,
+     "MMGWarning": 1,
+     "Mmgtable": 1,
+     "Mmgtable recurring": 0
+    }
+   },
+   "inObsoleteCategory": false,
+   "shippedEntries": [
+    {
+     "file": "batch-018.json",
+     "batch": 18,
+     "kind": "guide",
+     "version": null,
+     "status": "verified",
+     "wikiRevisionId": 2563000046
+    }
+   ],
+   "inflightEntries": [],
+   "bucketRowCount": 1,
+   "bucketSkipped": [],
+   "storedRowCount": 1,
+   "fingerprintRecomputed": 853191570,
+   "storedWikiRevisionIds": [
+    853191570
+   ],
+   "derivedCount": 1,
+   "unmatchedDerived": [],
+   "unmatchedStored": [],
+   "pairs": [
+    {
+     "storedId": 4223,
+     "storedVersion": null,
+     "storedVariantKey": "a7bfbe2b6ac31222",
+     "diffs": [],
+     "statedProfit": {
+      "same": true,
+      "stored": 2568722,
+      "derived": 2568722
+     }
+    }
+   ]
+  }
+ },
+ "rows": [
+  {
+   "identityKey": "method:rs3:Money making guide/Operating optimised hide tanner:Dinosaur hide",
+   "pageName": "Money making guide/Operating optimised hide tanner",
+   "version": "Dinosaur hide",
+   "pageId": 1065405,
+   "recordedFingerprint": 2069096617,
+   "storedRowId": 4207,
+   "storedFingerprint": 2069096617,
+   "page": {
+    "resolved": "Money making guide/Operating optimised hide tanner",
+    "pageIdLive": 1065405,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 52,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable recurring": 9,
+      "#expr: 840 / 140 round 1": 1,
+      "NoCoins": 1,
+      "#expr: 24 * 140": 1,
+      "fe": 2,
+      "#expr: 840 * 24 / 3000 round 1": 1,
+      "#expr: 840 * (24 * 8 + 23) / 3000 round 1": 1,
+      "plinkt": 17,
+      "GEVolume": 18
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide (swamp)",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Green dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Blue dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Red dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Black dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Royal dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Undead dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Dinosaur hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      }
+     ],
+     "mmgWarnings": [
+      "Be wary, prices can change on this method heavily affecting profitability. These prices can be unstable and may be subject to heavy market fluctuations. Confirm that the market price is accurate before investing heavily into this method"
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 9,
+      "Mmgtable recurring": 9
+     }
+    },
+    "fingerprintRecomputed": 2069096617,
+    "storedRowCount": 9,
+    "derivedCount": 9,
+    "bucketRowCount": 9,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 1532141603
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Operating optimised hide tanner:Green dragonhide",
+   "pageName": "Money making guide/Operating optimised hide tanner",
+   "version": "Green dragonhide",
+   "pageId": 1065405,
+   "recordedFingerprint": 2069096617,
+   "storedRowId": 4201,
+   "storedFingerprint": 2069096617,
+   "page": {
+    "resolved": "Money making guide/Operating optimised hide tanner",
+    "pageIdLive": 1065405,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 52,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable recurring": 9,
+      "#expr: 840 / 140 round 1": 1,
+      "NoCoins": 1,
+      "#expr: 24 * 140": 1,
+      "fe": 2,
+      "#expr: 840 * 24 / 3000 round 1": 1,
+      "#expr: 840 * (24 * 8 + 23) / 3000 round 1": 1,
+      "plinkt": 17,
+      "GEVolume": 18
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide (swamp)",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Green dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Blue dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Red dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Black dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Royal dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Undead dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Dinosaur hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      }
+     ],
+     "mmgWarnings": [
+      "Be wary, prices can change on this method heavily affecting profitability. These prices can be unstable and may be subject to heavy market fluctuations. Confirm that the market price is accurate before investing heavily into this method"
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 9,
+      "Mmgtable recurring": 9
+     }
+    },
+    "fingerprintRecomputed": 2069096617,
+    "storedRowCount": 9,
+    "derivedCount": 9,
+    "bucketRowCount": 9,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 1532141603
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Operating optimised hide tanner:Red dragonhide",
+   "pageName": "Money making guide/Operating optimised hide tanner",
+   "version": "Red dragonhide",
+   "pageId": 1065405,
+   "recordedFingerprint": 2069096617,
+   "storedRowId": 4203,
+   "storedFingerprint": 2069096617,
+   "page": {
+    "resolved": "Money making guide/Operating optimised hide tanner",
+    "pageIdLive": 1065405,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 52,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable recurring": 9,
+      "#expr: 840 / 140 round 1": 1,
+      "NoCoins": 1,
+      "#expr: 24 * 140": 1,
+      "fe": 2,
+      "#expr: 840 * 24 / 3000 round 1": 1,
+      "#expr: 840 * (24 * 8 + 23) / 3000 round 1": 1,
+      "plinkt": 17,
+      "GEVolume": 18
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide (swamp)",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Green dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Blue dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Red dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Black dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Royal dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Undead dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Dinosaur hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      }
+     ],
+     "mmgWarnings": [
+      "Be wary, prices can change on this method heavily affecting profitability. These prices can be unstable and may be subject to heavy market fluctuations. Confirm that the market price is accurate before investing heavily into this method"
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 9,
+      "Mmgtable recurring": 9
+     }
+    },
+    "fingerprintRecomputed": 2069096617,
+    "storedRowCount": 9,
+    "derivedCount": 9,
+    "bucketRowCount": 9,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 1532141603
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Operating optimised hide tanner:Royal dragonhide",
+   "pageName": "Money making guide/Operating optimised hide tanner",
+   "version": "Royal dragonhide",
+   "pageId": 1065405,
+   "recordedFingerprint": 2069096617,
+   "storedRowId": 4205,
+   "storedFingerprint": 2069096617,
+   "page": {
+    "resolved": "Money making guide/Operating optimised hide tanner",
+    "pageIdLive": 1065405,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 52,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable recurring": 9,
+      "#expr: 840 / 140 round 1": 1,
+      "NoCoins": 1,
+      "#expr: 24 * 140": 1,
+      "fe": 2,
+      "#expr: 840 * 24 / 3000 round 1": 1,
+      "#expr: 840 * (24 * 8 + 23) / 3000 round 1": 1,
+      "plinkt": 17,
+      "GEVolume": 18
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide (swamp)",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Green dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Blue dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Red dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Black dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Royal dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Undead dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Dinosaur hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      }
+     ],
+     "mmgWarnings": [
+      "Be wary, prices can change on this method heavily affecting profitability. These prices can be unstable and may be subject to heavy market fluctuations. Confirm that the market price is accurate before investing heavily into this method"
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 9,
+      "Mmgtable recurring": 9
+     }
+    },
+    "fingerprintRecomputed": 2069096617,
+    "storedRowCount": 9,
+    "derivedCount": 9,
+    "bucketRowCount": 9,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 1532141603
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Operating optimised hide tanner:Snake hide",
+   "pageName": "Money making guide/Operating optimised hide tanner",
+   "version": "Snake hide",
+   "pageId": 1065405,
+   "recordedFingerprint": 2069096617,
+   "storedRowId": 4199,
+   "storedFingerprint": 2069096617,
+   "page": {
+    "resolved": "Money making guide/Operating optimised hide tanner",
+    "pageIdLive": 1065405,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 52,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable recurring": 9,
+      "#expr: 840 / 140 round 1": 1,
+      "NoCoins": 1,
+      "#expr: 24 * 140": 1,
+      "fe": 2,
+      "#expr: 840 * 24 / 3000 round 1": 1,
+      "#expr: 840 * (24 * 8 + 23) / 3000 round 1": 1,
+      "plinkt": 17,
+      "GEVolume": 18
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide (swamp)",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Green dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Blue dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Red dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Black dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Royal dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Undead dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Dinosaur hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      }
+     ],
+     "mmgWarnings": [
+      "Be wary, prices can change on this method heavily affecting profitability. These prices can be unstable and may be subject to heavy market fluctuations. Confirm that the market price is accurate before investing heavily into this method"
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 9,
+      "Mmgtable recurring": 9
+     }
+    },
+    "fingerprintRecomputed": 2069096617,
+    "storedRowCount": 9,
+    "derivedCount": 9,
+    "bucketRowCount": 9,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 1532141603
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Operating optimised hide tanner:Snake hide (swamp)",
+   "pageName": "Money making guide/Operating optimised hide tanner",
+   "version": "Snake hide (swamp)",
+   "pageId": 1065405,
+   "recordedFingerprint": 2069096617,
+   "storedRowId": 4200,
+   "storedFingerprint": 2069096617,
+   "page": {
+    "resolved": "Money making guide/Operating optimised hide tanner",
+    "pageIdLive": 1065405,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 52,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable recurring": 9,
+      "#expr: 840 / 140 round 1": 1,
+      "NoCoins": 1,
+      "#expr: 24 * 140": 1,
+      "fe": 2,
+      "#expr: 840 * 24 / 3000 round 1": 1,
+      "#expr: 840 * (24 * 8 + 23) / 3000 round 1": 1,
+      "plinkt": 17,
+      "GEVolume": 18
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide (swamp)",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Green dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Blue dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Red dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Black dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Royal dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Undead dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Dinosaur hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      }
+     ],
+     "mmgWarnings": [
+      "Be wary, prices can change on this method heavily affecting profitability. These prices can be unstable and may be subject to heavy market fluctuations. Confirm that the market price is accurate before investing heavily into this method"
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 9,
+      "Mmgtable recurring": 9
+     }
+    },
+    "fingerprintRecomputed": 2069096617,
+    "storedRowCount": 9,
+    "derivedCount": 9,
+    "bucketRowCount": 9,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 1532141603
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Operating optimised hide tanner:Undead dragonhide",
+   "pageName": "Money making guide/Operating optimised hide tanner",
+   "version": "Undead dragonhide",
+   "pageId": 1065405,
+   "recordedFingerprint": 2069096617,
+   "storedRowId": 4206,
+   "storedFingerprint": 2069096617,
+   "page": {
+    "resolved": "Money making guide/Operating optimised hide tanner",
+    "pageIdLive": 1065405,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 52,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable recurring": 9,
+      "#expr: 840 / 140 round 1": 1,
+      "NoCoins": 1,
+      "#expr: 24 * 140": 1,
+      "fe": 2,
+      "#expr: 840 * 24 / 3000 round 1": 1,
+      "#expr: 840 * (24 * 8 + 23) / 3000 round 1": 1,
+      "plinkt": 17,
+      "GEVolume": 18
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Snake hide (swamp)",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Green dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Blue dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Red dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Black dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Royal dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Undead dragonhide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      },
+      {
+       "template": "Mmgtable recurring",
+       "version": "Dinosaur hide",
+       "exclude": null,
+       "activity": "Using the [[Optimised hide tanner]] to tan hides into craftable hides"
+      }
+     ],
+     "mmgWarnings": [
+      "Be wary, prices can change on this method heavily affecting profitability. These prices can be unstable and may be subject to heavy market fluctuations. Confirm that the market price is accurate before investing heavily into this method"
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 9,
+      "Mmgtable recurring": 9
+     }
+    },
+    "fingerprintRecomputed": 2069096617,
+    "storedRowCount": 9,
+    "derivedCount": 9,
+    "bucketRowCount": 9,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 1532141603
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Operating partial potion producer DX:425191e4c6b4b393",
+   "pageName": "Money making guide/Operating partial potion producer DX",
+   "version": null,
+   "pageId": 606410,
+   "recordedFingerprint": 33850652,
+   "storedRowId": 3668,
+   "storedFingerprint": 33850652,
+   "page": {
+    "resolved": "Money making guide/Operating partial potion producer DX",
+    "pageIdLive": 606410,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 110,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable recurring": 1,
+      "#vardefine:ph": 1,
+      "#vardefine:mc": 1,
+      "#vardefine:mce": 1,
+      "plink": 30,
+      "coins": 75
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": null,
+       "exclude": null,
+       "activity": "Using the [[partial potion producer DX]] to make [[unfinished potion]]s"
+      }
+     ],
+     "mmgWarnings": [
+      "Unstable prices"
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 1
+     }
+    },
+    "fingerprintRecomputed": 33850652,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 262372658
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Operating the Alchemiser mk. II:d4bda3170ea59036",
+   "pageName": "Money making guide/Operating the Alchemiser mk. II",
+   "version": null,
+   "pageId": 606411,
+   "recordedFingerprint": 402046397,
+   "storedRowId": 3669,
+   "storedFingerprint": 402046397,
+   "page": {
+    "resolved": "Money making guide/Operating the Alchemiser mk. II",
+    "pageIdLive": 606411,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 2,
+     "names": {
+      "Mmgtable recurring": 1,
+      "Alchemiser mk. II profit": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": null,
+       "exclude": null,
+       "activity": "Operating the [[Alchemiser mk. II]]"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 1
+     }
+    },
+    "fingerprintRecomputed": 402046397,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 256714261
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Performing Powerful essence rituals:1e7f16ee105f78eb",
+   "pageName": "Money making guide/Performing Powerful essence rituals",
+   "version": null,
+   "pageId": 1076705,
+   "recordedFingerprint": 934460746,
+   "storedRowId": 4215,
+   "storedFingerprint": 934460746,
+   "page": {
+    "resolved": "Money making guide/Performing Powerful essence rituals",
+    "pageIdLive": 1076705,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Performing [[powerful essence]] rituals"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 934460746,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 107189476
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Performing greater necroplasm rituals:02c7a0e9ca89adf4",
+   "pageName": "Money making guide/Performing greater necroplasm rituals",
+   "version": null,
+   "pageId": 921150,
+   "recordedFingerprint": 363806693,
+   "storedRowId": 4119,
+   "storedFingerprint": 363806693,
+   "page": {
+    "resolved": "Money making guide/Performing greater necroplasm rituals",
+    "pageIdLive": 921150,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Performing [[greater necroplasm (ritual)|greater necroplasm ritual]]s"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 363806693,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 4163940188
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Performing lesser necroplasm rituals:Free-to-play",
+   "pageName": "Money making guide/Performing lesser necroplasm rituals",
+   "version": "Free-to-play",
+   "pageId": 921532,
+   "recordedFingerprint": 2114670354,
+   "storedRowId": 4120,
+   "storedFingerprint": 2114670354,
+   "page": {
+    "resolved": "Money making guide/Performing lesser necroplasm rituals",
+    "pageIdLive": 921532,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 15,
+     "names": {
+      "Mmgtable": 2,
+      "skill clickpic": 5,
+      "mmgcoins": 7,
+      "ticks": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": "Free-to-play",
+       "exclude": null,
+       "activity": "Performing [[lesser necroplasm (ritual)|lesser necroplasm ritual]]s"
+      },
+      {
+       "template": "Mmgtable",
+       "version": "Multiply glyphs",
+       "exclude": null,
+       "activity": "Performing [[lesser necroplasm (ritual)|lesser necroplasm ritual]]s"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 2,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 2114670354,
+    "storedRowCount": 2,
+    "derivedCount": 2,
+    "bucketRowCount": 2,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 3639928030
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Performing lesser necroplasm rituals:Multiply glyphs",
+   "pageName": "Money making guide/Performing lesser necroplasm rituals",
+   "version": "Multiply glyphs",
+   "pageId": 921532,
+   "recordedFingerprint": 2114670354,
+   "storedRowId": 4121,
+   "storedFingerprint": 2114670354,
+   "page": {
+    "resolved": "Money making guide/Performing lesser necroplasm rituals",
+    "pageIdLive": 921532,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 15,
+     "names": {
+      "Mmgtable": 2,
+      "skill clickpic": 5,
+      "mmgcoins": 7,
+      "ticks": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": "Free-to-play",
+       "exclude": null,
+       "activity": "Performing [[lesser necroplasm (ritual)|lesser necroplasm ritual]]s"
+      },
+      {
+       "template": "Mmgtable",
+       "version": "Multiply glyphs",
+       "exclude": null,
+       "activity": "Performing [[lesser necroplasm (ritual)|lesser necroplasm ritual]]s"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 2,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 2114670354,
+    "storedRowCount": 2,
+    "derivedCount": 2,
+    "bucketRowCount": 2,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 3639928030
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking a divine herb patch III:65ae79c30a02e9e2",
+   "pageName": "Money making guide/Picking a divine herb patch III",
+   "version": null,
+   "pageId": 470416,
+   "recordedFingerprint": 3769103585,
+   "storedRowId": 3589,
+   "storedFingerprint": 3769103585,
+   "page": {
+    "resolved": "Money making guide/Picking a divine herb patch III",
+    "pageIdLive": 470416,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 2,
+     "names": {
+      "D": 1,
+      "Mmgtable recurring": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": null,
+       "exclude": "Yes",
+       "activity": "Searching a [[Divine herb patch III]]"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 1
+     }
+    },
+    "fingerprintRecomputed": 3769103585,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "outdated",
+      "wikiRevisionId": 3935306932
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking bananas:9bcd84a10689a389",
+   "pageName": "Money making guide/Picking bananas",
+   "version": null,
+   "pageId": 461378,
+   "recordedFingerprint": 2823767681,
+   "storedRowId": 3565,
+   "storedFingerprint": 2823767681,
+   "page": {
+    "resolved": "Money making guide/Picking bananas",
+    "pageIdLive": 461378,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 2,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": "Yes",
+       "activity": "Picking [[banana]]s"
+      }
+     ],
+     "mmgWarnings": [
+      "There isn't a high demand for baskets of bananas, however unbasketting them is far less profit"
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 2823767681,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "outdated",
+      "wikiRevisionId": 1533504333
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking bloodweed with supreme growth potion (leafy):b343e8c4eb56ae71",
+   "pageName": "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+   "version": null,
+   "pageId": 814492,
+   "recordedFingerprint": 3114886064,
+   "storedRowId": 3930,
+   "storedFingerprint": 3114886064,
+   "page": {
+    "resolved": "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+    "pageIdLive": 814492,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 2,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Farming bloodweed with [[supreme growth potion (leafy)]]"
+      }
+     ],
+     "mmgWarnings": [
+      "Adolescent dragons can be easily sold to other players at 200gp/bean, giving potions a value of 200K each, this means that it is more profitable to sell animals than to use this method. All other animals have a higher GP/bean value."
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 3114886064,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 3970921984
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking cabbages:9f050fd09da69dec",
+   "pageName": "Money making guide/Picking cabbages",
+   "version": null,
+   "pageId": 901831,
+   "recordedFingerprint": 2051249502,
+   "storedRowId": 4079,
+   "storedFingerprint": 2051249502,
+   "page": {
+    "resolved": "Money making guide/Picking cabbages",
+    "pageIdLive": 901831,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Picking [[cabbage]]s"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 2051249502,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 3043692603
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking cactus spines:e9263abe455ac557",
+   "pageName": "Money making guide/Picking cactus spines",
+   "version": null,
+   "pageId": 457516,
+   "recordedFingerprint": 4142934862,
+   "storedRowId": 3516,
+   "storedFingerprint": 4142934862,
+   "page": {
+    "resolved": "Money making guide/Picking cactus spines",
+    "pageIdLive": 457516,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 2,
+     "names": {
+      "Mmgtable recurring": 1,
+      "Cactus patch locations": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": null,
+       "exclude": "Yes",
+       "activity": "Picking [[cactus spine]]s"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 1
+     }
+    },
+    "fingerprintRecomputed": 4142934862,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "outdated",
+      "wikiRevisionId": 3419200894
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking cadava berries:a4ed8421ea5e101a",
+   "pageName": "Money making guide/Picking cadava berries",
+   "version": null,
+   "pageId": 925118,
+   "recordedFingerprint": 561951930,
+   "storedRowId": 4126,
+   "storedFingerprint": 561951930,
+   "page": {
+    "resolved": "Money making guide/Picking cadava berries",
+    "pageIdLive": 925118,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Picking [[cadava berries]]"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 561951930,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 1640138886
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking coconuts:14430731b1181d2c",
+   "pageName": "Money making guide/Picking coconuts",
+   "version": null,
+   "pageId": 457592,
+   "recordedFingerprint": 3220304405,
+   "storedRowId": 3518,
+   "storedFingerprint": 3220304405,
+   "page": {
+    "resolved": "Money making guide/Picking coconuts",
+    "pageIdLive": 457592,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable recurring": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": null,
+       "exclude": null,
+       "activity": "Picking [[coconut]]s"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 1
+     }
+    },
+    "fingerprintRecomputed": 3220304405,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 2973941895
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking curry leaves:1a88898ff3f7ad16",
+   "pageName": "Money making guide/Picking curry leaves",
+   "version": null,
+   "pageId": 901693,
+   "recordedFingerprint": 764790319,
+   "storedRowId": 4071,
+   "storedFingerprint": 764790319,
+   "page": {
+    "resolved": "Money making guide/Picking curry leaves",
+    "pageIdLive": 901693,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable recurring": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": null,
+       "exclude": null,
+       "activity": "Picking [[curry leaf|curry leave]]s"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 1
+     }
+    },
+    "fingerprintRecomputed": 764790319,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-017.json",
+      "batch": 17,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 2060633900
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking glowing fungus:f6a87b953643341a",
+   "pageName": "Money making guide/Picking glowing fungus",
+   "version": null,
+   "pageId": 922891,
+   "recordedFingerprint": 846444929,
+   "storedRowId": 4124,
+   "storedFingerprint": 846444929,
+   "page": {
+    "resolved": "Money making guide/Picking glowing fungus",
+    "pageIdLive": 922891,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Picking [[glowing fungus]]"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 846444929,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-018.json",
+      "batch": 18,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 1204173681
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking papayas:ef2bc3e5ca8f0bfb",
+   "pageName": "Money making guide/Picking papayas",
+   "version": null,
+   "pageId": 457596,
+   "recordedFingerprint": 1755646651,
+   "storedRowId": 3519,
+   "storedFingerprint": 1755646651,
+   "page": {
+    "resolved": "Money making guide/Picking papayas",
+    "pageIdLive": 457596,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable recurring": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": null,
+       "exclude": null,
+       "activity": "Picking [[papaya fruit|papaya]]s"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 1
+     }
+    },
+    "fingerprintRecomputed": 1755646651,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-018.json",
+      "batch": 18,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 3528214730
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking potatoes:25b1bec2b2f2605e",
+   "pageName": "Money making guide/Picking potatoes",
+   "version": null,
+   "pageId": 365878,
+   "recordedFingerprint": 3103622171,
+   "storedRowId": 3456,
+   "storedFingerprint": 3103622171,
+   "page": {
+    "resolved": "Money making guide/Picking potatoes",
+    "pageIdLive": 365878,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Picking [[raw potato|potatoes]]"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 3103622171,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-018.json",
+      "batch": 18,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 2109062327
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking primal fruit:a0fb30e4168ce89f",
+   "pageName": "Money making guide/Picking primal fruit",
+   "version": null,
+   "pageId": 751154,
+   "recordedFingerprint": 2591935384,
+   "storedRowId": 3866,
+   "storedFingerprint": 2591935384,
+   "page": {
+    "resolved": "Money making guide/Picking primal fruit",
+    "pageIdLive": 751154,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable recurring": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable recurring",
+       "version": null,
+       "exclude": null,
+       "activity": "Picking primal fruit"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 1
+     }
+    },
+    "fingerprintRecomputed": 2591935384,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-018.json",
+      "batch": 18,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 477257022
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking spirit weed with supreme growth potions:8ecce7d4e123caf3",
+   "pageName": "Money making guide/Picking spirit weed with supreme growth potions",
+   "version": null,
+   "pageId": 761577,
+   "recordedFingerprint": 2093960081,
+   "storedRowId": 3877,
+   "storedFingerprint": 2093960081,
+   "page": {
+    "resolved": "Money making guide/Picking spirit weed with supreme growth potions",
+    "pageIdLive": 761577,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": true,
+    "census": {
+     "invocationCount": 2,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Farming spirit weed with [[supreme growth potion (leafy)]]"
+      }
+     ],
+     "mmgWarnings": [
+      "Adolescent dragons can be easily sold to other players at 200gp/bean, giving potions a value of 200K each, this means that it is more profitable to sell animals than to use this method. All other animals have a higher GP/bean value."
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 2093960081,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-018.json",
+      "batch": 18,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 366911960
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Picking up eggs at Fred's Farm:116c70d44d56526a",
+   "pageName": "Money making guide/Picking up eggs at Fred's Farm",
+   "version": null,
+   "pageId": 807737,
+   "recordedFingerprint": 356089081,
+   "storedRowId": 3917,
+   "storedFingerprint": 356089081,
+   "page": {
+    "resolved": "Money making guide/Picking up eggs at Fred's Farm",
+    "pageIdLive": 807737,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Picking up [[egg]]s at [[Lumbridge#Fred's farm (west farm)|Fred's Farm]]"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 356089081,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-018.json",
+      "batch": 18,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 3338196492
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Pickpocketing Crux Eqal Knights:5b7b036874f8c464",
+   "pageName": "Money making guide/Pickpocketing Crux Eqal Knights",
+   "version": null,
+   "pageId": 894094,
+   "recordedFingerprint": 1704548383,
+   "storedRowId": 4046,
+   "storedFingerprint": 1704548383,
+   "page": {
+    "resolved": "Money making guide/Pickpocketing Crux Eqal Knights",
+    "pageIdLive": 894094,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Pickpocketing [[Crux Eqal Knight]]s"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 1704548383,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-018.json",
+      "batch": 18,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 2069794776
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Pickpocketing Gnomes:5b0f69bd352d19f3",
+   "pageName": "Money making guide/Pickpocketing Gnomes",
+   "version": null,
+   "pageId": 1111731,
+   "recordedFingerprint": 3454064744,
+   "storedRowId": 4241,
+   "storedFingerprint": 3454064744,
+   "page": {
+    "resolved": "Money making guide/Pickpocketing Gnomes",
+    "pageIdLive": 1111731,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 1,
+     "names": {
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Pickpocketing [[Gnome]]s"
+      }
+     ],
+     "mmgWarnings": [],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 0,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 3454064744,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-018.json",
+      "batch": 18,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 1398752856
+     }
+    ],
+    "inflightEntries": []
+   }
+  },
+  {
+   "identityKey": "method:rs3:Money making guide/Pickpocketing Vyrewatch tither:a7bfbe2b6ac31222",
+   "pageName": "Money making guide/Pickpocketing Vyrewatch tither",
+   "version": null,
+   "pageId": 1096281,
+   "recordedFingerprint": 853191570,
+   "storedRowId": 4223,
+   "storedFingerprint": 853191570,
+   "page": {
+    "resolved": "Money making guide/Pickpocketing Vyrewatch tither",
+    "pageIdLive": 1096281,
+    "missing": false,
+    "redirect": false,
+    "unreadable": null,
+    "inObsoleteCategory": false,
+    "census": {
+     "invocationCount": 2,
+     "names": {
+      "MMGWarning": 1,
+      "Mmgtable": 1
+     },
+     "flags": {},
+     "mmgBlocks": [
+      {
+       "template": "Mmgtable",
+       "version": null,
+       "exclude": null,
+       "activity": "Pickpocketing [[Vyrewatch tither]]s"
+      }
+     ],
+     "mmgWarnings": [
+      "Vyrewatch might enter the room and be aggressive"
+     ],
+     "byteScan": {
+      "Obsolete": 0,
+      "Outdated": 0,
+      "Cleanup": 0,
+      "Under construction": 0,
+      "Incomplete": 0,
+      "Rfd": 0,
+      "MMGWarning": 1,
+      "Mmgtable": 1,
+      "Mmgtable recurring": 0
+     }
+    },
+    "fingerprintRecomputed": 853191570,
+    "storedRowCount": 1,
+    "derivedCount": 1,
+    "bucketRowCount": 1,
+    "unmatchedStored": [],
+    "unmatchedDerived": [],
+    "pairDiffCount": 0,
+    "statedProfitMismatches": [],
+    "shippedEntries": [
+     {
+      "file": "batch-018.json",
+      "batch": 18,
+      "kind": "guide",
+      "version": null,
+      "status": "verified",
+      "wikiRevisionId": 2563000046
+     }
+    ],
+    "inflightEntries": []
+   }
+  }
+ ],
+ "obsoleteCategorySize": 135,
+ "inBatchDuplicates": []
+}
