@@ -1,8 +1,21 @@
-const { app, BrowserWindow, Tray, Menu, Notification, dialog, nativeImage } = require('electron');
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
-const { shell } = require('electron');
+
+// `electron` is the API object in the app's main process. Required under
+// plain Node — the unit tests (backend/test/desktop-alerts.test.js) import
+// the alert factory from this module — it resolves to the npm package, whose
+// export is a binary path (a string) or an install error, so the load is
+// guarded: every member below is undefined there, and none of the wiring at
+// the bottom of this file runs.
+let electron = null;
+try {
+  const required = require('electron');
+  electron = required && typeof required === 'object' ? required : {};
+} catch {
+  electron = {};
+}
+const { app, BrowserWindow, Tray, Menu, Notification, dialog, nativeImage, shell } = electron;
 
 const { classifyTarget, isAppRoute } = require('./link-policy');
 
@@ -12,6 +25,10 @@ const DEV_MODE = !!process.env.RS_CALC_DEV;
 const DEV_URL = process.env.VITE_DEV_URL || 'http://127.0.0.1:5173';
 const HOST = '127.0.0.1';
 const DEFAULT_PORT = Number(process.env.RS_CALC_PORT) || 3003;
+
+// The tray's base tooltip; the alert count hangs off it until the window is
+// next shown.
+const TRAY_TOOLTIP = 'RuneScape Money Calc';
 
 let mainWindow = null;
 let tray = null;
@@ -23,6 +40,9 @@ let updater = null;
 // The portable exe's self-updater (desktop/portable-updater.js), which
 // stands in for `updater` there; never both at once.
 let portableUpdater = null;
+// The price alerts' desktop half (createAlertNotifier below), created once
+// the backend is up; null until then.
+let alertNotifier = null;
 
 function trayIconImage() {
   const iconPath = path.join(__dirname, 'assets', 'icon.ico');
@@ -34,6 +54,7 @@ function showMainWindow() {
   if (mainWindow.isMinimized()) mainWindow.restore();
   mainWindow.show();
   mainWindow.focus();
+  if (alertNotifier) alertNotifier.clearAlertCount();
 }
 
 // A desktop notification, or the tray balloon where the OS shows none.
@@ -51,6 +72,234 @@ function notifyFirstHide() {
   if (shownFirstHideNotice) return;
   shownFirstHideNotice = true;
   showNotification('RuneScape Money Calc', 'Still running in the tray — price data keeps updating.');
+}
+
+// --- Price alerts (issue #1292): a fired alert reaches the player ---
+
+// The app's one money format, full form (frontend/src/money.js's formatGp):
+// grouped thousands and a `gp` suffix, a missing figure as the em dash —
+// never 0, never `NaN`. The shell cannot require the frontend module (it is
+// an ES module and is not packaged for it), so the full form is mirrored
+// here and pinned by backend/test/desktop-alerts.test.js.
+function formatGpFull(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  const rounded = Math.sign(value) * Math.round(Math.abs(value));
+  const gp = Object.is(rounded, -0) ? 0 : rounded;
+  if (gp === 0) return '0 gp';
+  return `${gp.toLocaleString('en-US')} gp`;
+}
+
+// An alert's percent threshold as the player set it: `5%`, `12.5%`. No sign:
+// the direction is already in the words around it.
+function formatPercentPlain(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  return `${value}%`;
+}
+
+// A price is known only when it is a finite positive number — a stored 0
+// means the day's price is unknown (the rule the chart statistics read by),
+// and a notification never reads an unknown price as 0.
+function isPriced(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+// The alert's kind in words, with the figure the rule itself carries: the
+// gp target for above/below, the percent for a move, the day for a
+// reminder. Built from the alert object alone and dropped — nothing is
+// written to disk.
+const ALERT_KIND_PHRASES = {
+  above: (alert) => `Above ${formatGpFull(alert.threshold)}`,
+  below: (alert) => `Below ${formatGpFull(alert.threshold)}`,
+  percent_move: (alert) =>
+    `${alert.direction === 'down' ? 'Moved down' : 'Moved up'} ${formatPercentPlain(alert.threshold)}`,
+  stops_falling: () => 'Stops falling',
+  on_date: (alert) => (alert.target_date ? `Reminder for ${alert.target_date}` : 'Reminder')
+};
+
+// One fired alert as a notification: the item in the title, the kind in
+// words with its figure in the body, and — when the trigger price is known —
+// where the item stands now. The price's own kind and age are not on the
+// alert the backend hands over (they live in the catalogue caches), so the
+// body states none.
+function alertText(alert) {
+  const build = ALERT_KIND_PHRASES[alert.kind];
+  const phrase = build ? build(alert) : 'Price rule';
+  const body = isPriced(alert.trigger_price)
+    ? `${phrase} — now ${formatGpFull(alert.trigger_price)}`
+    : phrase;
+  return { title: `Price alert: ${alert.item_name || `item ${alert.item_id}`}`, body };
+}
+
+// The desktop half of the price alerts, in the injected-collaborator shape
+// desktop/updater.js uses: every Electron and backend collaborator is a
+// parameter, so backend/test/desktop-alerts.test.js runs it with fakes and
+// the wiring below passes the real ones.
+//
+//   const notifier = createAlertNotifier({
+//     priceAlerts,          // required: the backend service, onFired(listener) => unsubscribe
+//     Notification,         // required: Electron's Notification class
+//     getWindow,            // optional: () => the main window or null
+//     getTray,              // optional: () => the tray or null
+//     isQuitting,           // optional: () => boolean; default no
+//     notificationsEnabled, // optional: () => boolean; default on
+//     platform,             // optional: process.platform; the balloon is Windows-only
+//     log                   // optional: { info, warn, error }; default console
+//   });
+//
+//   notifier.start();           // subscribe once; each fired alert delivered once per run
+//   notifier.activate();        // a notification or balloon click: show + focus the window
+//   notifier.clearAlertCount(); // the window was shown some other way
+//   notifier.stop();            // unsubscribe; the wiring calls it on quit
+//
+// One desktop notification per fired alert per run — the notified ids are
+// kept for the run, so a listener re-registration cannot repeat one — and,
+// where the platform has one, one tray balloon with the same text, and the
+// tray tooltip carrying `(1 alert)`-style counts until the window is next
+// shown. Nothing this module does can throw, whatever its collaborators do.
+function createAlertNotifier(options) {
+  const opts = options || {};
+  const priceAlerts = opts.priceAlerts;
+  const NotificationClass = opts.Notification;
+  const getWindow = typeof opts.getWindow === 'function' ? opts.getWindow : null;
+  const getTray = typeof opts.getTray === 'function' ? opts.getTray : null;
+  const isQuitting = typeof opts.isQuitting === 'function' ? opts.isQuitting : () => false;
+  const notificationsEnabled =
+    typeof opts.notificationsEnabled === 'function' ? opts.notificationsEnabled : () => true;
+  const platform = typeof opts.platform === 'string' ? opts.platform : process.platform;
+
+  // A logger for this module that never throws: a failing log call (a full
+  // disk, say) must not turn a handled failure into a crash.
+  function log(level, ...args) {
+    try {
+      const target = opts.log && typeof opts.log === 'object' ? opts.log : console;
+      const write = typeof target[level] === 'function' ? target[level] : console[level];
+      write.apply(target, args);
+    } catch {
+      try {
+        console.error('[alerts] The logger failed:', ...args);
+      } catch {
+        // Nothing is left to try: the line is lost, the app is not.
+      }
+    }
+  }
+
+  // Every alert id notified in this run, and how many alerts the tray has
+  // counted since the window was last shown.
+  const notified = new Set();
+  let pending = 0;
+  let unsubscribe = null;
+
+  function showDesktopNotification(text) {
+    if (
+      !NotificationClass ||
+      typeof NotificationClass.isSupported !== 'function' ||
+      !NotificationClass.isSupported()
+    ) {
+      return;
+    }
+    const notification = new NotificationClass({ title: text.title, body: text.body });
+    notification.on('click', () => activate());
+    notification.show();
+  }
+
+  function tellTheTray(text) {
+    const tray = getTray && getTray();
+    if (!tray) return;
+    try {
+      tray.setToolTip(`${TRAY_TOOLTIP} (${pending} ${pending === 1 ? 'alert' : 'alerts'})`);
+    } catch (err) {
+      log('error', `[alerts] The tray tooltip failed: ${err.message}`);
+    }
+    if (platform !== 'win32') return;
+    try {
+      tray.displayBalloon({ title: text.title, content: text.body });
+    } catch (err) {
+      log('error', `[alerts] The tray balloon failed: ${err.message}`);
+    }
+  }
+
+  function deliver(alert) {
+    if (!alert || typeof alert !== 'object') return;
+    if (isQuitting()) return;
+    if (notified.has(alert.id)) return;
+    if (!notificationsEnabled()) return;
+    notified.add(alert.id);
+    const text = alertText(alert);
+    pending += 1;
+    try {
+      showDesktopNotification(text);
+    } catch (err) {
+      log('error', `[alerts] The notification failed: ${err.message}`);
+    }
+    try {
+      tellTheTray(text);
+    } catch (err) {
+      log('error', `[alerts] The tray notice failed: ${err.message}`);
+    }
+    log('info', `[alerts] Alert ${alert.id} notified: ${text.title} — ${text.body}`);
+  }
+
+  // A notification or balloon click: the window comes up, and the tray
+  // drops the count.
+  function activate() {
+    const win = getWindow && getWindow();
+    if (win) {
+      try {
+        if (typeof win.isMinimized === 'function' && win.isMinimized()) win.restore();
+        win.show();
+        win.focus();
+      } catch (err) {
+        log('error', `[alerts] Showing the window failed: ${err.message}`);
+      }
+    }
+    clearAlertCount();
+  }
+
+  // The window was shown some other way (tray click, second instance, the
+  // menu): the count has been seen.
+  function clearAlertCount() {
+    pending = 0;
+    const tray = getTray && getTray();
+    if (!tray) return;
+    try {
+      tray.setToolTip(TRAY_TOOLTIP);
+    } catch (err) {
+      log('error', `[alerts] The tray tooltip failed: ${err.message}`);
+    }
+  }
+
+  function start() {
+    if (unsubscribe) return;
+    if (!(priceAlerts && typeof priceAlerts.onFired === 'function')) {
+      log('warn', '[alerts] Price alerts are unavailable: desktop notifications stay off');
+      return;
+    }
+    try {
+      unsubscribe = priceAlerts.onFired((alert) => {
+        try {
+          deliver(alert);
+        } catch (err) {
+          log('error', `[alerts] The notification path failed: ${err.message}`);
+        }
+      });
+    } catch (err) {
+      unsubscribe = null;
+      log('error', `[alerts] The alert subscription failed: ${err.message}`);
+    }
+  }
+
+  function stop() {
+    if (!unsubscribe) return;
+    const off = unsubscribe;
+    unsubscribe = null;
+    try {
+      off();
+    } catch (err) {
+      log('error', `[alerts] The alert unsubscribe failed: ${err.message}`);
+    }
+  }
+
+  return { start, stop, activate, clearAlertCount };
 }
 
 // The tray menu, rebuilt whenever the updater's state changes so that
@@ -99,9 +348,12 @@ function restartToUpdate() {
 
 function createTray() {
   tray = new Tray(trayIconImage());
-  tray.setToolTip('RuneScape Money Calc');
+  tray.setToolTip(TRAY_TOOLTIP);
   setTrayMenu();
   tray.on('click', () => showMainWindow());
+  // A balloon click — an alert's, or an updater notice's — brings the
+  // window up, like the tray click.
+  tray.on('balloon-click', () => (alertNotifier ? alertNotifier.activate() : showMainWindow()));
 }
 
 function createWindow(port) {
@@ -120,7 +372,9 @@ function createWindow(port) {
     }
   });
 
-  mainWindow.once('ready-to-show', () => mainWindow.show());
+  // Through showMainWindow, so a notification that fires in the moment
+  // before the window first shows has its tray count cleared with it.
+  mainWindow.once('ready-to-show', () => showMainWindow());
 
   // Closing hides to the tray; the app (and its in-process backend) keeps
   // running. Quitting is only possible from the tray menu.
@@ -260,14 +514,51 @@ function startPortableUpdater(createPortableUpdater, launcherPath) {
   portableUpdater.check();
 }
 
+// The price alerts' desktop half: subscribe once the backend is up, so every
+// alert that fires in this process becomes one notification and — where the
+// platform has one — one tray balloon. The factory above is what the unit
+// tests import; this wiring passes the real collaborators.
+//
+// The `notifications` setting waits for a settings read the main process can
+// reach: the app's settings live in the renderer's localStorage and no
+// backend settings route exists, so this pull request keeps the toggle out
+// and leaves the read as a collaborator, answering on until that surface
+// exists. The alerts still fire and are listed whatever it answers.
+function startAlertNotifier() {
+  try {
+    const priceAlerts = require('../backend/src/services/priceAlerts');
+    alertNotifier = createAlertNotifier({
+      priceAlerts,
+      Notification,
+      getWindow: () => mainWindow,
+      getTray: () => tray,
+      isQuitting: () => quitting,
+      notificationsEnabled: () => true,
+      platform: process.platform,
+      log: console
+    });
+    alertNotifier.start();
+  } catch (err) {
+    console.error(`[alerts] Desktop notifications are off: ${err && err.message ? err.message : String(err)}`);
+  }
+}
+
 async function launch() {
   const port = await startBackend();
   createWindow(port);
   createTray();
   startUpdater();
+  startAlertNotifier();
 }
 
-if (!app.requestSingleInstanceLock()) {
+// In the app's main process `app` is Electron's. Required under plain Node —
+// the unit tests import createAlertNotifier from this module — every member
+// above is undefined, and none of the wiring runs or exists.
+const hasElectronApp = !!app && typeof app.requestSingleInstanceLock === 'function';
+
+if (!hasElectronApp) {
+  // Nothing to wire: createAlertNotifier is what the tests import.
+} else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => showMainWindow());
@@ -284,6 +575,9 @@ if (!app.requestSingleInstanceLock()) {
 
   app.on('before-quit', () => {
     quitting = true;
+    // The alert subscription goes with the app: no listener hears about an
+    // alert from here on.
+    if (alertNotifier) alertNotifier.stop();
     // A verified download waiting in the portable build is swapped in now;
     // a plain quit relaunches nothing.
     if (portableUpdater && portableUpdater.state.status === 'ready') {
@@ -309,3 +603,5 @@ if (!app.requestSingleInstanceLock()) {
   // Intentionally no quit here: the app lives in the tray.
   app.on('window-all-closed', () => {});
 }
+
+module.exports = { createAlertNotifier };
