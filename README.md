@@ -437,11 +437,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   uses the rounded total. Deleting asks first and names the trade.
 - **Offer reader** - the opt-in reader that turns an open Grand Exchange offer on screen into a
   trade-log entry, from one press on the Trades page. Press **Read an offer** and a dialog walks
-  you through it: in the desktop app, a short countdown (so you can bring the game forward) and
-  then one capture of your screens, shown as previews; in the browser dev server or an older shell
-  - or when a capture fails, with the reason said - a **screenshot file** picker for a PNG of one
-  offer slot. Nothing is captured until you press, and nothing is ever re-read on a timer: the app
-  looks at the pixels you chose to show it, once per press. You draw a box around ONE offer slot on
+  you through it. Nothing is captured until you press, and nothing is ever re-read on a timer: the
+  app looks at the pixels you chose to show it, once per press. Today every install reads a
+  **screenshot file**: a PNG of one offer slot chosen in the dialog. The desktop capture - a short
+  countdown, so you can bring the game forward, and then one capture of your screens shown as
+  previews - arrives with the desktop bridge (a later pull request); when a bridge capture fails,
+  its reason is said and the file path is right there. You draw a box around ONE offer slot on
   the preview - by dragging, by clicking two corners, or with the keyboard alone (the arrow keys
   move the box, Shift with an arrow resizes it) - and the crop is cut at the capture's own pixels,
   so the OCR reads clean text. The read runs entirely on the machine and answers either the trade

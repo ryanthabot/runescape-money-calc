@@ -1826,9 +1826,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   - **Memory only (the nothing-saved-or-sent guarantee).** The captures, the decoded
     bitmaps and the crop live in the component's state and refs only: every object URL
     is created by the component so its unmount cleanup can revoke each one, every
-    bitmap is closed, and nothing is written to storage or a file — pinned by
-    component tests that stub `URL.createObjectURL`/`revokeObjectURL` and the storage
-    APIs. The screenshot never reaches the backend; the crop does, once per read.
+    bitmap is closed, and an alive guard checked after every await releases a capture
+    or a decode that lands after the dialog closed (the bitmap closed on arrival, the
+    URL never created, nothing set). Nothing is written to storage or a file — pinned
+    by component tests that stub `URL.createObjectURL`/`revokeObjectURL` and the
+    storage APIs, spy the console and anchor clicks across the whole flow, and hold a
+    source-level guard over the component and the seam (no `console.`, no storage, no
+    anchor or download, no `toDataURL`). The screenshot never reaches the backend; the
+    crop does, once per read.
   - **Tests.** `frontend/src/__tests__/OfferReader.test.js` (countdown then one
     capture; the file path and the bridge's failure reason; the crop posted as
     `image/png`; the confirm pre-filled and posted with `offer_placed_at`;

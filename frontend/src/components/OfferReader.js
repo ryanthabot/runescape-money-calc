@@ -30,8 +30,8 @@ import '../styles/OfferReader.css';
 //   countdown exists so the player can bring the game forward in those three
 //   seconds; cancelling it captures nothing.
 // - **The image stays in memory.** The captures, the decoded bitmaps and the
-//   crop live in this component's state and refs only — no storage, no
-//   download, no byte in a log line. Every object URL is created here so the
+//   crop live in this component's state and refs only — no storage, no file,
+//   no byte in a log line. Every object URL is created here so the
 //   cleanup can revoke each one, and every bitmap is closed, when the dialog
 //   closes. Only the crop of the box the player drew is ever sent, and only
 //   to the app's own backend (`POST /api/trades/offer-reader`).
@@ -155,6 +155,12 @@ function OfferReader({ onClose, onLogged }) {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [ingestError, setIngestError] = useState(null);
+  // The capture call in flight: it holds the dialog busy, so Escape, the
+  // backdrop and Cancel never close it mid-request (6.25).
+  const [capturing, setCapturing] = useState(false);
+  // The loaded preview's own pixel size, set by its load event — the honest
+  // mapping the crop box and the pointer share (see nativeSize).
+  const [previewSize, setPreviewSize] = useState(null);
 
   // The image life: every object URL and every decoded bitmap is recorded
   // here, and the unmount cleanup gives each one back — the dialog closes,
@@ -162,6 +168,11 @@ function OfferReader({ onClose, onLogged }) {
   const urlsRef = useRef([]);
   const bitmapsRef = useRef(new Map());
   const sourcesRef = useRef(null);
+  // True while mounted; cleared by the cleanup above. Every await in the
+  // flow checks it on landing: a capture or a decode that arrives after the
+  // dialog closed is released at once — the bitmap closed here, the URL
+  // never created — and nothing is set, because the cleanup has already run.
+  const aliveRef = useRef(true);
   // The offer's default instant, frozen when the pixels arrive — the dedupe
   // key's one page-supplied part. A ref, not state: it never renders, it
   // just seeds the form.
@@ -181,21 +192,37 @@ function OfferReader({ onClose, onLogged }) {
     window.rsDesktop != null &&
     typeof window.rsDesktop.captureOfferScreens === 'function';
 
-  useEffect(
-    () => () => {
-      for (const url of urlsRef.current) URL.revokeObjectURL(url);
-      for (const bitmap of bitmapsRef.current.values()) bitmap.close?.();
-      bitmapsRef.current.clear();
-      urlsRef.current = [];
-    },
-    []
-  );
+  // The mounted guard, set up and torn down by the same effect as the
+  // release below. The setup RESTORES the flag as well as arming it: a
+  // development mount runs this effect twice (StrictMode's mount, cleanup,
+  // mount) and shares the ref across both, so a teardown-only flag would
+  // leave every later await reading "closed" on a live dialog.
+  useEffect(() => {
+    aliveRef.current = true;
+    // The collections are stable refs, captured here so the cleanup reads
+    // exactly what this mount recorded.
+    const urls = urlsRef.current;
+    const bitmaps = bitmapsRef.current;
+    return () => {
+      aliveRef.current = false;
+      for (const url of urls) URL.revokeObjectURL(url);
+      for (const bitmap of bitmaps.values()) bitmap.close?.();
+      bitmaps.clear();
+      urls.length = 0;
+    };
+  }, []);
 
   // Decode (once) the bitmap a crop draws from, keyed by the capture's index.
+  // A decode that lands after the dialog closed is closed on arrival and
+  // never stored — answers null, which callers treat as "stop".
   const ensureBitmap = useCallback(async (list, index) => {
     const existing = bitmapsRef.current.get(index);
     if (existing) return existing;
     const bitmap = await decodeImage(list[index].blob);
+    if (!aliveRef.current) {
+      bitmap.close?.();
+      return null;
+    }
     bitmapsRef.current.set(index, bitmap);
     return bitmap;
   }, []);
@@ -217,11 +244,15 @@ function OfferReader({ onClose, onLogged }) {
       setBox(null);
       setAnchorArmed(false);
       setReadError(null);
+      setPreviewSize(null);
       setStage('crop');
       anchorRef.current = null;
       dragRef.current = null;
       try {
         const bitmap = await ensureBitmap(prepared, 0);
+        // A late arrival (the dialog closed while the decode ran) was closed
+        // by ensureBitmap itself: nothing is set.
+        if (!aliveRef.current || !bitmap) return;
         if (!prepared[0].width || !prepared[0].height) {
           const sized = prepared.map((entry, index) =>
             index === 0 ? { ...entry, width: bitmap.width, height: bitmap.height } : entry
@@ -230,7 +261,7 @@ function OfferReader({ onClose, onLogged }) {
           setSources(sized);
         }
       } catch {
-        setReadError('The screenshot could not be decoded as a PNG.');
+        if (aliveRef.current) setReadError('The screenshot could not be decoded as a PNG.');
       }
     },
     [ensureBitmap]
@@ -242,8 +273,12 @@ function OfferReader({ onClose, onLogged }) {
       setCaptureNote('Screen capture is unavailable in this window. Choose a screenshot file below.');
       return;
     }
+    setCapturing(true);
     try {
       const answer = await bridge.captureOfferScreens();
+      // Closed while the capture ran: the answer carries bytes we never
+      // asked to keep — drop it here, create no URL, set nothing.
+      if (!aliveRef.current) return;
       if (answer && answer.ok && Array.isArray(answer.screens) && answer.screens.length > 0) {
         const prepared = answer.screens.map((screen) => ({
           name: screen.name || 'Display',
@@ -262,9 +297,12 @@ function OfferReader({ onClose, onLogged }) {
         );
       }
     } catch (error) {
+      if (!aliveRef.current) return;
       setCaptureNote(
         (error && error.message) || 'The screen could not be captured. Choose a screenshot file below.'
       );
+    } finally {
+      setCapturing(false);
     }
   }, [openSources]);
 
@@ -311,16 +349,40 @@ function OfferReader({ onClose, onLogged }) {
     setActiveIndex(index);
     setBox(null);
     setAnchorArmed(false);
+    setPreviewSize(null);
     anchorRef.current = null;
     dragRef.current = null;
     try {
-      await ensureBitmap(sourcesRef.current, index);
+      const bitmap = await ensureBitmap(sourcesRef.current, index);
+      // A late arrival was closed by ensureBitmap; a live one sizes the
+      // display when the bridge named no size for it.
+      if (!aliveRef.current || !bitmap) return;
+      const list = sourcesRef.current;
+      if (list && list[index] && (!list[index].width || !list[index].height)) {
+        const sized = list.map((entry, i) =>
+          i === index ? { ...entry, width: bitmap.width, height: bitmap.height } : entry
+        );
+        sourcesRef.current = sized;
+        setSources(sized);
+      }
     } catch {
-      setReadError('The screenshot could not be decoded as a PNG.');
+      if (aliveRef.current) setReadError('The screenshot could not be decoded as a PNG.');
     }
   };
 
   // ---- The crop box --------------------------------------------------------
+
+  // The capture's true pixel size, in the order the mapping trusts it: the
+  // size the preview reported when it loaded its image — the honest natural
+  // pixels, whatever the bridge claimed — falling back to the bridge's own
+  // dimensions before the image has loaded (and in tests, where images do
+  // not load). `previewSize` is state, set by the image's own load event, so
+  // nothing reads a ref during render.
+  const nativeSize = (source) => {
+    const width = (previewSize && previewSize.width) || (source && source.width) || 0;
+    const height = (previewSize && previewSize.height) || (source && source.height) || 0;
+    return { width, height };
+  };
 
   // A pointer event's position in the capture's native pixels, through the
   // preview's own scale — so the crop is cut where the player pointed,
@@ -328,13 +390,15 @@ function OfferReader({ onClose, onLogged }) {
   const pointFromEvent = (event) => {
     const el = imageRef.current;
     const source = sources && sources[activeIndex];
-    if (!el || !source || !source.width) return null;
+    if (!el || !source) return null;
+    const native = nativeSize(source);
+    if (!native.width || !native.height) return null;
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return null;
-    const scale = source.width / rect.width;
+    const scale = native.width / rect.width;
     return {
-      x: clamp(Math.round((event.clientX - rect.left) * scale), 0, source.width),
-      y: clamp(Math.round((event.clientY - rect.top) * scale), 0, source.height)
+      x: clamp(Math.round((event.clientX - rect.left) * scale), 0, native.width),
+      y: clamp(Math.round((event.clientY - rect.top) * scale), 0, native.height)
     };
   };
 
@@ -351,7 +415,14 @@ function OfferReader({ onClose, onLogged }) {
       return;
     }
     dragRef.current = { startX: point.x, startY: point.y, moved: false };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    // Best-effort: capturing keeps move events flowing over the stage during
+    // a drag. An environment without an active pointer (jsdom) throws — the
+    // drag still works, it just tracks moves over the stage itself.
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      /* no active pointer: nothing to capture */
+    }
   };
 
   const onStagePointerMove = (event) => {
@@ -371,7 +442,11 @@ function OfferReader({ onClose, onLogged }) {
     const drag = dragRef.current;
     if (!drag) return;
     dragRef.current = null;
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    try {
+      event.currentTarget.releasePointerCapture?.(event.pointerId);
+    } catch {
+      /* no active pointer: nothing to release */
+    }
     if (drag.moved) return; // a real drag: the box it drew stands
     // A click, not a drag: arm the two-click anchor. (The second click
     // completes at its pointerdown.)
@@ -387,13 +462,21 @@ function OfferReader({ onClose, onLogged }) {
 
   const onStageKeyDown = (event) => {
     const source = sources && sources[activeIndex];
-    if (!source || !source.width) return;
+    const native = source ? nativeSize(source) : null;
+    if (!source || !native.width) return;
     if (event.key === 'Escape') {
-      // A pending second corner is cancelled; a drawn box stays.
-      anchorRef.current = null;
-      dragRef.current = null;
-      setAnchorArmed(false);
-      event.preventDefault();
+      // When the stage has something to cancel — an armed second corner or a
+      // drag in flight — it consumes the Escape: stopPropagation, or the
+      // dialog's own Escape on the backdrop ancestor would close the dialog
+      // and throw the capture away. With nothing pending the key bubbles,
+      // and the dialog closes as usual.
+      if (anchorRef.current || dragRef.current) {
+        event.preventDefault();
+        event.stopPropagation();
+        anchorRef.current = null;
+        dragRef.current = null;
+        setAnchorArmed(false);
+      }
       return;
     }
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
@@ -401,7 +484,7 @@ function OfferReader({ onClose, onLogged }) {
     const dx = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
     const dy = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
     setBox((current) => {
-      const base = current ?? defaultBox(source);
+      const base = current ?? defaultBox(native);
       if (event.shiftKey) {
         // Resize: a horizontal arrow moves the left edge, a vertical one the
         // top edge; the box never shrinks past the minimum nor leaves the
@@ -412,7 +495,7 @@ function OfferReader({ onClose, onLogged }) {
           width =
             dx < 0
               ? base.width - (nextX - base.x)
-              : Math.min(base.width + BOX_STEP, source.width - base.x);
+              : Math.min(base.width + BOX_STEP, native.width - base.x);
           x = nextX;
         }
         if (dy !== 0) {
@@ -420,15 +503,15 @@ function OfferReader({ onClose, onLogged }) {
           height =
             dy < 0
               ? base.height - (nextY - base.y)
-              : Math.min(base.height + BOX_STEP, source.height - base.y);
+              : Math.min(base.height + BOX_STEP, native.height - base.y);
           y = nextY;
         }
         return { x, y, width, height };
       }
       return {
         ...base,
-        x: clamp(base.x + dx * BOX_STEP, 0, source.width - base.width),
-        y: clamp(base.y + dy * BOX_STEP, 0, source.height - base.height)
+        x: clamp(base.x + dx * BOX_STEP, 0, native.width - base.width),
+        y: clamp(base.y + dy * BOX_STEP, 0, native.height - base.height)
       };
     });
   };
@@ -444,12 +527,14 @@ function OfferReader({ onClose, onLogged }) {
     setReadError(null);
     try {
       const bitmap = await ensureBitmap(sourcesRef.current, activeIndex);
+      // A late arrival was closed by ensureBitmap itself; stop here.
+      if (!aliveRef.current || !bitmap) return;
       // The only bytes this flow ever sends: the crop of the box the player
       // drew, at the capture's native pixels, to the app's own backend. It is
       // created, sent and dropped — held by nothing.
       const crop = await cropToPng(bitmap, box);
       const response = await readOffer(crop);
-      if (readAttemptRef.current !== attempt) return; // a stale answer
+      if (!aliveRef.current || readAttemptRef.current !== attempt) return; // closed, or a stale answer
       const answer = response.data;
       if (answer && answer.ok && answer.fields) {
         setRead(answer);
@@ -465,7 +550,7 @@ function OfferReader({ onClose, onLogged }) {
         );
       }
     } catch (error) {
-      if (readAttemptRef.current !== attempt) return;
+      if (!aliveRef.current || readAttemptRef.current !== attempt) return;
       setReadError(getApiErrorMessage(error, 'The offer could not be read.'));
     } finally {
       if (readAttemptRef.current === attempt) setReading(false);
@@ -519,7 +604,9 @@ function OfferReader({ onClose, onLogged }) {
   // ---- The render ----------------------------------------------------------
 
   const source = sources ? sources[activeIndex] : null;
-  const busy = reading || saving;
+  // The capture call joins the read and the save: while any runs, the dialog
+  // holds busy — Escape and the backdrop never close it mid-request.
+  const busy = reading || saving || capturing;
 
   let body = null;
   if (stage === 'capture') {
@@ -565,6 +652,9 @@ function OfferReader({ onClose, onLogged }) {
       </div>
     );
   } else if (stage === 'crop') {
+    // The overlay is placed in percentages of the capture's true pixel size,
+    // so it tracks the preview at any drawn size.
+    const native = source ? nativeSize(source) : { width: 0, height: 0 };
     body = (
       <div className="offer-reader-crop">
         {sources.length > 1 && (
@@ -599,6 +689,12 @@ function OfferReader({ onClose, onLogged }) {
               alt=""
               draggable={false}
               className="offer-reader-image"
+              onLoad={(event) =>
+                setPreviewSize({
+                  width: event.currentTarget.naturalWidth,
+                  height: event.currentTarget.naturalHeight
+                })
+              }
             />
           )}
           {box && (
@@ -606,10 +702,10 @@ function OfferReader({ onClose, onLogged }) {
               className="offer-reader-box"
               aria-hidden="true"
               style={{
-                left: `${(box.x / (source.width || 1)) * 100}%`,
-                top: `${(box.y / (source.height || 1)) * 100}%`,
-                width: `${(box.width / (source.width || 1)) * 100}%`,
-                height: `${(box.height / (source.height || 1)) * 100}%`
+                left: `${(box.x / (native.width || 1)) * 100}%`,
+                top: `${(box.y / (native.height || 1)) * 100}%`,
+                width: `${(box.width / (native.width || 1)) * 100}%`,
+                height: `${(box.height / (native.height || 1)) * 100}%`
               }}
             />
           )}

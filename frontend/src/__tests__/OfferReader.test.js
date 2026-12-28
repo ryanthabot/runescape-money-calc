@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import fs from 'node:fs';
+import path from 'node:path';
 
 vi.mock('../api', async (importOriginal) => {
   const { mockApi } = await import('../test/apiMock');
@@ -49,6 +51,7 @@ const COUNT_FROM = 3;
 // unmount legitimately calls revokeObjectURL back.
 const createdUrls = [];
 let urlCounter = 0;
+const createdBitmaps = [];
 beforeAll(() => {
   Object.defineProperty(URL, 'createObjectURL', {
     value: vi.fn(() => {
@@ -66,9 +69,15 @@ let revokeObjectURL;
 beforeEach(() => {
   createdUrls.length = 0;
   urlCounter = 0;
+  createdBitmaps.length = 0;
+  URL.createObjectURL.mockClear();
   revokeObjectURL = URL.revokeObjectURL;
   revokeObjectURL.mockClear();
-  decodeImage.mockImplementation(async () => ({ width: 800, height: 500, close: vi.fn() }));
+  decodeImage.mockImplementation(async () => {
+    const bitmap = { width: 800, height: 500, close: vi.fn() };
+    createdBitmaps.push(bitmap);
+    return bitmap;
+  });
   cropToPng.mockImplementation(async () => new Blob(['crop-bytes'], { type: 'image/png' }));
 });
 
@@ -80,12 +89,13 @@ afterEach(() => {
 // The reader without a bridge — the browser dev server's shape — opened onto
 // its file path, then a PNG chosen and the crop stage reached.
 async function renderOnCropStage() {
+  const onClose = vi.fn();
   const onLogged = vi.fn();
-  const view = render(<OfferReader onClose={vi.fn()} onLogged={onLogged} />);
+  const view = render(<OfferReader onClose={onClose} onLogged={onLogged} />);
   const input = screen.getByLabelText(/Screenshot file/);
   await userEvent.upload(input, PNG_FILE());
   const stage = await screen.findByRole('group', { name: /draw the crop box/i });
-  return { onLogged, stage, view };
+  return { onClose, onLogged, stage, view };
 }
 
 // The keyboard-only crop: focus the stage, one arrow press — the first press
@@ -262,6 +272,39 @@ describe('OfferReader', () => {
       expect(config).toBeUndefined();
       expect(stage).toBeInTheDocument();
     });
+
+    it('Escape with an armed corner cancels the anchor and never closes the dialog', async () => {
+      const { onClose, stage } = await renderOnCropStage();
+      // A drawn box first, so the cancellation is provably not the box's end.
+      cropWithKeyboard(stage);
+
+      // Arm the two-click anchor with a click: the preview's box is stubbed so
+      // the pointer math has a size to work with (jsdom lays nothing out).
+      const rect = { width: 100, height: 100, top: 0, left: 0, x: 0, y: 0, right: 100, bottom: 100 };
+      const rectSpy = vi
+        .spyOn(Element.prototype, 'getBoundingClientRect')
+        .mockImplementation(() => rect);
+      try {
+        fireEvent.pointerDown(stage, { button: 0, clientX: 10, clientY: 10 });
+        fireEvent.pointerUp(stage, { clientX: 10, clientY: 10 });
+        expect(screen.getByText(/First corner placed/)).toBeInTheDocument();
+
+        // The stage consumes the Escape: the anchor is cancelled, the drawn
+        // box stands, and the dialog's own Escape never fires.
+        fireEvent.keyDown(stage, { key: 'Escape' });
+        expect(onClose).not.toHaveBeenCalled();
+        expect(screen.queryByText(/First corner placed/)).toBeNull();
+        expect(screen.getByText(/Crop 267 × 125 px at \(125, 63\)/)).toBeInTheDocument();
+      } finally {
+        rectSpy.mockRestore();
+      }
+    });
+
+    it('Escape with nothing pending still closes the dialog', async () => {
+      const { onClose, stage } = await renderOnCropStage();
+      fireEvent.keyDown(stage, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('the confirm form', () => {
@@ -393,13 +436,93 @@ describe('OfferReader', () => {
       view.unmount();
       expect(revokeObjectURL).toHaveBeenCalledWith(createdUrls[0]);
       expect(revokeObjectURL).toHaveBeenCalledTimes(createdUrls.length);
+      expect(createdBitmaps[0].close).toHaveBeenCalled();
+    });
+
+    it('reopening after a close starts clean at the capture step', async () => {
+      const first = render(<OfferReader onClose={vi.fn()} onLogged={vi.fn()} />);
+      await userEvent.upload(screen.getByLabelText(/Screenshot file/), PNG_FILE());
+      await screen.findByRole('group', { name: /draw the crop box/i });
+      first.unmount();
+
+      render(<OfferReader onClose={vi.fn()} onLogged={vi.fn()} />);
+      expect(screen.getByLabelText(/Screenshot file/)).toBeInTheDocument();
+      expect(screen.queryByRole('group', { name: /draw the crop box/i })).toBeNull();
+    });
+  });
+
+  describe('a capture or a decode landing after the dialog closed', () => {
+    it('a bridge capture that lands after close creates no URL and sets nothing', async () => {
+      vi.useFakeTimers();
+      let resolveCapture;
+      window.rsDesktop = {
+        captureOfferScreens: vi.fn(
+          () =>
+            new Promise((resolve) => {
+              resolveCapture = resolve;
+            })
+        )
+      };
+      const view = render(<OfferReader onClose={vi.fn()} onLogged={vi.fn()} />);
+      fireEvent.click(screen.getByRole('button', { name: /Start capture/i }));
+      await runCountdown();
+      expect(window.rsDesktop.captureOfferScreens).toHaveBeenCalledTimes(1);
+
+      // The page unmounts the dialog while the capture is still out.
+      view.unmount();
+      const createdBefore = createdUrls.length;
+      await act(async () => {
+        resolveCapture({
+          ok: true,
+          screens: [{ id: 'late', name: 'Late display', width: 800, height: 500, png: SCREEN_PNG }]
+        });
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      // The late answer carries bytes this window never asked to keep: the
+      // alive guard drops it — no URL created, nothing to revoke.
+      expect(createdUrls.length).toBe(createdBefore);
+      expect(URL.createObjectURL).not.toHaveBeenCalled();
+    });
+
+    it('a decode that lands after close is closed on arrival', async () => {
+      let resolveDecode;
+      decodeImage.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            resolveDecode = resolve;
+          })
+      );
+      const view = render(<OfferReader onClose={vi.fn()} onLogged={vi.fn()} />);
+      await userEvent.upload(screen.getByLabelText(/Screenshot file/), PNG_FILE());
+      // The file is chosen, the URL is created (synchronously), the decode is
+      // still out. The page unmounts the dialog; the decode then lands.
+      view.unmount();
+      const late = { width: 800, height: 500, close: vi.fn() };
+      await act(async () => {
+        resolveDecode(late);
+        await Promise.resolve();
+      });
+      // The cleanup already ran: the alive guard closes the bitmap where it
+      // lands, and it is never stored.
+      expect(late.close).toHaveBeenCalled();
     });
   });
 
   describe('privacy', () => {
-    it('writes nothing anywhere but memory: no storage, no database', async () => {
+    it('writes nothing anywhere but memory: no storage, no database, no download, no log line', async () => {
       const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {});
-      const openDb = window.indexedDB ? vi.spyOn(window.indexedDB, 'open') : null;
+      // jsdom has no indexedDB at all: define one, so the claim fails closed —
+      // if the flow ever reached for it, this spy would see it.
+      const openDb = vi.fn();
+      const originalIndexedDB = window.indexedDB;
+      Object.defineProperty(window, 'indexedDB', {
+        value: { open: openDb },
+        configurable: true
+      });
+      const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+      const consoleSpies = ['log', 'info', 'warn', 'error', 'debug'].map((method) =>
+        vi.spyOn(console, method).mockImplementation(() => {})
+      );
       try {
         const { stage } = await renderOnCropStage();
         cropWithKeyboard(stage);
@@ -408,7 +531,9 @@ describe('OfferReader', () => {
         await screen.findByRole('dialog', { name: /Confirm the offer/i });
 
         expect(setItem).not.toHaveBeenCalled();
-        if (openDb) expect(openDb).not.toHaveBeenCalled();
+        expect(openDb).not.toHaveBeenCalled();
+        expect(anchorClick).not.toHaveBeenCalled();
+        for (const spy of consoleSpies) expect(spy).not.toHaveBeenCalled();
         // The confirm step holds only the fields: the crop bytes were created,
         // sent and dropped — nothing kept beside them.
         expect(cropToPng).toHaveBeenCalledTimes(1);
@@ -416,7 +541,48 @@ describe('OfferReader', () => {
         expect(stage).not.toBeInTheDocument();
       } finally {
         setItem.mockRestore();
-        if (openDb) openDb.mockRestore();
+        anchorClick.mockRestore();
+        for (const spy of consoleSpies) spy.mockRestore();
+        if (originalIndexedDB === undefined) {
+          delete window.indexedDB;
+        } else {
+          Object.defineProperty(window, 'indexedDB', {
+            value: originalIndexedDB,
+            configurable: true
+          });
+        }
+      }
+    });
+
+    // The source-level guard, in moneyGuard.test.js's style: the reader's two
+    // files cannot reach for storage, a download, a data URL or a log line at
+    // all — the claim fails closed, not on whatever the runtime happens to
+    // expose.
+    describe('the reader’s sources', () => {
+      const readerSources = ['../components/OfferReader.js', '../offerCapture.js'].map((relative) => [
+        relative,
+        fs.readFileSync(path.join(__dirname, relative), 'utf8')
+      ]);
+
+      const forbidden = [
+        [/console\./, 'logs nothing (a log line must never carry bytes)'],
+        [/localStorage/, 'never touches localStorage'],
+        [/sessionStorage/, 'never touches sessionStorage'],
+        [/indexedDB/i, 'never touches IndexedDB'],
+        [/\bdownload/i, 'never builds a download'],
+        [/createElement\(\s*['"]a['"]\s*\)/, 'never builds an anchor'],
+        [/toDataURL/, 'never encodes a data URL']
+      ];
+
+      for (const [relative, source] of readerSources) {
+        it(`${relative} exists to be guarded`, () => {
+          expect(source.length).toBeGreaterThan(0);
+        });
+        for (const [pattern, why] of forbidden) {
+          it(`${relative} ${why}`, () => {
+            expect(pattern.test(source)).toBe(false);
+          });
+        }
       }
     });
   });

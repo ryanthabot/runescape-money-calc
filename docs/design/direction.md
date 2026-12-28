@@ -2899,7 +2899,11 @@ the image in memory only, honest figures, no automation of the game.
   screen: one press, one trade, one line.
 - **Memory only, and it says so.** The captures, the decoded bitmaps and the crop live
   in the dialog's state and refs; the unmount cleanup revokes every object URL and
-  closes every bitmap. Nothing downloads, nothing writes storage, no log line carries
+  closes every bitmap, and an alive guard checked after every await closes the deal: a
+  capture or a decode that lands after the dialog closed is released on arrival — the
+  bitmap closed where it lands, the URL never created — and nothing is set. The capture
+  and the read hold the dialog busy, so Escape and the backdrop never close it
+  mid-request. Nothing writes storage, nothing saves a file, no log line carries
   bytes — pinned by tests, not by comment.
 
 **Evidence**, in section 6.7's shape: the capture script drove headless Chromium at
