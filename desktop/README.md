@@ -219,7 +219,12 @@ things the release workflow must see to:
 - **Publish the release; do not leave a draft.** electron-builder creates
   GitHub releases as drafts by default (a `publish` block with
   `releaseType: "release"` or `draft: false` changes that), and a draft is
-  absent from the release list the updater reads.
+  absent from the release list the updater reads. The workflow's `Publish`
+  step publishes the release that holds the artifacts: electron-builder can
+  leave one tag's files on two draft releases (it did for `2.0.0-beta.1` and
+  `2.0.0-beta.2`), so the step lists them, keeps the one with the most files,
+  copies over what only the others have, removes those others and publishes
+  the keeper by its id.
 - **Tag with the version.** The tag must be the semantic version,
   `v2.0.0-beta.2` or `2.0.0-beta.2`; in the beta list a tag that is not one is
   skipped.
@@ -234,6 +239,11 @@ things the release workflow must see to:
   field as `sha256:<hex>`: the portable updater refuses to download or swap
   without it, and a mismatched or missing digest deletes the download and
   leaves the launcher untouched. The size must match too.
+
+Re-running the workflow for a tag (workflow dispatch with the tag as input)
+rebuilds that tag's release in place: before the build, after the tests, it
+removes every release that names the tag — the tag itself is never touched —
+so the upload lands on fresh releases and the `Publish` step joins them.
 
 ### Left to the wiring
 

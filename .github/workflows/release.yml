@@ -3,8 +3,11 @@
 # lint, backend tests, frontend tests and frontend build as ci.yml, then
 # builds the installer and the portable exe and uploads them with latest.yml
 # to a draft GitHub Release for the tag, then publishes that release with
-# generated notes. Every step blocks: a failing step fails the run, and
-# nothing is published by a failing run.
+# generated notes. electron-builder can leave the files on two releases for
+# one tag, so the Publish step publishes the one that holds the most of them
+# after moving over what only the others have, and removes the others. Every
+# step blocks: a failing step fails the run, and nothing is published by a
+# run that fails before the publishing.
 name: Release
 
 on:
@@ -100,6 +103,33 @@ jobs:
             echo
             echo 'Builds are unsigned until the owner provides a certificate.'
           } >> "$RUNNER_TEMP/release-notes.md"
+      # electron-builder's uploaders each get or create the release for the
+      # tag, so one build can leave the tag's files on two releases (it did
+      # for v2.0.0-beta.1 and v2.0.0-beta.2). A run for a tag that already
+      # has releases — a manual run naming it — starts over instead of adding
+      # to them: electron-builder would upload into the old draft, or upload
+      # nothing at all when the tag's release is published already. Every
+      # release that names the tag is removed here, and the build below
+      # uploads to fresh ones. The tag itself is never touched. This comes
+      # after the tests and the notes, so a run that fails earlier leaves
+      # the releases as they were.
+      - name: Reset any earlier release for this tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # One line per release that names the tag: its id and its files.
+          earlier="$(
+            gh api --paginate repos/"$GITHUB_REPOSITORY"/releases \
+              --jq '.[] | select(.tag_name == "'"$RELEASE_TAG"'") | [.id, ([.assets[].name] | join(", "))] | @tsv'
+          )"
+          if [ -z "$earlier" ]; then
+            echo "No release names $RELEASE_TAG: nothing to reset."
+          else
+            while IFS=$'\t' read -r id files; do
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+              echo "Removed release $id (${files:-no files})."
+            done <<< "$earlier"
+          fi
       # EP_DRAFT makes electron-builder upload to a draft release for the tag
       # instead of publishing one; the notes and the publishing follow here.
       - name: Build and upload
@@ -113,15 +143,177 @@ jobs:
           # cannot be overridden.
           CI_COMMIT_TAG: ${{ env.RELEASE_TAG }}
         run: npm run build:desktop
+      # After the upload the tag's files can sit on two releases, and a lookup
+      # by tag reaches one of them only (that is how v2.0.0-beta.2 was
+      # published holding just the blockmap). So nothing here looks the
+      # release up by tag until one is left: every release that names the tag
+      # is listed (drafts included), the one holding the most files is kept,
+      # the files only the others have are fetched from them, the others are
+      # removed, and the keeper is published by its id. The step then checks
+      # the result and fails on any difference.
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          args=(--notes-file "$RUNNER_TEMP/release-notes.md" --draft=false)
-          # A tag with a prerelease part (v2.0.0-beta.1) publishes as a
-          # pre-release; a final version (v2.0.0) as a full release.
-          if [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+- ]]; then
-            args+=(--prerelease)
+          version="${RELEASE_TAG#v}"
+          required=("RuneScape-Money-Calc-$version.exe" "RuneScape-Money-Calc-Setup-$version.exe" "latest.yml")
+          blockmap="RuneScape-Money-Calc-Setup-$version.exe.blockmap"
+
+          # One line per release that names the tag: its id, whether it is
+          # a draft, its number of files, then one "name,id" field per file.
+          list_releases() {
+            gh api --paginate repos/"$GITHUB_REPOSITORY"/releases \
+              --jq '.[] | select(.tag_name == "'"$RELEASE_TAG"'") | [.id, .draft, (.assets | length)] + [.assets[] | "\(.name),\(.id)"] | @tsv'
+          }
+
+          # Whether the names after the first argument include the first one.
+          holds() {
+            local name
+            for name in "${@:2}"; do
+              if [ "$name" = "$1" ]; then
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          listed="$(list_releases)"
+          if [ -z "$listed" ]; then
+            echo "::error::No release names $RELEASE_TAG after the upload."
+            exit 1
           fi
-          gh release edit "$RELEASE_TAG" "${args[@]}"
+          mapfile -t releases <<< "$listed"
+
+          # The keeper: the release with the most files, a draft when they tie.
+          keeper=0
+          for i in "${!releases[@]}"; do
+            IFS=$'\t' read -r -a candidate <<< "${releases[$i]}"
+            IFS=$'\t' read -r -a kept <<< "${releases[$keeper]}"
+            if [ "${candidate[2]}" -gt "${kept[2]}" ] \
+              || { [ "${candidate[2]}" -eq "${kept[2]}" ] && [ "${candidate[1]}" = true ] && [ "${kept[1]}" != true ]; }; then
+              keeper="$i"
+            fi
+          done
+          IFS=$'\t' read -r -a kept <<< "${releases[$keeper]}"
+          keeper_id="${kept[0]}"
+          kept_names=()
+          for asset in "${kept[@]:3}"; do
+            kept_names+=("${asset%,*}")
+          done
+          echo "Keeping release $keeper_id (draft: ${kept[1]}, ${#kept_names[@]} files) of ${#releases[@]} release(s) naming $RELEASE_TAG."
+
+          # What the keeper lacks and another release has, as "release id,
+          # file id, name"; and whether the blockmap is anywhere.
+          copies=()
+          copied_names=()
+          others=()
+          blockmap_seen=false
+          if holds "$blockmap" "${kept_names[@]}"; then
+            blockmap_seen=true
+          fi
+          for i in "${!releases[@]}"; do
+            if [ "$i" = "$keeper" ]; then
+              continue
+            fi
+            IFS=$'\t' read -r -a other <<< "${releases[$i]}"
+            others+=("${other[0]}")
+            for asset in "${other[@]:3}"; do
+              name="${asset%,*}"
+              if [ "$name" = "$blockmap" ]; then
+                blockmap_seen=true
+              fi
+              if ! holds "$name" "${kept_names[@]}" && ! holds "$name" "${copied_names[@]}"; then
+                copied_names+=("$name")
+                copies+=("${other[0]}"$'\t'"${asset#*,}"$'\t'"$name")
+              fi
+            done
+          done
+
+          # 1. Fetch what the keeper lacks, before anything is removed. The
+          #    redirect is byte-exact because the step runs under bash.
+          for copy in "${copies[@]}"; do
+            IFS=$'\t' read -r from file_id name <<< "$copy"
+            echo "Fetching $name from release $from."
+            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$file_id" > "$RUNNER_TEMP/$name"
+            if [ ! -s "$RUNNER_TEMP/$name" ]; then
+              echo "::error::$name came back empty from release $from."
+              exit 1
+            fi
+          done
+
+          # Nothing is removed or published unless the keeper and the fetched
+          # files together are the whole release.
+          for name in "${required[@]}"; do
+            if ! holds "$name" "${kept_names[@]}" && ! holds "$name" "${copied_names[@]}"; then
+              echo "::error::No release naming $RELEASE_TAG holds $name: nothing is published."
+              exit 1
+            fi
+          done
+
+          # 2. Remove the others, so a draft can take the tag.
+          for other in "${others[@]}"; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/$other"
+            echo "Removed release $other."
+          done
+
+          # 3. Publish the keeper by its id. A tag with a prerelease part
+          #    (v2.0.0-beta.1) publishes as a pre-release, never the Latest
+          #    release; a final version (v2.0.0) as the Latest one.
+          if [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+- ]]; then
+            prerelease=true
+            latest=false
+          else
+            prerelease=false
+            latest=true
+          fi
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$keeper_id" \
+            -f tag_name="$RELEASE_TAG" \
+            -f name="$RELEASE_TAG" \
+            -F draft=false \
+            -F prerelease="$prerelease" \
+            -f make_latest="$latest" \
+            -F body=@"$RUNNER_TEMP/release-notes.md" > /dev/null
+          echo "Published release $keeper_id as $RELEASE_TAG (pre-release: $prerelease, Latest: $latest)."
+
+          # 4. Add the fetched files. One release answers to the tag by now.
+          for copy in "${copies[@]}"; do
+            IFS=$'\t' read -r from file_id name <<< "$copy"
+            gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/$name" --clobber
+            echo "Added $name to release $keeper_id."
+          done
+
+          # 5. Check: one release names the tag, it is published, and it
+          #    holds the files. Any difference fails the step.
+          listed="$(list_releases)"
+          problems=()
+          if [ -z "$listed" ]; then
+            problems+=("no release names $RELEASE_TAG after publishing")
+          else
+            mapfile -t after <<< "$listed"
+            if [ "${#after[@]}" -ne 1 ]; then
+              problems+=("${#after[@]} releases name $RELEASE_TAG, not one")
+            fi
+            IFS=$'\t' read -r -a final <<< "${after[0]}"
+            if [ "${final[1]}" != false ]; then
+              problems+=("release ${final[0]} is still a draft")
+            fi
+            final_names=()
+            for asset in "${final[@]:3}"; do
+              final_names+=("${asset%,*}")
+            done
+            for name in "${required[@]}"; do
+              if ! holds "$name" "${final_names[@]}"; then
+                problems+=("release ${final[0]} lacks $name")
+              fi
+            done
+            if [ "$blockmap_seen" = true ] && ! holds "$blockmap" "${final_names[@]}"; then
+              problems+=("release ${final[0]} lacks $blockmap")
+            fi
+          fi
+          for problem in "${problems[@]}"; do
+            echo "::error::$problem"
+          done
+          if [ "${#problems[@]}" -gt 0 ]; then
+            exit 1
+          fi
           gh release view "$RELEASE_TAG"
