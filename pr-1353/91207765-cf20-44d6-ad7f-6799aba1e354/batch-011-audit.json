@@ -1,0 +1,912 @@
+{
+  "summary": {
+    "pages": 30,
+    "wikitextIdenticalAll": true,
+    "fingerprintAllMatchRecorded": true,
+    "anyDiffs": [],
+    "excluded": [
+      "Money making guide/Killing bulbous crawlers",
+      "Money making guide/Killing camel warriors",
+      "Money making guide/Killing chaos dwarves and hand cannoneers",
+      "Money making guide/Killing cockroach soldiers",
+      "Money making guide/Killing cows and tanning cowhide",
+      "Money making guide/Killing fiyr shades",
+      "Money making guide/Killing gargoyles",
+      "Money making guide/Killing glacors"
+    ],
+    "bannerPages": [
+      {
+        "page": "Money making guide/Killing elite profane scabarites (AFK)",
+        "banners": [
+          {
+            "name": "incomplete",
+            "text": "{{Incomplete|Needs strategy/more detail, consumables missing from inputs}}"
+          }
+        ]
+      },
+      {
+        "page": "Money making guide/Killing frost dragons",
+        "banners": [
+          {
+            "name": "incomplete",
+            "text": "{{incomplete|It doesn't work when you actually use it. Also missing essential info on action bars, etc.}}"
+          }
+        ]
+      }
+    ],
+    "mmgWarningPages": [
+      {
+        "page": "Money making guide/Killing cockroach soldiers",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}"
+      },
+      {
+        "page": "Money making guide/Killing fiyr shades",
+        "mmgWarning": "{{MMGWarning|Very low trading volumes}}"
+      },
+      {
+        "page": "Money making guide/Killing gargoyles",
+        "mmgWarning": "{{MMGWarning|slow GE resale}}"
+      },
+      {
+        "page": "Money making guide/Killing glacors",
+        "mmgWarning": "{{MMGWarning|This is also a long term money making because the profit without 100 shards is much worse.}}"
+      }
+    ],
+    "missing": [],
+    "redirected": [],
+    "pageIdMismatches": [],
+    "duplicates": []
+  },
+  "report": [
+    {
+      "page": "Money making guide/Killing basilisks",
+      "identityKey": "guide:rs3:Money making guide/Killing basilisks:",
+      "worksheetRevisionId": 1396284549,
+      "storedRevisionId": 1396284549,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 1396284549,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing basilisks",
+        "pageId": 886685,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing Basilisk",
+      "liveProfit": 1160841,
+      "storedProfit": 1160841,
+      "wikiFetchedAt": "2026-12-28T11:29:32.768Z"
+    },
+    {
+      "page": "Money making guide/Killing black dragons",
+      "identityKey": "guide:rs3:Money making guide/Killing black dragons:",
+      "worksheetRevisionId": 2656513921,
+      "storedRevisionId": 2656513921,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 2656513921,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing black dragons",
+        "pageId": 457357,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing black dragons",
+      "liveProfit": 249491,
+      "storedProfit": 249491,
+      "wikiFetchedAt": "2026-12-28T11:29:32.970Z"
+    },
+    {
+      "page": "Money making guide/Killing black unicorns",
+      "identityKey": "guide:rs3:Money making guide/Killing black unicorns:",
+      "worksheetRevisionId": 1815432912,
+      "storedRevisionId": 1815432912,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 1815432912,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing black unicorns",
+        "pageId": 461440,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing black unicorns",
+      "liveProfit": 198300,
+      "storedProfit": 198300,
+      "wikiFetchedAt": "2026-12-28T11:29:33.149Z"
+    },
+    {
+      "page": "Money making guide/Killing blood reavers",
+      "identityKey": "guide:rs3:Money making guide/Killing blood reavers:",
+      "worksheetRevisionId": 4016137635,
+      "storedRevisionId": 4016137635,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 4016137635,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing blood reavers",
+        "pageId": 898969,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing blood reavers",
+      "liveProfit": 18797518,
+      "storedProfit": 18797518,
+      "wikiFetchedAt": "2026-12-28T11:29:33.363Z"
+    },
+    {
+      "page": "Money making guide/Killing blue dragons",
+      "identityKey": "guide:rs3:Money making guide/Killing blue dragons:",
+      "worksheetRevisionId": 3330211488,
+      "storedRevisionId": 3330211488,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 3330211488,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing blue dragons",
+        "pageId": 365398,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing blue dragons",
+      "liveProfit": 218620,
+      "storedProfit": 218620,
+      "wikiFetchedAt": "2026-12-28T11:29:33.565Z"
+    },
+    {
+      "page": "Money making guide/Killing bulbous crawlers",
+      "identityKey": "guide:rs3:Money making guide/Killing bulbous crawlers:",
+      "worksheetRevisionId": 1763179215,
+      "storedRevisionId": 1763179215,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 1763179215,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing bulbous crawlers",
+        "pageId": 717764,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": "Yes",
+        "isExcluded": true
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing Bulbous crawlers",
+      "liveProfit": 9872728,
+      "storedProfit": 9872728,
+      "wikiFetchedAt": "2026-12-28T11:29:33.768Z"
+    },
+    {
+      "page": "Money making guide/Killing camel warriors",
+      "identityKey": "guide:rs3:Money making guide/Killing camel warriors:",
+      "worksheetRevisionId": 4029139991,
+      "storedRevisionId": 4029139991,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 4029139991,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing camel warriors",
+        "pageId": 717412,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": "Yes",
+        "isExcluded": true
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing camel warriors",
+      "liveProfit": 1517427,
+      "storedProfit": 1517427,
+      "wikiFetchedAt": "2026-12-28T11:29:33.964Z"
+    },
+    {
+      "page": "Money making guide/Killing capsarii",
+      "identityKey": "guide:rs3:Money making guide/Killing capsarii:",
+      "worksheetRevisionId": 1275241960,
+      "storedRevisionId": 1275241960,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 1275241960,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing capsarii",
+        "pageId": 734456,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing capsarii (legacy)",
+      "liveProfit": 6654040,
+      "storedProfit": 6654040,
+      "wikiFetchedAt": "2026-12-28T11:29:34.207Z"
+    },
+    {
+      "page": "Money making guide/Killing cave horrors",
+      "identityKey": "guide:rs3:Money making guide/Killing cave horrors:",
+      "worksheetRevisionId": 610662743,
+      "storedRevisionId": 610662743,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 610662743,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing cave horrors",
+        "pageId": 461666,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing cave horrors",
+      "liveProfit": 835698,
+      "storedProfit": 835698,
+      "wikiFetchedAt": "2026-12-28T11:29:34.354Z"
+    },
+    {
+      "page": "Money making guide/Killing cave slime",
+      "identityKey": "guide:rs3:Money making guide/Killing cave slime:",
+      "worksheetRevisionId": 3088782657,
+      "storedRevisionId": 3088782657,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 3088782657,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing cave slime",
+        "pageId": 467620,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing cave slime",
+      "liveProfit": 1332450,
+      "storedProfit": 1332450,
+      "wikiFetchedAt": "2026-12-28T11:29:34.554Z"
+    },
+    {
+      "page": "Money making guide/Killing celestial dragons",
+      "identityKey": "guide:rs3:Money making guide/Killing celestial dragons:",
+      "worksheetRevisionId": 586940094,
+      "storedRevisionId": 586940094,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 586940094,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing celestial dragons",
+        "pageId": 574660,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing celestial dragons",
+      "liveProfit": 1048072,
+      "storedProfit": 1048072,
+      "wikiFetchedAt": "2026-12-28T11:29:34.764Z"
+    },
+    {
+      "page": "Money making guide/Killing chaos dwarves and hand cannoneers",
+      "identityKey": "guide:rs3:Money making guide/Killing chaos dwarves and hand cannoneers:",
+      "worksheetRevisionId": 2325180436,
+      "storedRevisionId": 2325180436,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 2325180436,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing chaos dwarves and hand cannoneers",
+        "pageId": 460922,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": "Yes",
+        "isExcluded": true
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing chaos dwarves and hand cannoneers",
+      "liveProfit": 6540537,
+      "storedProfit": 6540537,
+      "wikiFetchedAt": "2026-12-28T11:29:34.966Z"
+    },
+    {
+      "page": "Money making guide/Killing chickens",
+      "identityKey": "guide:rs3:Money making guide/Killing chickens:",
+      "worksheetRevisionId": 2302290536,
+      "storedRevisionId": 2302290536,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 2302290536,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing chickens",
+        "pageId": 363834,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing chickens",
+      "liveProfit": 2210445,
+      "storedProfit": 2210445,
+      "wikiFetchedAt": "2026-12-28T11:29:35.166Z"
+    },
+    {
+      "page": "Money making guide/Killing cockroach soldiers",
+      "identityKey": "guide:rs3:Money making guide/Killing cockroach soldiers:",
+      "worksheetRevisionId": 3096647024,
+      "storedRevisionId": 3096647024,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 3096647024,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing cockroach soldiers",
+        "pageId": 724900,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": "Yes",
+        "isExcluded": true
+      },
+      "banners": [],
+      "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+      "liveName": "Killing Cockroach soldier",
+      "liveProfit": 349519,
+      "storedProfit": 349519,
+      "wikiFetchedAt": "2026-12-28T11:29:35.363Z"
+    },
+    {
+      "page": "Money making guide/Killing corrupted scarabs",
+      "identityKey": "guide:rs3:Money making guide/Killing corrupted scarabs:",
+      "worksheetRevisionId": 932204291,
+      "storedRevisionId": 932204291,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 932204291,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing corrupted scarabs",
+        "pageId": 809859,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing corrupted scarabs",
+      "liveProfit": 1488090,
+      "storedProfit": 1488090,
+      "wikiFetchedAt": "2026-12-28T11:29:35.567Z"
+    },
+    {
+      "page": "Money making guide/Killing corrupted scorpions",
+      "identityKey": "guide:rs3:Money making guide/Killing corrupted scorpions:",
+      "worksheetRevisionId": 443850028,
+      "storedRevisionId": 443850028,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 443850028,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing corrupted scorpions",
+        "pageId": 721575,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing corrupted scorpions",
+      "liveProfit": 1982532,
+      "storedProfit": 1982532,
+      "wikiFetchedAt": "2026-12-28T11:29:35.778Z"
+    },
+    {
+      "page": "Money making guide/Killing cows",
+      "identityKey": "guide:rs3:Money making guide/Killing cows:",
+      "worksheetRevisionId": 3745781128,
+      "storedRevisionId": 3745781128,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 3745781128,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing cows",
+        "pageId": 467537,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing cows",
+      "liveProfit": 777600,
+      "storedProfit": 777600,
+      "wikiFetchedAt": "2026-12-28T11:29:35.972Z"
+    },
+    {
+      "page": "Money making guide/Killing cows and tanning cowhide",
+      "identityKey": "guide:rs3:Money making guide/Killing cows and tanning cowhide:",
+      "worksheetRevisionId": 1136877858,
+      "storedRevisionId": 1136877858,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 1136877858,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing cows and tanning cowhide",
+        "pageId": 363851,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": "Yes",
+        "isExcluded": true
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing cows and tanning cowhide",
+      "liveProfit": 684600,
+      "storedProfit": 684600,
+      "wikiFetchedAt": "2026-12-28T11:29:36.159Z"
+    },
+    {
+      "page": "Money making guide/Killing crystal shapeshifters",
+      "identityKey": "guide:rs3:Money making guide/Killing crystal shapeshifters:",
+      "worksheetRevisionId": 2895848777,
+      "storedRevisionId": 2895848777,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 2895848777,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing crystal shapeshifters",
+        "pageId": 722363,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing Crystal Shapeshifters",
+      "liveProfit": 7682618,
+      "storedProfit": 7682618,
+      "wikiFetchedAt": "2026-12-28T11:29:36.366Z"
+    },
+    {
+      "page": "Money making guide/Killing dark beasts",
+      "identityKey": "guide:rs3:Money making guide/Killing dark beasts:",
+      "worksheetRevisionId": 906486733,
+      "storedRevisionId": 906486733,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 906486733,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing dark beasts",
+        "pageId": 714457,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing dark beasts",
+      "liveProfit": 2859988,
+      "storedProfit": 2859988,
+      "wikiFetchedAt": "2026-12-28T11:29:36.557Z"
+    },
+    {
+      "page": "Money making guide/Killing edimmu",
+      "identityKey": "guide:rs3:Money making guide/Killing edimmu:",
+      "worksheetRevisionId": 2272107814,
+      "storedRevisionId": 2272107814,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 2272107814,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing edimmu",
+        "pageId": 734780,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing edimmu",
+      "liveProfit": 7730054,
+      "storedProfit": 7730054,
+      "wikiFetchedAt": "2026-12-28T11:29:36.776Z"
+    },
+    {
+      "page": "Money making guide/Killing elite profane scabarites (AFK)",
+      "identityKey": "guide:rs3:Money making guide/Killing elite profane scabarites (AFK):",
+      "worksheetRevisionId": 3093727767,
+      "storedRevisionId": 3093727767,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 3093727767,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing elite profane scabarites (AFK)",
+        "pageId": 1043799,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [
+        {
+          "name": "incomplete",
+          "text": "{{Incomplete|Needs strategy/more detail, consumables missing from inputs}}"
+        }
+      ],
+      "mmgWarning": null,
+      "liveName": "Killing Elite Profane Scabarites",
+      "liveProfit": 7112073,
+      "storedProfit": 7112073,
+      "wikiFetchedAt": "2026-12-28T11:29:36.972Z"
+    },
+    {
+      "page": "Money making guide/Killing exiled kalphite paragons",
+      "identityKey": "guide:rs3:Money making guide/Killing exiled kalphite paragons:",
+      "worksheetRevisionId": 1424264223,
+      "storedRevisionId": 1424264223,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 1424264223,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing exiled kalphite paragons",
+        "pageId": 483706,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing exiled kalphite paragons",
+      "liveProfit": 364495,
+      "storedProfit": 364495,
+      "wikiFetchedAt": "2026-12-28T11:29:37.168Z"
+    },
+    {
+      "page": "Money making guide/Killing fiyr shades",
+      "identityKey": "guide:rs3:Money making guide/Killing fiyr shades:",
+      "worksheetRevisionId": 2705968269,
+      "storedRevisionId": 2705968269,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 2705968269,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing fiyr shades",
+        "pageId": 457664,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": "Yes",
+        "isExcluded": true
+      },
+      "banners": [],
+      "mmgWarning": "{{MMGWarning|Very low trading volumes}}",
+      "liveName": "Killing fiyr shades",
+      "liveProfit": 1710800,
+      "storedProfit": 1710800,
+      "wikiFetchedAt": "2026-12-28T11:29:37.364Z"
+    },
+    {
+      "page": "Money making guide/Killing frost dragons",
+      "identityKey": "guide:rs3:Money making guide/Killing frost dragons:",
+      "worksheetRevisionId": 4128012512,
+      "storedRevisionId": 4128012512,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 4128012512,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing frost dragons",
+        "pageId": 460897,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [
+        {
+          "name": "incomplete",
+          "text": "{{incomplete|It doesn't work when you actually use it. Also missing essential info on action bars, etc.}}"
+        }
+      ],
+      "mmgWarning": null,
+      "liveName": "Killing frost dragons",
+      "liveProfit": 6250738,
+      "storedProfit": 6250738,
+      "wikiFetchedAt": "2026-12-28T11:29:37.580Z"
+    },
+    {
+      "page": "Money making guide/Killing fungal magi",
+      "identityKey": "guide:rs3:Money making guide/Killing fungal magi:",
+      "worksheetRevisionId": 2549681145,
+      "storedRevisionId": 2549681145,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 2549681145,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing fungal magi",
+        "pageId": 500637,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing fungal magi",
+      "liveProfit": 602619,
+      "storedProfit": 602619,
+      "wikiFetchedAt": "2026-12-28T11:29:37.762Z"
+    },
+    {
+      "page": "Money making guide/Killing ganodermic beasts",
+      "identityKey": "guide:rs3:Money making guide/Killing ganodermic beasts:",
+      "worksheetRevisionId": 3706066422,
+      "storedRevisionId": 3706066422,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 3706066422,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing ganodermic beasts",
+        "pageId": 461291,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing ganodermic beasts",
+      "liveProfit": 3557885,
+      "storedProfit": 3557885,
+      "wikiFetchedAt": "2026-12-28T11:29:37.964Z"
+    },
+    {
+      "page": "Money making guide/Killing gargoyles",
+      "identityKey": "guide:rs3:Money making guide/Killing gargoyles:",
+      "worksheetRevisionId": 1226803368,
+      "storedRevisionId": 1226803368,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 1226803368,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing gargoyles",
+        "pageId": 620911,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": "yes",
+        "isExcluded": true
+      },
+      "banners": [],
+      "mmgWarning": "{{MMGWarning|slow GE resale}}",
+      "liveName": "Killing gargoyles",
+      "liveProfit": 17135166,
+      "storedProfit": 17135166,
+      "wikiFetchedAt": "2026-12-28T11:29:38.160Z"
+    },
+    {
+      "page": "Money making guide/Killing gelatinous abominations",
+      "identityKey": "guide:rs3:Money making guide/Killing gelatinous abominations:",
+      "worksheetRevisionId": 1527860525,
+      "storedRevisionId": 1527860525,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 1527860525,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing gelatinous abominations",
+        "pageId": 905074,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": null,
+        "isExcluded": false
+      },
+      "banners": [],
+      "mmgWarning": null,
+      "liveName": "Killing gelatinous abominations",
+      "liveProfit": 417541,
+      "storedProfit": 417541,
+      "wikiFetchedAt": "2026-12-28T11:29:38.358Z"
+    },
+    {
+      "page": "Money making guide/Killing glacors",
+      "identityKey": "guide:rs3:Money making guide/Killing glacors:",
+      "worksheetRevisionId": 879066157,
+      "storedRevisionId": 879066157,
+      "liveRevisionId": null,
+      "recomputedFingerprint": 879066157,
+      "fingerprintMatchesRecorded": true,
+      "worksheetMatchesRecorded": true,
+      "resolved": {
+        "missing": false,
+        "finalTitle": "Money making guide/Killing glacors",
+        "pageId": 457832,
+        "redirected": false
+      },
+      "diffs": {},
+      "wikitextIdentical": true,
+      "exclude": {
+        "flag": "Yes",
+        "isExcluded": true
+      },
+      "banners": [],
+      "mmgWarning": "{{MMGWarning|This is also a long term money making because the profit without 100 shards is much worse.}}",
+      "liveName": "Killing glacors",
+      "liveProfit": 12200328,
+      "storedProfit": 12200328,
+      "wikiFetchedAt": "2026-12-28T11:29:38.563Z"
+    }
+  ]
+}
