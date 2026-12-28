@@ -176,6 +176,9 @@ async function runAlerts(db = getDatabase()) {
       fired += 1;
       notifyFired({
         ...alert,
+        // The row we read was pre-update; the committed row (just above) is
+        // what the listener must hear about — never the stale 'active'.
+        state: 'triggered',
         item_name: catalogueName(index, alert.item_id),
         triggered_at: triggeredAt,
         trigger_price: price

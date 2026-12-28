@@ -243,6 +243,8 @@ describe('onFired', () => {
       item_name: 'Abyssal whip',
       kind: 'above',
       threshold: 100,
+      // The payload reports the committed state, not the pre-update row's.
+      state: 'triggered',
       trigger_price: 150,
       triggered_at: alertById(id).triggered_at
     });

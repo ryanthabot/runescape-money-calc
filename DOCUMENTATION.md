@@ -1114,7 +1114,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   at all. An alert that fires becomes `triggered` once (the update matches
   `state = 'active'`, so a raced evaluation cannot fire it twice) with `triggered_at` and
   `trigger_price`, and every listener registered through `priceAlerts.onFired(listener)` is
-  handed it — the stored alert plus `item_name`, `triggered_at`, `trigger_price` — only
+  handed it — the stored alert as it now stands (`state: 'triggered'`, not the pre-update
+  row's `active`) plus `item_name`, `triggered_at`, `trigger_price` — only
   after that update has committed; a listener that throws or whose promise rejects is logged
   and neither the poller nor the other listeners hear of it (this is the hook the desktop
   and tray notification pull request registers with, so it needs no backend change). A
