@@ -388,6 +388,38 @@ function completeEntries() {
   ];
 }
 
+// An honest non-verified decision is finished work (issue #1301): the
+// ledger's statuses are verified, outdated, duplicate and unreviewed, and a
+// row the reviewer recorded 'outdated' or 'duplicate' was reviewed. Either
+// entry below replaces the batch's Smelting steel bars decision, so the
+// batch is truthful without being all-verified.
+const OUTDATED_ENTRY = {
+  kind: 'method',
+  identity: { game: 'rs3', page: OTHER_MMG_PAGE, version: null },
+  status: 'outdated',
+  reviewer: null,
+  reviewedAt: '2026-12-27',
+  wikiRevisionId: null,
+  reason: 'the wiki flags the page obsolete: the portable well is gone',
+  duplicateOf: null,
+  history: [{ status: 'outdated', at: '2026-12-27', by: 'Test Reviewer', note: 'the wiki itself flags it' }]
+};
+
+const DUPLICATE_ENTRY = {
+  kind: 'method',
+  identity: { game: 'rs3', page: OTHER_MMG_PAGE, version: null },
+  status: 'duplicate',
+  reviewer: null,
+  reviewedAt: '2026-12-27',
+  wikiRevisionId: null,
+  reason: null,
+  duplicateOf: `method:rs3:${MMG_PAGE}:with knife`,
+  history: [{ status: 'duplicate', at: '2026-12-27', by: 'Test Reviewer' }]
+};
+
+const entriesWithOne = (entry) =>
+  completeEntries().map((candidate) => (candidate.identity.page === OTHER_MMG_PAGE ? entry : candidate));
+
 describe('runValidate', () => {
   // applyReviewLedger logs unmatched entries and changed sources to stderr;
   // the report is the assertion surface here.
@@ -416,7 +448,8 @@ describe('runValidate', () => {
       size: DEFAULT_BATCH_SIZE,
       total: 8,
       count: 8,
-      unverifiedRows: [],
+      unreviewedRows: [],
+      resolvedWithStatus: [],
       unmatchedEntries: [],
       changedSources: [],
       duplicateCount: 0,
@@ -424,16 +457,81 @@ describe('runValidate', () => {
     });
   });
 
-  it('fails on an unverified batch row', () => {
+  it('counts an honest outdated row as finished work and names it separately', () => {
+    const { code, report } = runValidate({
+      dataDir,
+      ledgerFile: writeLedger(entriesWithOne(OUTDATED_ENTRY)),
+      batch: 1
+    });
+    expect(code).toBe(0);
+    expect(report.ok).toBe(true);
+    // The unfinished work is the rows still 'unreviewed': an outdated row is
+    // not unfinished.
+    expect(report.unreviewedRows).toEqual([]);
+    // The decision is still reported, so a reviewer sees every non-verified
+    // row of the batch without the run failing.
+    expect(report.resolvedWithStatus).toEqual([
+      {
+        identityKey: `method:rs3:${OTHER_MMG_PAGE}:smelt-hash`,
+        title: 'Smelting steel bars',
+        reviewStatus: 'outdated',
+        reviewReason: 'the wiki flags the page obsolete: the portable well is gone'
+      }
+    ]);
+    expect(report.unmatchedEntries).toEqual([]);
+    expect(report.changedSources).toEqual([]);
+  });
+
+  it('counts an honest duplicate row as finished work and names it separately', () => {
+    const { code, report } = runValidate({
+      dataDir,
+      ledgerFile: writeLedger(entriesWithOne(DUPLICATE_ENTRY)),
+      batch: 1
+    });
+    expect(code).toBe(0);
+    expect(report.ok).toBe(true);
+    expect(report.unreviewedRows).toEqual([]);
+    expect(report.resolvedWithStatus).toEqual([
+      {
+        identityKey: `method:rs3:${OTHER_MMG_PAGE}:smelt-hash`,
+        title: 'Smelting steel bars',
+        reviewStatus: 'duplicate',
+        reviewReason: null
+      }
+    ]);
+    // The duplicate shows in the served-rows count too -- informational,
+    // never a failure of the batch that recorded it honestly.
+    expect(report.duplicateCount).toBe(1);
+  });
+
+  it('fails while a batch row is unreviewed and lists it as unfinished', () => {
+    const missingWithoutKnife = completeEntries().filter(
+      (entry) => entry.identity.version !== 'without knife'
+    );
+    const { code, report } = runValidate({ dataDir, ledgerFile: writeLedger(missingWithoutKnife), batch: 1 });
+    expect(code).toBe(1);
+    expect(report.ok).toBe(false);
+    expect(report.unreviewedRows).toEqual([
+      {
+        identityKey: `method:rs3:${MMG_PAGE}:without knife`,
+        title: 'Fletching logs (without knife)',
+        reviewStatus: 'unreviewed',
+        reviewReason: null
+      }
+    ]);
+    expect(report.resolvedWithStatus).toEqual([]);
+  });
+
+  it('fails while every batch row is unreviewed (no entries)', () => {
     const { code, report } = runValidate({ dataDir, ledgerFile: writeLedger([]), batch: 1 });
     expect(code).toBe(1);
     expect(report.ok).toBe(false);
-    expect(report.unverifiedRows).toHaveLength(8);
-    for (const row of report.unverifiedRows) {
+    expect(report.unreviewedRows).toHaveLength(8);
+    for (const row of report.unreviewedRows) {
       expect(row.reviewStatus).toBe('unreviewed');
       expect(row.identityKey).toEqual(expect.any(String));
     }
-    // Nothing matched nothing, and nothing changed source: the unverified
+    // Nothing matched nothing, and nothing changed source: the unreviewed
     // rows are the only failure.
     expect(report.unmatchedEntries).toEqual([]);
     expect(report.changedSources).toEqual([]);
@@ -446,7 +544,7 @@ describe('runValidate', () => {
       batch: 1
     });
     expect(code).toBe(1);
-    expect(report.unverifiedRows).toEqual([]);
+    expect(report.unreviewedRows).toEqual([]);
     expect(report.unmatchedEntries).toEqual([`method:rs3:${NO_SUCH_PAGE}:`]);
     expect(report.ok).toBe(false);
   });
@@ -464,10 +562,32 @@ describe('runValidate', () => {
       page: OTHER_MMG_PAGE,
       recorded: 1001
     });
-    const unverified = report.unverifiedRows.find(
+    const unreviewed = report.unreviewedRows.find(
       (row) => row.identityKey === `method:rs3:${OTHER_MMG_PAGE}:smelt-hash`
     );
-    expect(unverified).toMatchObject({ reviewStatus: 'unreviewed', reviewReason: CHANGED_REASON });
+    expect(unreviewed).toMatchObject({ reviewStatus: 'unreviewed', reviewReason: CHANGED_REASON });
+  });
+
+  it('fails on a changed source outside the batch too', () => {
+    // Batch 1 (size 3) is complete on its own rows -- but the ledger's entry
+    // for a row outside it carries a stale fingerprint. 'no changed sources'
+    // is part of ok wherever the stale row sits (issue #1301).
+    const stale = [
+      verifiedEntry('guide', GUIDE_PAGE_A, 4002),
+      verifiedEntry('guide', GUIDE_PAGE_B, 4001),
+      verifiedEntry('method', MMG_PAGE, 2001, { version: 'with knife' }),
+      verifiedEntry('method', OTHER_MMG_PAGE, 1002) // the row recorded 1001
+    ];
+    const { code, report } = runValidate({ dataDir, ledgerFile: writeLedger(stale), batch: 1, size: 3 });
+    expect(code).toBe(1);
+    expect(report.ok).toBe(false);
+    // The batch's own rows are all resolved -- the changed source is the
+    // only failure.
+    expect(report.unreviewedRows).toEqual([]);
+    expect(report.resolvedWithStatus).toEqual([]);
+    expect(report.changedSources).toEqual([
+      { identityKey: `method:rs3:${OTHER_MMG_PAGE}:smelt-hash`, page: OTHER_MMG_PAGE, recorded: 1001 }
+    ]);
   });
 
   it('reports the duplicate count among the rows the app serves, without failing the batch', () => {
@@ -497,7 +617,7 @@ describe('runValidate', () => {
       size: 3
     });
     expect(code).toBe(0);
-    expect(report).toMatchObject({ size: 3, count: 3, duplicateCount: 1, unverifiedRows: [], ok: true });
+    expect(report).toMatchObject({ size: 3, count: 3, duplicateCount: 1, unreviewedRows: [], ok: true });
   });
 
   it('fails a ledger that does not validate', () => {
@@ -578,7 +698,7 @@ describe('runValidate with --shipped', () => {
 
     expect(code).toBe(0);
     expect(report.ok).toBe(true);
-    expect(report.unverifiedRows).toEqual([]);
+    expect(report.unreviewedRows).toEqual([]);
     expect(report.unmatchedEntries).toEqual([]);
     // The report names what was applied: the main file and the batch folder.
     expect(report.ledger).toContain('shipped-ledger');
@@ -667,7 +787,22 @@ describe('the review-batch CLI', () => {
     expect(failed.status).toBe(1);
     const report = JSON.parse(failed.stdout);
     expect(report).toMatchObject({ batch: 1, ok: false });
-    expect(report.unverifiedRows).toHaveLength(8);
+    expect(report.unreviewedRows).toHaveLength(8);
+  });
+
+  it('validate exits 0 when the batch holds an honest outdated row (issue #1301)', () => {
+    const ledgerPath = path.join(dataDir, 'cli-outdated-ledger.json');
+    fs.writeFileSync(ledgerPath, JSON.stringify({ version: 1, entries: entriesWithOne(OUTDATED_ENTRY) }));
+    const passed = runScript(['validate', ledgerPath, '--batch', '1']);
+    expect(passed.status).toBe(0);
+    const report = JSON.parse(passed.stdout);
+    expect(report.ok).toBe(true);
+    expect(report.unreviewedRows).toEqual([]);
+    expect(report.resolvedWithStatus).toHaveLength(1);
+    expect(report.resolvedWithStatus[0]).toMatchObject({
+      identityKey: `method:rs3:${OTHER_MMG_PAGE}:smelt-hash`,
+      reviewStatus: 'outdated'
+    });
   });
 
   describe('validate --shipped', () => {
@@ -702,12 +837,12 @@ describe('the review-batch CLI', () => {
       const result = runShipped(['validate', '--shipped', '--batch', '1']);
       expect(result.status).toBe(0);
       const report = JSON.parse(result.stdout);
-      expect(report).toMatchObject({ batch: 1, ok: true, unverifiedRows: [], unmatchedEntries: [] });
+      expect(report).toMatchObject({ batch: 1, ok: true, unreviewedRows: [], unmatchedEntries: [] });
       expect(report.ledger).toContain(SHIPPED_MAIN);
       expect(report.ledger).toContain('method-reviews');
     });
 
-    it('exits 1 on an unverified batch row when the folder holds no batch', () => {
+    it('exits 1 while a batch row is unreviewed when the folder holds no batch', () => {
       fs.mkdirSync(SHIPPED_DIR, { recursive: true });
       fs.writeFileSync(SHIPPED_MAIN, JSON.stringify({ version: 1, entries: [] }, null, 2));
 
@@ -715,7 +850,7 @@ describe('the review-batch CLI', () => {
       expect(failed.status).toBe(1);
       const report = JSON.parse(failed.stdout);
       expect(report.ok).toBe(false);
-      expect(report.unverifiedRows).toHaveLength(8);
+      expect(report.unreviewedRows).toHaveLength(8);
     });
 
     it('appends a batch file named outside the folder', () => {

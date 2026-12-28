@@ -31,11 +31,15 @@
 //   node backend/scripts/review-batch.js validate [<file>] --batch <n> [--size 30] [--shipped]
 //     Applies a ledger to a COPY of the data directory (a temp folder; the
 //     live database is never opened for writing) and reports, as one JSON
-//     document: batch rows still not 'verified', ledger entries that matched
+//     document: batch rows still 'unreviewed' (the unfinished work), the
+//     batch's 'outdated' and 'duplicate' rows (honest review results,
+//     reported separately and never a failure), ledger entries that matched
 //     no row, ledger entries whose wikiRevisionId no longer equals the row's
 //     recorded fingerprint ('source changed since review'), and the duplicate
-//     count among the rows the app serves. Exit code 1 when any row of the
-//     batch is unverified, any entry matched nothing, or the ledger itself
+//     count among the rows the app serves. A batch is complete when every row
+//     is reviewed; 'outdated' and 'duplicate' are review results, not
+//     failures. Exit code 1 when a batch row is still unreviewed, any entry
+//     matched nothing, a reviewed row's source changed, or the ledger itself
 //     does not hold together, 2 on a usage error, 0 on a complete batch.
 //
 //     Two forms. Without --shipped, <file> is the whole ledger (a
@@ -98,12 +102,15 @@ backend/data).
             code-unit order.
   batch     Rows (n-1)*size .. n*size-1 of that order as one JSON document:
             the worksheet for the batch's issue.
-  validate  Apply a ledger to a copy of the data directory and report
-            unverified batch rows, entries that matched no row, entries whose
-            source changed since the review, and the duplicate count. Exit
-            code 0 when the batch is complete, 1 when a batch row is
-            unverified, an entry matched nothing or the ledger does not hold
-            together, 2 on a usage error.
+  validate  Apply a ledger to a copy of the data directory and report batch
+            rows still unreviewed, the batch's outdated and duplicate rows
+            (review results, not failures), entries that matched no row,
+            entries whose source changed since the review, and the duplicate
+            count. A batch is complete when every row is reviewed; 'outdated'
+            and 'duplicate' count as reviewed. Exit code 0 on a complete
+            batch, 1 when a batch row is still unreviewed, an entry matched
+            nothing, a reviewed row's source changed or the ledger does not
+            hold together, 2 on a usage error.
 
   Without --shipped, <file> is the whole ledger to apply. With --shipped, the
   ledger is the shipped one (backend/src/data/method-reviews.json plus every
@@ -486,10 +493,12 @@ function changedSourceRows(db) {
  * appended after it (see shippedLedger). Without it, ledgerFile is the whole
  * ledger to apply.
  *
- * Returns { code, report } -- code 0 on a complete batch, 1 when a batch row
- * is unverified, an entry matched nothing, or the ledger itself does not
- * hold together -- or { code: 2, error } on a usage problem (unreadable
- * ledger file, no database in the data directory).
+ * Returns { code, report } -- code 0 on a complete batch (every row
+ * reviewed; 'outdated' and 'duplicate' are review results, not failures), 1
+ * when a batch row is still unreviewed, an entry matched nothing, a reviewed
+ * row's source changed, or the ledger itself does not hold together -- or
+ * { code: 2, error } on a usage problem (unreadable ledger file, no database
+ * in the data directory).
  *
  * @param {{ dataDir: string, ledgerFile?: string, batch: number, size?: number, shipped?: boolean }} options
  */
@@ -549,7 +558,8 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE, sh
       size,
       total: rows.length,
       count: batchRows.length,
-      unverifiedRows: [],
+      unreviewedRows: [],
+      resolvedWithStatus: [],
       unmatchedEntries: [],
       changedSources: [],
       duplicateCount: 0,
@@ -565,15 +575,26 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE, sh
       methods: db.prepare('SELECT review_status, review_reason FROM methods WHERE id = ?'),
       guides: db.prepare('SELECT review_status, review_reason FROM guides WHERE id = ?')
     };
-    report.unverifiedRows = batchRows
-      .map((row) => ({ row, now: getStatus[row.table].get(row.id) }))
-      .filter(({ now }) => !now || now.review_status !== 'verified')
-      .map(({ row, now }) => ({
-        identityKey: rowIdentityKey(row.kind, row.page, row.version, row.variantKey),
-        title: row.title,
-        reviewStatus: now ? now.review_status : null,
-        reviewReason: now ? now.review_reason : null
-      }));
+    const nowByRow = batchRows.map((row) => ({ row, now: getStatus[row.table].get(row.id) }));
+    const toStatusRow = ({ row, now }) => ({
+      identityKey: rowIdentityKey(row.kind, row.page, row.version, row.variantKey),
+      title: row.title,
+      reviewStatus: now ? now.review_status : null,
+      reviewReason: now ? now.review_reason : null
+    });
+    // The batch's unfinished work: a row still 'unreviewed' -- it matched no
+    // entry, or its verified entry's source moved on -- or one whose status
+    // could not be read.
+    report.unreviewedRows = nowByRow
+      .filter(({ now }) => !now || now.review_status === 'unreviewed')
+      .map(toStatusRow);
+    // An honest 'outdated' or 'duplicate' is finished review work, not
+    // unfinished: the reviewer recorded it deliberately (issue #1301). It is
+    // reported so a reviewer still sees every non-verified decision of the
+    // batch, without failing the run.
+    report.resolvedWithStatus = nowByRow
+      .filter(({ now }) => now && (now.review_status === 'outdated' || now.review_status === 'duplicate'))
+      .map(toStatusRow);
     report.unmatchedEntries = [...result.unmatched].sort((a, b) => compareCodeUnits(a, b));
     // A verified entry whose wikiRevisionId no longer equals the row's
     // recorded fingerprint: applyReviewLedger left the row unreviewed with
@@ -589,7 +610,15 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE, sh
         )
         .get().c +
       db.prepare("SELECT COUNT(*) AS c FROM guides WHERE origin = 'wiki' AND review_status = 'duplicate'").get().c;
-    report.ok = report.unverifiedRows.length === 0 && report.unmatchedEntries.length === 0;
+    // A batch is complete when every row is reviewed: nothing left
+    // 'unreviewed', no entry matched nothing, no reviewed row's source moved
+    // on, and the ledger holds together (duplicate identities and other
+    // ledger problems fail earlier, through report.problems). 'outdated' and
+    // 'duplicate' are review results, not failures.
+    report.ok =
+      report.unreviewedRows.length === 0 &&
+      report.unmatchedEntries.length === 0 &&
+      report.changedSources.length === 0;
     return { code: report.ok ? 0 : 1, report };
   } finally {
     if (db) db.close();
