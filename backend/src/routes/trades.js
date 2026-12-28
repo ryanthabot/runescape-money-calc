@@ -28,7 +28,7 @@ const { csvField } = require('../services/csv');
 const { canonicalItemId } = require('../services/itemIds');
 const { pageUrl } = require('../services/wiki');
 const { decorateTradeProduct } = require('../services/tradeProduct');
-const { looksLikePng, decodePng, readPngSize, pngExceedsDimensionLimit, PNG_MAX_DIMENSION } = require('../services/offerReader/image');
+const { looksLikePng, decodePng, inspectPngHeader } = require('../services/offerReader/image');
 
 const VALID_DIRECTIONS = ['buy', 'sell'];
 // Same list conventions as methods.js and guides.js: one bounded page by
@@ -540,12 +540,14 @@ router.post('/ingest', (req, res, next) => {
 // several times what a full offer-panel crop at any UI scale needs. (The
 // issue pointed at "the icon cache's limit" for this cap; no icon cache
 // exists in the codebase yet, so the reader sets its own stated bound.)
-// Above the cap body-parser answers 413, a body whose PNG header declares
-// more than 4096 x 4096 pixels answers 413 before the decode (pngjs sizes
-// its work from the declared header - see services/offerReader/image.js),
-// a non-PNG payload or content type answers 415, and a foreign Origin is
-// refused by the local API guard before this route runs - same as every
-// write in the app.
+// Above the cap body-parser answers 413; a body whose PNG header declares
+// more than 4096 x 4096 pixels, or carries a second IHDR header chunk, is
+// refused 413 before the decode, and an interlaced body 415, all by the
+// walk over the chunk list (pngjs honours the last IHDR and caps no
+// interlaced inflate - see services/offerReader/image.js); a non-PNG
+// payload or content type answers 415, and a foreign Origin is refused by
+// the local API guard before this route runs - same as every write in the
+// app.
 const OFFER_READER_MAX_BYTES = 8 * 1024 * 1024;
 
 router.post(
@@ -572,20 +574,22 @@ router.post(
           error: { message: 'the request body is not a PNG image', status: 415 }
         });
       }
-      // The declared size is refused before the decode: pngjs sizes its
-      // decode work straight from the IHDR - inflate chunk size, filter and
-      // bitmapper buffers - before reading a pixel, so a tiny body with a
-      // rewritten header could otherwise drive a giant allocation and
-      // minutes of CPU inside this request. The bound (4096 on a side) is
-      // stated with its reasoning in services/offerReader/image.js; the
-      // 413 here is the same shape as the byte cap above.
-      const declaredSize = readPngSize(req.body);
-      if (pngExceedsDimensionLimit(declaredSize)) {
-        return res.status(413).json({
-          error: {
-            message: `the image declares ${declaredSize.width} x ${declaredSize.height} pixels; the offer reader reads one offer panel, at most ${PNG_MAX_DIMENSION} x ${PNG_MAX_DIMENSION} pixels`,
-            status: 413
-          }
+      // The header is validated before the decode, by the walk over the
+      // chunk list that readOffer shares: pngjs honours the LAST IHDR (a
+      // tiny honest header followed by a huge one walked straight past the
+      // old fixed-offset check) and inflates an interlaced image with no
+      // length bound at all, so a duplicated header or an interlaced body
+      // must be refused before pngjs sizes any of its decode work - inflate
+      // chunk size, filter and bitmapper buffers - inside this request. The
+      // bound and its reasoning are stated with the walk in
+      // services/offerReader/image.js; the 413 here is the same shape as
+      // the byte cap above, and an interlaced image is 415 like the other
+      // undecodable PNG answers.
+      const header = inspectPngHeader(req.body);
+      if (header !== null && header.ok === false) {
+        const status = header.refusal === 'interlaced' ? 415 : 413;
+        return res.status(status).json({
+          error: { message: header.reason, status }
         });
       }
       try {

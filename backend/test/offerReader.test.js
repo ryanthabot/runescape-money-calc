@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const Module = require('module');
 const net = require('net');
+const zlib = require('zlib');
 
 const weirdgloopMock = require('./weirdgloopMock');
 const { readOffer } = require('../src/services/offerReader');
@@ -40,6 +41,40 @@ function ihdrOnlyBody(width, height) {
   const crc = Buffer.alloc(4);
   crc.writeUInt32BE(require('zlib').crc32(Buffer.concat([type, data])) >>> 0, 0);
   return Buffer.concat([signature, length, type, data, crc]);
+}
+
+// One PNG chunk with a valid CRC (pngjs checks them - a body whose chunks
+// pngjs itself would reject cannot prove which side refused it).
+function pngChunk(type, data) {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(zlib.crc32(Buffer.concat([Buffer.from(type, 'latin1'), data])) >>> 0, 0);
+  return Buffer.concat([length, Buffer.from(type, 'latin1'), data, crc]);
+}
+
+// An IHDR header description: { width, height, interlace? }.
+function ihdrHeader(width, height, interlace = 0) {
+  return { width, height, interlace };
+}
+
+// The signature, each header as its own chunk, an optional IDAT, and an
+// IEND - the smallest body carrying the headers asked for.
+function pngBody(headers, idat = null) {
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const parts = [signature];
+  for (const { width, height, interlace } of headers) {
+    const data = Buffer.alloc(13);
+    data.writeUInt32BE(width, 0);
+    data.writeUInt32BE(height, 4);
+    data[8] = 8; // bit depth
+    data[9] = 6; // colour type: RGBA
+    data[12] = interlace;
+    parts.push(pngChunk('IHDR', data));
+  }
+  if (idat) parts.push(pngChunk('IDAT', idat));
+  parts.push(pngChunk('IEND', Buffer.alloc(0)));
+  return Buffer.concat(parts);
 }
 
 // The catalogue the tests resolve against is the mock's own FIXTURE_ITEMS,
@@ -180,6 +215,30 @@ describe('readOffer over the constructed fixtures', () => {
     const result = await readOffer(ihdrOnlyBody(4096, 4096));
     expect(result.ok).toBe(false);
     expect(result.reason).toBe('the image could not be decoded as a PNG');
+  });
+
+  test('a second IHDR header chunk is refused before the decode', async () => {
+    // pngjs keeps parsing IHDR chunks and lets the last one size the decode,
+    // so a tiny honest header followed by a huge one walked straight past
+    // the old fixed-offset check: this 91-byte body decoded to a full
+    // 12000 x 12000 bitmap (+1.7 GB of buffers) and reached the OCR engine.
+    const body = pngBody([ihdrHeader(100, 100), ihdrHeader(12000, 12000)]);
+    const result = await readOffer(body);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toMatch(/second IHDR/);
+    expect(result.reason).toMatch(/declaring 12000 x 12000 pixels/);
+    expect(result.fields).toBeUndefined();
+  });
+
+  test('an interlaced image is refused before the decode', async () => {
+    // pngjs inflates an interlaced body with no length bound at all, so the
+    // dimension bound cannot protect it: refuse the kind on the header,
+    // before the decode is spent.
+    const body = pngBody([ihdrHeader(64, 64, 1)], zlib.deflateSync(Buffer.alloc(16)));
+    const result = await readOffer(body);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toMatch(/interlaced/);
+    expect(result.fields).toBeUndefined();
   });
 });
 

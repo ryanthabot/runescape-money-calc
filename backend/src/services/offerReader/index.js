@@ -13,7 +13,7 @@
 // reason). This file wires the three together with the app's existing warm
 // catalogue lookup.
 
-const { looksLikePng, decodePng, readPngSize, pngExceedsDimensionLimit, PNG_MAX_DIMENSION } = require('./image');
+const { looksLikePng, decodePng, inspectPngHeader } = require('./image');
 const { scanOfferWords, normalizeName } = require('./scan');
 const weirdgloop = require('../weirdgloop');
 
@@ -54,17 +54,15 @@ async function readOffer(imageBuffer) {
   if (!looksLikePng(imageBuffer)) {
     return { ok: false, reason: 'not a PNG image' };
   }
-  // The declared size is checked before the decode: pngjs sizes its decode
-  // work from the IHDR before reading a pixel (the bound and why are stated
-  // in image.js), so an image declaring more than one offer panel can ever
-  // need is refused without spending the work. The route answers the same
-  // verdict as a 413; readOffer answers it as a reason.
-  const declaredSize = readPngSize(imageBuffer);
-  if (pngExceedsDimensionLimit(declaredSize)) {
-    return {
-      ok: false,
-      reason: `the image declares ${declaredSize.width} x ${declaredSize.height} pixels - the offer reader reads one offer panel, at most ${PNG_MAX_DIMENSION} x ${PNG_MAX_DIMENSION}`
-    };
+  // The header is validated before the decode, by the walk over the chunk
+  // list that the route shares (the bound and why are stated in image.js):
+  // pngjs honours the LAST IHDR and inflates an interlaced image with no
+  // length bound at all, so a duplicated header or an interlaced body must
+  // be refused without spending the decode. The route answers the same
+  // verdict as a 413 (415 for interlaced); readOffer answers it as a reason.
+  const header = inspectPngHeader(imageBuffer);
+  if (header !== null && header.ok === false) {
+    return { ok: false, reason: header.reason };
   }
   try {
     decodePng(imageBuffer);

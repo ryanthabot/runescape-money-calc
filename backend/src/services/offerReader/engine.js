@@ -117,9 +117,13 @@ async function getWorker() {
 
 // One crop in, the words out: text, confidence (tesseract's 0-100) and
 // bounding box each, in reading order. The buffer is decoded by the engine
-// in memory and dropped when the answer returns; nothing is written. A read
-// the worker could not run - a crop its own decoder refuses, a thread that
-// died - rejects here: readOffer catches it and answers { ok: false, reason }.
+// in memory and dropped when the answer returns; nothing is written. A job
+// the worker could not run - a crop its own decoder refuses, a start that
+// went wrong mid-read - rejects here, and readOffer catches it into
+// { ok: false, reason }. A worker thread that dies mid-read is another
+// matter: tesseract.js v7 neither resolves nor rejects the recognize
+// promise of a dead thread, so such a read stays pending in this await and
+// nothing here times it out.
 async function scanImage(imageBuffer) {
   const worker = await getWorker();
   const state = workerState(worker);

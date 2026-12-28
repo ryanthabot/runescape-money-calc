@@ -124,10 +124,17 @@ describe('a rejected or failed OCR job is an answer, not a crash', () => {
 
     // The engine passed an errorHandler for the worker - the option whose
     // absence makes tesseract.js throw inside its message handler and exit
-    // the process instead of landing here.
-    expect(failing).toHaveBeenCalledWith('eng', 1, expect.objectContaining({
+    // the process instead of landing here. The whole options object is
+    // pinned, not a fragment of it: a mutant dropping ...workerOptions()
+    // from the createWorker call must fail right here, because without it
+    // the worker falls back to tesseract.js's CDN for the model and writes
+    // a cache file to the working directory - and no runtime test (the
+    // offline guard included) can see inside the worker thread where that
+    // happens.
+    expect(failing).toHaveBeenCalledWith('eng', 1, {
+      ...engine.workerOptions(),
       errorHandler: expect.any(Function)
-    }));
+    });
 
     // The read did not leave the engine unusable: a fresh worker answers
     // the next read with the fields.

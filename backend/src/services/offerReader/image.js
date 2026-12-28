@@ -21,6 +21,19 @@ const IHDR_TYPE = Buffer.from('IHDR', 'latin1');
 // panel is a fraction of that, so 4096 on a side is generous headroom above
 // any real crop - and it caps the decode allocation at 4096 x 4096 x 4 =
 // 64 MB, so a lying header cannot request more.
+//
+// The bound alone is not enough, which is why the gate below walks the whole
+// chunk list instead of reading the first header's dimensions:
+// - pngjs keeps parsing IHDR chunks and its metadata handler overwrites the
+//   width and height on every one, so the LAST header sizes the decode. A
+//   91-byte body with an honest 100 x 100 first header and a 12000 x 12000
+//   second one walked straight past a fixed-offset check and decoded to a
+//   full-size bitmap (+1.7 GB of buffers), reaching the OCR engine.
+// - pngjs inflates an interlaced image with plain zlib.inflateSync of the
+//   whole stream - no maxLength at all - so no dimension bound caps an
+//   interlaced decode (half a megabyte of interlaced body inflates to half
+//   a gigabyte and more). The interlace method byte is therefore a refusal
+//   of its own.
 const PNG_MAX_DIMENSION = 4096;
 
 // True when the buffer carries the eight PNG magic bytes. A cheap first
@@ -30,20 +43,90 @@ function looksLikePng(buffer) {
     && buffer.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE);
 }
 
-// The size the IHDR chunk declares: { width, height }, or null when the
-// bytes do not carry a header chunk (the caller falls through to decodePng,
-// which fails the malformed PNG the normal way).
-function readPngSize(buffer) {
-  if (!Buffer.isBuffer(buffer) || buffer.length < 24) return null;
-  if (!buffer.subarray(12, 16).equals(IHDR_TYPE)) return null;
-  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+// Walk the chunk list of a PNG buffer and return every IHDR header it
+// carries, in order: { width, height, interlace }. Answers null when the
+// bytes do not begin with a well-formed IHDR chunk (the caller falls through
+// to decodePng, which fails the malformed PNG the normal way) or when the
+// first chunk is not an IHDR (pngjs fails that with "Expected IHDR on
+// beggining" at the decode, and the gate leaves that verdict there).
+//
+// The walk is structural only: it reads no CRC and validates nothing but the
+// chunk framing, stopping at the first chunk that would run past the buffer.
+// A body whose chunks pngjs itself would reject cannot prove which side
+// refused it, so anything ambiguous is left to the decode.
+function readIhdrChunks(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < PNG_SIGNATURE.length + 12) return null;
+  let offset = PNG_SIGNATURE.length;
+  let first = true;
+  const headers = [];
+  while (offset + 12 <= buffer.length) {
+    const length = buffer.readUInt32BE(offset);
+    const type = buffer.subarray(offset + 4, offset + 8);
+    const dataStart = offset + 8;
+    const dataEnd = dataStart + length; // may run past the buffer
+    if (dataEnd + 4 > buffer.length) break; // truncated chunk: stop walking
+    if (first && !type.equals(IHDR_TYPE)) return null;
+    first = false;
+    if (type.equals(IHDR_TYPE) && dataEnd - dataStart >= 13) {
+      headers.push({
+        width: buffer.readUInt32BE(dataStart),
+        height: buffer.readUInt32BE(dataStart + 4),
+        interlace: buffer[dataStart + 12]
+      });
+    }
+    offset = dataEnd + 4;
+  }
+  if (headers.length === 0) return null;
+  return headers;
 }
 
-// True when a declared size is beyond what one offer panel needs - the
-// reader and the route share this so the 413 answer and the reader's own
-// rejection can never drift apart.
+// True when a declared size is beyond what one offer panel needs.
 function pngExceedsDimensionLimit(size) {
   return !!size && (size.width > PNG_MAX_DIMENSION || size.height > PNG_MAX_DIMENSION);
+}
+
+// The header verdict both readOffer and the route share, so their refusals
+// can never drift apart:
+//   { ok: true, width, height }   - one header, within every bound;
+//   { ok: false, refusal, reason } - refused before any decode is spent;
+//   null                          - no well-formed first IHDR; the decode
+//                                   fails the body the normal way.
+// refusal is machine-readable ('second-ihdr' | 'interlaced' | 'declared-size')
+// so the route can pick its status code without parsing the reason.
+function inspectPngHeader(buffer) {
+  const headers = readIhdrChunks(buffer);
+  if (headers === null) return null;
+  const [first, second] = headers;
+  // Whatever pngjs would honour, a screenshot carries exactly one header -
+  // and the duplicate is how the fixed-offset check was bypassed.
+  if (second !== undefined) {
+    return {
+      ok: false,
+      refusal: 'second-ihdr',
+      reason: `the image carries a second IHDR header chunk (declaring ${second.width} x ${second.height} pixels) - a PNG carries exactly one`
+    };
+  }
+  // An interlace byte that is neither 0 nor 1 is a malformed header, not
+  // interlacing: the decode fails it ("Unsupported interlace method") and
+  // the gate leaves that verdict there.
+  if (first.interlace !== 0 && first.interlace !== 1) return null;
+  // An interlaced decode has no length bound at all, so it is refused on the
+  // header whatever its declared size.
+  if (first.interlace === 1) {
+    return {
+      ok: false,
+      refusal: 'interlaced',
+      reason: 'the image is interlaced - the offer reader reads plain, non-interlaced screenshots'
+    };
+  }
+  if (pngExceedsDimensionLimit(first)) {
+    return {
+      ok: false,
+      refusal: 'declared-size',
+      reason: `the image declares ${first.width} x ${first.height} pixels - the offer reader reads one offer panel, at most ${PNG_MAX_DIMENSION} x ${PNG_MAX_DIMENSION} pixels`
+    };
+  }
+  return { ok: true, width: first.width, height: first.height };
 }
 
 // Decode a PNG buffer to pixels, in memory. Throws when the bytes are not a
@@ -58,7 +141,8 @@ function decodePng(buffer) {
 module.exports = {
   looksLikePng,
   decodePng,
-  readPngSize,
+  readIhdrChunks,
+  inspectPngHeader,
   pngExceedsDimensionLimit,
   PNG_MAX_DIMENSION,
   PNG_SIGNATURE

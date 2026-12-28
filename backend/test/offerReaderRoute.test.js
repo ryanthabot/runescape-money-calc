@@ -12,6 +12,17 @@ const weirdgloopMock = require('./weirdgloopMock');
 const app = require('../src/index');
 const engine = require('../src/services/offerReader/engine');
 
+// The decode is spied, not replaced: the refusal tests below must prove the
+// route answers before any decode is spent, and the spy (wrapping the real
+// decoder) is what makes that provable. A test that reaches the decode
+// asserts the spy ran, so a mock that stopped intercepting could not let a
+// "never called" assertion pass vacuously.
+jest.mock('../src/services/offerReader/image', () => {
+  const actual = jest.requireActual('../src/services/offerReader/image');
+  return { ...actual, decodePng: jest.fn(actual.decodePng) };
+});
+const image = require('../src/services/offerReader/image');
+
 // The offer reader warms its OCR worker on the first request and each read
 // takes a few hundred milliseconds; give the suite room on a slow CI box.
 jest.setTimeout(60000);
@@ -44,6 +55,37 @@ function postImage(buffer, contentType = 'image/png') {
     .post('/api/trades/offer-reader')
     .set('Content-Type', contentType)
     .send(buffer);
+}
+
+// One PNG chunk with a valid CRC (pngjs checks them - a body whose chunks
+// pngjs itself would reject cannot prove which side refused it).
+function pngChunk(type, data) {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(zlib.crc32(Buffer.concat([Buffer.from(type, 'latin1'), data])) >>> 0, 0);
+  return Buffer.concat([length, Buffer.from(type, 'latin1'), data, crc]);
+}
+
+// An IHDR chunk: the signature's followers of a PNG that carries exactly the
+// headers asked for (plus an optional IDAT and an IEND). interlace is the
+// header's interlace method byte.
+function ihdrChunk(width, height, interlace = 0) {
+  const data = Buffer.alloc(13);
+  data.writeUInt32BE(width, 0);
+  data.writeUInt32BE(height, 4);
+  data[8] = 8; // bit depth
+  data[9] = 6; // colour type: RGBA
+  data[12] = interlace;
+  return pngChunk('IHDR', data);
+}
+
+function pngBody(headers, idat = null) {
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const parts = [signature, ...headers.map(({ width, height, interlace }) => ihdrChunk(width, height, interlace))];
+  if (idat) parts.push(pngChunk('IDAT', idat));
+  parts.push(pngChunk('IEND', Buffer.alloc(0)));
+  return Buffer.concat(parts);
 }
 
 // Every file under the data directory, as path+size+sha256 triples - the
@@ -86,6 +128,10 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await engine.terminate();
+});
+
+beforeEach(() => {
+  image.decodePng.mockClear();
 });
 
 describe('POST /api/trades/offer-reader', () => {
@@ -161,10 +207,45 @@ describe('POST /api/trades/offer-reader', () => {
   test('a header within the dimension bound is not refused by it', async () => {
     // One past the refusal on the allowed side: 4096 x 4096 passes the
     // gate and reaches the decode, which fails on the truncated body - 415
-    // with the decode reason, not the size one.
+    // with the decode reason, not the size one. The decode spy is asserted
+    // to have run exactly once, so the "never called" assertions of the
+    // refusal tests below are proven to bite (a spy that stopped
+    // intercepting would make them pass without proving anything).
     const res = await postImage(ihdrOnlyBody(4096, 4096));
     expect(res.status).toBe(415);
     expect(res.body.error.message).toMatch(/could not be decoded/i);
+    expect(image.decodePng).toHaveBeenCalledTimes(1);
+  });
+
+  test('a body carrying a second IHDR is 413 before the decode', async () => {
+    // pngjs keeps parsing IHDR chunks and lets the LAST one size the decode,
+    // so the fixed-offset check of the first header alone was bypassable: a
+    // 91-byte body - an honest 100 x 100 header, then 12000 x 12000 - walked
+    // straight past the gate, decoded to a full-size bitmap (+1.7 GB of
+    // buffers) and reached the OCR engine, answering 200. The route must
+    // refuse the duplicate header the way it refuses an oversized one, and
+    // the decode spy proves it happened before any decode was spent.
+    const res = await postImage(pngBody([{ width: 100, height: 100 }, { width: 12000, height: 12000 }]));
+    expect(res.status).toBe(413);
+    expect(res.body.error.status).toBe(413);
+    expect(res.body.error.message).toMatch(/second IHDR/);
+    expect(res.body.error.message).toMatch(/declaring 12000 x 12000 pixels/);
+    expect(image.decodePng).not.toHaveBeenCalled();
+  });
+
+  test('an interlaced body is 415 before the decode', async () => {
+    // pngjs inflates an interlaced image with no length bound at all (plain
+    // zlib.inflateSync of the whole stream), so the dimension bound cannot
+    // cap an interlaced decode: a half-megabyte interlaced body inflates to
+    // half a gigabyte and more. The interlace method sits in the IHDR, so
+    // the header gate refuses the kind outright - 415, like the other
+    // undecodable-PNG answers - before the decode is spent.
+    const idat = zlib.deflateSync(Buffer.alloc(16));
+    const res = await postImage(pngBody([{ width: 64, height: 64, interlace: 1 }], idat));
+    expect(res.status).toBe(415);
+    expect(res.body.error.status).toBe(415);
+    expect(res.body.error.message).toMatch(/interlaced/i);
+    expect(image.decodePng).not.toHaveBeenCalled();
   });
 
   test('a foreign Origin is refused by the local API guard', async () => {
