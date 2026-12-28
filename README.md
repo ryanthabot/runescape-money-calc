@@ -124,6 +124,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   stale: on startup the app re-runs the methods harvest and guides sync that are older than
   7 days, and an interrupted sync resumes from where it stopped. Each synced guide carries the
   same review status as the methods above; a copy of yours carries none.
+  `GET /api/guides?profile=<name>&can_do=1` narrows the list to what a stored character
+  can do, and every listed guide then names what it needs that the character lacks
+  (see Player profile).
 - **Screener** — every tradeable RS3 item with price, volume, and — as the app keeps
   running — 7/30-day deviation stats that flag potential deals, plus per-item market
   signals (surge, dump, accumulation, wide spread, thin, alch, overpriced) that each state
@@ -141,7 +144,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   **Guide price movers** (the largest moves over each item's stored history, with the two
   prices), **Live trade movers** (the 5-minute against the 1-hour reported average) and
   **Volume anomalies** (the last hour's trades against the stored average an hour) — each
-  entry opens the item's own page, and each panel's chip says how old its figures are. The
+  entry opens the item's own page, and each panel's chip says how old its figures are. Below
+  them **100 most traded** ranks every item the app's own stored history has seen on its mean
+  daily volume — the whole served list (up to 100) flows in columns one scroll away, each row
+  carrying the window's total beside the mean and opening the item's page. The
   list filters
   by name, a minimum volume, a maximum price (`500k`, `2.5m`) and members; a failed load
   offers a Retry, and an empty screen shows the way out. The list loads in chunks as you
@@ -185,7 +191,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   The table lives in `backend/src/data/smithing-profit.json` with the wiki link and
   access date. The Calculators page now ships a Smithing screen over this route:
   pick a metal, see the ranked rows with profit per item and per XP, the
-  high-alch cross-check, and the route's not_covered list.
+  high-alch cross-check, and the route's not_covered list. `?profile=<name>`
+  annotates every row with what a stored character can do and `&can_do=1` keeps
+  only the rows it can smith (see Player profile).
 - **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
   monster page's harvested drop table at live prices: expected value per kill over the
   exactly-known lines, and value per hour at the player's own kill rate. Each line
@@ -196,15 +204,22 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   and any other positive Drop Value whose item resolves in the catalogue but has no positive
   high-alchemy value is treated as an altvalue in a currency the data does not record, labelled
   non-coin and kept out of the cross-check; an item the catalogue does not resolve is labelled
-  `unverifiable (item absent from catalogue)` instead). Its coverage names the lines considered,
-  the included count and every exclusion reason. No screen yet.
+  `unverifiable (item absent from catalogue)` instead). Its coverage names the lines
+  considered, the included count and every exclusion reason. `?profile=<name>`
+  annotates each monster version with what a stored character can fight — its Slayer
+  level — with a members-only monster reported as one the profile cannot check
+  (membership is not stored), never filtered; `&can_do=1` keeps only the versions the
+  character can fight. No screen yet.
 - **Farming money-maker** — `GET /api/calculators/farming?seed=&level=&compost=&seeds_planted=&secateurs=&amulet=&ring_of_whispers=&outfit=`
   prices one seed from the harvested `farming_seeds` store through the wiki's harvest-lives
   yield formulation: expected yield per patch, profit per patch-run and profit per hour. Seed,
   crop and every protection payment carry their price kind and age; an unknown price makes the
   affected figures null with `prices_known: false` and names the price. Predetermined-yield
   crops are answered as not covered with the reason and the store's wiki-stated yield. It
-  complements Methods and never duplicates a Methods row. Data from the RuneScape Wiki.
+  complements Methods and never duplicates a Methods row. `?profile=<name>` checks the
+  seed's stored Farming level against a stored character (`&can_do=1` answers 404 for a
+  seed the character cannot grow yet) and defaults the yield input to the character's
+  own level, an explicit `?level=` still winning over it. Data from the RuneScape Wiki.
 - **Archaeology collections** — `GET /api/calculators/archaeology?collection=` transcribes the
   wiki's own collection-cost table (`Module:Archaeology collection costs`, the cost table on
   the Chronotes page) over the harvested `archaeology_*` store: per collection the materials
@@ -219,7 +234,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `prices_known: false` for the figures it affects, never a 0.
   It states what it does not cover (disassembly is a separate money-maker, no
   Methods row duplicates it, the Grand Exchange tax and the donation bin's 40% are not
-  subtracted, only the outfit's flat XP buff). No screen yet. Data from the RuneScape Wiki.
+  subtracted, only the outfit's flat XP buff). `?profile=<name>` checks each
+  collection's stored Archaeology level against a stored character and `&can_do=1`
+  keeps only what it can make. No screen yet. Data from the RuneScape Wiki.
 - **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
   reaching a level range in one skill costs and how long it takes. It takes a skill and
   a level range, converts it to XP with the shared XP curve, and ranks that skill's
@@ -258,9 +275,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   match the stored quest titles by name (case, punctuation and a leading "The" folded,
   parent labels spanning their subquests), so a method behind an uncompleted quest is
   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
-  character can do; an unknown profile is 404. The machine calculators take the same
-  parameters (see Calculators). Item-possession filtering is out of scope: the app holds
-  no inventory data. The profile's screen waits for the design lead.
+  character can do; an unknown profile is 404. The guides list, the machine calculators
+  and the four skill money-makers take the same parameters (see Guides, Calculators):
+  the drop calculator's monster versions (a members-only monster is one the profile
+  cannot check — membership is not stored — so it is reported, never filtered), the
+  farming seed's stored level (the character's own level then defaults the yield
+  input), the archaeology collections and the smithing rows. Item-possession filtering
+  is out of scope: the app holds no inventory data. The profile's screen waits for the
+  design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
   placement hint: the suggested buy is the lower of the instant-buy price and the
   5-minute buy average, the suggested sell the higher of the instant-sell price and the
@@ -322,7 +344,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   unrealized and realized P/L (after the Grand Exchange sale tax) in a strip that lives
   only for the session, nothing stored, every figure labelled as a replay figure and never
   a live price (the decisions in `docs/design/direction.md`, section 6.22; the mode lands
-  with issue #1315's build), the facts (guide price, High Alch, Low Alch, buy limit,
+  with issue #1315's build), a **Set an alert** action that arms one of the five price
+  alerts from the page itself — the shared dialog prefills the item, and after saving a
+  quiet note says the alert is active and links to the Alerts page — the facts (guide
+  price, High Alch, Low Alch, buy limit,
   members), a quantity or
   budget calculator, and **Where it comes from**: the shops that sell the item (cheapest
   first, from the harvested wiki storeline stock) and the methods that make it (shipped
@@ -351,10 +376,24 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Watchlist** — the items you track, in the order you choose: add them through the item
   search, move a row up or down, keep a note on each, and read every price with its kind and
   its age. The item's name opens its item page; the link beside it opens the wiki page.
-- **Price alerts (backend)** — the rules behind the alerts feature, stored in the
-  `price_alerts` table (schema 029) and armed through `GET/POST /api/price_alerts`,
-  `DELETE /api/price_alerts/:id` (404 when missing) and `POST /api/price_alerts/:id/rearm`,
-  which returns a fired alert to `active` with today's guide price as the new base price.
+- **Alerts** — the price rules you have armed, under **Yours**: one row per alert, newest
+  first, the rule in words with its threshold (`Above 150k gp`, `Moves 5% up`, `Stops
+  falling 10%`, `On 2027-01-15`), its state as a badge, the guide price the rule was armed
+  from (its age is the header's guide-prices chip), and for a fired alert the price it
+  crossed at and when. Filter by state (all / active / triggered), re-arm a row — it
+  returns to active with today's guide price as the new base — and delete behind the
+  confirm. **Add alert** opens the shared dialog: search the item, pick the kind (the
+  five), and the dialog asks only for the fields that kind needs — a gp threshold
+  (`500k`, `2.5m` work), a percent and a direction for a move, a percent for stops
+  falling, a day for on a date — validating inline with the route's own messages and
+  retrying a failed save. The item page's **Set an alert** opens the same dialog with the
+  item prefilled. The rules behind the feature live in the `price_alerts` table (schema
+  029) and are served by `GET/POST /api/price_alerts` (each alert answering its item's
+  catalogue name and wiki page), `DELETE /api/price_alerts/:id` (404 when missing),
+  `POST /api/price_alerts/:id/rearm`, which returns a fired alert to `active` with
+  today's guide price as the new base price, and `POST /api/price_alerts/evaluate`,
+  which runs the evaluation the poller runs, now (the app's own on-demand-work pattern;
+  no screen calls it — the end-to-end suite does).
   Five kinds: `above`/`below` a gp threshold, `percent_move` (a move of at least the percent
   from the armed price, `direction: up|down`), `stops_falling` (at least the percent below
   the armed price AND up on the last stored close) and `on_date` (fires on its `YYYY-MM-DD`,
@@ -369,8 +408,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is logged without ever stopping the snapshot. Thresholds are parsed by the new
   `parsePositiveNumber` (`backend/src/middleware/validate.js`), which accepts fractions and
   goes past `parsePositiveInteger`'s 1,000,000,000 cap — item prices reach 2,147,483,647.
-  No screen yet: the Alerts page and the desktop and tray notifications are separate pull
-  requests.
+  A fired alert reaches the desktop shell (`desktop/main.js`): one notification per fired
+  alert per run with the rule in words and the figures, a Windows tray balloon with the
+  same text, and a `(1 alert)` tray-tooltip count until the window is next shown —
+  clicking either shows the window.
 - **Frequent items** — the items you looked at most recently, pinned ones first, each at its
   guide price. Pin, remove, or clear everything that is not pinned.
 - **Collections** — items grouped into a named collection (a gear set, a quest kit) and
@@ -394,6 +435,34 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   exact total cannot be shown (a stored quantity or price is not a whole number)
   shows a dash with a **Too large to show** flag, explained in a note: the portfolio
   uses the rounded total. Deleting asks first and names the trade.
+- **Offer reader (parse half)** - the opt-in reader that turns an open Grand Exchange
+  offer on screen into a trade-log entry. The desktop capture half (a later pull
+  request) reads the pixels of the offer the player chose to show the app and posts
+  them to `POST /api/trades/offer-reader`; the parse half runs entirely on the machine
+  and answers either the trade fields for the page to show for confirmation - item
+  resolved against the catalogue, side, quantity, price each, plus the panel's total as
+  a cross-check - or an honest reason: below the confidence floor (80 of 100, the
+  weakest OCR word behind the recorded fields), a number that fails the grouped-digits
+  grammar, a total that disagrees with `quantity x price`, an item the catalogue does
+  not know. The total itself is never recorded - it is verified against
+  `quantity x price`, which also carries a total the OCR read weakly or read as
+  several fragments of one long figure - and a read the OCR engine could not run
+  answers a reason too, never a crash. The reader never guesses a number, and the
+  route records nothing itself. The screenshot is never saved and never sent anywhere:
+  the bytes live in memory for the one parse and are dropped, the data directory gains
+  no file (pinned by a test that hashes every file before and after), and the OCR
+  engine's language model ships inside the app (about 3 MB of bundled English trained
+  data plus the wasm runtime it loads from the app's own files - about 58 MB unpacked
+  across the packaged app's `node_modules` as installed, wasm core 43.2 MB and 13.2 MB
+  of trained data, of which the reader uses the 2.8 MB model, no runtime download).
+  Requests must be `image/png` no larger than 8 MB: anything else - or a body that is
+  not a PNG - answers 415, an oversized body 413, and the header is validated by a
+  walk over the whole chunk list before anything is decoded: a body whose PNG header
+  declares more than 4096 x 4096 pixels, or carries a second IHDR header chunk, is
+  refused 413 before it is decoded, an interlaced body 415, and a cross-site request
+  is refused by the local API guard like every write. Posting the confirmed fields to
+  `POST /api/trades/ingest` keys the entry on item, side, quantity, price and the
+  capture instant, so re-reading the same open offer cannot count it twice.
 - **Settings** - the look of the app and what it knows about its data. Choose the light or dark
   theme and switch between the Cards (default), Ledger and Panels layouts - each shown as a
   small preview of a page - applied at once everywhere and saved on this machine; the
@@ -403,7 +472,7 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   is kept in (read from `GET /api/storage`) with a Copy button and how to back it up, and
   **Sources** names where the numbers come from. There is no refresh button and no interval
   to set: the app refreshes on its own schedule. A data page (Shop deals, High Alch, Saved,
-  Frequent, the Watchlist, Trades, Collections) opens on its layout's own arrangement - the
+  Frequent, the Watchlist, Alerts, Trades, Collections) opens on its layout's own arrangement - the
   dense table in Ledger and Panels, the card grid in Cards - and a Table | Cards switch beside
   its sort controls flips it. The Screener opens the same way.
 
@@ -783,9 +852,11 @@ under Methods above and in DOCUMENTATION.md Part A. One pass:
    paste it into the batch's issue. A ledger entry that verifies a row must carry
    the row's `wikiRevisionId` fingerprint from the worksheet.
 4. **Write the batch file.** The pull request adds exactly one file,
-   `backend/src/data/method-reviews/batch-<n>.json` — a JSON object with an
+   `backend/src/data/method-reviews/batch-<n>.json` - a JSON object with an
    `entries` array holding the batch's entries in the worksheet's order, one
-   entry per line — and touches nothing else under `backend/`.
+   entry per line - and touches nothing else under `backend/`. A guide whose
+   `Mmgtable` carries `Exclude` is `outdated` - the wiki files it under
+   obsolete money-making guides.
 5. **Validate, then open the pull request.**
    `node backend/scripts/review-batch.js validate backend/src/data/method-reviews/batch-<n>.json --batch <n> --shipped`
    applies the shipped ledger — the main file plus every batch file in the
@@ -835,7 +906,7 @@ detail GET.
 │       ├── money.js    # the one money formatter: gp, compact k/m/b, parseGp
 │       ├── dateTime.js  # the one date/time formatter: en-US pinned, chart days in UTC
 │       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
-│       └── pages/      # Search, Saved, Watchlist, Frequent, Collections, Methods, Guides,
+│       └── pages/      # Search, Saved, Watchlist, Alerts, Frequent, Collections, Methods, Guides,
 │                       # Screener, HighAlch, Calculators, MyMethods, ShareImport, Trades
 └── shared/         # isomorphic method share codec (used by frontend + tests)
 ```

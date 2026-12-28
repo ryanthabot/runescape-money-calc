@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const { run, getAll, getOne } = require('../models/database');
+const { run, getAll, getOne, getDatabase } = require('../models/database');
 const { validationMessage, parsePositiveNumber, parseApiItemId } = require('../middleware/validate');
 const { badRequest, parseIdParam, parseDayParam } = require('../middleware/queryParams');
 const weirdgloop = require('../services/weirdgloop');
-const { KINDS } = require('../services/priceAlerts');
+const { pageUrl } = require('../services/wiki');
+const { KINDS, runAlerts } = require('../services/priceAlerts');
 
 // Price alerts (Goal 6, issue #81 re-entered by #1291): the player's own
 // alert rules on stored items. Evaluation is the poller's job
@@ -30,7 +31,15 @@ function catalogueIndex() {
 
 function decorate(row, index) {
   const item = index && index.byId.get(Number(row.item_id));
-  return { ...row, item_name: (item && item.name) || null };
+  return {
+    ...row,
+    item_name: (item && item.name) || null,
+    // The item's wiki page, by the one rule every route uses: the official
+    // mapping carries no page-title field, so the catalogue's current item
+    // name is the title and pageUrl() does the canonical encoding. Null
+    // before the catalogue has warmed, like the name.
+    wiki_url: item && item.name ? pageUrl(item.name) : null
+  };
 }
 
 function getAlert(id) {
@@ -184,6 +193,21 @@ router.post('/:id/rearm', async (req, res, next) => {
 
     const row = getAlert(id);
     res.json({ message: 'Price alert re-armed', alert: decorate(row, index) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Run the evaluation the hourly poller runs after each snapshot, now — the
+// on-demand form of the same work, as the harvest routes are for theirs
+// (POST /api/methods/harvest and friends). The same once-only guard applies:
+// an alert that has already fired is never re-marked by a second caller.
+// It answers how many alerts fired; the rows' new states are read back
+// through GET. No GET route reaches here (reads stay read-only).
+router.post('/evaluate', async (req, res, next) => {
+  try {
+    const fired = await runAlerts(getDatabase());
+    res.json({ message: `Price alerts evaluated: ${fired} fired`, fired });
   } catch (error) {
     next(error);
   }

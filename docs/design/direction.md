@@ -378,7 +378,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 
 | Page | Slice | What it does |
 |------|-------|--------------|
-| `/screener` | 2 — done | Market indexes become a strip of `Stat`s with `Change`; Most traded and Potential deals become panels of pills; the filters toolbar uses `FormControls` at `ds-sm`; the results table is the shared `DataTable` (item, price, volume, 7d/30d deviation as `Change`); the drawer keeps the chart. `Screener.js` (2 sites). Built in the second slice; how it is composed and arranged is in sections 6.4 and 6.5. **6b — done**: the summary's movers and anomalies as a band of ranked-row panels, the age chip in every list's head, every row's signals as badges, and a Signal filter of press-chips in the toolbar (section 6.18). |
+| `/screener` | 2 — done | Market indexes become a strip of `Stat`s with `Change`; Most traded and Potential deals become panels of pills; the filters toolbar uses `FormControls` at `ds-sm`; the results table is the shared `DataTable` (item, price, volume, 7d/30d deviation as `Change`); the drawer keeps the chart. `Screener.js` (2 sites). Built in the second slice; how it is composed and arranged is in sections 6.4 and 6.5. **6b — done**: the summary's movers and anomalies as a band of ranked-row panels, the age chip in every list's head, every row's signals as badges, and a Signal filter of press-chips in the toolbar (section 6.18). **6.24 — done**: the summary's `most_traded` as a fourth panel after the band, the whole served list of ranked rows in columns inside a scroll frame (section 6.24). |
 | `/alch` | 3 — done | The rune strip is a strip of `Stat`s (the two rune prices, and the fire-rune count as a stepper); the table is the shared `DataTable`; profit and profit % as `Money` and `Change`; the drawer's chart. `HighAlch.js` (2 sites, closed). Built in the second round; how it is composed and arranged is in section 6.14. |
 | `/shops` | 4 — done | The page header (`PageHeader`) with its subtitle and count, the harvest status as a chip in the header, the toolbar on `FormControls`, profit columns as `Money` / `Change`. `ShopDeals.js` (1 site, closed). Built in the second round; section 6.14. |
 
@@ -402,6 +402,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 | `/saved` | 8 | Saved Items on the shared parts: the page header, a strip of three `Stat`s (the items the filter shows, how many are priced, the guide price total), the group filter as press-chips with their counts, and the shared `DataTable` with a cards arrangement on the default layout — the guide price with its kind and the line total as `Money` (in full, the unit in the header), an unknown price as the em dash — with Edit (quantity and group, in place), Delete and Export items. **Done** (section 6.18). |
 | `/frequent` | 8 | The same shape: pinned items first with the gold `Pinned` badge, "last viewed" in the shared clock, the searches count, the guide price with its kind; Pin / Unpin and Remove on each row, Clear unpinned behind `ConfirmModal`. **Done** (section 6.18). |
 | `/watchlist` | 8 | New (issue #459): the player's tracked items in their order over `GET /api/watchlist` — Add item through the shared `ItemPicker` in the shared dialog, Move up / Move down on each row, the note edited in place, Remove behind `ConfirmModal`, every price with its kind and age — the name opening the item's page and the glyph beside it the wiki page. **Done** (section 6.18). |
+| `/alerts` | 14 — done | New (issue #1314): the price alerts the player has armed over `GET /api/price_alerts` — one row each, the rule in words with its threshold, the state as a badge, the base price, and for a fired alert the price it crossed at and when; a state filter as press-chips, Re-arm and Delete on each row, and the shared Set-an-alert dialog that arms one from the page or prefilled from the item page's own header action. **Done** (section 6.23). |
 | `/collections`, `/collections/:id` | 9 | The list of collections as cards (name, item count, total value in the gold sheen); the detail page as a ledger with the total in a hero card and reorder handles that are keyboard-operable. `Collections.js` (1), `CollectionDetail.js` (2). **Done** (section 6.20). |
 | `/trades` | 13 — done | The trade log: the page header with the count, **Export CSV** and **Add trade**; a strip of two `Stat`s (Bought, Sold — unsigned, uncoloured: cash moved is not profit); the filters the API has (an item through the shared picker, a From/To of days) as the shared toolbar in a `Section`; the shared `DataTable` in the log's own order (newest first, `sortable={false}`), in chunks of 200, a row with an unreadable date flagged; the add and edit dialog on `FormControls` with the `ItemPicker` and a live total; delete behind `ConfirmModal`. `Trades.js` (0 sites). **Done** (section 6.17). |
 
@@ -2621,3 +2622,199 @@ and whether a progress readout rides beside it; the positions strip's exact shap
 Replay chip does while the mode is on (pressing it again may re-ask the start day — Today, or
 an address without the parameter, is the decided way out). The wording, the figures, the
 kinds, the address and the honesty rules are decided above and are not the pass's to change.
+
+### 6.23 The Alerts page
+
+The player-facing half of Goal 6's price alerts (issue #1314), on the backend half #1297
+merged (`/api/price_alerts`, the poller's evaluation): the rules the player has armed,
+listed, re-armed and deleted; and the one dialog that arms one, from the page and from the
+item page. The page joins the Yours family (6.19's shape) and the backend gained exactly
+two additive things the page and its end-to-end test need, recorded below. One test per
+kind covers the whole flow (set, fires, listed, re-armed) on the real backend.
+
+**The page**
+
+- **The shape is the Watchlist's**: the shared `PageHeader` (title, one-line subtitle
+  naming what checks the rules — "Each is checked against the guide price after every
+  market snapshot", which is the honest answer to "when will it fire?"), the wiki
+  attribution line, the guide-prices chip in `meta` (the base price is a guide price, so
+  the shell's market status ages it), **Add alert** as the one primary action — offered
+  once on a screen: with nothing armed the empty state carries it and the header offers no
+  second — then one `DataTable`, the route's own order (newest first, `sortable={false}`,
+  the list scrolls with the page as 6.19's do). No summary strip: the list's count is the
+  table's own summary, and no alert figure is a total the player owns.
+- **The rule reads in words with its threshold**, in the issue's own wording: `Above 150k
+  gp`, `Below 2 gp`, `Moves 5% up`, `Stops falling 10%`, `On 2027-01-15`. A gp threshold is
+  a `Money` figure (`compact`, unit in the words); a percent is plain text with no sign —
+  the direction the words already carry; a day is the stored `YYYY-MM-DD`, the same
+  locale-free form the dialog asks for and the evaluation compares. **Set aside**: dates
+  in words in the rule (the Fired column says when in words already; two spellings of one
+  day on a row read as two days).
+- **A fired alert shows the price it crossed at beside the threshold** — `Above 150k gp ·
+  fired at 160k gp` — the thing the player actually wants to know. The trigger price is a
+  quiet `Money` figure after the rule, not a column: it exists only for a fired alert, and
+  a column would spend its width on an em dash most days. **The state is a badge**:
+  neutral `Active` (a fact: the rule is armed and waiting) and success `Triggered` (a
+  meaning: it fired, which is what the player wanted). **Set aside**: gold for fired —
+  gold is the selection's colour (6.10's rule), and nothing is selected.
+- **The base price is the bare figure under `Base price (gp)`** (the unit in the header,
+  6.19's rule), the guide price when the alert was armed — the route's own `base_price` —
+  an alert armed on an item nothing prices the em dash. Its age is the page chip's, from
+  the shell's market status: the route answers no per-row price meta, and the base price
+  is exactly as old as the guide prices are, so a per-row age would claim a freshness the
+  answer does not carry. **The Fired column** says when in the shared clock
+  (`formatTimestamp`, the stored instant read as the UTC it is); a waiting alert reads
+  `Not yet` in the muted ink — a known empty, not an unknown.
+- **The row's controls are the small shared buttons at the trailing edge**, as the Yours
+  pages share them: **Re-arm** — the family's text button for what changes a row, named
+  for the row — and **Delete** (the trash glyph) behind `ConfirmModal`, which names the
+  item. Re-arm is offered on every
+  row, not only fired ones: it re-bases a rule on today's guide price, which is exactly
+  what a percent rule armed weeks ago needs, and the route takes it the same way. Re-arm
+  asks nothing — it loses nothing (the fired row's when and what-price return to null,
+  which is the route's contract) — and the status line says what it did, since a row that
+  changes shape is silent to a screen reader.
+- **The state filter is three press-chips** on the shared `Fieldset inline` ("Filter by
+  state"): All, Active, Triggered, driving the route's own `?state=`. **Set aside**: chips
+  with counts (the counts would need a second read to stay right under a filter, and
+  three fixed states need no discovery — the table's summary says how many the filter
+  shows); a select (the states hidden behind a click, for three buttons' worth of room).
+  The chips hide while nothing is armed at all — filtering an empty list is noise — and a
+  filtered-empty state says what it means ("Nothing has fired yet", "No active alerts")
+  while the header keeps Add alert, so the way in is never lost.
+- **The states are the shared ones**: the table's skeleton; the empty state "No alerts
+  yet" teaching the next action ("Set one from any item"); a failed read the red plate
+  with Retry, never "No alerts yet"; each outcome (armed, re-armed, deleted, failed
+  delete) said once in the shared status line. A failed re-arm is the red plate with
+  Retry above the list, because the list itself did not fail.
+
+**The dialog**
+
+- **One dialog, two ways in.** The Alerts page's **Add alert** opens it with no item: the
+  shared `ItemPicker` first, the picked row staying marked so another pick changes the
+  alert's item. The item page's **Set an alert** header action opens it with the item
+  prefilled: a read-only item line instead of a picker — the player is already on the
+  item's page, and a second search would ask what the address already answered. The wide
+  frame (`size="lg"`) is for the picker's table; the prefilled dialog carries no table and
+  takes the plain form frame, per the Modal's own rule.
+- **The kind is one select of the five** (the route's own), and **only the fields that
+  kind needs follow**: a gp threshold through the shared `MoneyInput` (short forms:
+  `500k`, `2.5m`, `1b`) for above/below; a percent and a direction for `percent_move` (the
+  direction as a Rises/Falls select over the route's `up|down`); a percent for
+  `stops_falling`; a date input for `on_date` (the browser's own, whose value is already
+  the `YYYY-MM-DD` the route parses). **A percent is not money**: it takes a plain
+  `TextInput`, by the same rule that set Saved's quantity aside from `MoneyInput` (6.19) —
+  that control's messages and short forms speak of gp.
+- **Validation mirrors the route's 422s inline**: the form asks the route's rules before
+  the round trip (a cleared threshold, a percent at or under 0, a cleared day) and says
+  each in its own field; a 422 that arrives anyway lands on the field its message names
+  (`threshold` → the kind's own field, `direction`, `target_date`, `kind`, `item_id`),
+  with the route's words verbatim; a message the form cannot place, and every non-422
+  failure, is the `ErrorState` with Retry inside the dialog — and the dialog keeps what
+  was typed. The save button waits for an item, so the item's 422 never happens here.
+- **After a save from the item page, a quiet `Note` (`role="status"`) says the alert is
+  active and links to the Alerts page** — said until the player leaves the item, fresh
+  again on the next save. **Set aside**: navigating to the Alerts page after arming (the
+  player asked for an alert, not for a change of screen) and a toast (it would outlive
+  the page it belongs to).
+
+**The backend's two additions**
+
+- **`GET /api/price_alerts` answers `wiki_url` beside `item_name`** — by the one rule
+  every route uses: the official mapping carries no page-title field, so the catalogue's
+  current item name is the title and `pageUrl()` encodes it, resolved from the cached
+  catalogue (a GET starts no fetch; both name null before it warms). The row needs the
+  wiki glyph, and item links are never guessed client-side.
+- **`POST /api/price_alerts/evaluate` runs the poller's evaluation now** — the same
+  `runAlerts(getDatabase())`, with the same once-only guard, answering `{ message, fired
+  }`. The end-to-end test per kind has to "run the evaluation" against the real backend,
+  and the poller's next tick is an hour away; the app's own pattern for on-demand
+  background work is the area's POST route (`POST /api/methods/harvest` and friends), so
+  the evaluation has one. No screen calls it, and no GET reaches it — reads stay
+  read-only. **Set aside**: a UI "Check now" button (the issue fixes the page's actions;
+  the route is there when a screen wants it) and a snapshot-trigger route (the Settings
+  page records the backend exposes no refresh — 6.21 — and that decision stands).
+
+**The three layouts**
+
+- Cards (the default) is the base composition — the page's regions in a column, the list
+  a card grid: the item's line with its wiki glyph, the rule with the fired price beside
+  it, then the receipt — State, Base price (gp), Fired — and the row's buttons at the
+  foot. Ledger and Panels need nothing beyond the gaps the Yours arrangements already
+  give: the page has no summary of its own and no strip to band, so no arrangement file of
+  its own. The wording and the behaviour never change.
+
+The page's files are clean under `react-hooks/set-state-in-effect`: each list answer
+belongs to one attempt and one filter and is shown only under them, a change's outcome is
+set in the handler that made it, and the failed re-arm's Retry re-runs the handler that
+failed.
+
+**Found by the design review** (the pass before this slice's review): the bare
+`Fieldset inline` filter is now the shared toolbar in the shared `Panel label="Filters"`,
+as every page's filter bar is — it first read as a stray label with a hole under it; in a
+card the rule is the line under the item (the card's lead line, by the Watchlist's
+move-your-controls-into-the-head pattern), not the receipt's first row, where a long
+fired price orphaned its figure; and Re-arm is the family's text button for what changes
+a row — a refresh glyph on a row reads as "refresh this row", and two unlabelled glyphs
+side by side make the player guess. The prefilled item line's sprite is sized (it
+rendered at the wiki file's own size) and the dialog's direction field keeps a floor of
+its own beside the growing percent.
+
+### 6.24 The Screener's 100 most traded
+
+Goal 5's overview sentence names "the 100 most traded items built from own data". The backend
+has served the list since the summary's build (`most_traded`, capped at 100, ranked on the
+trailing mean daily volume of the stored history — deliberately not the live feed, so the
+ranking stays truthful offline) and no page read it; this slice puts it on the Screener
+(issue #1317). The page already fetches the summary every visit, so the change is frontend
+only.
+
+**Where it sits**
+
+- **A fourth panel after the movers band, before the filters** — titled "100 most traded", the
+  goal's own words, distinct from the pulse panel "Most traded" beside the deals (which shows
+  what is busiest right now, from the live feed's volume). The goal sentence's own order: what
+  is moving, then the market's standing busiest, then the tool. *Set aside:* a fourth panel in
+  the movers band — the band of three is a glance at what is moving, five rows a list, and a
+  100-row glance is not a glance; and folding the list into the pulse panel of pills — a pill
+  carries one figure (6.3), and the ranked rows carry two.
+- **The whole served list renders** — up to the route's cap of 100, not a top five: the
+  sentence's number is the point, and the summary already answers every row. The list flows in
+  three columns inside a scroll frame bounded to a fixed band of the page (26rem), so the full
+  ranking is on screen and one scroll away without pushing the filters and the results down
+  the page. The rows a column holds is the list's own (one custom property the page sets from
+  the served count), so the columns balance at whatever size the store holds yet — a fresh
+  install's few items spread over the three columns where a settled store's 100 fill them.
+  One column below 60rem, where the page's own grid collapses to one.
+
+**A row reads as a ranked row** (`RankedList`), as the movers' do (6.18)
+
+- **The figure the list ranks by, then the one that explains it**: the trailing mean daily
+  volume leads ("13.9m"), the window's total supports it ("1.25b"), both compact in the mono
+  face; the caption "Mean daily volume, and the window's total" says what the two figures
+  are, one line beside the chip as the movers' captions are. No `Change` and no colour of its
+  own: a volume has no sign and no up or down here.
+- **The row's tooltip is its figures in full**, with the window and their kind: `Headless
+  shaft: 13,892,226.5 a day on average, 1,250,300,385 in all over 90 stored days to 19 Dec.
+  Stored daily volume (mean and sum over window).` The window's length lives here, exact for
+  the item, as the movers' windows do.
+- **A figure the answer does not name is the em dash** (`UnknownFigure`), never 0, as
+  everywhere.
+- **The row opens the item's page** (`/search?item=<id>`), the ranked-row language's own
+  address.
+
+**The states**
+
+- **The chip ages the figure the list ranks by** — the stored data by the summary's `refresh`
+  (the last snapshot), as the guide movers' chip does (6.18); the placeholder holds its place
+  while the summary is out; a list with nothing to show carries no chip.
+- **Loading is the shape of its rows** — the ranked skeleton, five rows, the count the pulse
+  panels and the movers show.
+- **Empty teaches what it waits for**: "No stored history yet — the 100 most traded are
+  ranked on the app's own stored daily volume; they appear after the first market snapshot, a
+  few seconds after the app starts." A failed summary draws nothing here: the page says it
+  once, with the Retry, beside the pulse panels.
+- **The arrangement is the page stylesheet's** (`Screener.css`): the columns, the scroll
+  frame's height and the frame's reach into the panel padding (so a row's hover wash is never
+  clipped) — layout only, tokens only; the shared list itself is untouched, and the panel
+  spans the full page row in all three layouts by the page grid's own rule.

@@ -4,6 +4,7 @@ import Dashboard from './components/Dashboard';
 import Search from './pages/Search';
 import SavedItems from './pages/SavedItems';
 import Watchlist from './pages/Watchlist';
+import Alerts from './pages/Alerts';
 import FrequentItems from './pages/FrequentItems';
 import Collections from './pages/Collections';
 import CollectionDetail from './pages/CollectionDetail';
@@ -41,6 +42,7 @@ function App() {
           <Route path="/search" element={<Search />} />
           <Route path="/saved" element={<SavedItems />} />
           <Route path="/watchlist" element={<Watchlist />} />
+          <Route path="/alerts" element={<Alerts />} />
           <Route path="/frequent" element={<FrequentItems />} />
           <Route path="/collections" element={<Collections />} />
           <Route path="/collections/:id" element={<CollectionDetail />} />

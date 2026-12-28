@@ -43,6 +43,7 @@ const LIST_VIEWS = [
   '/search',
   '/saved',
   '/watchlist',
+  '/alerts',
   '/frequent',
   '/collections',
   '/methods',
@@ -111,6 +112,14 @@ test.beforeAll(async () => {
     }
   });
   expect(createdTrade.ok(), await createdTrade.text()).toBeTruthy();
+
+  // One alert: the Alerts page's rows link their item to the wiki (the route
+  // resolves the page from the catalogue), so the walk checks that link on
+  // its own row. A threshold the whip never crosses keeps the row armed.
+  const createdAlert = await api.post('/api/price_alerts', {
+    data: { item_id: WHIP.id, kind: 'above', threshold: 2000000 }
+  });
+  expect(createdAlert.ok(), await createdAlert.text()).toBeTruthy();
 
   const seeds = await api.get('/api/methods?origin=seed&limit=200');
   expect(seeds.ok(), await seeds.text()).toBeTruthy();
@@ -226,6 +235,18 @@ test('every view links only to canonical recorded wiki pages', async ({ page, ba
       continue;
     }
     await open(page, view);
+    if (view === '/alerts') {
+      // The armed alert's row has landed before collecting, so its wiki link
+      // is what the walk checks, not an empty list's.
+      await expect(
+        page
+          .locator('.alerts-table')
+          .getByRole('link', { name: /on the RuneScape Wiki/ })
+          .first()
+      ).toBeVisible();
+      await checkWikiLinks(page, view, { requireLink: true });
+      continue;
+    }
     if (view === '/calculators') {
       // The smithing calculator answers on mount, so its own wiki page is
       // linked before anything is picked.

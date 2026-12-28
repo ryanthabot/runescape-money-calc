@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   createSavedItem,
   getApiErrorMessage,
@@ -27,6 +27,7 @@ import Note from '../components/Note';
 import OfferHint from '../components/OfferHint';
 import PageHeader from '../components/PageHeader';
 import Panel from '../components/Panel';
+import PriceAlertDialog from '../components/PriceAlertDialog';
 import { CHART_RANGES, ItemHistoryChart } from '../components/PriceChart';
 import Region from '../components/Region';
 import Section from '../components/Section';
@@ -35,7 +36,7 @@ import Stat from '../components/Stat';
 import UnknownFigure from '../components/UnknownFigure';
 import WikiAttribution from '../components/WikiAttribution';
 import WikiLink from '../components/WikiLink';
-import { ArrowLeftIcon, InboxIcon, SearchIcon } from '../components/icons';
+import { ArrowLeftIcon, BellIcon, CheckIcon, InboxIcon, SearchIcon } from '../components/icons';
 import { sortRows } from '../sortRows';
 import useChunkedList, { CHUNK_FAILED_MESSAGE } from '../useChunkedList';
 import '../styles/Search.css';
@@ -248,7 +249,7 @@ export default function Search() {
 
 // --- The item page -------------------------------------------------------------
 
-function ItemHeader({ item, onBack, titleRef }) {
+function ItemHeader({ item, onBack, titleRef, onSetAlert }) {
   const { status } = useMarketStatus();
   return (
     <header className="item-header">
@@ -294,6 +295,12 @@ function ItemHeader({ item, onBack, titleRef }) {
           <button type="button" className="ds-btn" onClick={onBack}>
             <ArrowLeftIcon size={16} />
             Search results
+          </button>
+        )}
+        {item && onSetAlert && (
+          <button type="button" className="ds-btn" onClick={onSetAlert}>
+            <BellIcon size={16} />
+            Set an alert
           </button>
         )}
         {item && <WikiLink href={item.wiki_url} className="ds-btn" iconSize={16} />}
@@ -479,6 +486,29 @@ function CalculatorSkeleton() {
 function ItemPage({ itemId, item, onBack, titleRef, focusTitle, onTitleFocused }) {
   const ready = item != null;
 
+  // The alert dialog, opened by the header's Set an alert with the item
+  // prefilled. After a save the page says the alert is active and links to
+  // the Alerts page, in the quiet Note — said until the player leaves the
+  // item, and said again (fresh) by the next save.
+  const [settingAlert, setSettingAlert] = useState(false);
+  const [alertNotice, setAlertNotice] = useState(null);
+
+  const openAlert = () => {
+    setAlertNotice(null);
+    setSettingAlert(true);
+  };
+
+  const armAlert = (alert) => {
+    setSettingAlert(false);
+    if (!alert) return;
+    setAlertNotice(
+      <>
+        Alert armed for {alert.item_name || item.name} — it is on your{' '}
+        <Link to="/alerts">Alerts page</Link>.
+      </>
+    );
+  };
+
   // A page opened by a click (a result row, a price table's row) hands the
   // focus to its title once the item is on screen, so assistive technology
   // reads where the player landed; one click, one move. A page opened by the
@@ -491,7 +521,13 @@ function ItemPage({ itemId, item, onBack, titleRef, focusTitle, onTitleFocused }
 
   return (
     <div className="item-detail item-page">
-      <ItemHeader item={item} onBack={onBack} titleRef={titleRef} />
+      <ItemHeader item={item} onBack={onBack} titleRef={titleRef} onSetAlert={openAlert} />
+
+      {alertNotice && (
+        <Note role="status" icon={<CheckIcon size={16} />} className="item-alert-note">
+          {alertNotice}
+        </Note>
+      )}
 
       <LivePricesPanel itemId={itemId} />
 
@@ -506,6 +542,10 @@ function ItemPage({ itemId, item, onBack, titleRef, focusTitle, onTitleFocused }
       <ItemSourcesPanel itemId={itemId} />
 
       {item ? <Calculator key={item.id} item={item} /> : <CalculatorSkeleton />}
+
+      {settingAlert && item && (
+        <PriceAlertDialog item={item} onClose={() => setSettingAlert(false)} onSaved={armAlert} />
+      )}
     </div>
   );
 }

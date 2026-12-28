@@ -15,6 +15,7 @@ const { ensureSeeded } = require('../services/methodsSeed');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
 const wikiTitles = require('../services/wikiTitles');
 const { parseProfileQuery, loadProfile } = require('../services/profileFilter');
+const requirementLevels = require('../services/requirementLevels');
 const { buildXpPlan } = require('../services/xpCalculator');
 const xpCurve = require('../../../shared/xpCurve');
 
@@ -53,11 +54,12 @@ function unprocessable(res, message) {
   return res.status(422).json({ error: { message, status: 422 } });
 }
 
-// ?profile=&can_do= for the machine calculators: parse the params (422),
-// then load the stored profile (404 before any catalogue work). Returns
+// ?profile=&can_do= for the profile-filtered calculators - the Invention
+// machines and the four skill money-makers: parse the params (422), then
+// load the stored profile (404 before any catalogue work). Returns
 // { handled: true } when the response has already been written, else the
 // profile (or null when no parameter was given) and the can_do flag.
-function readMachineProfile(req, res) {
+function readProfile(req, res) {
   const parsed = parseProfileQuery(req.query);
   if (!parsed.ok) {
     unprocessable(res, parsed.message);
@@ -81,6 +83,32 @@ function gateMachine(res, machine, profile, canDo) {
     return null;
   }
   return requirements;
+}
+
+// The skill money-makers' requirement datum: each row store carries one skill
+// level, stated as the wiki label shape ("Farming 64") the shared matcher
+// parses against the profile's skills. A level-less row is nothing to check,
+// never a guess.
+function skillRequirements(skill, level) {
+  return Number.isFinite(level) && level > 0
+    ? [{ type: 'skill', label: `${skill} ${level}` }]
+    : [];
+}
+
+// A members-only monster is a player requirement the profile cannot check -
+// the profile carries no membership datum - so the shared matcher reports it
+// uncheckable and it never filters.
+const MEMBERS_REQUIREMENT = { type: 'members', label: 'Members-only monster' };
+
+// The verdicts for a list of rows, spread into each row exactly as the
+// methods list does (can_do, missing_requirements, uncheckable_requirements).
+// The quest index is built once per request, never per row.
+function profileVerdicts(rows, profile, requirementsOf) {
+  const questIndex = requirementLevels.buildQuestIndex(profile.quests);
+  return rows.map((row) => ({
+    ...row,
+    ...requirementLevels.matchRequirements(requirementsOf(row), profile.skills, questIndex)
+  }));
 }
 
 function round2(value) {
@@ -205,7 +233,7 @@ router.get('/alchemiser', async (req, res, next) => {
     const machine = inventionMachines.getAlchemiser();
     // The machine's Invention requirement is local data: a malformed profile
     // param answers 422 and an unknown profile 404 before any catalogue read.
-    const profileState = readMachineProfile(req, res);
+    const profileState = readProfile(req, res);
     if (profileState.handled) return;
     let requirements = null;
     if (profileState.profile) {
@@ -470,6 +498,39 @@ router.get('/drops', async (req, res, next) => {
       return notFound(res, `Monster not found: ${monster.value}`);
     }
 
+    // The profile is local data: an unknown name answers 404 before any
+    // catalogue work, after the monster's own 404 (the machines' item-first
+    // order).
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
+
+    // Each version's verdict when a profile is given: the version's Slayer
+    // level is the player requirement; a members-only flag is the one the
+    // profile cannot check, so it never filters. The monster's own combat
+    // level and life points are its stats, never a player requirement, and
+    // stay plain fields.
+    let versionViews = versions.map((version) => ({
+      version_anchor: version.version_anchor,
+      name: version.name,
+      combat_level: version.combat_level,
+      life_points: version.life_points,
+      slayer_category: parseCategory(version.slayer_category),
+      slayer_level: version.slayer_level,
+      members_only: Boolean(version.is_members_only)
+    }));
+    if (profileState.profile) {
+      versionViews = profileVerdicts(versionViews, profileState.profile, (view) => [
+        ...skillRequirements('Slayer', view.slayer_level),
+        ...(view.members_only ? [MEMBERS_REQUIREMENT] : [])
+      ]);
+      if (profileState.canDo) {
+        versionViews = versionViews.filter((version) => version.can_do);
+        if (versions.length > 0 && versionViews.length === 0) {
+          return notFound(res, 'Monster not available to this profile');
+        }
+      }
+    }
+
     const pageName = (versions[0] && versions[0].page_name) || lines[0].page_name;
     const ids = [
       ...new Set(
@@ -604,20 +665,12 @@ router.get('/drops', async (req, res, next) => {
 
     if (killsPerHour.value !== undefined) assumptions.add(KILLS_ASSUMED);
 
-    res.json({
+    const body = {
       monster: {
         page_name: pageName,
         name: (versions.find((version) => version.name) || {}).name || pageName,
         wiki_url: pageUrl(pageName),
-        versions: versions.map((version) => ({
-          version_anchor: version.version_anchor,
-          name: version.name,
-          combat_level: version.combat_level,
-          life_points: version.life_points,
-          slayer_category: parseCategory(version.slayer_category),
-          slayer_level: version.slayer_level,
-          members_only: Boolean(version.is_members_only)
-        }))
+        versions: versionViews
       },
       drops,
       value_per_kill: {
@@ -657,7 +710,9 @@ router.get('/drops', async (req, res, next) => {
             },
       assumptions: [...assumptions],
       not_covered: DROP_NOT_COVERED
-    });
+    };
+    if (profileState.profile) body.profile = { name: profileState.profile.name };
+    res.json(body);
   } catch (error) {
     next(error);
   }
@@ -827,12 +882,49 @@ router.get('/farming', async (req, res, next) => {
     const row = getOne('SELECT * FROM farming_seeds WHERE page_name = ? COLLATE NOCASE', [seed.value]);
     if (!row) return notFound(res, `Farming seed not found: ${seed.value}`);
 
+    // The profile is local data: an unknown name answers 404 before any
+    // catalogue work, after the seed's own 404 (the machines' item-first
+    // order). The seed's stored requirement is the verdict's datum; can_do=1
+    // answers 404 before the catalogue is read, as the single machines do.
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
+    let farmingVerdict = null;
+    if (profileState.profile) {
+      farmingVerdict = requirementLevels.matchRequirements(
+        skillRequirements('Farming', row.level),
+        profileState.profile.skills,
+        requirementLevels.buildQuestIndex(profileState.profile.quests)
+      );
+      if (profileState.canDo && !farmingVerdict.can_do) {
+        return notFound(res, 'Seed not available to this profile');
+      }
+    }
+
+    // The yield's level input: an explicit ?level= wins over everything
+    // (user-entered, as before); with a profile, the character's own Farming
+    // level is the default figure, labelled, falling back to the seed's
+    // stored requirement as before when the profile has no Farming row.
+    const profileSkill = profileState.profile
+      ? profileState.profile.skills.find(
+          (entry) => entry && entry.skill && String(entry.skill).toLowerCase() === 'farming'
+        ) || null
+      : null;
+    const profileLevel =
+      profileSkill && Number.isFinite(profileSkill.level) ? profileSkill.level : null;
     const level =
       levelParam.value === undefined
-        ? Number.isInteger(row.level)
-          ? row.level
-          : 1
+        ? profileLevel !== null
+          ? profileLevel
+          : Number.isInteger(row.level)
+            ? row.level
+            : 1
         : levelParam.value;
+    const levelKind =
+      levelParam.value !== undefined
+        ? 'user-entered'
+        : profileLevel !== null
+          ? 'profile'
+          : 'wiki-stated (seed requirement)';
 
     // Resolve every item this run needs against the catalogue, then price
     // them all in one cached /latest call (the drops calculator's path).
@@ -946,7 +1038,7 @@ router.get('/farming', async (req, res, next) => {
       notCovered.push('The store has no growth-cycle length for this seed, so no per-hour figure is stated.');
     }
 
-    res.json({
+    const body = {
       seed: {
         page_name: row.page_name,
         seed_name: row.seed_name,
@@ -959,7 +1051,7 @@ router.get('/farming', async (req, res, next) => {
       },
       inputs: {
         level,
-        level_kind: levelParam.value === undefined ? 'wiki-stated (seed requirement)' : 'user-entered',
+        level_kind: levelKind,
         compost: compost.value === undefined ? 'none' : compost.value,
         seeds_planted: seedsPlanted.value === undefined ? 1 : seedsPlanted.value,
         secateurs: secateurs.value === undefined ? false : secateurs.value,
@@ -1010,7 +1102,13 @@ router.get('/farming', async (req, res, next) => {
       assumptions: [...FARMING_ASSUMPTIONS, PRICE_AGE_NOTE],
       not_covered: [...notCovered, ...FARMING_NOT_COVERED],
       wiki: FARMING_WIKI
-    });
+    };
+    // The verdict's own fields (can_do, missing_requirements,
+    // uncheckable_requirements) ride at the top level, the methods row's
+    // shape; the profile's name answers beside them.
+    if (farmingVerdict) Object.assign(body, farmingVerdict);
+    if (profileState.profile) body.profile = { name: profileState.profile.name };
+    res.json(body);
   } catch (error) {
     next(error);
   }
@@ -1112,6 +1210,11 @@ router.get('/archaeology', async (req, res, next) => {
   try {
     const collectionParam = parseArchaeologyCollection(req.query.collection);
     if (!collectionParam.ok) return badRequest(res, collectionParam.message);
+
+    // The profile is local data: an unknown name answers 404 before the
+    // store reads, let alone the catalogue.
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
 
     const collections = getAll(
       `SELECT page_name, name, level, chronotes, collector, recurring, recurring_quantity
@@ -1384,9 +1487,19 @@ router.get('/archaeology', async (req, res, next) => {
     });
 
     const ranked = archaeologyCost.rankCollections(rows.map((entry) => entry.rank));
-    const decorated = ranked.map((rankEntry) => rows.find((entry) => entry.rank === rankEntry).row);
+    let decorated = ranked.map((rankEntry) => rows.find((entry) => entry.rank === rankEntry).row);
 
-    res.json({
+    // Each collection's verdict reads its own stored level; can_do=1 keeps
+    // only what the character can make, and the counts below recompute over
+    // the survivors. Ranking is the economics' order and stays whole.
+    if (profileState.profile) {
+      decorated = profileVerdicts(decorated, profileState.profile, (row) =>
+        skillRequirements('Archaeology', row.collection.level)
+      );
+      if (profileState.canDo) decorated = decorated.filter((row) => row.can_do);
+    }
+
+    const body = {
       collections: decorated,
       ranked_by: 'profit_per_xp',
       count: decorated.length,
@@ -1394,7 +1507,9 @@ router.get('/archaeology', async (req, res, next) => {
       assumptions: [...ARCHAEOLOGY_ASSUMPTIONS],
       not_covered: ARCHAEOLOGY_NOT_COVERED,
       wiki: ARCHAEOLOGY_WIKI
-    });
+    };
+    if (profileState.profile) body.profile = { name: profileState.profile.name };
+    res.json(body);
   } catch (error) {
     next(error);
   }
@@ -1411,6 +1526,11 @@ router.get('/smithing', async (req, res, next) => {
       return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
     }
 
+    // The profile is local data: an unknown name answers 404 before the
+    // catalogue is read.
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
+
     const mapping = await weirdgloop.getItemMapping();
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
     const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
@@ -1418,7 +1538,7 @@ router.get('/smithing', async (req, res, next) => {
     const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()));
     if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
 
-    res.json({
+    const body = {
       metal: result.metal,
       bar_name: result.bar_name,
       bar_price: result.bar_price,
@@ -1436,7 +1556,17 @@ router.get('/smithing', async (req, res, next) => {
         data_url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator/Data',
         accessed: '2026-12-20'
       }
-    });
+    };
+    // Each row's verdict reads its own stored Smithing level; can_do=1 keeps
+    // only what the character can smith, best-first order preserved.
+    if (profileState.profile) {
+      body.rows = profileVerdicts(body.rows, profileState.profile, (row) =>
+        skillRequirements('Smithing', row.level)
+      );
+      if (profileState.canDo) body.rows = body.rows.filter((row) => row.can_do);
+      body.profile = { name: profileState.profile.name };
+    }
+    res.json(body);
   } catch (error) {
     next(error);
   }
@@ -1448,7 +1578,7 @@ router.get('/smithing', async (req, res, next) => {
 // keeps only the machines it can build. Local data only - no catalogue read.
 router.get('/machines', (req, res, next) => {
   try {
-    const profileState = readMachineProfile(req, res);
+    const profileState = readProfile(req, res);
     if (profileState.handled) return;
     let rows = inventionMachines.listMachines().map((key) => {
       const machine = inventionMachines.getMachine(key);
@@ -1488,7 +1618,7 @@ router.get('/machines/:machine', async (req, res, next) => {
     const chargeCostParam = parseChargeCost(req.query.charge_cost);
     if (!chargeCostParam.ok) return badRequest(res, chargeCostParam.message);
 
-    const profileState = readMachineProfile(req, res);
+    const profileState = readProfile(req, res);
     if (profileState.handled) return;
     let requirements = null;
     if (profileState.profile) {

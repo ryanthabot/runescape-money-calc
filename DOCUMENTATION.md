@@ -208,10 +208,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Method review ledger** (`src/data/method-reviews.json` plus the batch folder
   `src/data/method-reviews/`, `services/reviewLedger.js`,
   migration record `026_method_reviews.sql` (column `wiki_revision_id` recorded by
-  `027_method_review_source_state.sql`, `wiki_page_id` by
+  `027_method_review_source_state.sql` — whose column comment ("the wiki revision id a
+  guide was fetched at") predates issues #1308 and #1334 and is kept only because an
+  applied migration is immutable; the column holds the reviewed-content fingerprint
+  described below — `wiki_page_id` by
   `028_wiki_page_identity.sql`): the repository file that gives every
   wiki-sourced method, variant, guide and recipe one status — `verified` (reviewer, date and
-  the wiki revision checked), `outdated` (with the reason), `duplicate` (with the identity
+  the recorded source state checked), `outdated` (with the reason), `duplicate` (with the identity
   key of the entry it duplicates) or `unreviewed` (the default). Since issue #1274 the
   ledger is the main file plus the batch folder beside it: `loadLedger` reads
   `method-reviews.json`, then every `*.json` in `method-reviews/` in file-name order
@@ -260,7 +263,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the stable page identity (`wiki_page_id`, written by the methods harvest from the
   `wiki_titles` resolution and by the guides sync from the parsed page) are stored on the
   row for the ledger's use and read directly from the database; neither is part of the API
-  view. The columns are added by an idempotent
+  view. The recorded source state is always the live page's reviewed-content fingerprint
+  (issue #1334): every guides sync and every methods harvest rewrites it, for new and
+  existing rows alike, so one page records one value on every install — an install that
+  synced under an older convention (a page revid, or a fingerprint that included the
+  stated profit) converges on its next sync or harvest, and an entry recorded under that
+  older convention no longer matches its row until the reviewer re-records it. It is a
+  fingerprint of the row's reviewed content only (issue
+  #1308): for a method or recipe, the harvested name, skill, category, members flag,
+  requirements, inputs/outputs with quantities, description and the method's own shape
+  (base XP, iterations per hour, intensity, version, version label, variant label and
+  variant key) — the fields `wikiHarvest.js` `reviewedContent` collects, hashed page-grain
+  by `pageSourceRevisionId` so any variant of the page moves it for the whole page; for a
+  guide, the name, category, members flag, requirements and
+  description (`guideSync.js` `guideContentFingerprint`). The wiki's stated profit and
+  hourly rate are its live Grand Exchange snapshot, not reviewed content, so they are
+  excluded and a refresh that moves only them moves no recorded state — a verified entry
+  stays verified with its review date; a change to a reviewed-content field still returns
+  the entry to `unreviewed`. The columns are added by an idempotent
   PRAGMA-guarded step (SQLite has no `ADD COLUMN IF NOT EXISTS`; the migration file records
   it the way `006_wiki_identity.sql` and `020_offer_reader_ingest.sql` do). Nothing is
   hidden, ranked or labelled by the status yet.
@@ -808,7 +828,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   serves stored rows only and never starts the harvest. It states what it does not cover: disassembly is
   a separate money-maker on its own route, no money-maker duplicates a Methods row, the
   Grand Exchange sale tax and the donation bin's 40% are not subtracted, and only the
-  outfit's flat XP buff is modelled.
+  outfit's flat XP buff is modelled. With `?profile=` every collection gains its
+  verdict from its stored Archaeology level (the shared requirement matcher's
+  `can_do`/`missing_requirements`/`uncheckable_requirements`); `can_do=1` keeps only
+  the can-do collections, with `count` and `prices_known` recomputed over the
+  survivors, and an unknown profile answers 404 before the store is read.
   The response's `wiki` block carries the wiki attribution line's source (page, module and
   access date); the licence line "Data from the RuneScape Wiki" renders on the screen when
   the design lead builds it.
@@ -1101,9 +1125,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   each (`item_id`, `kind`, `threshold`, `direction`, `target_date`, `state`
   active|triggered, `base_price`, `created_at`, `triggered_at`, `trigger_price`).
   `GET /api/price_alerts` answers `{ count, alerts }` newest first, each alert the stored
-  columns plus the item's catalogue `item_name` — resolved from the cached catalogue, so a
-  GET starts no fetch and a row served before the first successful fetch of this process
-  names null — narrowed by `?state=active|triggered` (anything else 400). `POST
+  columns plus the item's catalogue `item_name` and `wiki_url` — resolved from the cached
+  catalogue, so a GET starts no fetch and a row served before the first successful fetch of
+  this process names both null — narrowed by `?state=active|triggered` (anything else 400).
+  `POST
   /api/price_alerts` arms `{ item_id, kind, threshold?, direction?, target_date? }`: a
   malformed `item_id` is 422, an id the catalogue does not know 404, and the answer 201 with
   the alert, `base_price` recording the item's guide price at the moment of arming (null
@@ -1119,7 +1144,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   /api/price_alerts/:id` removes an alert (404 for a missing or malformed id, the shared
   `parseIdParam`); `POST /api/price_alerts/:id/rearm` returns a fired alert to `active` with
   today's guide price as the new `base_price` and `triggered_at`/`trigger_price` cleared, so
-  the same rule can fire again from the new reference point. Writes go through the local API
+  the same rule can fire again from the new reference point. `POST
+  /api/price_alerts/evaluate` runs the evaluation the poller runs — the same
+  `runAlerts(getDatabase())`, with the same once-only guard, against what is stored now —
+  and answers `{ message, fired }`; it is the area's on-demand-work route (as
+  `POST /api/methods/harvest` and friends are for theirs), called by nothing on a screen
+  and reached by no GET. Writes go through the local API
   guard like every other write.
   The poller evaluates the alerts on the same hourly tick as the snapshot
   (`runSnapshot` calls `runAlerts(getDatabase())` in its own guard, and only when the
@@ -1139,14 +1169,49 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   row's `active`) plus `item_name`, `triggered_at`, `trigger_price` — only
   after that update has committed; a listener that throws or whose promise rejects is logged
   and neither the poller nor the other listeners hear of it (this is the hook the desktop
-  and tray notification pull request registers with, so it needs no backend change). A
+  shell registers with - `desktop/main.js`, the notifications half - so it needed no
+  backend change). A
   triggered alert is never evaluated again until its re-arm; an alert whose item nothing
   prices is skipped; a corrupt row is skipped with a log line and the others still fire; a
   failure of the shared catalogue read rejects into the poller's guard (one log line, the
   tick continues); with nothing armed, no catalogue read happens at all. A stored alert
   survives closing and reopening the database in its data directory
-  (`backend/test/priceAlerts.test.js` proves it on a reopened file). No screen yet: the
-  Alerts page and the desktop/tray notifications are separate pull requests.
+  (`backend/test/priceAlerts.test.js` proves it on a reopened file).
+- **The Alerts page** (`frontend/src/pages/Alerts.js`, route `/alerts`, in the Yours group
+  beside the Watchlist; the shared dialog
+  `frontend/src/components/PriceAlertDialog.js`): one row per alert over
+  `GET /api/price_alerts` in the route's own order (newest first, `sortable={false}`,
+  `--data-table-max-height: none` like the Watchlist), each row the item (sprite, name
+  linking the item page, wiki glyph through the shared guard), the rule in words with its
+  threshold — `Above 150k gp` / `Below 2 gp` / `Moves 5% up` / `Stops falling 10%` /
+  `On 2027-01-15`, a triggered alert's trigger price riding beside the threshold it
+  crossed — the state as a badge (neutral `Active`, success `Triggered`), the base price
+  as the bare figure under `Base price (gp)` (an alert armed on an unpriced item the em
+  dash, its age the header's guide-prices chip from the shell's market status), and the
+  Fired column (the shared clock for a fired alert, `Not yet` in the muted ink for a
+  waiting one). Row actions: **Re-arm** (the re-arm route; the status line says the rule
+  watches from today's guide price again) and **Delete** behind `ConfirmModal`. A state
+  filter (All / Active / Triggered as press-chips) drives the route's `?state=`; each
+  outcome is said once in the shared status line; the states are the shared ones — the
+  table's skeleton, the empty state teaching "Set one from any item" and carrying the one
+  Add alert, a filtered-empty state saying which filter is empty while the header keeps
+  Add alert, a failed read the red plate with Retry.
+  The **Add alert** dialog is shared with the item page's **Set an alert** header action:
+  without an item it opens on the shared `ItemPicker` (the picked row stays marked, so
+  another pick changes the alert's item); with one prefilled it shows a read-only item
+  line and no picker. The kind is one select of the five, and only the fields that kind
+  needs follow: a gp threshold through `MoneyInput` (short forms accepted) for
+  above/below, a percent (`TextInput`, a percent is not money so no `MoneyInput`) and a
+  Rises/Falls select for `percent_move`, a percent for `stops_falling`, a date input
+  (`YYYY-MM-DD`) for `on_date`. The form mirrors the route's 422s inline before the round
+  trip — a cleared or out-of-bound field says so where it is — and a 422 that arrives
+  anyway lands on the field its message names; any other failure is the `ErrorState` with
+  Retry inside the dialog, and the dialog keeps what was typed. After a save from the
+  item page, a quiet `Note` (`role="status"`) says the alert is active and links to the
+  Alerts page. A fired alert also reaches the desktop shell (`desktop/main.js`): one
+  notification per fired alert per run with the rule in words and the figures, a Windows
+  tray balloon with the same text, and a `(1 alert)` tray-tooltip count until the window
+  is next shown - clicking either shows the window.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
@@ -1284,6 +1349,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   pair) is answered as not covered with the reason and, when the store has one, the
   wiki-stated yield labelled `wiki-stated`; the GET starts no harvest or sync, only the
   cached pricing path. It complements Methods and never duplicates a Methods row.
+  With `?profile=` the seed's stored level is the verdict (`can_do`,
+  `missing_requirements`, `uncheckable_requirements`), an unknown profile answers 404
+  before the catalogue is read and `can_do=1` answers 404 (`Seed not available to
+  this profile`) for a seed the character cannot grow; the character's own Farming
+  level then defaults the yield input (labelled `level_kind: 'profile'`), an explicit
+  `?level=` still winning over it (`user-entered`), and the no-profile fallback stays
+  the seed's requirement.
 - **Calculators: PvM drop value** (`backend/src/routes/calculators.js`):
   `GET /api/calculators/drops?monster=&kills_per_hour=` serves one monster page's stored
   stats (every `monsters` version) and every stored drop line (`monster_drops`), each
@@ -1320,7 +1392,15 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   per-version drop tables (the store keys drops by page), rarities the wiki states
   only as a word with no exact `Alt Rarities` statement, and the rare drop table's
   inner table. Unknown monsters answer 404; a missing
-  monster or a malformed `kills_per_hour` answers 400.
+  monster or a malformed `kills_per_hour` answers 400. With `?profile=` each monster
+  version gains its verdict from the shared requirement matcher: the version's stored
+  Slayer level is the player requirement ("Slayer 70"), and a members-only flag is a
+  requirement the profile cannot check, so it is reported uncheckable and never
+  filters; the monster's own combat level and life points are its stats, never
+  requirements. `can_do=1` keeps only the can-do versions and answers 404
+  (`Monster not available to this profile`) when the page had versions and none
+  survives; a drops-only store (no versions) is served unchanged; an unknown profile
+  answers 404 before the catalogue is read.
 - **Calculators: Smithing profit** (`backend/src/routes/calculators.js`, arithmetic in
   the pure `services/smithingProfit.js`): `GET /api/calculators/smithing?metal=` serves
   one metal's rows from the wiki's own Smithing profit calculator
@@ -1344,7 +1424,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   variants, the elder rune and primal metals) and carries the response's `wiki` block —
   the wiki attribution line's source (page, module and access date). The
   Calculators page's Smithing screen shows it: pick a metal to see the bar's
-  price, the ranked rows and the not-covered list.
+  price, the ranked rows and the not-covered list. With `?profile=` every row gains
+  its verdict from its stored Smithing level (the shared requirement matcher's
+  `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
+  the rows the character can smith (best-first order preserved), and an unknown
+  profile answers 404 before the catalogue is read.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
@@ -1578,6 +1662,116 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   constrained. The display name comes from the request, else the warm item catalogue,
   else the item id - ingest never starts an upstream fetch. The existing trade list,
   CSV export, update and delete shapes are unchanged.
+- **Offer reader, the parse half** (`backend/src/services/offerReader/`, route in
+  `backend/src/routes/trades.js`): the opt-in reader that turns an open Grand Exchange
+  offer *on screen* into trade fields - the pixels half of the ingest above. The
+  desktop capture half (a separate, protected pull request) reads the offer the player
+  chose to show the app and posts the bytes to `POST /api/trades/offer-reader`; the
+  route runs the reader and answers either the fields for the page to show for
+  confirmation - which the page then posts to `/api/trades/ingest` itself - or the
+  reason nothing was read. **It stores nothing**: no trades row, no file in the data
+  directory (a test walks the directory before and after a read and requires the
+  listing identical - names, sizes and the SHA-256 of every file), and the screenshot
+  buffer lives in memory for the one parse and is dropped. **The screenshot is never
+  sent anywhere**: the module has no network path - the OCR engine's English language
+  model ships inside the app (`@tesseract.js-data/eng`, the 2.9 MB `best_int` LSTM,
+  resolved from this install's own `node_modules`, `cacheMethod: 'none'` so no engine
+  cache file is ever written; tesseract.js + core + data add about 58 MB unpacked to
+  the packaged app's `node_modules` as installed - wasm core 43.2, data 13.2 (the 2.8
+  MB `best_int` model the reader uses plus the 10.4 MB standard model it never loads),
+  driver 1.3 - with no runtime download), and the backend test suite's offline guard
+  fails loudly if the
+  reader's own code opens a connection during a read. The guard's stubs bind the test
+  process only - it cannot see inside the OCR worker's thread, where a dropped or
+  remote model path would fall back to tesseract.js's CDN - so the bundling is pinned
+  by a test on the engine's worker options instead (`offerReaderEngine.test.js`).
+  - **Request contract.** `Content-Type` must be `image/png`; the body is read raw and
+    capped at 8 MB (the issue pointed at "the icon cache's limit"; no icon cache exists
+    in the codebase yet, so the reader states its own bound). A wrong content type, an
+    empty body, bytes without the PNG signature or a PNG that cannot decode answer 415
+    with `{ error: { message } }`; a body above the cap answers 413 the same shape. The
+    header is validated before any decode by a walk over the whole chunk list
+    (`services/offerReader/image.js`): a body whose header declares more than
+    4096 x 4096 pixels answers 413, a body carrying a second IHDR header chunk answers
+    413, and an interlaced body answers 415 - all before pngjs reads a pixel, because
+    pngjs sizes its decode work from the LAST IHDR (its metadata handler overwrites the
+    dimensions on every header it parses, so a tiny honest header followed by a huge
+    one walked straight past a fixed-offset check: a 91-byte body decoded to a
+    12000 x 12000 bitmap and +1.7 GB of buffers) and inflates an interlaced image with
+    no length bound at all (plain `zlib.inflateSync` of the whole stream: half a
+    megabyte of interlaced body inflates to half a gigabyte and more). The bound is
+    chosen for the use - one offer-slot screenshot: the game's largest UI scale on a
+    4K monitor is 3840 x 2160 for the whole screen and a single offer panel is a
+    fraction of that, so 4096 on a side is generous headroom above any real crop, and
+    it caps the decode allocation at 64 MB. A foreign `Origin` is refused 403 by the
+    local API guard before the route runs, like every write.
+  - **Answer contract.** 200 either way: `{ ok: true, fields, confidence, details }` or
+    `{ ok: false, reason }`. `fields` is exactly what `/api/trades/ingest` accepts for
+    one offer and can be read off the screen - `api_item_id` (resolved through the warm
+    catalogue, `getItemMappingCached`, never a fetch and never a fuzzy match),
+    `item_name` (the catalogue's exact spelling), `direction`, `quantity`,
+    `price_each`. `offer_placed_at` is not on an offer screen: the page supplies the
+    capture instant when it posts to ingest. The panel's total and any status words are
+    reported in `details` (ingest takes neither); the total also backs the
+    `quantity x price` cross-check.
+  - **The confidence rule (the reader never guesses).** Every *recorded* field is
+    built from OCR words (tesseract word boxes and confidences, one unwhitelisted pass
+    over the whole crop, page segmentation mode 6) whose confidence must read at or
+    above 80 of 100 - the offer's `confidence` is the weakest of them. Every number
+    must pass the strict grouped-digits grammar (`^\d{1,3}([., ]\d{3})*$` or bare
+    digits - the game's comma often arrives as a full stop; both spellings mean the
+    same grouped integer, and anything else fails the read instead of being stripped
+    down). The item name must resolve in the catalogue, a cold catalogue and an
+    unknown item answer differently, `quantity x price` beyond
+    `Number.MAX_SAFE_INTEGER` fails (the trade log's own bound), and a value word is
+    only picked from directly under its label (within one and a half label heights, or
+    the same row to the right) so the reader can never quietly record another row's
+    figure. Any miss answers `{ ok: false, reason }` naming the field.
+    The panel's total is never recorded, and it is verified by arithmetic instead of
+    the confidence floor: of the readings that parse, the one `quantity x price`
+    reproduces exactly is the total, however weakly the OCR read it (a five-figure
+    quantity's total commonly reads just below the floor); a reading that parses but
+    does not reproduce the product fails the read, and one that cannot parse fails
+    too. A long total can arrive as several adjacent word fragments (a ten-digit
+    figure does): the reader joins the same-row digit fragments beside the value
+    word, and the join must still verify against `quantity x price`. The total's own
+    OCR confidence is reported in `details`, never gating.
+  - **A failed read never crashes.** The OCR worker is created with an error handler:
+    without one, tesseract.js answers a rejected job by throwing inside its own
+    message handler - an uncaught exception that exits the process (code 1) before
+    the awaiting catch can run, which in the packaged app is Electron's main process.
+    A job the worker could not run, or a worker that fails to start, therefore
+    answers `{ ok: false, reason }` like any other failed read, and the next read
+    starts a fresh worker (the errored one is never handed out again, and is
+    terminated once no scan is still running on it). A test drives both failure
+    paths with the worker's own contract faked (`offerReaderEngine.test.js`).
+  - **Module layout.** `offerReader/scan.js` is the pure decision core (words + a
+    catalogue lookup in, fields or a reason out - no file, clock, network or Electron
+    access in the module itself; the test proves the main thread's part of a read by
+    stubbing all of those to throw in the test process, with the engine warmed once
+    so the model sits in wasm memory - the recognition itself runs in the worker's
+    own thread, where those stubs and the offline guard cannot see);
+    `offerReader/image.js` is the pure PNG check/decode (signature, a walk over the
+    chunk list that validates the IHDR - one header only, not interlaced, within the
+    bound - and the decode);
+    `offerReader/engine.js` is the one impure piece - the OCR worker's lifecycle; and
+    `offerReader/index.js` wires them into `readOffer(imageBuffer)`.
+  - **Fixtures.** `backend/test/fixtures/offer-reader/` holds six constructed crops
+    drawn by `backend/scripts/draw-offer-fixtures.js` (kept in the repository; the
+    script defines its own anti-aliased stroke font, so no third-party font or data
+    file enters the repository, and the regeneration test fails if the committed PNGs
+    drift from what the script draws). Four offers cover the 100% and 150% UI scales, a
+    buy and a sell side, a sub-1k and a 100m+ price, an optional guide-price row and an
+    optional status row; the 150% pair carries the spec's hard shapes - 12,500 x 1,020
+    (whose total the OCR reads below the confidence floor, carried by the quantity x
+    price agreement) and 2 x 2,147,483,647 (a ten-digit total the OCR reads as two
+    adjacent fragments, joined and verified); the two negatives are the game but not
+    an offer slot (a chat box) and not the game at all (a gradient). Nothing personal
+    is in any file. The capture half's own recorded fixtures are that pull request's
+    business.
+  - **Status.** No page calls this route yet: the capture half and the Portfolio/Trades
+    wiring are their own pull requests. The parse half, its route, its guarantees and
+    its fixtures are what this change ships.
 - **Player profile** (`backend/src/routes/profile.js`, `backend/src/services/hiscores.js`,
   `backend/src/schema/009_player_profile.sql`): `POST /api/profile` imports a character
   by name through Jagex's documented hiscores API (`services.runescape.com/m=hiscore`,
@@ -1685,9 +1879,51 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   Without profile parameters every response is exactly as before; the list reads no
   catalogue, and a rejected or filtered-out request reads none either (the priced
   routes keep their normal catalogue price path, starting no harvest or wiki work).
+  The four skill money-makers take the same `?profile=<name>` and `&can_do=1` through
+  the same extracted path, their verdicts from the shared `requirementLevels.matchRequirements`
+  over the skill level each row store already carries, stated as the wiki label shape
+  ("Farming 64") and spread into each annotated row exactly as the methods list does
+  (`can_do`, `missing_requirements`, `uncheckable_requirements`; the response also names
+  the profile). `GET /api/calculators/drops` answers each monster version: its stored
+  Slayer level is the player requirement, a members-only flag is a requirement the
+  profile cannot check (no membership datum), so the shared guard reports it
+  uncheckable and it never filters; the monster's own combat level and life points
+  are its stats, never requirements. `can_do=1` keeps only the can-do versions and
+  answers 404 (`Monster not available to this profile`) when the page had versions and
+  none survives; a drops-only store (no versions) is served unchanged. `GET
+  /api/calculators/farming` reads the seed's stored level as the verdict and answers
+  404 (`Seed not available to this profile`) for a single seed the character cannot
+  grow; the character's own Farming level becomes the yield input's default, labelled
+  `level_kind: 'profile'`, while an explicit `?level=` still wins over everything
+  (`user-entered`) and the no-profile fallback stays the seed's requirement.
+  `GET /api/calculators/archaeology` and `GET /api/calculators/smithing` annotate
+  every collection and smithing row from its stored level; `can_do=1` keeps only the
+  can-do rows, with the archaeology `count` and `prices_known` recomputed over the
+  survivors. A profile without the skill row reports the requirement uncheckable
+  (`unknown skill`) and never filters, on all four.
+- **Guides filtered by the player profile** (`backend/src/routes/guides.js`, the loading
+  path shared with Methods in `backend/src/services/profileFilter.js` and the answers
+  built by `backend/src/services/requirementLevels.js`): `GET /api/guides?profile=<name>`
+  loads the stored profile's skills and quest snapshot through the same
+  `parseProfileQuery`/`loadProfile` path as the methods list and annotates every listed
+  guide with `can_do` and its `missing_requirements` / `uncheckable_requirements`;
+  `&can_do=1` keeps only the guides the character can do, with `total` and the
+  `limit`/`offset` page computed over the filtered set. The answers are the methods
+  list's word for word: a skill label is matched by name and level, a merely
+  " (recommended)" one is listed without blocking, a quest label is matched by title to
+  the stored quests (a parent label spanning its subquests, the least progressed status
+  deciding), and what the profile cannot check — other requirement types such as items
+  (`{type:'other', label}`), quest labels no stored quest matches and skill names the
+  profile does not have — is reported uncheckable and never filters. An unknown profile
+  answers 404 before any row work; a malformed `profile`/`can_do` answers 422 with
+  `{error:{message}}`; the profile name is matched case-insensitively and served with its
+  stored spelling; the read starts no sync or wiki work. Without profile parameters the
+  list is byte-for-byte today's body (`guides`, `total`, `limit`, `offset`, no
+  annotation keys on any guide).
 - **Auto-update, the updater module** (`desktop/updater.js`): the shell's update policy around electron-updater's `autoUpdater`, which the wiring (a protected-area change that follows) creates and passes in. `createUpdater({ autoUpdater, version, log, notify, onChange })` turns on background download and install-on-quit, allows prereleases only when the running version is one (a `2.0.0-beta.x` build receives beta builds), maps events to two notifications ("A new version is downloading", "Restart to update"), and installs on the spot only through `quitAndInstall()`, on an explicit request. `check()` never throws or rejects and nothing touches the network before it; the feed is the `latest.yml` electron-builder publishes to this repository's GitHub Releases. Unit-tested with a fake `autoUpdater` in `backend/test/desktop-updater.test.js`; how updates work is in `desktop/README.md`.
 - **Auto-update, the portable build** (`desktop/portable-updater.js`): the portable exe is an NSIS launcher that unpacks the app under `%TEMP%`, so electron-updater cannot update the player's own file; this module does. `createPortableUpdater({ currentVersion, launcherPath, log, notify, onChange })` — the same plain-module shape, with `fetch`, the file system and `spawn` injected — reads this repository's GitHub release list (cached for four hours per app run; the tray's "Check for updates" asks again), puts the newest published release that is newer than the running version (a beta takes betas and finals, a final takes finals) and carries `RuneScape-Money-Calc-<version>.exe` on offer, and on an explicit "Download update" streams that asset into the launcher's folder and checks its SHA-256 against the release's `digest` (no digest or a mismatch: the file is deleted and nothing is installed). On "Restart to update", or on quit with a verified download waiting, it renames the launcher to `.old`, moves the download into its name and starts a detached helper that relaunches the app about two seconds later; where the folder cannot be written, it offers the release page instead. `check()` and `download()` never reject; it is off unless `PORTABLE_EXECUTABLE_FILE` is an absolute `.exe` path. Unit-tested with fakes in `backend/test/desktop-portable-updater.test.js`; its wiring is in `desktop/main.js` (a protected area) and the details are in `desktop/README.md`.
 - **Grand Exchange sale tax** (`backend/src/services/geTax.js`, used by `decorateMethod` in `routes/methods.js`, by the shop-deals screener in `routes/shops.js` and by the Invention machine calculators in `routes/calculators.js`, each conversion's `costs.tax`; the three agree, pinned across a price spread by `backend/test/geTaxAgreement.test.js`): the rule from the RuneScape Wiki's [Grand Exchange](https://runescape.wiki/w/Grand_Exchange) article (Trade tariff) is 2% of each sale, paid by the seller, rounded down per item, with items traded below 50 gp and bonds exempt. `taxPerItem(unitPrice)` and `taxOnSale({unitPrice, quantity, name})` are pure functions with no I/O returning `{exempt, perItem, total, net}`; a null or non-finite price pays no tax and leaves the net null. Every decorated method keeps its before-tax `profitPerIteration`/`profitPerHour` and adds `tax` and `totalAfterTax` on each Grand-Exchange-priced output (an entry with `fixed_cost` gets none), plus method-level `taxPerIteration`, `profitPerIterationAfterTax` and `profitPerHourAfterTax` (null without a rate or with unknown prices). On the outputs, `tax` is the per-item tax, not the line's total: a line's tax total is `tax × quantity`, mirroring how `price` is per unit and `total = price × quantity`, and `totalAfterTax` is the line's net total — its `total` less its `tax × quantity`. Method-level `taxPerIteration` is the sum of the outputs' `tax × quantity`.
+- **The Screener's 100 most traded** (frontend only; `docs/design/direction.md`, section 6.24, holds the decisions): the market overview now shows the whole of the summary's `most_traded` list — the part of Goal 5's overview sentence the API already served and no page read. A fourth panel, **100 most traded**, stands after the movers band and before the filters: the served list (up to the route's cap of 100, ranked on the trailing mean daily volume of the app's own stored history, deliberately not the live feed) as shared ranked rows (`components/RankedList.js`), the whole list flowing in columns inside a bounded scroll frame so it is on screen without pushing the filters and results down the page. A row carries the mean a day as its leading figure and the window's total beside it, both compact, opens the item's page, and its tooltip states both figures in full with the stored window and their kind; a figure the answer does not name is the em dash, never 0. The panel's chip ages the stored data by the summary's `refresh`, the loading state is the ranked rows' shape, and an empty list teaches what it waits for. No API change: `GET /api/market/summary` answers `most_traded` unchanged; pinned by the Screener's component suite and an end-to-end test in `e2e/screener.spec.js`.
 
 ## Data sources (current)
 

@@ -1,7 +1,8 @@
-// The player-profile filter shared by the methods list and the machine
-// calculators: ?profile=<name> annotates a list with what the stored profile
-// can do; &can_do=1 keeps only what it can do. can_do needs a profile; a bare
-// profile only annotates, so a caller can still see what the character lacks.
+// The player-profile filter shared by the methods list, the guides list and
+// the machine calculators: ?profile=<name> annotates a list with what the
+// stored profile can do; &can_do=1 keeps only what it can do. can_do needs a
+// profile; a bare profile only annotates, so a caller can still see what the
+// character lacks.
 const { getAll, getOne } = require('../models/database');
 const { parseName } = require('../middleware/validate');
 

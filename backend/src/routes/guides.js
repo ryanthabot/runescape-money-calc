@@ -14,6 +14,8 @@ const {
 const { getAll, getOne, run, getDatabase } = require('../models/database');
 const { validationMessage, parseName, parseOptionalText, NAME_MAX } = require('../middleware/validate');
 const { parseIntegerParam, parseIdParam, DEFAULT_LIMIT, MAX_LIMIT } = require('../middleware/queryParams');
+const { parseProfileQuery, loadProfile } = require('../services/profileFilter');
+const requirementLevels = require('../services/requirementLevels');
 const { ensureReviewColumns } = require('../services/reviewLedger');
 const { copyName } = require('../services/copyName');
 
@@ -141,6 +143,22 @@ router.get('/', async (req, res, next) => {
     const parsedOffset = parseIntegerParam(offset, 'offset', { min: 0, max: 1000000, fallback: 0 });
     if (!parsedOffset.ok) return res.status(422).json(validationMessage(parsedOffset.message));
 
+    // The player-profile filter the methods list shares
+    // (services/profileFilter.js): malformed params answer 422, an unknown
+    // profile 404 before any row work. A read never starts wiki work: syncing
+    // happens on POST /sync and in the startup refresh.
+    const profileQuery = parseProfileQuery(req.query);
+    if (!profileQuery.ok) {
+      return res.status(422).json(validationMessage(profileQuery.message));
+    }
+    let profile = null;
+    if (profileQuery.value) {
+      profile = loadProfile(profileQuery.value.name);
+      if (!profile) {
+        return res.status(404).json({ error: { message: 'Profile not found', status: 404 } });
+      }
+    }
+
     const where = [];
     const params = [];
     if (search && String(search).trim()) {
@@ -153,12 +171,43 @@ router.get('/', async (req, res, next) => {
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
-    const { total } = getOne(`SELECT COUNT(*) as total FROM guides ${whereSql}`, params);
-    const guides = selectGuides(whereSql, params, SORTS[sortKey], parsedLimit.value, parsedOffset.value, itemsById);
+    // The quest index is built once for the request, never per guide.
+    const questIndex = profile ? requirementLevels.buildQuestIndex(profile.quests) : null;
+
+    let guides;
+    let total;
+    if (profileQuery.value && profileQuery.value.canDo) {
+      // Filtering changes which rows a page holds: read the whole where-set in
+      // its SQL order, keep the can-do guides, then slice the page, so total
+      // and offset describe the filtered set like the methods list's do.
+      const canDo = getAll(
+        `SELECT ${LIST_COLUMNS} FROM guides ${whereSql} ORDER BY ${SORTS[sortKey]}`,
+        params
+      )
+        .map((row) => toPublicGuide(row, { itemsById }))
+        .map((guide) => ({
+          ...guide,
+          ...requirementLevels.matchRequirements(guide.requirements, profile.skills, questIndex)
+        }))
+        .filter((guide) => guide.can_do);
+      total = canDo.length;
+      guides = canDo.slice(parsedOffset.value, parsedOffset.value + parsedLimit.value);
+    } else {
+      const counted = getOne(`SELECT COUNT(*) as total FROM guides ${whereSql}`, params);
+      total = counted.total;
+      guides = selectGuides(whereSql, params, SORTS[sortKey], parsedLimit.value, parsedOffset.value, itemsById);
+      if (profile) {
+        // Annotation only: each page row names what the character lacks;
+        // nothing is filtered, so total and the page itself are unchanged.
+        guides = guides.map((guide) => ({
+          ...guide,
+          ...requirementLevels.matchRequirements(guide.requirements, profile.skills, questIndex)
+        }));
+      }
+    }
 
     const body = { guides, total, limit: parsedLimit.value, offset: parsedOffset.value };
-    // A read never starts wiki work (the local API guard waves every GET
-    // through): syncing happens on POST /sync and in the startup refresh.
+    if (profile) body.profile = { name: profile.name };
     res.json(body);
   } catch (error) {
     next(error);
