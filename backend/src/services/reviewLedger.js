@@ -3,16 +3,23 @@
 // verified, outdated, duplicate or unreviewed -- and this service applies it
 // to the stored rows.
 //
-// The ledger is a repository file, not user data: it ships with the app and
-// is read once per process (RS_CALC_REVIEW_LEDGER overrides the path for a
-// test or a local preview). It is applied after a methods harvest, after a
-// completed guides sync, after the built-in seeds are inserted and on the
-// startup refresh, so a status survives the harvest that re-upserts its row.
+// The ledger is a repository file, not user data: it ships with the app
+// (RS_CALC_REVIEW_LEDGER overrides the path for a test or a local preview).
+// Since issue #1274 it is the main file plus the batch folder beside it:
+// every *.json in backend/src/data/method-reviews/ is appended, in file-name
+// order, after the main file's entries, so the full audit's batches (one
+// batch-<n>.json per pull request) merge without touching the main file or
+// each other. It is applied after a methods harvest, after a completed
+// guides sync, after the built-in seeds are inserted and on the startup
+// refresh, so a status survives the harvest that re-upserts its row.
 //
 // Validation comes first, always: a ledger with problems is logged and never
-// applied, so a malformed entry can never relabel a row. Applying a valid
-// ledger is idempotent -- every managed row is reset to unreviewed and then
-// the entries are written -- so applying it twice changes nothing.
+// applied, so a malformed entry can never relabel a row. The whole combined
+// ledger validates -- a duplicate identity that spans two files fails, and
+// one bad batch file (unreadable, or without an entries array) fails the
+// whole ledger. Applying a valid ledger is idempotent -- every managed row is
+// reset to unreviewed and then the entries are written -- so applying it
+// twice changes nothing.
 //
 // A page-wide entry (version null, no variantKey) matches every variant of its page.
 // A version entry names exactly one occurrence: the row whose stored variant_key
@@ -27,6 +34,10 @@ const path = require('path');
 const { getDatabase } = require('../models/database');
 
 const SHIPPED_LEDGER = path.join(__dirname, '..', 'data', 'method-reviews.json');
+// The audit's batch files (issue #1274) sit beside the main file, named for
+// their batch number: batch-001.json, batch-002.json, ... One audit pull
+// request adds exactly one such file and touches nothing else under backend/.
+const BATCH_FOLDER_NAME = 'method-reviews';
 
 const KINDS = ['method', 'guide', 'recipe'];
 const STATUSES = ['verified', 'outdated', 'duplicate', 'unreviewed'];
@@ -58,7 +69,7 @@ const IDENTITY_INDEXES = [
 ];
 const ensuredHandles = new WeakSet();
 
-let cachedLedger = null; // { file, data } -- the file is read once
+let cachedLedger = null; // { file, data } -- loadLedger's own cache; the apply re-reads
 
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim() !== '';
@@ -76,12 +87,68 @@ function ledgerFile() {
   return process.env.RS_CALC_REVIEW_LEDGER || SHIPPED_LEDGER;
 }
 
-// Read the ledger once. An explicit path or {reload: true} bypasses the cache
-// (the committed file's own validation test re-reads it on every run).
+// The batch folder of a ledger main file: beside it, named method-reviews.
+function batchDirFor(mainFile) {
+  return path.join(path.dirname(mainFile), BATCH_FOLDER_NAME);
+}
+
+// One batch file: an object with an entries array whose items have the main
+// file's entry shape. Its other fields are the batch's own worksheet notes;
+// the combined ledger's version and _format come from the main file alone.
+function readBatchFile(file) {
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    throw new Error(`${file}: ${error.message}`);
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.entries)) {
+    throw new Error(`${file} must be an object with an entries array`);
+  }
+  return data.entries;
+}
+
+// Every batch file's entries, in file-name order (code units, the order the
+// zero-padded batch-<n>.json names sort in). A folder that is absent or holds
+// no *.json contributes nothing, and anything else in the folder (notes, a
+// worksheet .txt) is not a ledger.
+function readBatchFiles(dir) {
+  let names;
+  try {
+    names = fs.readdirSync(dir, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+  return names
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+    .map((entry) => entry.name)
+    .sort()
+    .map((name) => readBatchFile(path.join(dir, name)));
+}
+
+// Read the ledger: the main file, then every batch file in its folder,
+// concatenated in file-name order after the main file's entries. An explicit
+// path or {reload: true} bypasses the cache (the committed file's own
+// validation test re-reads it on every run). A main file whose entries are
+// not an array is returned as-is, so validateLedger reports the main file's
+// own problem instead of a mask made of the batch files.
 function loadLedger(filePath = ledgerFile(), { reload = false } = {}) {
   const file = path.resolve(filePath);
   if (!reload && cachedLedger && cachedLedger.file === file) return cachedLedger.data;
-  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  let main;
+  try {
+    main = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    // Name the file, the way readBatchFile does: the apply logs the message,
+    // and a ledger of several files has to say which one is unreadable.
+    throw new Error(`${file}: ${error.message}`);
+  }
+  const batchEntries = readBatchFiles(batchDirFor(file));
+  const data =
+    !Array.isArray(main.entries) || batchEntries.length === 0
+      ? main
+      : { ...main, entries: [...main.entries, ...batchEntries.flat()] };
   cachedLedger = { file, data };
   return data;
 }
@@ -368,7 +435,10 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
   let data = ledger;
   if (data === undefined) {
     try {
-      data = loadLedger();
+      // Re-read on every apply: an audit batch file can land in the folder
+      // between two applies of the same process, and the apply must see the
+      // ledger as it is on disk.
+      data = loadLedger(undefined, { reload: true });
     } catch (error) {
       const problems = [{ path: '', message: `could not read the ledger: ${error.message}` }];
       console.error(`[review-ledger] not applied: ${problems[0].message}`);
@@ -481,6 +551,8 @@ module.exports = {
   SHIPPED_LEDGER,
   KINDS,
   STATUSES,
+  ledgerFile,
+  batchDirFor,
   loadLedger,
   validateLedger,
   identityKey,

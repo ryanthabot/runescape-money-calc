@@ -205,13 +205,23 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   past the local API guard. First import is the startup refresh below; later runs are the pages'
   own buttons (`Harvest from wiki` on Methods, `Sync from wiki` on Guides), which POST
   `/api/methods/harvest` and `/api/guides/sync` and then poll their status endpoints.
-- **Method review ledger** (`src/data/method-reviews.json`, `services/reviewLedger.js`,
+- **Method review ledger** (`src/data/method-reviews.json` plus the batch folder
+  `src/data/method-reviews/`, `services/reviewLedger.js`,
   migration record `026_method_reviews.sql` (column `wiki_revision_id` recorded by
   `027_method_review_source_state.sql`, `wiki_page_id` by
   `028_wiki_page_identity.sql`): the repository file that gives every
   wiki-sourced method, variant, guide and recipe one status — `verified` (reviewer, date and
   the wiki revision checked), `outdated` (with the reason), `duplicate` (with the identity
-  key of the entry it duplicates) or `unreviewed` (the default). An entry's identity is the
+  key of the entry it duplicates) or `unreviewed` (the default). Since issue #1274 the
+  ledger is the main file plus the batch folder beside it: `loadLedger` reads
+  `method-reviews.json`, then every `*.json` in `method-reviews/` in file-name order
+  (the full audit's `batch-<n>.json` files, zero-padded to three digits, one audit pull
+  request per file — a batch file is an object with an `entries` array of the main file's
+  entry shape, its other fields ignored), and concatenates their entries after the main
+  file's. `validateLedger` runs on the combined ledger, so the rule is unchanged: a
+  duplicate identity that spans two files fails exactly as it would inside one file, one
+  bad batch file (unreadable, or without an `entries` array) fails the whole ledger, and
+  nothing is applied while the problems are logged. An entry's identity is the
   game plus the canonical wiki page title the rows store (`methods.wiki_page` /
   `guides.wiki_key`), the wiki version label of a folded variant (null for a whole page),
   an optional positive page id (`{seed: '<slug>'}` for a built-in seed) and an optional
@@ -264,21 +274,28 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `wiki_page_id`, the recorded `wikiRevisionId` fingerprint, the canonical wiki address and
   the title; seeds, custom methods and guide copies are never listed. `batch <n>
   [--size 30]` prints rows `(n-1)*size .. n*size-1` of that order as the worksheet
-  document `{ batch, size, total, count, rows }`. `validate <ledger-file> --batch <n>
-  [--size 30]` copies the data directory into a fresh temp folder, applies the given
+  document `{ batch, size, total, count, rows }`. `validate [<file>] --batch <n>
+  [--size 30] [--shipped]` copies the data directory into a fresh temp folder, applies a
   ledger to the copy only (its own `better-sqlite3` handle, so the cached opener — and the
   live database — are never touched), and reports as one JSON document the batch rows
   still not `verified`, the entries that matched no row, the entries whose
   `wikiRevisionId` no longer equals the row's recorded fingerprint (the rows left
   'source changed since review', each with the fingerprint to copy), and the duplicate
   count among the rows the app serves (seeds included). It exits 1 when a batch row is
-  unverified, an entry matched nothing, or the ledger itself does not validate, 0 on a
-  complete batch, 2 on a usage error. The audit procedure is in README.md, Development,
+  unverified, an entry matched nothing, or the ledger itself does not hold together, 0 on a
+  complete batch, 2 on a usage error. Without `--shipped`, `<file>` is the whole ledger to
+  apply. With `--shipped`, the ledger is the shipped one the app loads — the main file
+  (`RS_CALC_REVIEW_LEDGER` overrides it) plus every `*.json` in the batch folder beside
+  it, in file-name order — and `<file>` is the batch file under review, appended after the
+  folder's files; a file that already sits in the folder is not added twice, so the
+  command validates the batch as merged. The audit procedure is in README.md, Development,
   "The wiki content audit": run the methods harvest and the guides sync by hand against a
   scratch `RS_CALC_DATA_DIR` (a single server start runs both through the startup
   refresh), then `list` for the count, `batch <n>` for the worksheet to paste into the
-  batch's issue, and `validate` on the finished ledger before opening the pull request —
-  one pull request per batch of about 30 entries, touching only the ledger.
+  batch's issue, the batch written as `src/data/method-reviews/batch-<n>.json` (one entry
+  per line, in the worksheet's order), and `validate --shipped` on it before opening the
+  pull request — one pull request per batch of about 30 entries, adding exactly one batch
+  file and touching nothing else under `backend/`.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,
