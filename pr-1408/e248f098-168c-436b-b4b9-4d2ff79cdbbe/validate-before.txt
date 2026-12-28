@@ -1,0 +1,23 @@
+validate --batch 29 --shipped BEFORE the batch file existed (exit 1):
+{
+  "ledger": "...\\rs-batch-029\\ledger\\method-reviews.json + ...\\ledger\\method-reviews",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-batch-029\\data",
+  "batch": 29, "size": 30, "total": 4857, "count": 30,
+  "unreviewedRows": [ 30 rows, all reviewStatus "unreviewed" —
+    method:rs3:Money making guide/Defeating the Ghrazi Blood Knights:100 enrage,
+    method:rs3:Money making guide/Defeating the Ghrazi Blood Knights:500 enrage,
+    method:rs3:Money making guide/Duo Amascut:{100,500,1000,2000} Enrage {Base Tank,DPS(, Dps)} Drop Rate (8 rows),
+    method:rs3:Money making guide/Enchanting Enlightened amulets:6aea2669255ca23e,
+    method:rs3:Money making guide/Enchanting Traveller's necklaces:9002b96400927c3a,
+    method:rs3:Money making guide/Enchanting amulets of defence:2a6f4851e1d3f08d,
+    method:rs3:Money making guide/Enchanting ascendri bolts:dd906ee1c93c8728,
+    method:rs3:Money making guide/Enchanting bakriminel bolts:{Diamond,Dragonstone,Emerald,Hydrix,Jade,Onyx,Opal,Pearl,Red topaz,Ruby,Sapphire} (11 rows),
+    method:rs3:Money making guide/Enchanting onyx bolts:c0b9f5fbe9b49053,
+    method:rs3:Money making guide/Enchanting rings of respawn:c179eeb9e007b9c5,
+    method:rs3:Money making guide/Excavating Castra debris:0a69e3e6102e4d1b,
+    method:rs3:Money making guide/Excavating Tsutsaroth remains:f0185cb062f0b23e,
+    method:rs3:Money making guide/Excavating Venator remains:1150656d0da32560 ],
+  "resolvedWithStatus": [], "unmatchedEntries": [], "changedSources": [],
+  "duplicateCount": 0, "ok": false
+}
+exit: 1
