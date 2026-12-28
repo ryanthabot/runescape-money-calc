@@ -208,10 +208,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Method review ledger** (`src/data/method-reviews.json` plus the batch folder
   `src/data/method-reviews/`, `services/reviewLedger.js`,
   migration record `026_method_reviews.sql` (column `wiki_revision_id` recorded by
-  `027_method_review_source_state.sql`, `wiki_page_id` by
+  `027_method_review_source_state.sql` — whose column comment ("the wiki revision id a
+  guide was fetched at") predates issues #1308 and #1334 and is kept only because an
+  applied migration is immutable; the column holds the reviewed-content fingerprint
+  described below — `wiki_page_id` by
   `028_wiki_page_identity.sql`): the repository file that gives every
   wiki-sourced method, variant, guide and recipe one status — `verified` (reviewer, date and
-  the wiki revision checked), `outdated` (with the reason), `duplicate` (with the identity
+  the recorded source state checked), `outdated` (with the reason), `duplicate` (with the identity
   key of the entry it duplicates) or `unreviewed` (the default). Since issue #1274 the
   ledger is the main file plus the batch folder beside it: `loadLedger` reads
   `method-reviews.json`, then every `*.json` in `method-reviews/` in file-name order
@@ -260,7 +263,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the stable page identity (`wiki_page_id`, written by the methods harvest from the
   `wiki_titles` resolution and by the guides sync from the parsed page) are stored on the
   row for the ledger's use and read directly from the database; neither is part of the API
-  view. The columns are added by an idempotent
+  view. The recorded source state is always the live page's reviewed-content fingerprint
+  (issue #1334): every guides sync and every methods harvest rewrites it, for new and
+  existing rows alike, so one page records one value on every install — an install that
+  synced under an older convention (a page revid, or a fingerprint that included the
+  stated profit) converges on its next sync or harvest, and an entry recorded under that
+  older convention no longer matches its row until the reviewer re-records it. It is a
+  fingerprint of the row's reviewed content only (issue
+  #1308): for a method or recipe, the harvested name, skill, category, members flag,
+  requirements, inputs/outputs with quantities, description and the method's own shape
+  (base XP, iterations per hour, intensity, version, version label, variant label and
+  variant key) — the fields `wikiHarvest.js` `reviewedContent` collects, hashed page-grain
+  by `pageSourceRevisionId` so any variant of the page moves it for the whole page; for a
+  guide, the name, category, members flag, requirements and
+  description (`guideSync.js` `guideContentFingerprint`). The wiki's stated profit and
+  hourly rate are its live Grand Exchange snapshot, not reviewed content, so they are
+  excluded and a refresh that moves only them moves no recorded state — a verified entry
+  stays verified with its review date; a change to a reviewed-content field still returns
+  the entry to `unreviewed`. The columns are added by an idempotent
   PRAGMA-guarded step (SQLite has no `ADD COLUMN IF NOT EXISTS`; the migration file records
   it the way `006_wiki_identity.sql` and `020_offer_reader_ingest.sql` do). Nothing is
   hidden, ranked or labelled by the status yet.
