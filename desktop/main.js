@@ -15,9 +15,22 @@ try {
 } catch {
   electron = {};
 }
-const { app, BrowserWindow, Tray, Menu, Notification, dialog, nativeImage, shell } = electron;
+const {
+  app,
+  BrowserWindow,
+  Tray,
+  Menu,
+  Notification,
+  dialog,
+  nativeImage,
+  shell,
+  ipcMain,
+  desktopCapturer,
+  screen
+} = electron;
 
 const { classifyTarget, isAppRoute } = require('./link-policy');
+const { createOfferCapture } = require('./offer-capture');
 
 // RS_CALC_DEV=1 loads the Vite dev server instead of the packaged UI.
 // VITE_DEV_URL overrides the default dev URL.
@@ -368,7 +381,10 @@ function createWindow(port) {
     icon: path.join(__dirname, 'assets', 'icon.ico'),
     webPreferences: {
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      // The offer reader's bridge (desktop/preload.js): it exposes
+      // window.rsDesktop.captureOfferScreens and nothing else.
+      preload: path.join(__dirname, 'preload.js')
     }
   });
 
@@ -543,8 +559,28 @@ function startAlertNotifier() {
   }
 }
 
+// The offer reader's capture half (issue #1354), wired over
+// desktop/offer-capture.js. One ipc channel: the renderer invokes
+// 'offer-reader:capture-screens' through the preload bridge
+// (desktop/preload.js exposes it as window.rsDesktop.captureOfferScreens)
+// and the handler answers one in-memory capture of the player's displays,
+// or the reason it could not. Opt-in by construction: nothing here runs
+// until the renderer invokes the channel — no capture at startup, no timer,
+// no listener on keyboard or mouse events. Screens only, never another
+// application's window; no renderer argument reaches the operating system
+// (the module takes none); nothing reaches disk, and the shell never talks
+// to the network for this — the bytes cross the bridge once and are dropped.
+function registerOfferCapture() {
+  if (!ipcMain || typeof ipcMain.handle !== 'function') return;
+  const offerCapture = createOfferCapture({ desktopCapturer, screen });
+  ipcMain.handle('offer-reader:capture-screens', () => offerCapture.captureScreens());
+}
+
 async function launch() {
   const port = await startBackend();
+  // Registered before the window exists, so the channel is there when the
+  // renderer first loads.
+  registerOfferCapture();
   createWindow(port);
   createTray();
   startUpdater();
