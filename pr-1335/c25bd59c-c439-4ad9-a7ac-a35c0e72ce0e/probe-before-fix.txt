@@ -1,0 +1,23 @@
+Captured output of the Reproduce-step probe
+(node C:\Users\ourde\AppData\Local\Temp\opencode\rs-calc-audit-008\probe-batch-008-state.js),
+run after the fresh harvest + guides sync (596/596, 0 errors) and BEFORE
+backend/src/data/method-reviews/batch-008.json was written. Exit code 1, by
+design, for exactly the reason the issue describes: the batch file does not
+exist and all 30 rows of the batch-8 slice are still unreviewed.
+
+{
+  "batchFileExists": false,
+  "auditListTotal": 4857,
+  "batch8Rows": 30,
+  "batch8StillUnreviewed": 30,
+  "firstRow": {
+    "page": "Money making guide/Finding mjolnirs by enchanted key",
+    "title": "Finding mjolnirs by enchanted key"
+  },
+  "lastRow": {
+    "page": "Money making guide/Hunting azure skillchompas",
+    "title": "Hunting azure skillchompas"
+  }
+}
+PROBE FAILS: batch 008 is not recorded (no batch-008.json; 30 unreviewed rows expected).
+probe exit: 1

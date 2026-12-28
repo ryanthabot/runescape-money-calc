@@ -1,0 +1,2553 @@
+{
+  "summary": {
+    "rows": 30,
+    "allFieldsEqual": true,
+    "wikitextByteIdenticalCount": 30,
+    "fingerprintEqualCount": 30,
+    "bannerPages": [
+      {
+        "page": "Money making guide/Fishing karambwan",
+        "banners": [
+          {
+            "banner": "MMGWarning",
+            "param": "Very low trading volumes"
+          }
+        ]
+      },
+      {
+        "page": "Money making guide/Gnome Restaurant",
+        "banners": [
+          {
+            "banner": "MMGWarning",
+            "param": "Gnome foods have low supply and may cost more than their grand exchange price."
+          }
+        ]
+      },
+      {
+        "page": "Money making guide/Grinding chocolate bars",
+        "banners": [
+          {
+            "banner": "MMGWarning",
+            "param": "Very low trading volumes"
+          }
+        ]
+      },
+      {
+        "page": "Money making guide/Grinding sandstone into extra fine sand",
+        "banners": [
+          {
+            "banner": "MMGWarning",
+            "param": "This method may not work all the time."
+          }
+        ]
+      },
+      {
+        "page": "Money making guide/Harvesting luminous energy",
+        "banners": [
+          {
+            "banner": "Obsolete",
+            "param": "There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)"
+          }
+        ]
+      },
+      {
+        "page": "Money making guide/Harvesting radiant energy",
+        "banners": [
+          {
+            "banner": "Obsolete",
+            "param": "There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)."
+          }
+        ]
+      },
+      {
+        "page": "Money making guide/Harvesting vibrant energy",
+        "banners": [
+          {
+            "banner": "Obsolete",
+            "param": "There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)."
+          }
+        ]
+      },
+      {
+        "page": "Money making guide/Havenhythe Big Game Hunter",
+        "banners": [
+          {
+            "banner": "MMGWarning",
+            "param": "GE Prices of meat and apex hides may be inaccurate"
+          }
+        ]
+      },
+      {
+        "page": "Money making guide/Humidifying clay",
+        "banners": [
+          {
+            "banner": "MMGWarning",
+            "param": "Very low trading volumes"
+          }
+        ]
+      }
+    ],
+    "excludePages": [
+      {
+        "page": "Money making guide/Fishing a divine rocktail bubble",
+        "exclude": "Yes"
+      },
+      {
+        "page": "Money making guide/Fishing karambwan",
+        "exclude": "Yes"
+      },
+      {
+        "page": "Money making guide/Gnome Restaurant",
+        "exclude": "Yes"
+      },
+      {
+        "page": "Money making guide/Grinding chocolate bars",
+        "exclude": "Yes"
+      },
+      {
+        "page": "Money making guide/High level private Grenwall hunting",
+        "exclude": "Yes"
+      },
+      {
+        "page": "Money making guide/Hiring Adam Antite the tracker",
+        "exclude": "Yes"
+      },
+      {
+        "page": "Money making guide/Humidifying clay",
+        "exclude": "Yes"
+      }
+    ],
+    "redirects": [],
+    "duplicatePairs": [],
+    "errors": []
+  },
+  "rows": [
+    {
+      "page": "Money making guide/Finding mjolnirs by enchanted key",
+      "pageId": 720481,
+      "storedRevisionId": 2092021123,
+      "storedTitle": "Finding mjolnirs by enchanted key",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 2092021123,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Finding mjolnirs by enchanted key",
+        "redirected": false,
+        "resolvedPageId": 720481,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Finding mjolnirs by enchanted key",
+      "liveCategory": "Collecting",
+      "liveMembers": true,
+      "liveProfit": 29966727,
+      "liveDescription": "The number of runs per hour may be higher or lower depending on the teleports available to you, whether you have (Bladed) Dive/Mobile, how much attention you pay to the game, and whether you are using The Light Within trick.\n\nMjolnirs can be hunted for again after completion of the enchanted key lore activity. To be eligible, the player must not own any mjolnirs or the enchanted key. There are two ways that can be achieved: using the drop trick to trick Jorral into thinking we aren't in possession of any mjolnirs, or by starting The Light Within and not completing the section that requires you to use the enchanted key because it allows you to obtain a key even if you already have a mjolnir. The order of mjolnirs is always the same (Guthix, Saradomin, then Zamorak).\n\n- Teleport to the Outpost with a traveller's necklace (2), talk to Jorral \n- (Guthix) Archaeology journal teleport, run south-west.\n- (Saradomin) Teleport to Crafting Guild entrance with a Skills necklace (3), go east.\n- (Zamorak) Teleport to Het's Oasis via a ring of duelling (1), go north-west.\n- Use magic notepaper on the Saradomin, Zamorak mjolnir, and Guthix mjolnir.\n- You may also drop/disassemble the Saradomin and Guthix mjolnir because of their low guide prices.\n- Repeat, but drop your stacks of mjolnirs before talking to Jorral, then pick them up afterwards.\n- If you are using The Light Within trick, you do not have to note/drop the mjolnirs.\n\nThe Guthix mjolnirs are not worth noting due to their low value, so it is recommended to drop or disassemble them. Due to slow sale rates on the Grand Exchange, gold per hour may vary.\n\nThis is a recommended action bar, giving an easier access to all the items. Surge/Escape ability can replace Dive/Bladed Dive for players without either dive ability unlocked.\n\nMoney and time can be saved by using the individual teleport items instead of a passage of the abyss, preferably if they're compacted, but this requires 110 Invention and extra invention components.",
+      "storedName": "Finding mjolnirs by enchanted key",
+      "storedProfit": 29966727,
+      "requirementsStored": [
+        {
+          "type": "item",
+          "label": "Spade"
+        },
+        {
+          "type": "item",
+          "label": "Skills necklace"
+        },
+        {
+          "type": "item",
+          "label": "Skills necklace (c)"
+        },
+        {
+          "type": "item",
+          "label": "Traveller's necklace"
+        },
+        {
+          "type": "item",
+          "label": "Traveller's necklace (c)"
+        },
+        {
+          "type": "item",
+          "label": "Archaeology journal"
+        },
+        {
+          "type": "item",
+          "label": "Bladed Dive"
+        },
+        {
+          "type": "item",
+          "label": "Dive"
+        },
+        {
+          "type": "quest",
+          "label": "Archaeology 101"
+        },
+        {
+          "type": "quest",
+          "label": "Making History"
+        },
+        {
+          "type": "quest",
+          "label": "Meeting History"
+        },
+        {
+          "type": "other",
+          "label": "Enchanted key (lore activity)"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "item",
+          "label": "Spade"
+        },
+        {
+          "type": "item",
+          "label": "Skills necklace"
+        },
+        {
+          "type": "item",
+          "label": "Skills necklace (c)"
+        },
+        {
+          "type": "item",
+          "label": "Traveller's necklace"
+        },
+        {
+          "type": "item",
+          "label": "Traveller's necklace (c)"
+        },
+        {
+          "type": "item",
+          "label": "Archaeology journal"
+        },
+        {
+          "type": "item",
+          "label": "Bladed Dive"
+        },
+        {
+          "type": "item",
+          "label": "Dive"
+        },
+        {
+          "type": "quest",
+          "label": "Archaeology 101"
+        },
+        {
+          "type": "quest",
+          "label": "Making History"
+        },
+        {
+          "type": "quest",
+          "label": "Meeting History"
+        },
+        {
+          "type": "other",
+          "label": "Enchanted key (lore activity)"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fishing a divine rocktail bubble",
+      "pageId": 501707,
+      "storedRevisionId": 2395768066,
+      "storedTitle": "Fishing a divine rocktail bubble",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 2395768066,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Fishing a divine rocktail bubble",
+        "redirected": false,
+        "resolvedPageId": 501707,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": "Yes",
+      "mmgRecurring": true,
+      "liveName": "Fishing a divine rocktail bubble",
+      "liveCategory": "Divination",
+      "liveMembers": null,
+      "liveProfit": 32018,
+      "liveDescription": "Note: this guide is written to reflect the placer of the bubble with a 5 person+ group. If you are a participant, you can expect to profit around coins as there will be no input costs.\n\nRaw rocktails are in demand both because of the good Cooking experience they give and because of the high-tier healing power their cooked variant gives. Rocktail bubbles last for long enough to give 20 – 28 rocktails per person. With other participants, you will almost definitely reach your cap of around 60 rocktails (depending on your total level).\n\nOnce daily, a player may create one divine location of any kind. In addition to this, the player has a limit on how much they may harvest from any divine location. This limit is almost always reached from a single divine rocktail bubble with 5 other people. The time for creating and harvesting from divine locations resets every day at 00:00 UTC.",
+      "storedName": "Fishing a divine rocktail bubble",
+      "storedProfit": 32018,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Divination 91"
+        },
+        {
+          "type": "skill",
+          "label": "Fishing 90"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Divination 91"
+        },
+        {
+          "type": "skill",
+          "label": "Fishing 90"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fishing karambwan",
+      "pageId": 621345,
+      "storedRevisionId": 530340474,
+      "storedTitle": "Fishing Raw karambwan",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 530340474,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Fishing karambwan",
+        "redirected": false,
+        "resolvedPageId": 621345,
+        "missing": false
+      },
+      "banners": [
+        {
+          "banner": "MMGWarning",
+          "param": "Very low trading volumes"
+        }
+      ],
+      "mmgExclude": "Yes",
+      "mmgRecurring": false,
+      "liveName": "Fishing Raw karambwan",
+      "liveCategory": "Gathering",
+      "liveMembers": true,
+      "liveProfit": 3117000,
+      "liveDescription": "Access to fairy rings is strongly recommended as both the fishing spots for raw karambwanji (which are untradeable and required to catch karambwan) and raw karambwan are very close to fairy rings and otherwise remote.\n\nTeleport to fairy ring with a karambwan vessel, which is just south of the raw karambwanji fishing spot. Do not bring a Beast of Burden as they cannot carry karambwanji. There are level 28 hobgoblins around that are aggressive to players under level 56. You may catch one or two raw shrimps along with them. Discard those. You may load a single raw karambwanji into the vessel to carry one more, but you will have to drop it first at the karambwan spot to start catching until one of them steals the bait.\n\nOnce you have a full inventory of raw karambwanji, teleport to fairy ring . Catching karambwan is almost instant but very click intensive. You must left click on the raw karambwanji, then use it on the vessel to load it, and then on the fishing spot for every catch. Additionally, when the vessel is emptied of karambwanji, it is automatically placed at the first available empty slot in your inventory, after the karambwan it just caught, which makes it move around a lot and tedious to click.\n\nUsing fairy rings and banking with TokKul-Zo and with some practice, one trip takes about 4 minutes. Some karambwan may steal your bait without being caught. The profit assumes 25 per inventory.\n\nUsing a tackle box daily can be very helpful for making more money with this method with the tele-bank option up to 500 fish per day. It also extends each bank trip with its storage.",
+      "storedName": "Fishing Raw karambwan",
+      "storedProfit": 3117000,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Fishing 65"
+        },
+        {
+          "type": "item",
+          "label": "Small fishing net"
+        },
+        {
+          "type": "item",
+          "label": "Karambwan vessel"
+        },
+        {
+          "type": "quest",
+          "label": "Tai Bwo Wannai Trio"
+        },
+        {
+          "type": "quest",
+          "label": "A Fairy Tale II - Cure a Queen"
+        },
+        {
+          "type": "quest",
+          "label": "The Elder Kiln"
+        },
+        {
+          "type": "quest",
+          "label": "TokKul-Zo"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Fishing 65"
+        },
+        {
+          "type": "item",
+          "label": "Small fishing net"
+        },
+        {
+          "type": "item",
+          "label": "Karambwan vessel"
+        },
+        {
+          "type": "quest",
+          "label": "Tai Bwo Wannai Trio"
+        },
+        {
+          "type": "quest",
+          "label": "A Fairy Tale II - Cure a Queen"
+        },
+        {
+          "type": "quest",
+          "label": "The Elder Kiln"
+        },
+        {
+          "type": "quest",
+          "label": "TokKul-Zo"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching arrow shafts",
+      "pageId": 534730,
+      "storedRevisionId": 3215786359,
+      "storedTitle": "Fletching arrow shafts",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 3215786359,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Fletching arrow shafts",
+        "redirected": false,
+        "resolvedPageId": 534730,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Fletching arrow shafts",
+      "liveCategory": "Processing",
+      "liveMembers": false,
+      "liveProfit": 1197560,
+      "liveDescription": "Fletching logs into shaft can be done semi-AFK, as a full backpack takes seconds (plus banking), which results in around fletched logs per hour. Buy some logs, stand by a bank, set up a bank preset containing a full backpack of the logs, and begin fletching. Using the 'Load Last Preset from' bank option and adding a log to the action bar may help the player to be more efficient as it reduces clicks.\n\nThe table below shows which log will give you the most profit per hour, the XP per hour, as well as some more information.",
+      "storedName": "Fletching arrow shafts",
+      "storedProfit": 1197560,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Fletching 30"
+        },
+        {
+          "type": "skill",
+          "label": "Fletching 40"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Fletching 30"
+        },
+        {
+          "type": "skill",
+          "label": "Fletching 40"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching ascendri bolts",
+      "pageId": 877142,
+      "storedRevisionId": 4142637963,
+      "storedTitle": "Fletching ascendri bolts",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 4142637963,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Fletching ascendri bolts",
+        "redirected": false,
+        "resolvedPageId": 877142,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Fletching ascendri bolts",
+      "liveCategory": "Processing",
+      "liveMembers": null,
+      "liveProfit": -948500,
+      "liveDescription": "Many players use them to train Magic due to their high Grand Exchange limit, but they can be used to train the Fletching skill and maintain a profit.\n\nPlayers with the Fletching cape have a chance at creating more bolts as the cape provides a 0.75% chance to make extra bolts. This is roughly () per 20,000 bolts made. \n\nIt's possible to fletch up to 27,000 per hour, but bear in mind that the GE buy limit for both tips and bolts are 10k every 4 hours, so you'll have to slow buy the ingredients.\n\nTo further increase profits and experience, the enchanting ascendri bolts money making guide can be used for magic training.\n\nLike with all processing moneymakers, it's worth testing the method on a small sample before purchasing a large amount. \n\nEach item or perk that is missing will result in less profit. Rates are as follows:\n- Missing Fletching cape perk: \n- Missing Ranger's Workroom tier 2 or not fletching inside it:",
+      "storedName": "Fletching ascendri bolts",
+      "storedProfit": -948500,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Fletching 80"
+        },
+        {
+          "type": "skill",
+          "label": "Construction 65"
+        },
+        {
+          "type": "item",
+          "label": "Fletching cape"
+        },
+        {
+          "type": "quest",
+          "label": "Dead and Buried"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Fletching 80"
+        },
+        {
+          "type": "skill",
+          "label": "Construction 65"
+        },
+        {
+          "type": "item",
+          "label": "Fletching cape"
+        },
+        {
+          "type": "quest",
+          "label": "Dead and Buried"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching bakriminel bolts",
+      "pageId": 706907,
+      "storedRevisionId": 3466363438,
+      "storedTitle": "Fletching bakriminel bolts",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 3466363438,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Fletching bakriminel bolts",
+        "redirected": false,
+        "resolvedPageId": 706907,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": true,
+      "liveName": "Fletching bakriminel bolts",
+      "liveCategory": "Processing",
+      "liveMembers": true,
+      "liveProfit": 1174206,
+      "liveDescription": "Money making guide/Cutting elder logs is an example of a high-level Woodcutting money making method with higher profit, but less complexity and effort.\n\nBakriminel bolts are made at level 93 Fletching by combining two untradeable resources - bakriminel bolt tips which are sold by Mami Rimba in Edgeville, and bakriminel bolt shafts carved from the logs of rare bloodwood trees. Bloodwood trees can be cut every six hours with level 85 Woodcutting for a small number of logs. Once you have cut the logs, carve them into bolt shafts and attach bolt tips to them to make bakriminel bolts. If the logs or bolt shafts are taken further than a few steps from the tree before being made into bolts they will be destroyed! Thus you have to bring bakriminel bolt tips when cutting the trees, or you will receive nothing.\n\nThree bloodwood trees are located in the Wilderness, and six outside. The six outside the Wilderness have relatively difficult quest requirements. The ones located inside the Wilderness do feature the additional risk of aggressive monsters.\n\nThe trees are located in the following locations:\n{ class='wikitable lighttable'\n! Location\n! Map\n! Transportation\n! Requirements\n-\n South of the Pirates' Hideout\n \n\n- Wilderness sword 4 to the Wilderness Agility Course\n- Wilderness obelisks to level 44 Wilderness\n- Slayer Cape or Slayer master cape to teleport to Mandrith\n None\n-\n North-east of the Demonic Ruins\n \n\n- Wilderness obelisks to level 50 Wilderness\n- Dragonkin Laboratory teleport\n- Annakarl teleport\n None\n-\n Next to the Chaos Temple (Wilderness)Chaos Temple\n \n\n- Wilderness obelisks to level 18 Wilderness\n- Carrallangar teleport\n None\n-\n At the Manor Farm \n \n\n- Manor farm teleport\n- Ardougne lodestone teleport\n 225,000 farming guild reputation \n-\n Soul Wars\n \n\n- Ring of respawn to Soul Wars\n- Wilderness sword 1 to Edgeville\n- Edgeville lodestone\n- Amulet of glory to Edgeville\n- Paddewwa teleport\n Nomad's Requiem\n-\n The Ritual Plateau\n \n\n- Fairy ring code \n- Quest cape or Master quest cape to Glacor Cavern\n Ritual of the Mahjarrat\n-\n Near the Darkmeyer Arboretum (location)Arboretum\n \n\n- Drakan's medallion to Darkmeyer\n The Branches of Darkmeyer\n-\n In the Gorajo resource dungeon in Prifddinas\n \n\n- Dungeoneering cape to Gorajo hoardstalker dungeon\n- Crystal teleport seed or attuned crystal teleport seed to Meilyr clan\n- Tirannwn quiver 4 to harmony pillars\n Plague's End and \n-\n Globin Village\n \n\n- Bogolin telepearl\n- Stonevein amulet teleport to the Fox mural (requires initial restoration)\n- See Globin Village#Getting there for additional travel options\n Heralds of Crimson (partial)\n}",
+      "storedName": "Fletching bakriminel bolts",
+      "storedProfit": 1174206,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Woodcutting 85"
+        },
+        {
+          "type": "skill",
+          "label": "Fletching 93"
+        },
+        {
+          "type": "skill",
+          "label": "Dungeoneering 95"
+        },
+        {
+          "type": "skill",
+          "label": "Summoning 33"
+        },
+        {
+          "type": "item",
+          "label": "Bogolin telepearl"
+        },
+        {
+          "type": "item",
+          "label": "Wilderness sword 4"
+        },
+        {
+          "type": "item",
+          "label": "Drakan's medallion"
+        },
+        {
+          "type": "item",
+          "label": "Attuned crystal teleport seed"
+        },
+        {
+          "type": "item",
+          "label": "Dungeoneering cape"
+        },
+        {
+          "type": "item",
+          "label": "Portable obelisk"
+        },
+        {
+          "type": "item",
+          "label": "Obelisk shard"
+        },
+        {
+          "type": "item",
+          "label": "Obelisk (furniture)"
+        },
+        {
+          "type": "quest",
+          "label": "Nomad's Requiem"
+        },
+        {
+          "type": "quest",
+          "label": "Ritual of the Mahjarrat"
+        },
+        {
+          "type": "quest",
+          "label": "The Branches of Darkmeyer"
+        },
+        {
+          "type": "quest",
+          "label": "Plague's End"
+        },
+        {
+          "type": "quest",
+          "label": "Heralds of Crimson"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Woodcutting 85"
+        },
+        {
+          "type": "skill",
+          "label": "Fletching 93"
+        },
+        {
+          "type": "skill",
+          "label": "Dungeoneering 95"
+        },
+        {
+          "type": "skill",
+          "label": "Summoning 33"
+        },
+        {
+          "type": "item",
+          "label": "Bogolin telepearl"
+        },
+        {
+          "type": "item",
+          "label": "Wilderness sword 4"
+        },
+        {
+          "type": "item",
+          "label": "Drakan's medallion"
+        },
+        {
+          "type": "item",
+          "label": "Attuned crystal teleport seed"
+        },
+        {
+          "type": "item",
+          "label": "Dungeoneering cape"
+        },
+        {
+          "type": "item",
+          "label": "Portable obelisk"
+        },
+        {
+          "type": "item",
+          "label": "Obelisk shard"
+        },
+        {
+          "type": "item",
+          "label": "Obelisk (furniture)"
+        },
+        {
+          "type": "quest",
+          "label": "Nomad's Requiem"
+        },
+        {
+          "type": "quest",
+          "label": "Ritual of the Mahjarrat"
+        },
+        {
+          "type": "quest",
+          "label": "The Branches of Darkmeyer"
+        },
+        {
+          "type": "quest",
+          "label": "Plague's End"
+        },
+        {
+          "type": "quest",
+          "label": "Heralds of Crimson"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching elder headless arrows",
+      "pageId": 763208,
+      "storedRevisionId": 1337554959,
+      "storedTitle": "Fletching elder headless arrows",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 1337554959,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Fletching elder headless arrows",
+        "redirected": false,
+        "resolvedPageId": 763208,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Fletching elder headless arrows",
+      "liveCategory": "Processing",
+      "liveMembers": true,
+      "liveProfit": 2720000,
+      "liveDescription": "Always make sure to check prices before you invest heavily into the method.\n\nCut the Elder logs into Elder arrow shafts, then combine them with Feathers to create Elder headless arrows.\n\nUsing a Fletching cape provides a 0.75% chance to make extra arrows. A tier 2 Ranger's Workroom has a 1% chance to fletch an extra bundle of these arrow shafts and headless arrows. Crystal knife provides a 5% double these arrow shafts.\n\nDue to the buy limit of Feathers being 100,000 (compared to the buy limit of Elder logs being 25,000), it is suggested to put in a large order of Feathers so they buy slowly while you cut the Elder logs into Elder arrow shafts. Be warned that prices can fluctuate over a long period of time, so profitability may increase or decrease depending on the costs.",
+      "storedName": "Fletching elder headless arrows",
+      "storedProfit": 2720000,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Fletching 90"
+        },
+        {
+          "type": "other",
+          "label": "Fletching cape"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Fletching 90"
+        },
+        {
+          "type": "other",
+          "label": "Fletching cape"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching headless arrows",
+      "pageId": 366725,
+      "storedRevisionId": 869334034,
+      "storedTitle": "Making headless arrows",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 869334034,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Fletching headless arrows",
+        "redirected": false,
+        "resolvedPageId": 366725,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Making headless arrows",
+      "liveCategory": "Processing",
+      "liveMembers": false,
+      "liveProfit": 765000,
+      "liveDescription": "Headless arrows are made by using feathers on arrow shafts, and they are used in Fletching to create arrows for quick experience gains. Because most fletchers will not create the headless arrows on their own, there is an opportunity for low-level players to make a fair amount of profit (and decent experience) by fletching headless arrows.\n\nTo start with, test the profit of making one headless arrow -- buy one feather and one arrow shaft from the Grand Exchange, make a headless arrow, and sell it. If the profit is less than 10, there may be better options to make money. If it is higher, buy up feathers and arrow shafts in bulk. It may be more profitable to purchase or even chop logs to make the shafts, however that would also require additional time.\n\nTo create headless arrows you need the arrow shafts and feathers in your inventory. Left click on the arrow shafts, then click \"Fletch\" (or space bar) to make 60 sets of 15 arrow shafts automatically, taking about 72 seconds. You can make 45,000 headless arrows an hour if you have enough materials. However, feathers and arrow shafts have a buying limit of 100,000 every four hours, so you can only buy about 130 minutes worth of headless arrow materials per four hours. It may be useful to put in an overnight offer for feathers and arrow shafts if you have enough money to start with. You can buy more feathers at fishing shops (around 1,000 per 24 hours per shop).\n\nBecause making headless arrows does not require banking and only takes up three inventory spaces, it can be used in conjunction with other moneymaking methods where there is a long wait between actions. This includes collecting cave nightshade, cave goblin wire, and potato cactus. For F2P players, Grapes () at the Cooks' Guild or Red spiders eggs () in the Varrock Sewers can be good.",
+      "storedName": "Making headless arrows",
+      "storedProfit": 765000,
+      "requirementsStored": [],
+      "requirementsLive": []
+    },
+    {
+      "page": "Money making guide/Fletching headless dinarrows",
+      "pageId": 945218,
+      "storedRevisionId": 2377000775,
+      "storedTitle": "Fletching headless dinarrows",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 2377000775,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Fletching headless dinarrows",
+        "redirected": false,
+        "resolvedPageId": 945218,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Fletching headless dinarrows",
+      "liveCategory": "Processing",
+      "liveMembers": true,
+      "liveProfit": 2610000,
+      "liveDescription": "The perk from the Fletching cape and the tier 2 and 3 of the Ranger's Workroom grant 0.75% and 1% chance to make an extra bundle of headless dinarrows with every action, respectively. \n\nEven though headless dinarrows don't use feathers, the \"Headless Chicken\" perk from having hens placed in a pen in the player-owned farm grants 3% to 5% chance to save half of the dinosaur 'propellant' used with each action. This can help save up to 1,200 dinosaur 'propellant' out of 45,000 normally used per hour, increasing hourly profit.\n\nDue to the buy limit of the ingredients being lower than what you can produce in an hour, you may need to buy from other players or leave in GE offers overnight or longer.",
+      "storedName": "Fletching headless dinarrows",
+      "storedProfit": 2610000,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Fletching 95"
+        },
+        {
+          "type": "skill",
+          "label": "Construction 65"
+        },
+        {
+          "type": "item",
+          "label": "Fletching cape"
+        },
+        {
+          "type": "other",
+          "label": "Ranger's Workroom"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Fletching 95"
+        },
+        {
+          "type": "skill",
+          "label": "Construction 65"
+        },
+        {
+          "type": "item",
+          "label": "Fletching cape"
+        },
+        {
+          "type": "other",
+          "label": "Ranger's Workroom"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching onyx bolts",
+      "pageId": 635489,
+      "storedRevisionId": 1237918486,
+      "storedTitle": "Fletching onyx bolts",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 1237918486,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Fletching onyx bolts",
+        "redirected": false,
+        "resolvedPageId": 635489,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Fletching onyx bolts",
+      "liveCategory": "Processing",
+      "liveMembers": null,
+      "liveProfit": 4460250,
+      "liveDescription": "Not only do onyx bolts have a relatively high High Level Alchemy value of 8,179 coins, many players use them to train Magic due to their high Grand Exchange limit, but they can be used to train the Fletching skill and maintain a profit.\n\nPlayers with the Fletching cape have a chance at creating more bolts as the cape provides a 0.75% chance to make extra bolts, this is roughly () per 20,000 bolts made. \n\nIt's possible to fletch up to 27000 per hour, but bear in mind that the GE buy limit for bolt tips and rune bolts are 10k each 4 hours, so in order to make this much, you'll have to slow buy the ingredients.\n\nTo further increase profits and experience, Enchanting onyx bolts money making guide can be used for magic training.\n\nLike with all processing moneymakers it's worth testing the method on a small sample before purchasing a large amount. \n\nEach item that is missing will result in less profit. Rates are as follows:\n- Missing Fletching cape perk - \n- Missing Ranger's Workroom tier 2 or not fletching inside it -",
+      "storedName": "Fletching onyx bolts",
+      "storedProfit": 4460250,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Fletching 73"
+        },
+        {
+          "type": "skill",
+          "label": "Construction 65"
+        },
+        {
+          "type": "item",
+          "label": "Fletching cape"
+        },
+        {
+          "type": "quest",
+          "label": "Dead and Buried"
+        },
+        {
+          "type": "other",
+          "label": "Ranger's Workroom"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Fletching 73"
+        },
+        {
+          "type": "skill",
+          "label": "Construction 65"
+        },
+        {
+          "type": "item",
+          "label": "Fletching cape"
+        },
+        {
+          "type": "quest",
+          "label": "Dead and Buried"
+        },
+        {
+          "type": "other",
+          "label": "Ranger's Workroom"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Fletching sapphire bolt tips",
+      "pageId": 1144486,
+      "storedRevisionId": 1801687118,
+      "storedTitle": "Fletching sapphire bolt tips",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 1801687118,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Fletching sapphire bolt tips",
+        "redirected": false,
+        "resolvedPageId": 1144486,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Fletching sapphire bolt tips",
+      "liveCategory": "Processing",
+      "liveMembers": false,
+      "liveProfit": 1673280,
+      "liveDescription": "Cut sapphires can be fletched into 12 sapphire bolt tips each. Processing one inventory of sapphires takes around 1 minute.",
+      "storedName": "Fletching sapphire bolt tips",
+      "storedProfit": 1673280,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Fletching 56"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Fletching 56"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Folding glorious bars",
+      "pageId": 752751,
+      "storedRevisionId": 1003107617,
+      "storedTitle": "Folding glorious bars",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 1003107617,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Folding glorious bars",
+        "redirected": false,
+        "resolvedPageId": 752751,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Folding glorious bars",
+      "liveCategory": "Processing",
+      "liveMembers": true,
+      "liveProfit": 6788718,
+      "liveDescription": "Buy immaculate alloy bars and fold them 1001 times. This takes 20 minutes per bar so 3 can be made in an hour.",
+      "storedName": "Folding glorious bars",
+      "storedProfit": 6788718,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Smithing 99"
+        },
+        {
+          "type": "other",
+          "label": "It Should Have Been Called Aetherium"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Smithing 99"
+        },
+        {
+          "type": "other",
+          "label": "It Should Have Been Called Aetherium"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Gathering golden roses with Rapid Growth",
+      "pageId": 863336,
+      "storedRevisionId": 1148972698,
+      "storedTitle": "Farming Golden roses with Rapid Growth & turning them into Powder of Penance",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 1148972698,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Gathering golden roses with Rapid Growth",
+        "redirected": false,
+        "resolvedPageId": 863336,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": true,
+      "liveName": "Farming Golden roses with Rapid Growth & turning them into Powder of Penance",
+      "liveCategory": "Gathering",
+      "liveMembers": true,
+      "liveProfit": 3275626,
+      "liveDescription": "Rapid Growth can be used once (twice with the full master farmer outfit) every day on all four flower patches in Het's Oasis, making them instantly harvestable. When you harvest flowers at Het's Oasis, you get a chance to harvest golden roses. Using compost on the plant before cultivating it increases this chance, with better compost giving a higher chance. These roses can be used to catch dazzling whirligigs, whose shells can be ground into powder of penance.",
+      "storedName": "Farming Golden roses with Rapid Growth & turning them into Powder of Penance",
+      "storedProfit": 3275626,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Farming 90"
+        },
+        {
+          "type": "skill",
+          "label": "Magic 88"
+        },
+        {
+          "type": "item",
+          "label": "Master farmer outfit"
+        },
+        {
+          "type": "item",
+          "label": "Elemental battlestaff"
+        },
+        {
+          "type": "item",
+          "label": "mud battlestaff"
+        },
+        {
+          "type": "item",
+          "label": "Farming cape"
+        },
+        {
+          "type": "item",
+          "label": "Farming master cape"
+        },
+        {
+          "type": "quest",
+          "label": "The Light Within"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Farming 90"
+        },
+        {
+          "type": "skill",
+          "label": "Magic 88"
+        },
+        {
+          "type": "item",
+          "label": "Master farmer outfit"
+        },
+        {
+          "type": "item",
+          "label": "Elemental battlestaff"
+        },
+        {
+          "type": "item",
+          "label": "mud battlestaff"
+        },
+        {
+          "type": "item",
+          "label": "Farming cape"
+        },
+        {
+          "type": "item",
+          "label": "Farming master cape"
+        },
+        {
+          "type": "quest",
+          "label": "The Light Within"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "pageId": 899155,
+      "storedRevisionId": 2717476159,
+      "storedTitle": "Generating compost with a compost mound familiar",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 2717476159,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Generating compost with a compost mound familiar",
+        "redirected": false,
+        "resolvedPageId": 899155,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Generating compost with a compost mound familiar",
+      "liveCategory": "Processing",
+      "liveMembers": true,
+      "liveProfit": 1140552,
+      "liveDescription": "It's recommended to complete this method in Taverley, just north of the Player-owned house portal, where the Tool leprechaun stands right next to the compost bin. The tool leprechaun at this location will also never move from his position. Each use of the scroll requires 12 special move points, which regenerate back normally in slightly less than 22 seconds, allowing the player to use approximately 167 scrolls per hour without the use of any special move boosting effects. A compost mound familiar lasts 36 minutes without any extensions.\n\nBuckets All the Way Down upgrade allows players to draw compost from the compost bin without requiring any buckets, and is therefore ultimately required for maximum profit and uptime. This can be bought at Sydekix's Shop of Balance for 10,000 Crux Eqal favour.\n\nWhen the special move bar is regenerating, you should take compost from the bin and right-click 'Exchange' with the tool leprechaun to store all the compost with him, you may then right click the stored buckets to withdraw them in noted form at any point. The compost bin will hold a maximum of 1000 processed compost of each type, so it is not possible to do an entire hour without drawing any buckets from the bin. \n\nThe amounts of compost and super compost are slightly random, as the scroll generates super compost instead at about 1 in 10 times, but both types are generated 15 at a time. The Compost Mound familiar will also generate compost and super compost into its inventory every once in a while, which can be withdrawn for slightly more profit in total.",
+      "storedName": "Generating compost with a compost mound familiar",
+      "storedProfit": 1140552,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Summoning 28"
+        },
+        {
+          "type": "quest",
+          "label": "Wolf Whistle"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Summoning 28"
+        },
+        {
+          "type": "quest",
+          "label": "Wolf Whistle"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Gnome Restaurant",
+      "pageId": 468685,
+      "storedRevisionId": 3560649279,
+      "storedTitle": "Gnome Restaurant",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 3560649279,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Gnome Restaurant",
+        "redirected": false,
+        "resolvedPageId": 468685,
+        "missing": false
+      },
+      "banners": [
+        {
+          "banner": "MMGWarning",
+          "param": "Gnome foods have low supply and may cost more than their grand exchange price."
+        }
+      ],
+      "mmgExclude": "Yes",
+      "mmgRecurring": false,
+      "liveName": "Gnome Restaurant",
+      "liveCategory": "Processing",
+      "liveMembers": null,
+      "liveProfit": 34931541,
+      "liveDescription": "__NOTOC__\nThis assumes deliveries per hour buying all requests from the grand exchange. Note you must buy the non-premade variants in order for the delivery to be accepted.\n\nTo start Gnome Restaurant, talk to Gianne Jnr on the of the Grand Tree. You will always want to do the hard orders.\nHe will give you a delivery box and a name of a gnome to deliver food to.\n\n====Making the food====\nGianne Jnr will tell you whether the gnome wants crunchies, a batta, a gnomebowl, or a cocktail. Click on the respective half-baked mould (obtained by using dough on the moulds, then baking) and hover over the product you need to deliver. Ingredients will be listed below, which can easily be bought from Hudo and Heckle Funch, as well as other NPC's.\n\nEssential Ingredients\n- Equa leaves (used in baked goods and cocktails)\n- Gianne dough (the base of all baked goods)\n- Gnome spice (unlimited spice shaker)\n- Cocktail shakers (having multiple allows you to batch-create cocktails)\n- Cocktail glasses (Trollheim leprechaun sells some as well)\n\nPantry\n- Lemons and limes\n- Purchased through Hudo, Heckle Funch, the Grand Exchange (can be expensive), or obtained through use of the fruit bat familiar's Fruitfall special move (requiring 69 Summoning)\n- Oranges, pineapples, onions, tomatoes, cabbages, and dwellberries \n- All of these ingredients can be grown in farming patches\n- Fruit bat's Fruitfall may also produce oranges and pineapples\n- Mess Sergeant Ramsey's Cooking Supplies Shop sells tomatoes that restock fairly quickly\n- King worms and toad's legs (see following paragraph)\n- Brandy, vodka, gin, whiskey\n- Heckle Funch, along with several NPC's located in Pollvineach, City of Um, and the Lighthouse, sell these liquors\n- Cheese, pots of cream, chocolate bars, chocolate dust, and buckets of milk\n\nNearly all ingredients may be purchased from the Culinaromancer's Chest in Lumbridge Castle and Rodney's Independent Trading Co, located in Fort Forinthry. The only two ingredients that can not be bought (sliced and chunked fruit can be obtained by right clicking the specific fruit) are king worms and toad's legs. The quickest way to obtain these are from purchasing them from the Grand Exchange, but sometimes this can take a while. Perhaps the easiest method is to obtain the items yourself. Toad's legs can be obtained from picking up toads in the swamp area north-west of the Grand Tree and then picking off the legs. They can also be obtained quickly with a high Thieving level pickpocketing gnomes. King worms can be obtained from the same area.\n\nA teak larder built in a player-owned house will provide an unlimited amount of buckets of milk, raw potatoes, onions, and cheese. An oak larder or wooden larder will provide an unlimited amount of milk.\n\nIt is recommended to buy the required from the Grand Exchange in bulk and use grand seed pods to return to the tree each delivery. This allows for much faster trips.\n\nIn addition to buying the prepared items, you can also create some of each item beforehand or create the item after receiving the delivery. In any case, a beast of burden familiar along with some magic notepaper may prove useful in preparing the orders as well as purchasing the ingredients.\n\nHere are some tips if making the items on your own:\n\n- Be careful not to mis-click and consume your items\n- Multiple Gianne dough can be placed onto multiple cooking moulds, allowing batched preparation of pre-baked and baked goods\n- Pre-poured cocktails can be held in any number of cocktail shakers\n- Unfinished cocktails already poured in cocktail glasses may also be batch-prepped \n- \"Right click to Load Last Preset\" option on bank chests and an empty inventory saved with a bank preset can speed up the process of purchasing items\n- (On positioning windows to minimize click distance)\n- Position shop windows close to the bank chest when buying items\n- Position inventory close to gnome cookers when cooking\n\nRestock with Hudo if you wish to save some on ingredients you've already banked or if you're missing a few ingredients and don't have enough space in your inventory or beast of burden. \n\nOnce deliveries are completed, the shop stocks of Hudo and Heckle Funch are replenished. This is a good time to stockpile ingredients you may need in the future.\n\n====Delivering the food====\nIt is possible to be asked to deliver a specific food to a gnome you cannot access. For example, if you have not completed Troll Romance, you will not be able to access Brambickle. Orders can be cancelled if you cannot access the customer, but you will have to wait 5 minutes to obtain another one. You can use this time to prepare additional food or gather additional ingredients if desired.\n{ class=\"wikitable\"\n-\n!Gnome\n!Location\n!Method to reach\n!Requirements\n-\nAmbassador Ferrnook\nOn the of Varrock Palace, in the area around the altar.\n\n- Varrock Teleport\n- Ring of Wealth\n- Spirit tree\nNone\n-\nAmbassador Gimblewap\nOn the of Ardougne castle. West of East Ardougne.\n\n- Ardougne Teleport\n- Spirit tree\n- Ardougne cloak\nNone\n-\nAmbassador Spanfipple\nOn the of Falador castle. He has a somewhat large wander radius, however, he is often found in the room with racks and cages.\n\n- Falador Teleport\n- Falador lodestone\nNone\n-\nBrambickle\nOn Trollweiss Mountain, near the exit of the Ice Trolls cave.\n\n- A Trollheim teleport or God Wars Dungeon Teleport is the quickest way to reach him. Go north towards the Ice Path, and through the cave filled with Ice Trolls.\n- Be sure to use Protect from Melee when running past the ice trolls to reduce incoming damage.\n Completed Troll Romance\n-\nCaptain Bleemadge\nGlider pilot on top of White Wolf Mountain.\n\n- Gnome glider\nNone\n-\nCaptain Daerkin\nEast of the palace in Al Kharid.\n\n- Ring of duelling\n- Broomstick\n- Gnome glider\nNone\n-\nCaptain Dalbur\nAl Kharid Gnome glider pilot.\n\n- Gnome glider\nNone\n-\nCaptain Klemfoodle\nKaramja Gnome glider pilot.\n\n- Gnome glider\nNone\n-\nCaptain Ninto\nIn the Dwarven bar beneath White Wolf Mountain.\n\n- Taverley tablet or lodestone then into the dwarven tunnel.\nCompleted Fishing Contest\n-\nGarkor\nOn Ape Atoll near Awowogei north-east of the island.\n\n- Remember to equip your greegree\n- Ape Atoll Teleport (if on the normal spellbook)\n- Fairy ring to Ape Atoll (with sufficient progression in A Fairy Tale III - Battle at Ork's Rift, with ninja monkey greegree)\n- Via Crash Island, by travelling with Daero, Waydar and Lumdo\nSufficient progress in Monkey Madness.\n-\nG.L.O. Caranock\nIn a hut at the Ship Yard on Karamja.\n\n- Gnome glider to Karamja; run north.\n- Charter ship\nSufficient progress in The Grand Tree\n-\nGnormadium Avlafrim\nFeldip Hills Gnome glider pilot.\n\n- Gnome glider (Note: One Small Favour is required)\n- Fairy ring code \nNone\n-\nHazelmere\nArchipelago east of Yanille, upstairs in his hut.\n\n- Fairy ring code \nNone\n-\nKing Bolren\nInside the Tree Gnome Village next to the Spirit tree.\n\n- Spirit tree\nNone\n-\nLieutenant Schepbur\nBattlefield of Khazard, just outside the Tree Gnome Village.\n\n- Gnome glider\n- Spirit tree\n- Ardougne cloak (any number) teleport to monastery.\nNone\n-\nPenwie\nWest of the Gnome glider on Karamja, south of the Jade vine maze with Jogres.\n\n- Gnome glider to Karamja; run west.\nNone\n-\nProfessor Imblewyn\nIn the Magic Guild, ground floor.\n\n- Watchtower Teleport\n- Yanille lodestone\n66 Magic (63 with a Wizard's mind bomb).\n-\nProfessor Manglethorp\nWest side of main Keldagrim hall.\n\n- Luck of the Dwarves to Keldagrim\n- Travel to the Grand Exchange with a Spirit tree, then use the mine carts.\n- Fairy ring \nStarted The Giant Dwarf\n-\nProfessor Onglewip\nOn the ground floor of Wizards' Tower, south of Draynor Village.\n\n- Traveller's necklace\n- Fairy ring code \n- Wicked hood teleport.\n- Runecrafting guild teleport\nNone\n-\nWingstone\nBetween the Agility Pyramid and Nardah.\n\n- Desert amulet 2 (or above) teleport.\n- The Heart teleport\nNone\n}\n\n====Returning to Gianne Jnr====\nThe simplest way to return back and get another order - assuming there are no nearby spirit trees or gnome gliders, of course - is simply using a grand seed pod, if any have been obtained. Alternatively, use a hot air balloon with one magic log if one is nearby, or use the South Feldip Hills teleport with a ring of duelling, then spirit tree to the Tree Gnome Stronghold. Go up the Grand Tree and get another order.\n\nAlternatively, with level 8 Crafting and Level 27 Magic, a player can craft and enchant an amulet of nature and bind it to the fruit tree patch just south of The Grand Tree. This method is approximately as fast as utilising spirit trees, as the \"Teleport\" option on the bound amulet will transport you just 12 squares east of the Tree Gnome Stronghold spirit tree. Selling the grand seed pods rather than consuming them also significantly increases profitability; as much as more per hour. The \"Teleport\" option cannot be activated while a player is wearing the amulet, so one additional backpack space is needed.\n\n====Rewards====\nEach delivery will earn you a tip of some kind. The bulk of the money from this method comes from gnome scarves, worth , which are only obtainable from Captain Ninto and Captain Daerkin as about a 1/20 reward. The other unique items, Gnome goggles, Grand seed pods and mint cakes, make up most of the rest of the profit, and miscellaneous runes, gems and herbs make up the rest.",
+      "storedName": "Gnome Restaurant",
+      "storedProfit": 34931541,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Cooking 42"
+        },
+        {
+          "type": "skill",
+          "label": "Magic 66"
+        },
+        {
+          "type": "item",
+          "label": "Monkey greegree"
+        },
+        {
+          "type": "item",
+          "label": "Amulet of nature"
+        },
+        {
+          "type": "item",
+          "label": "Desert amulet 2"
+        },
+        {
+          "type": "quest",
+          "label": "Tree Gnome Village"
+        },
+        {
+          "type": "quest",
+          "label": "The Grand Tree"
+        },
+        {
+          "type": "quest",
+          "label": "One Small Favour"
+        },
+        {
+          "type": "quest",
+          "label": "Monkey Madness"
+        },
+        {
+          "type": "quest",
+          "label": "Fishing Contest"
+        },
+        {
+          "type": "quest",
+          "label": "The Giant Dwarf"
+        },
+        {
+          "type": "other",
+          "label": "Desert Tasks"
+        },
+        {
+          "type": "other",
+          "label": "Summoning 52"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Cooking 42"
+        },
+        {
+          "type": "skill",
+          "label": "Magic 66"
+        },
+        {
+          "type": "item",
+          "label": "Monkey greegree"
+        },
+        {
+          "type": "item",
+          "label": "Amulet of nature"
+        },
+        {
+          "type": "item",
+          "label": "Desert amulet 2"
+        },
+        {
+          "type": "quest",
+          "label": "Tree Gnome Village"
+        },
+        {
+          "type": "quest",
+          "label": "The Grand Tree"
+        },
+        {
+          "type": "quest",
+          "label": "One Small Favour"
+        },
+        {
+          "type": "quest",
+          "label": "Monkey Madness"
+        },
+        {
+          "type": "quest",
+          "label": "Fishing Contest"
+        },
+        {
+          "type": "quest",
+          "label": "The Giant Dwarf"
+        },
+        {
+          "type": "other",
+          "label": "Desert Tasks"
+        },
+        {
+          "type": "other",
+          "label": "Summoning 52"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Grinding chocolate bars",
+      "pageId": 478630,
+      "storedRevisionId": 1687254517,
+      "storedTitle": "Grinding chocolate bars",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 1687254517,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Grinding chocolate bars",
+        "redirected": false,
+        "resolvedPageId": 478630,
+        "missing": false
+      },
+      "banners": [
+        {
+          "banner": "MMGWarning",
+          "param": "Very low trading volumes"
+        }
+      ],
+      "mmgExclude": "Yes",
+      "mmgRecurring": false,
+      "liveName": "Grinding chocolate bars",
+      "liveCategory": "Processing",
+      "liveMembers": false,
+      "liveProfit": 4085000,
+      "liveDescription": "Chocolate bars can be bought off the Grand Exchange then later ground to turn a profit. Each bar costs , and takes 0.6 seconds to grind. The buy limit for Chocolate bar is 10,000 per 4 hours, meaning you can do this for two hours, earning in total. It is possible to work around the limit by letting the order fill while doing other activities, directly trading with other players, or by using alternate accounts.",
+      "storedName": "Grinding chocolate bars",
+      "storedProfit": 4085000,
+      "requirementsStored": [
+        {
+          "type": "item",
+          "label": "Pestle and mortar"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "item",
+          "label": "Pestle and mortar"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Grinding sandstone into extra fine sand",
+      "pageId": 761934,
+      "storedRevisionId": 1951283480,
+      "storedTitle": "Grinding sandstone (10kg)",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 1951283480,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Grinding sandstone into extra fine sand",
+        "redirected": false,
+        "resolvedPageId": 761934,
+        "missing": false
+      },
+      "banners": [
+        {
+          "banner": "MMGWarning",
+          "param": "This method may not work all the time."
+        }
+      ],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Grinding sandstone (10kg)",
+      "liveCategory": "Processing",
+      "liveMembers": true,
+      "liveProfit": 1282400,
+      "liveDescription": "This method requires you to grind 10kg blocks of sandstone into extra fine sand. Including banking time, a full inventory should take about 36 seconds and yield an average of 28 extra fine sand.\n\nAlthough the Crafting experience gained is minimal, it can be boosted by wearing the artisan's outfit and wise perk, and experience can be nearly doubled by using a magic carpet pet and Shadow-touched training set.",
+      "storedName": "Grinding sandstone (10kg)",
+      "storedProfit": 1282400,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Crafting 20"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Crafting 20"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting elder energy",
+      "pageId": 595411,
+      "storedRevisionId": 1730151291,
+      "storedTitle": "Harvesting Elder energy",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 1730151291,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Harvesting elder energy",
+        "redirected": false,
+        "resolvedPageId": 595411,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Harvesting Elder energy",
+      "liveCategory": "Gathering",
+      "liveMembers": null,
+      "liveProfit": 1077882,
+      "liveDescription": "Elder energy is usually in demand for those who want the extra Divination experience from converting memories with energy or to be used to create nightmare muspah and Nihil familiars. 75 Divination, and completion of Fate of the Gods is required to harvest elder energy. 81 Summoning for a Nightmare muspah familiar will also increase the amount of energy and sharply reduce trips to the rift for convertion, while the Divine Conversion power allows you to instantly convert an inventory of memories. Remember that in order for an enriched wisp to spawn, players must empower the rift with the elder chronicles that they collect, which grant their normal experience reward while doing so. Harvest the enriched wisp for a guaranteed supply of enriched memories. Enriched memories can be converted to twice the energy that normal memories can.\n\nFor maximum profit, convert all memories into energy (option one). Converting memories to energy produces energies at approximately 16,000 per hour with a Muspah. If better experience gain is desired, players can convert their memories into experience (option two) instead. This method yields approximately 6,000 energies per hour, profit per hour, and 90,000 experience per hour.\n\nWithout a Nightmare Muspah, energy per hour is down to only 14,900.",
+      "storedName": "Harvesting Elder energy",
+      "storedProfit": 1077882,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Divination 75"
+        },
+        {
+          "type": "skill",
+          "label": "Divination 90"
+        },
+        {
+          "type": "skill",
+          "label": "Summoning 81"
+        },
+        {
+          "type": "skill",
+          "label": "Archaeology 98"
+        },
+        {
+          "type": "item",
+          "label": "Nightmare muspah pouch"
+        },
+        {
+          "type": "item",
+          "label": "Elder divination outfit"
+        },
+        {
+          "type": "item",
+          "label": "Divine Conversion"
+        },
+        {
+          "type": "quest",
+          "label": "Fate of the Gods"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Divination 75"
+        },
+        {
+          "type": "skill",
+          "label": "Divination 90"
+        },
+        {
+          "type": "skill",
+          "label": "Summoning 81"
+        },
+        {
+          "type": "skill",
+          "label": "Archaeology 98"
+        },
+        {
+          "type": "item",
+          "label": "Nightmare muspah pouch"
+        },
+        {
+          "type": "item",
+          "label": "Elder divination outfit"
+        },
+        {
+          "type": "item",
+          "label": "Divine Conversion"
+        },
+        {
+          "type": "quest",
+          "label": "Fate of the Gods"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting incandescent energy",
+      "pageId": 490459,
+      "storedRevisionId": 758455603,
+      "storedTitle": "Harvesting incandescent energy",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 758455603,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Harvesting incandescent energy",
+        "redirected": false,
+        "resolvedPageId": 490459,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Harvesting incandescent energy",
+      "liveCategory": "Gathering",
+      "liveMembers": null,
+      "liveProfit": 5603361,
+      "liveDescription": null,
+      "storedName": "Harvesting incandescent energy",
+      "storedProfit": 5603361,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Divination 95"
+        },
+        {
+          "type": "skill",
+          "label": "Summoning 81"
+        },
+        {
+          "type": "skill",
+          "label": "Archaeology 98"
+        },
+        {
+          "type": "skill",
+          "label": "Invention 86"
+        },
+        {
+          "type": "item",
+          "label": "Memory dowser"
+        },
+        {
+          "type": "item",
+          "label": "Elder divination outfit"
+        },
+        {
+          "type": "item",
+          "label": "Ring of Whispers"
+        },
+        {
+          "type": "item",
+          "label": "Luck of the Dwarves"
+        },
+        {
+          "type": "item",
+          "label": "Energy-gathering scrimshaw"
+        },
+        {
+          "type": "item",
+          "label": "Nightmare muspah pouch"
+        },
+        {
+          "type": "item",
+          "label": "Boon of incandescent energy"
+        },
+        {
+          "type": "item",
+          "label": "Memory-storage bot (Cres)"
+        },
+        {
+          "type": "quest",
+          "label": "The World Wakes"
+        },
+        {
+          "type": "other",
+          "label": "Divine Conversion"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Divination 95"
+        },
+        {
+          "type": "skill",
+          "label": "Summoning 81"
+        },
+        {
+          "type": "skill",
+          "label": "Archaeology 98"
+        },
+        {
+          "type": "skill",
+          "label": "Invention 86"
+        },
+        {
+          "type": "item",
+          "label": "Memory dowser"
+        },
+        {
+          "type": "item",
+          "label": "Elder divination outfit"
+        },
+        {
+          "type": "item",
+          "label": "Ring of Whispers"
+        },
+        {
+          "type": "item",
+          "label": "Luck of the Dwarves"
+        },
+        {
+          "type": "item",
+          "label": "Energy-gathering scrimshaw"
+        },
+        {
+          "type": "item",
+          "label": "Nightmare muspah pouch"
+        },
+        {
+          "type": "item",
+          "label": "Boon of incandescent energy"
+        },
+        {
+          "type": "item",
+          "label": "Memory-storage bot (Cres)"
+        },
+        {
+          "type": "quest",
+          "label": "The World Wakes"
+        },
+        {
+          "type": "other",
+          "label": "Divine Conversion"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting luminous energy",
+      "pageId": 563896,
+      "storedRevisionId": 2676968568,
+      "storedTitle": "Harvesting luminous energy",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 2676968568,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Harvesting luminous energy",
+        "redirected": false,
+        "resolvedPageId": 563896,
+        "missing": false
+      },
+      "banners": [
+        {
+          "banner": "Obsolete",
+          "param": "There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)"
+        }
+      ],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Harvesting luminous energy",
+      "liveCategory": "Gathering",
+      "liveMembers": null,
+      "liveProfit": 2988000,
+      "liveDescription": "Luminous energy is usually in demand for those who want the extra Divination experience from converting memories with energy, or those who want to train Invention. Level 90 Divination is required to harvest luminous energy, but having level 93 gives the best chances of harvesting enriched luminous memories. Remember that in order for an enriched wisp to spawn, players must empower the rift with the chronicle fragments that they collect, which grant their normal experience reward while doing so. Harvest it for a guaranteed supply of enriched memories. Enriched memories can be converted to twice the energy that normal memories can.\n\nFor maximum profit, convert all memories into energy (option one). Converting memories to energy produces energies at approximately 6,700 per hour. If better experience gain is desired, players can convert their memories into experience (option two) instead. This method yields approximately 3,000 energies per hour, profit per hour, and 71,000 experience per hour.",
+      "storedName": "Harvesting luminous energy",
+      "storedProfit": 2988000,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Divination 90"
+        },
+        {
+          "type": "skill",
+          "label": "Divination 93"
+        },
+        {
+          "type": "skill",
+          "label": "Summoning 81"
+        },
+        {
+          "type": "skill",
+          "label": "Archaeology 98"
+        },
+        {
+          "type": "item",
+          "label": "Elder divination outfit"
+        },
+        {
+          "type": "item",
+          "label": "Grace of the elves"
+        },
+        {
+          "type": "item",
+          "label": "Luck of the Dwarves"
+        },
+        {
+          "type": "item",
+          "label": "Nightmare muspah pouch"
+        },
+        {
+          "type": "item",
+          "label": "Ring of Whispers"
+        },
+        {
+          "type": "item",
+          "label": "Energy-gathering scrimshaw"
+        },
+        {
+          "type": "item",
+          "label": "Divine Conversion"
+        },
+        {
+          "type": "quest",
+          "label": "Sliske's Endgame"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Divination 90"
+        },
+        {
+          "type": "skill",
+          "label": "Divination 93"
+        },
+        {
+          "type": "skill",
+          "label": "Summoning 81"
+        },
+        {
+          "type": "skill",
+          "label": "Archaeology 98"
+        },
+        {
+          "type": "item",
+          "label": "Elder divination outfit"
+        },
+        {
+          "type": "item",
+          "label": "Grace of the elves"
+        },
+        {
+          "type": "item",
+          "label": "Luck of the Dwarves"
+        },
+        {
+          "type": "item",
+          "label": "Nightmare muspah pouch"
+        },
+        {
+          "type": "item",
+          "label": "Ring of Whispers"
+        },
+        {
+          "type": "item",
+          "label": "Energy-gathering scrimshaw"
+        },
+        {
+          "type": "item",
+          "label": "Divine Conversion"
+        },
+        {
+          "type": "quest",
+          "label": "Sliske's Endgame"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting pale energy",
+      "pageId": 601865,
+      "storedRevisionId": 3323197867,
+      "storedTitle": "Harvesting pale energy",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 3323197867,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Harvesting pale energy",
+        "redirected": false,
+        "resolvedPageId": 601865,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Harvesting pale energy",
+      "liveCategory": "Gathering",
+      "liveMembers": false,
+      "liveProfit": 647805,
+      "liveDescription": "Pale energy is usually in demand for those who create divine charges or augmentors. Level 1 Divination is required to harvest pale energy, but having level 5 gives a small increase in the amount of converted pale energy per pale memory. \n\nFor maximum profit, convert all memories into energy (the first option). Converting memories to energy produces energies at approximately 2,273 per hour.",
+      "storedName": "Harvesting pale energy",
+      "storedProfit": 647805,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Divination 1"
+        },
+        {
+          "type": "skill",
+          "label": "Divination 5"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Divination 1"
+        },
+        {
+          "type": "skill",
+          "label": "Divination 5"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting radiant energy",
+      "pageId": 490460,
+      "storedRevisionId": 2665813953,
+      "storedTitle": "Harvesting radiant energy",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 2665813953,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Harvesting radiant energy",
+        "redirected": false,
+        "resolvedPageId": 490460,
+        "missing": false
+      },
+      "banners": [
+        {
+          "banner": "Obsolete",
+          "param": "There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)."
+        }
+      ],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Harvesting radiant energy",
+      "liveCategory": "Gathering",
+      "liveMembers": null,
+      "liveProfit": 1460600,
+      "liveDescription": "Radiant energy is usually in demand for those who want the extra Divination experience from converting memories with energy. 85 Divination is required to harvest radiant energy, but having level 90 gives the best chances of harvesting enriched radiant memories. Remember that in order for an enriched wisp to spawn, players must empower the rift with the chronicle fragments that they collect, which grant their normal experience reward while doing so. Harvest the enriched wisp for a guaranteed supply of enriched memories. Enriched memories can be converted to twice the energy that normal memories can.\n\nFor maximum profit, convert all memories into energy (option one). Converting memories to energy produces energies at approximately 6,700 per hour. If better experience gain is desired, players can convert their memories into experience (option two) instead. This method yields approximately 3,000 energies per hour, profit per hour, and 60,000 experience per hour.\n\n---\n\nSince the Divination update, using the following buffs, you can expect to obtain 18,000 energy per hour, profit per hour:\n\n- 99 Divination\n- Elder divination outfit\n- Divination cape\n- Hall of Memories passives\n- Ethereal connection buff\n- Boon of radiant energy unlocked\n- Divine Conversion relic\n- 4 Enriched springs per hour\n- Ring of Whispers",
+      "storedName": "Harvesting radiant energy",
+      "storedProfit": 1460600,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Divination 85"
+        },
+        {
+          "type": "skill",
+          "label": "Divination 90"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Divination 85"
+        },
+        {
+          "type": "skill",
+          "label": "Divination 90"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Harvesting vibrant energy",
+      "pageId": 490461,
+      "storedRevisionId": 1234926781,
+      "storedTitle": "Harvesting Vibrant energy",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 1234926781,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Harvesting vibrant energy",
+        "redirected": false,
+        "resolvedPageId": 490461,
+        "missing": false
+      },
+      "banners": [
+        {
+          "banner": "Obsolete",
+          "param": "There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)."
+        }
+      ],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Harvesting Vibrant energy",
+      "liveCategory": "Gathering",
+      "liveMembers": null,
+      "liveProfit": 3274643,
+      "liveDescription": "Vibrant energy is in demand for creating Sign of the porter IV. It is also useful for those who want the extra Divination experience from converting memories with energy and for creating Divine box traps. 60 Divination is required to harvest vibrant energy, but having level 75 gives the best chances of harvesting enriched vibrant memories and gives 3 energy per harvest. Remember that in order for an enriched wisp to spawn, players must empower the rift with the chronicle fragments that they collect, which grant their normal experience reward while doing so. Harvest it for a guaranteed supply of enriched memories. Enriched memories can be converted to twice the energy that normal memories can.\n\nWith level 98 Archaeology and 86 Invention, the player can unlock the Divine Conversion relic, which allows the conversion of a whole inventory of memories in one go.",
+      "storedName": "Harvesting Vibrant energy",
+      "storedProfit": 3274643,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Divination 60"
+        },
+        {
+          "type": "skill",
+          "label": "Divination 80"
+        },
+        {
+          "type": "skill",
+          "label": "Archaeology 98"
+        },
+        {
+          "type": "skill",
+          "label": "Invention 86"
+        },
+        {
+          "type": "item",
+          "label": "Elder divination outfit"
+        },
+        {
+          "type": "item",
+          "label": "Divination cape"
+        },
+        {
+          "type": "item",
+          "label": "Grace of the elves"
+        },
+        {
+          "type": "item",
+          "label": "Nightmare muspah pouch"
+        },
+        {
+          "type": "item",
+          "label": "Ring of Whispers"
+        },
+        {
+          "type": "quest",
+          "label": "The World Wakes"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Divination 60"
+        },
+        {
+          "type": "skill",
+          "label": "Divination 80"
+        },
+        {
+          "type": "skill",
+          "label": "Archaeology 98"
+        },
+        {
+          "type": "skill",
+          "label": "Invention 86"
+        },
+        {
+          "type": "item",
+          "label": "Elder divination outfit"
+        },
+        {
+          "type": "item",
+          "label": "Divination cape"
+        },
+        {
+          "type": "item",
+          "label": "Grace of the elves"
+        },
+        {
+          "type": "item",
+          "label": "Nightmare muspah pouch"
+        },
+        {
+          "type": "item",
+          "label": "Ring of Whispers"
+        },
+        {
+          "type": "quest",
+          "label": "The World Wakes"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Havenhythe Big Game Hunter",
+      "pageId": 1109923,
+      "storedRevisionId": 3650705056,
+      "storedTitle": "Havenhythe Big Game Hunter",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 3650705056,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Havenhythe Big Game Hunter",
+        "redirected": false,
+        "resolvedPageId": 1109923,
+        "missing": false
+      },
+      "banners": [
+        {
+          "banner": "MMGWarning",
+          "param": "GE Prices of meat and apex hides may be inaccurate"
+        }
+      ],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Havenhythe Big Game Hunter",
+      "liveCategory": "Gathering",
+      "liveMembers": true,
+      "liveProfit": 36462926,
+      "liveDescription": "Giant chinchompas take slightly longer to kill, however the meat obtained is more valuable potentially offering larger profits. The quantities of apex hide and raw giant chinchompa meat stated here assume that giant golden chinchompas are hunted.",
+      "storedName": "Havenhythe Big Game Hunter",
+      "storedProfit": 36462926,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Hunter 96"
+        },
+        {
+          "type": "skill",
+          "label": "Slayer 77"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Hunter 96"
+        },
+        {
+          "type": "skill",
+          "label": "Slayer 77"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/High level player-owned farm run",
+      "pageId": 807637,
+      "storedRevisionId": 552015505,
+      "storedTitle": "High level player-owned farm run",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 552015505,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/High level player-owned farm run",
+        "redirected": false,
+        "resolvedPageId": 807637,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": true,
+      "liveName": "High level player-owned farm run",
+      "liveCategory": "Gathering",
+      "liveMembers": null,
+      "liveProfit": 4860542,
+      "liveDescription": "Black dragon eggs can be bought from the Grand Exchange and can reliably be sold to other players at the adolescent stage for 400,000-450,000 coins, Unchecked zygomites can be bought from the Grand Exchange and can reliably be sold to other players at the adolescent stage for 200,000-250,000 coins, unchecked crystal chinchompas can be bought from the Grand Exchange and can reliably be sold to other players at the adolescent stage for 70,000-90,000 coins.\n\nThe output can be other types of zygomites and chinchompas.",
+      "storedName": "High level player-owned farm run",
+      "storedProfit": 4860542,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Farming 92"
+        },
+        {
+          "type": "skill",
+          "label": "Construction 60"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Farming 92"
+        },
+        {
+          "type": "skill",
+          "label": "Construction 60"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/High level private Grenwall hunting",
+      "pageId": 682691,
+      "storedRevisionId": 393486835,
+      "storedTitle": "High-level private Grenwall hunting",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 393486835,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/High level private Grenwall hunting",
+        "redirected": false,
+        "resolvedPageId": 682691,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": "Yes",
+      "mmgRecurring": false,
+      "liveName": "High-level private Grenwall hunting",
+      "liveCategory": "Gathering",
+      "liveMembers": null,
+      "liveProfit": 121908,
+      "liveDescription": "The profit rate assumes catches per hour. This guide covers hunting Grenwalls at higher levels within the private hunting areas. A guide on hunting Grenwalls normally in Tirannwn can be found here. The private hunting areas are located in the Tree Gnome Stronghold, near the entrance and the Gnome Stronghold Agility Course. Using the private hunting areas requires quota tickets, which can be purchased with Competence points earned from participating in Big Chinchompa.\n\nGrenwall spikes, worth coins each, are used as an ingredient for extreme ranging potions. Due to their use in Herblore, they maintain high demand. When caught, Grenwalls yield bones, between 18 and 21 Grenwall spikes, and occasionally a grimy herb.\n\nHunter gear does not improve the chances of catching Grenwalls successfully, however standing too close to the traps may deter the Grenwall from the trap. The Tirannwn quiver 2 from the Tirannwn tasks set will remove the need for bait, effectively increasing profits and reducing the time it takes to completely set a trap. The Arctic bear familiar gives an invisible +7 boost to Hunter, and the Scentless potion renders traps set by the player as if they have been smoked. \n\nUsing both the Tirannwn quiver 2 and the Arctic Bear familiar, it's possible to achieve over 200 catches per hour at level 85+ Hunter. With Scentless potions, the Arctic Bear familiar, and the Tirannwn quiver 2, at level 99 Hunter, it's possible to achieve 300 to 350 catches per hour.\n\nThey may also drop an assortment of grimy herbs, from ranarr to dwarf weed (excluding spirit weed, wergali, and snapdragon). It can be advantageous to bring a Bonecrusher for easy prayer experience and a herbicide for unwanted herbs.",
+      "storedName": "High-level private Grenwall hunting",
+      "storedProfit": 121908,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Hunter 77"
+        },
+        {
+          "type": "skill",
+          "label": "Hunter 99"
+        },
+        {
+          "type": "skill",
+          "label": "Summoning 71"
+        },
+        {
+          "type": "item",
+          "label": "Box trap"
+        },
+        {
+          "type": "item",
+          "label": "Bonecrusher"
+        },
+        {
+          "type": "item",
+          "label": "Herbicide"
+        },
+        {
+          "type": "item",
+          "label": "Tirannwn quiver 2"
+        },
+        {
+          "type": "other",
+          "label": "Medium Tirannwn achievements"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Hunter 77"
+        },
+        {
+          "type": "skill",
+          "label": "Hunter 99"
+        },
+        {
+          "type": "skill",
+          "label": "Summoning 71"
+        },
+        {
+          "type": "item",
+          "label": "Box trap"
+        },
+        {
+          "type": "item",
+          "label": "Bonecrusher"
+        },
+        {
+          "type": "item",
+          "label": "Herbicide"
+        },
+        {
+          "type": "item",
+          "label": "Tirannwn quiver 2"
+        },
+        {
+          "type": "other",
+          "label": "Medium Tirannwn achievements"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hiring Adam Antite the tracker",
+      "pageId": 904934,
+      "storedRevisionId": 3514994750,
+      "storedTitle": "Hiring Adam Antite the tracker",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 3514994750,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Hiring Adam Antite the tracker",
+        "redirected": false,
+        "resolvedPageId": 904934,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": "Yes",
+      "mmgRecurring": true,
+      "liveName": "Hiring Adam Antite the tracker",
+      "liveCategory": "Collecting",
+      "liveMembers": true,
+      "liveProfit": 326,
+      "liveDescription": "Adam Antite is a trapper farmhand who can be sent to retrieve a random unchecked animal for the player. He can be hired for 5,000 beans and requires a payment of 100 beans per usage - . After purchase, he can be found inside the farm house. He can be sent off for a retrieval every 6 hours.\n\nOverall sending Adam away is breakeven and can be a useful way of completing the Animal breeding log for Ironman or players not wanting to buy unchecked animals through the GE/other players.",
+      "storedName": "Hiring Adam Antite the tracker",
+      "storedProfit": 326,
+      "requirementsStored": [],
+      "requirementsLive": []
+    },
+    {
+      "page": "Money making guide/Humidifying clay",
+      "pageId": 384090,
+      "storedRevisionId": 2191944832,
+      "storedTitle": "Humidifying clay",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 2191944832,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Humidifying clay",
+        "redirected": false,
+        "resolvedPageId": 384090,
+        "missing": false
+      },
+      "banners": [
+        {
+          "banner": "MMGWarning",
+          "param": "Very low trading volumes"
+        }
+      ],
+      "mmgExclude": "Yes",
+      "mmgRecurring": false,
+      "liveName": "Humidifying clay",
+      "liveCategory": "Processing",
+      "liveMembers": null,
+      "liveProfit": -24000,
+      "liveDescription": "Soft clay is often used by players training Crafting or making urns who do not have the time to collect wet clay themselves.\n\nOne can cast Humidify on an inventory of clay to turn them into soft clay. Use astral runes and equip a steam battlestaff to maximise profit and efficiency. Set up one of your \"Quick Presets\" to Withdraw 27 clay and an astral rune, cast the Humidify spell, which will cause the whole inventory to turn into soft clay, open the bank, Click the Quick Preset and repeat. When playing at maximum efficiency, up to 400 spells can be cast per hour, for 10,800 clay.\n\nBy utilising bank preset, it can be done even faster resulting in more money and experience/hr. By setting the runes and raw clay as a quick preset, all you have to do is click the bank, click the preset, and click the humidify spell. This significantly lowers the click amount for this method.\n\nThe method above can be accelerated even further by binding Humidify to the same key as the quick preset. Click on the banker, press '1' (or 2, if that's what you chose), then '1' again.\n\nAlternatively, casting Humidify vials may be profitable at an hour.",
+      "storedName": "Humidifying clay",
+      "storedProfit": -24000,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Magic 68"
+        },
+        {
+          "type": "item",
+          "label": "Steam battlestaff"
+        },
+        {
+          "type": "quest",
+          "label": "Dream Mentor"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Magic 68"
+        },
+        {
+          "type": "item",
+          "label": "Steam battlestaff"
+        },
+        {
+          "type": "quest",
+          "label": "Dream Mentor"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Humidifying vials",
+      "pageId": 509212,
+      "storedRevisionId": 4251616801,
+      "storedTitle": "Humidifying Empty vials",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 4251616801,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Humidifying vials",
+        "redirected": false,
+        "resolvedPageId": 509212,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Humidifying Empty vials",
+      "liveCategory": "Processing",
+      "liveMembers": null,
+      "liveProfit": -34800,
+      "liveDescription": "Vials of water are often in high demand because they must be used with a herb in order to make an unfinished potion. Players often buy them in bulk.\n\nOne can cast Humidify on an inventory of vials. Use astral runes and equip a steam battlestaff to maximise profit and efficiency. Set up one of your \"Quick Presets\" to Withdraw 27 vials and an astral rune, cast the Humidify spell, which will cause the whole inventory to fill vials with water, open the bank, click the quick preset and repeat. When playing at maximum efficiency, up to 400 spells can be cast per hour, for 10,800 vials of water.\n\nVials have a buy limit of 10,000 every 4 hours and it is not often that they will buy for 1 coin. Decanting plenty of potions is a fast way of obtaining vials. To decant, bring as many 3 or 4 dose potions to Bob Barter and select \"Decant\" and select \"1 dose\" (make sure there are no empty vials). He will charge 2 coins for each vial. Then select the \"Decant\" option from him and he will turn back all the potions to \"4 dose\" then bank the excess vials. Repeat the same process as many times as possible. It is recommended to buy cheaper potions if you do not own plenty of potions. It is possible to profit or lose money from decanting, so be sure to pay attention to prices.\n\nBy utilising bank preset, it can be done even faster resulting in more money and experience/hr. By setting the runes and vials as a quick preset, all you have to do is click the bank, click the preset, and click the humidify spell. This significantly lowers the click amount for this method.\n\nThe method above can be accelerated even further by binding Humidify to the same key as the quick preset. Click on the banker, press '1' (or '2', if that's what you chose), then '1' again.\n\nAlternatively, casting Humidify on clay may be profitable at an hour.",
+      "storedName": "Humidifying Empty vials",
+      "storedProfit": -34800,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Magic 68"
+        },
+        {
+          "type": "item",
+          "label": "Steam battlestaff"
+        },
+        {
+          "type": "quest",
+          "label": "Dream Mentor"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Magic 68"
+        },
+        {
+          "type": "item",
+          "label": "Steam battlestaff"
+        },
+        {
+          "type": "quest",
+          "label": "Dream Mentor"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Hunting azure skillchompas",
+      "pageId": 536883,
+      "storedRevisionId": 2595445690,
+      "storedTitle": "Hunting azure skillchompas",
+      "checks": {
+        "pageIdEqual": true,
+        "nameEqual": true,
+        "categoryEqual": true,
+        "membersEqual": true,
+        "profitEqual": true,
+        "requirementsEqual": true,
+        "descriptionEqual": true,
+        "wikitextByteIdentical": true,
+        "fingerprintRecomputed": 2595445690,
+        "fingerprintEqual": true
+      },
+      "diffs": [],
+      "redirect": {
+        "resolvedTitle": "Money making guide/Hunting azure skillchompas",
+        "redirected": false,
+        "resolvedPageId": 536883,
+        "missing": false
+      },
+      "banners": [],
+      "mmgExclude": null,
+      "mmgRecurring": false,
+      "liveName": "Hunting azure skillchompas",
+      "liveCategory": "Gathering",
+      "liveMembers": null,
+      "liveProfit": 485451,
+      "liveDescription": "Azure skillchompas can be caught using box traps at the Rellekka Hunter area, which is found north-east of Rellekka. To access the area where azure skillchompas are located, climb the north-eastern most ladder in the area, then travel north-east again and climb a second ladder. Players can wear polar camo outfit or Kyatt outfit to increase their success rate in catching creatures while hunting in this area. Once trapped, azure skillchompas become stackable items, so players may hunt them for long periods of time without needing to bank.\n\nThis guide assumes skillchompas are caught per hour with an approximate yield of per trap. However, the amount caught per trap scales with Agility level; from level 81 Agility, this amount will be from 2 up to 6.",
+      "storedName": "Hunting azure skillchompas",
+      "storedProfit": 485451,
+      "requirementsStored": [
+        {
+          "type": "skill",
+          "label": "Hunter 68"
+        },
+        {
+          "type": "skill",
+          "label": "Agility 81"
+        },
+        {
+          "type": "item",
+          "label": "Box trap"
+        }
+      ],
+      "requirementsLive": [
+        {
+          "type": "skill",
+          "label": "Hunter 68"
+        },
+        {
+          "type": "skill",
+          "label": "Agility 81"
+        },
+        {
+          "type": "item",
+          "label": "Box trap"
+        }
+      ]
+    }
+  ]
+}
