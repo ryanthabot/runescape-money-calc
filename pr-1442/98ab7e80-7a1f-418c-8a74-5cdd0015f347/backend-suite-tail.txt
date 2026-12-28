@@ -1,0 +1,132 @@
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-upgrade-lTJ9NF\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/marketStore.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-Mtpji4\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/smoke-packaged.test.js
+PASS test/priceAlerts.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-ax242p\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/lint-gate.test.js
+PASS test/liveArchive.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-CE6Jai\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/copyName.test.js
+PASS test/updateImpact.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-DZhNo0\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/allowListGuard.test.js
+PASS test/offerReaderEngine.test.js
+PASS test/tradeGrammarParity.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-jI5RAL\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/e2e-axe-helpers.test.js
+PASS test/portfolioHeldItems.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-YOloyY\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/portfolioHeldItemName.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-CrANB1\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/desktop-portable-updater.test.js
+PASS test/xpCurve.test.js
+PASS test/seasonalData.test.js
+PASS test/disassemblyChances.test.js
+PASS test/geCatalogue.test.js
+PASS test/slugify.test.js
+PASS test/priceAlertsEvaluate.test.js
+PASS test/verifyNicknames.test.js
+PASS test/exchangeStatus.test.js
+  ΓùÅ Console
+
+    console.log
+      Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-jA8wPw\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/pageSourceRevisionId.test.js
+PASS test/updateMatcher.test.js
+PASS test/weirdgloopMockTracking.test.js
+PASS test/publish-release.test.js
+PASS test/linkCheck.test.js
+PASS test/wikiBucket.test.js
+PASS test/release-notes.test.js
+PASS test/weirdgloopMockIndex.test.js
+PASS test/rebuild-native.test.js
+PASS test/build-desktop.test.js
+PASS test/hiscores.test.js
+PASS test/codec.test.js
+PASS test/requirementLevels.test.js
+PASS test/queryParams.test.js
+PASS test/upstreamPolite.test.js
+PASS test/wikiBucketShapes.test.js
+PASS test/farmingYield.test.js
+PASS test/wikiBucketPaging.test.js
+PASS test/archaeologyCost.test.js
+PASS test/desktop-updater.test.js
+PASS test/itemData.test.js
+PASS test/flipFinder.test.js
+PASS test/chartStats.test.js
+PASS test/positions.test.js
+PASS test/xpCalculator.test.js
+PASS test/marketSignals.test.js
+PASS test/geCatalogueCategories.test.js
+PASS test/disassemblyCost.test.js
+PASS test/upstreamLimiter.test.js
+PASS test/compareCodeUnits.test.js
+PASS test/e2eNewsFeedFixture.test.js
+PASS test/positionsUnsafeProduct.test.js
+PASS test/livePrices.test.js
+PASS test/repro151.test.js
+PASS test/release-config.test.js
+PASS test/geTax.test.js
+PASS test/poller.test.js
+PASS test/desktop-link-policy.test.js
+PASS test/wikiUrl.test.js
+PASS test/offerReaderImage.test.js
+PASS test/release-publish-step.test.js
+PASS test/reviewLedgerBatchRevision.test.js
+PASS test/e2e-build-order.test.js
+
+Test Suites: 205 passed, 205 total
+Tests:       3212 passed, 3212 total
+Snapshots:   0 total
+Time:        93.534 s
+Ran all test suites.
