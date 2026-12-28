@@ -183,7 +183,19 @@ function mergeNullFields(page, stored) {
     if (stored.members === 1) merged.members = true;
     else if (stored.members === 0) merged.members = false;
   }
-  if (merged.profitPerHourStated == null && stored.profit_per_hour_stated != null) {
+  // The stated figure is the page's own answer, number or null (#1443): a
+  // page whose Mmgtable states only a per-instance figure parses null and
+  // must replace the stored figure — every install synced before the fix
+  // holds per-instance numbers there, and keeping them would keep ranking
+  // the Guides list by them. Only a page that carries no Mmgtable at all
+  // (a legacy page that lost its table) leaves a stored figure standing,
+  // as this merge always did. The same pattern extractTemplateParams
+  // matches decides "carries an Mmgtable".
+  if (
+    merged.profitPerHourStated == null &&
+    stored.profit_per_hour_stated != null &&
+    !/\{\{\s*Mmgtable(\s+recurring)?\s*[\n|]/i.test(page.rawWikitext || '')
+  ) {
     merged.profitPerHourStated = stored.profit_per_hour_stated;
   }
   if (merged.description == null && stored.description != null) merged.description = stored.description;

@@ -436,24 +436,91 @@ function mmgCategoryFromWikitext(wikitext) {
   return match ? match[1].trim() : null;
 }
 
-// The stated profit lives only in the rendered table: the first data cell
-// after the "Profit" (or "Profit per instance" for recurring guides) header
-// that contains a number. The immediately-following cell can be the row's
-// image container, so several cells are scanned.
+// The stated profit lives only in the rendered table, and only a per-hour
+// figure may be stored (#1443): the column documents "what the wiki claims"
+// per hour and every consumer reads it that way.
+// - An hourly {{Mmgtable}} states the hourly figure under "<th>Profit</th>"
+//   (the cell is the hourly number, bare or "after tax" — the plain table
+//   is hourly by the template's own definition).
+// - A recurring {{Mmgtable recurring}} states it under "<th>Effective
+//   profit</th>" with "per hour" beside the number. The same-position
+//   "<th>Profit per instance</th>" figure is a different quantity (an
+//   instance may take minutes or days), so it is never stored under the
+//   hour column; the page stores null when that is all it states — the app
+//   never scales or derives the wiki's figure.
+// One table decides: the FIRST Profit header belongs to the first Mmgtable
+// — the same table every other parsed field reads (extractTemplateParams
+// reads the first template) — and its header or cell decides the shape.
+// The recurring table's "Effective profit" row is then searched only up to
+// the next table's Profit header, so a later tab's stated figure is never
+// stored beside the first tab's name on a mixed page.
+// The immediately-following cell can be the row's image container, so
+// several cells are scanned; the first cell carrying a number decides.
 function parseProfitFromHtml(html) {
   if (!html) return null;
-  const headerMatch = /<th[^>]*>[^<]*\bProfit\b[^<]*<\/th>/i.exec(html);
-  if (!headerMatch) return null;
-  const after = html.slice(headerMatch.index + headerMatch[0].length);
-  const cellRe = /<td[^>]*>([\s\S]*?)<\/td>/gi;
-  let cellMatch;
-  let cellsChecked = 0;
-  while ((cellMatch = cellRe.exec(after)) !== null && cellsChecked++ < 6) {
-    const text = cellMatch[1].replace(/<[^>]+>/g, ' ');
-    const numberMatch = /[−-]?\d[\d,]*(?:\.\d+)?/.exec(text);
-    if (!numberMatch) continue;
-    const value = parseFloat(numberMatch[0].replace(/[−,]/g, (c) => (c === '−' ? '-' : '')));
-    if (Number.isFinite(value)) return value;
+
+  // The first cell carrying a number from `from` on (at most six — the
+  // row's image container can sit between the header and the value).
+  function firstNumberCell(text, from) {
+    const cellRe = /<td[^>]*>([\s\S]*?)<\/td>/gi;
+    cellRe.lastIndex = from || 0;
+    let cellMatch;
+    let cellsChecked = 0;
+    while ((cellMatch = cellRe.exec(text)) !== null && cellsChecked++ < 6) {
+      const plain = cellMatch[1].replace(/<[^>]+>/g, ' ');
+      const numberMatch = /[−-]?\d[\d,]*(?:\.\d+)?/.exec(plain);
+      if (!numberMatch) continue;
+      const value = parseFloat(numberMatch[0].replace(/[−,]/g, (c) => (c === '−' ? '-' : '')));
+      if (!Number.isFinite(value)) continue;
+      return { value, text: plain };
+    }
+    return null;
+  }
+
+  // The first table's Profit header and the next table's: the "Effective
+  // profit" header contains the word "Profit" too, so it is skipped when
+  // looking for the shape-deciding headers.
+  const headerRe = /<th[^>]*>[^<]*\bProfit\b[^<]*<\/th>/gi;
+  let headerMatch;
+  let firstTable = null;
+  let nextTableStart = html.length;
+  while ((headerMatch = headerRe.exec(html)) !== null) {
+    const headerText = headerMatch[0].replace(/<[^>]+>/g, ' ');
+    if (/effective\s+profit/i.test(headerText)) continue;
+    if (!firstTable) {
+      firstTable = { cellFrom: headerRe.lastIndex, headerText };
+    } else {
+      nextTableStart = headerMatch.index;
+      break;
+    }
+  }
+  if (!firstTable) return null;
+
+  const profitCell = firstNumberCell(
+    html.slice(firstTable.cellFrom, nextTableStart)
+  );
+  if (!profitCell) return null;
+  const perInstance =
+    /per\s+instance/i.test(firstTable.headerText) ||
+    /per\s+instance/i.test(profitCell.text);
+  // The plain hourly template: the figure under "Profit" IS the hourly
+  // figure, whatever wording surrounds it.
+  if (!perInstance) return profitCell.value;
+
+  // The recurring template: the stated hourly figure is the "Effective
+  // profit" row inside the same table — the search is bounded by the next
+  // table's Profit header above. A cell that does not say "per hour" is
+  // not a stated hourly figure, and a page stating only a per-instance
+  // figure stores null.
+  const tableRegion = html.slice(firstTable.cellFrom, nextTableStart);
+  const effectiveHeader = /<th[^>]*>[^<]*\bEffective profit\b[^<]*<\/th>/i.exec(tableRegion);
+  if (effectiveHeader) {
+    const effectiveCell = firstNumberCell(
+      tableRegion.slice(effectiveHeader.index + effectiveHeader[0].length)
+    );
+    if (effectiveCell && /per\s+hour/i.test(effectiveCell.text)) {
+      return effectiveCell.value;
+    }
   }
   return null;
 }
