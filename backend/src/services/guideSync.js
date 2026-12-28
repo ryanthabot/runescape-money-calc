@@ -191,21 +191,23 @@ function mergeNullFields(page, stored) {
   return merged;
 }
 
-// The recorded source state for a guide row: prefer the wiki revision id the
-// page was fetched at, fall back to a content fingerprint of the wiki-derived
-// fields when no revision is available.
-function guideSourceRevision(page) {
-  const candidate = page && (page.revisionId || page.revid || page.wikiRevisionId);
-  if (Number.isInteger(candidate) && candidate > 0) return candidate;
+// The recorded source state for a guide row (issue #1308): a content
+// fingerprint over the guide's reviewed content — name, category, members,
+// requirements, description — the fields an audit checks against the page.
+// The wiki's stated profit per hour and the page's raw wikitext are
+// deliberately excluded (their price bot rewrites them as Grand Exchange
+// prices move), and so is the page's revision id: it moves on every edit,
+// price-only ones included, so a review recorded against it could never
+// survive a refresh. Written on every sync, new and existing rows alike
+// (issue #1334), so one page records one value everywhere.
+function guideContentFingerprint(guide) {
   const crypto = require('crypto');
   const payload = JSON.stringify({
-    name: page && page.name,
-    category: page && page.category,
-    members: page && page.members,
-    profitPerHourStated: page && page.profitPerHourStated,
-    requirements: page && page.requirements,
-    description: page && page.description,
-    rawWikitext: page && page.rawWikitext
+    name: guide && guide.name,
+    category: guide && guide.category,
+    members: normalizeMembers(guide && guide.members),
+    requirements: JSON.stringify((guide && guide.requirements) || []),
+    description: guide && guide.description
   });
   const hash = crypto.createHash('sha256').update(payload).digest('hex');
   const n = parseInt(hash.slice(0, 8), 16);
@@ -223,7 +225,7 @@ function upsertWikiGuide(key, page) {
 
   if (!existing) {
     const requirementsJson = JSON.stringify(page.requirements || []);
-    const revisionId = guideSourceRevision(page);
+    const revisionId = guideContentFingerprint(page);
     run(
       `INSERT INTO guides (wiki_key, origin, name, category, members, profit_per_hour_stated,
         requirements, description, wiki_url, raw_wikitext, wiki_fetched_at, wiki_revision_id,
@@ -249,6 +251,15 @@ function upsertWikiGuide(key, page) {
 
   const merged = mergeNullFields(page, existing);
   const requirementsJson = JSON.stringify(merged.requirements || []);
+  // The recorded source state is always the live page's fingerprint (issue
+  // #1308, re-keyed by #1334): computed from the page on every sync, for an
+  // existing row exactly as for a new one — never the row's previous value,
+  // whatever convention wrote it, and never the backfilled merged row. One
+  // page records one value on every install, so a ledger entry verifies on a
+  // fresh install and on one that synced under the earlier revid rule alike;
+  // an entry recorded under the older convention no longer matches anything
+  // and its batch is re-recorded against the live value.
+  const revisionId = guideContentFingerprint(page);
 
   if (existing.is_modified) {
     // User edits win; refresh the stored original and the wikitext anchor.
@@ -261,13 +272,12 @@ function upsertWikiGuide(key, page) {
         snapshotOf(merged),
         page.rawWikitext,
         fetchedAt,
-        guideSourceRevision(page),
+        revisionId,
         page.pageId ?? null,
         existing.id
       ]
     );
   } else {
-    const revisionId = guideSourceRevision(page);
     run(
       `UPDATE guides SET name = ?, category = ?, members = ?, profit_per_hour_stated = ?,
         requirements = ?, description = ?, wiki_url = ?, raw_wikitext = ?, wiki_fetched_at = ?,

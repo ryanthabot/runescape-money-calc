@@ -186,17 +186,49 @@ function variantKeyFromEntries(inputs, outputs) {
   return crypto.createHash('sha256').update(payload).digest('hex').slice(0, 16);
 }
 
-// A page-grain integer fingerprint of the wiki-derived fields of every
-// harvested method on one wiki page, shared by all of that page's rows (any
-// variant change moves it for the whole page). Used as the row's recorded
-// source state; the ledger compares it to an entry's wikiRevisionId.
+// The reviewed content of one harvested method (issue #1308): the fields an
+// audit reviews — name, skill, category, members flag, requirements, the
+// inputs/outputs with their quantities, and the description — plus the
+// method's own shape (xp, iterations rate, intensity, the variant labels and
+// key). Deliberately left out: the wiki's stated profit, which is their live
+// Grand Exchange snapshot and moves on every refresh, so a price-only refresh
+// must not return a reviewed entry to unreviewed; and the identity/derived
+// fields (slug_base, wiki_url, wiki_page, wiki_page_id, source), since a
+// rename or a backfilled page id is not a content change.
+function reviewedContent(m) {
+  return {
+    name: m.name ?? null,
+    skill: m.skill ?? null,
+    category: m.category ?? null,
+    members: m.members ?? null,
+    description: m.description ?? null,
+    requirements: m.requirements ?? [],
+    inputs: m.inputs ?? [],
+    outputs: m.outputs ?? [],
+    base_xp: m.base_xp ?? 0,
+    iterations_per_hour: m.iterations_per_hour ?? null,
+    intensity: m.intensity ?? null,
+    version: m.version ?? null,
+    version_label: m.version_label ?? null,
+    variant_label: m.variant_label ?? null,
+    variant_key: m.variant_key ?? null
+  };
+}
+
+// A page-grain integer fingerprint of the reviewed content of every harvested
+// method on one wiki page, shared by all of that page's rows (any variant
+// change moves it for the whole page). Used as the row's recorded source
+// state; the ledger compares it to an entry's wikiRevisionId. Price-derived
+// figures are excluded (see reviewedContent), so the wiki's price bot
+// rewriting a stated profit never moves it.
 function pageSourceRevisionId(pageMethods) {
   const sorted = (Array.isArray(pageMethods) ? pageMethods : [pageMethods])
     .map((m) => (m && typeof m === 'object' ? m : {}))
     // Code-unit order via services/compareCodeUnits.js, not localeCompare:
     // collation depends on the machine's locale and ICU build, which would
     // make the fingerprint non-deterministic.
-    .sort((a, b) => compareCodeUnits(a.variant_key || '', b.variant_key || ''));
+    .sort((a, b) => compareCodeUnits(a.variant_key || '', b.variant_key || ''))
+    .map(reviewedContent);
   const payload = JSON.stringify(sorted);
   const hash = crypto.createHash('sha256').update(payload).digest('hex');
   const n = parseInt(hash.slice(0, 8), 16);

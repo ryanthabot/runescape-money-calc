@@ -208,10 +208,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Method review ledger** (`src/data/method-reviews.json` plus the batch folder
   `src/data/method-reviews/`, `services/reviewLedger.js`,
   migration record `026_method_reviews.sql` (column `wiki_revision_id` recorded by
-  `027_method_review_source_state.sql`, `wiki_page_id` by
+  `027_method_review_source_state.sql` — whose column comment ("the wiki revision id a
+  guide was fetched at") predates issues #1308 and #1334 and is kept only because an
+  applied migration is immutable; the column holds the reviewed-content fingerprint
+  described below — `wiki_page_id` by
   `028_wiki_page_identity.sql`): the repository file that gives every
   wiki-sourced method, variant, guide and recipe one status — `verified` (reviewer, date and
-  the wiki revision checked), `outdated` (with the reason), `duplicate` (with the identity
+  the recorded source state checked), `outdated` (with the reason), `duplicate` (with the identity
   key of the entry it duplicates) or `unreviewed` (the default). Since issue #1274 the
   ledger is the main file plus the batch folder beside it: `loadLedger` reads
   `method-reviews.json`, then every `*.json` in `method-reviews/` in file-name order
@@ -260,7 +263,24 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the stable page identity (`wiki_page_id`, written by the methods harvest from the
   `wiki_titles` resolution and by the guides sync from the parsed page) are stored on the
   row for the ledger's use and read directly from the database; neither is part of the API
-  view. The columns are added by an idempotent
+  view. The recorded source state is always the live page's reviewed-content fingerprint
+  (issue #1334): every guides sync and every methods harvest rewrites it, for new and
+  existing rows alike, so one page records one value on every install — an install that
+  synced under an older convention (a page revid, or a fingerprint that included the
+  stated profit) converges on its next sync or harvest, and an entry recorded under that
+  older convention no longer matches its row until the reviewer re-records it. It is a
+  fingerprint of the row's reviewed content only (issue
+  #1308): for a method or recipe, the harvested name, skill, category, members flag,
+  requirements, inputs/outputs with quantities, description and the method's own shape
+  (base XP, iterations per hour, intensity, version, version label, variant label and
+  variant key) — the fields `wikiHarvest.js` `reviewedContent` collects, hashed page-grain
+  by `pageSourceRevisionId` so any variant of the page moves it for the whole page; for a
+  guide, the name, category, members flag, requirements and
+  description (`guideSync.js` `guideContentFingerprint`). The wiki's stated profit and
+  hourly rate are its live Grand Exchange snapshot, not reviewed content, so they are
+  excluded and a refresh that moves only them moves no recorded state — a verified entry
+  stays verified with its review date; a change to a reviewed-content field still returns
+  the entry to `unreviewed`. The columns are added by an idempotent
   PRAGMA-guarded step (SQLite has no `ADD COLUMN IF NOT EXISTS`; the migration file records
   it the way `006_wiki_identity.sql` and `020_offer_reader_ingest.sql` do). Nothing is
   hidden, ranked or labelled by the status yet.
@@ -1642,6 +1662,116 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   constrained. The display name comes from the request, else the warm item catalogue,
   else the item id - ingest never starts an upstream fetch. The existing trade list,
   CSV export, update and delete shapes are unchanged.
+- **Offer reader, the parse half** (`backend/src/services/offerReader/`, route in
+  `backend/src/routes/trades.js`): the opt-in reader that turns an open Grand Exchange
+  offer *on screen* into trade fields - the pixels half of the ingest above. The
+  desktop capture half (a separate, protected pull request) reads the offer the player
+  chose to show the app and posts the bytes to `POST /api/trades/offer-reader`; the
+  route runs the reader and answers either the fields for the page to show for
+  confirmation - which the page then posts to `/api/trades/ingest` itself - or the
+  reason nothing was read. **It stores nothing**: no trades row, no file in the data
+  directory (a test walks the directory before and after a read and requires the
+  listing identical - names, sizes and the SHA-256 of every file), and the screenshot
+  buffer lives in memory for the one parse and is dropped. **The screenshot is never
+  sent anywhere**: the module has no network path - the OCR engine's English language
+  model ships inside the app (`@tesseract.js-data/eng`, the 2.9 MB `best_int` LSTM,
+  resolved from this install's own `node_modules`, `cacheMethod: 'none'` so no engine
+  cache file is ever written; tesseract.js + core + data add about 58 MB unpacked to
+  the packaged app's `node_modules` as installed - wasm core 43.2, data 13.2 (the 2.8
+  MB `best_int` model the reader uses plus the 10.4 MB standard model it never loads),
+  driver 1.3 - with no runtime download), and the backend test suite's offline guard
+  fails loudly if the
+  reader's own code opens a connection during a read. The guard's stubs bind the test
+  process only - it cannot see inside the OCR worker's thread, where a dropped or
+  remote model path would fall back to tesseract.js's CDN - so the bundling is pinned
+  by a test on the engine's worker options instead (`offerReaderEngine.test.js`).
+  - **Request contract.** `Content-Type` must be `image/png`; the body is read raw and
+    capped at 8 MB (the issue pointed at "the icon cache's limit"; no icon cache exists
+    in the codebase yet, so the reader states its own bound). A wrong content type, an
+    empty body, bytes without the PNG signature or a PNG that cannot decode answer 415
+    with `{ error: { message } }`; a body above the cap answers 413 the same shape. The
+    header is validated before any decode by a walk over the whole chunk list
+    (`services/offerReader/image.js`): a body whose header declares more than
+    4096 x 4096 pixels answers 413, a body carrying a second IHDR header chunk answers
+    413, and an interlaced body answers 415 - all before pngjs reads a pixel, because
+    pngjs sizes its decode work from the LAST IHDR (its metadata handler overwrites the
+    dimensions on every header it parses, so a tiny honest header followed by a huge
+    one walked straight past a fixed-offset check: a 91-byte body decoded to a
+    12000 x 12000 bitmap and +1.7 GB of buffers) and inflates an interlaced image with
+    no length bound at all (plain `zlib.inflateSync` of the whole stream: half a
+    megabyte of interlaced body inflates to half a gigabyte and more). The bound is
+    chosen for the use - one offer-slot screenshot: the game's largest UI scale on a
+    4K monitor is 3840 x 2160 for the whole screen and a single offer panel is a
+    fraction of that, so 4096 on a side is generous headroom above any real crop, and
+    it caps the decode allocation at 64 MB. A foreign `Origin` is refused 403 by the
+    local API guard before the route runs, like every write.
+  - **Answer contract.** 200 either way: `{ ok: true, fields, confidence, details }` or
+    `{ ok: false, reason }`. `fields` is exactly what `/api/trades/ingest` accepts for
+    one offer and can be read off the screen - `api_item_id` (resolved through the warm
+    catalogue, `getItemMappingCached`, never a fetch and never a fuzzy match),
+    `item_name` (the catalogue's exact spelling), `direction`, `quantity`,
+    `price_each`. `offer_placed_at` is not on an offer screen: the page supplies the
+    capture instant when it posts to ingest. The panel's total and any status words are
+    reported in `details` (ingest takes neither); the total also backs the
+    `quantity x price` cross-check.
+  - **The confidence rule (the reader never guesses).** Every *recorded* field is
+    built from OCR words (tesseract word boxes and confidences, one unwhitelisted pass
+    over the whole crop, page segmentation mode 6) whose confidence must read at or
+    above 80 of 100 - the offer's `confidence` is the weakest of them. Every number
+    must pass the strict grouped-digits grammar (`^\d{1,3}([., ]\d{3})*$` or bare
+    digits - the game's comma often arrives as a full stop; both spellings mean the
+    same grouped integer, and anything else fails the read instead of being stripped
+    down). The item name must resolve in the catalogue, a cold catalogue and an
+    unknown item answer differently, `quantity x price` beyond
+    `Number.MAX_SAFE_INTEGER` fails (the trade log's own bound), and a value word is
+    only picked from directly under its label (within one and a half label heights, or
+    the same row to the right) so the reader can never quietly record another row's
+    figure. Any miss answers `{ ok: false, reason }` naming the field.
+    The panel's total is never recorded, and it is verified by arithmetic instead of
+    the confidence floor: of the readings that parse, the one `quantity x price`
+    reproduces exactly is the total, however weakly the OCR read it (a five-figure
+    quantity's total commonly reads just below the floor); a reading that parses but
+    does not reproduce the product fails the read, and one that cannot parse fails
+    too. A long total can arrive as several adjacent word fragments (a ten-digit
+    figure does): the reader joins the same-row digit fragments beside the value
+    word, and the join must still verify against `quantity x price`. The total's own
+    OCR confidence is reported in `details`, never gating.
+  - **A failed read never crashes.** The OCR worker is created with an error handler:
+    without one, tesseract.js answers a rejected job by throwing inside its own
+    message handler - an uncaught exception that exits the process (code 1) before
+    the awaiting catch can run, which in the packaged app is Electron's main process.
+    A job the worker could not run, or a worker that fails to start, therefore
+    answers `{ ok: false, reason }` like any other failed read, and the next read
+    starts a fresh worker (the errored one is never handed out again, and is
+    terminated once no scan is still running on it). A test drives both failure
+    paths with the worker's own contract faked (`offerReaderEngine.test.js`).
+  - **Module layout.** `offerReader/scan.js` is the pure decision core (words + a
+    catalogue lookup in, fields or a reason out - no file, clock, network or Electron
+    access in the module itself; the test proves the main thread's part of a read by
+    stubbing all of those to throw in the test process, with the engine warmed once
+    so the model sits in wasm memory - the recognition itself runs in the worker's
+    own thread, where those stubs and the offline guard cannot see);
+    `offerReader/image.js` is the pure PNG check/decode (signature, a walk over the
+    chunk list that validates the IHDR - one header only, not interlaced, within the
+    bound - and the decode);
+    `offerReader/engine.js` is the one impure piece - the OCR worker's lifecycle; and
+    `offerReader/index.js` wires them into `readOffer(imageBuffer)`.
+  - **Fixtures.** `backend/test/fixtures/offer-reader/` holds six constructed crops
+    drawn by `backend/scripts/draw-offer-fixtures.js` (kept in the repository; the
+    script defines its own anti-aliased stroke font, so no third-party font or data
+    file enters the repository, and the regeneration test fails if the committed PNGs
+    drift from what the script draws). Four offers cover the 100% and 150% UI scales, a
+    buy and a sell side, a sub-1k and a 100m+ price, an optional guide-price row and an
+    optional status row; the 150% pair carries the spec's hard shapes - 12,500 x 1,020
+    (whose total the OCR reads below the confidence floor, carried by the quantity x
+    price agreement) and 2 x 2,147,483,647 (a ten-digit total the OCR reads as two
+    adjacent fragments, joined and verified); the two negatives are the game but not
+    an offer slot (a chat box) and not the game at all (a gradient). Nothing personal
+    is in any file. The capture half's own recorded fixtures are that pull request's
+    business.
+  - **Status.** No page calls this route yet: the capture half and the Portfolio/Trades
+    wiring are their own pull requests. The parse half, its route, its guarantees and
+    its fixtures are what this change ships.
 - **Player profile** (`backend/src/routes/profile.js`, `backend/src/services/hiscores.js`,
   `backend/src/schema/009_player_profile.sql`): `POST /api/profile` imports a character
   by name through Jagex's documented hiscores API (`services.runescape.com/m=hiscore`,
