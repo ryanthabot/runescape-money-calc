@@ -1,0 +1,4476 @@
+[
+ {
+  "page": "Money making guide/Killing capsarii",
+  "wikitextBytes": 15855,
+  "totalInvocations": 93,
+  "distinctTemplates": 24,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "#vardefine:chargevalueperkill": {
+    "name": "#vardefine:chargeValuePerKill",
+    "spellings": [
+     "#vardefine:chargeValuePerKill"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:(33+22*2)/2/100000": {
+    "name": "#expr:(33+22*2)/2/100000",
+    "spellings": [
+     "#expr:(33+22*2)/2/100000"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 16,
+    "parserFunction": false
+   },
+   "getotalqty": {
+    "name": "GETotalqty",
+    "spellings": [
+     "GETotalqty"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "#var:chargevalueperkill": {
+    "name": "#var:chargeValuePerKill",
+    "spellings": [
+     "#var:chargeValuePerKill"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "citation needed": {
+    "name": "citation needed",
+    "spellings": [
+     "citation needed"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "equipment": {
+    "name": "Equipment",
+    "spellings": [
+     "Equipment"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "recommended equipment": {
+    "name": "Recommended equipment",
+    "spellings": [
+     "Recommended equipment"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "plink": {
+    "name": "plink",
+    "spellings": [
+     "plink"
+    ],
+    "count": 38,
+    "parserFunction": false
+   },
+   "inventory": {
+    "name": "Inventory",
+    "spellings": [
+     "Inventory"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "scm": {
+    "name": "scm",
+    "spellings": [
+     "scm"
+    ],
+    "count": 2,
+    "parserFunction": false
+   },
+   "perk suggestions header": {
+    "name": "Perk suggestions header",
+    "spellings": [
+     "Perk suggestions header"
+    ],
+    "count": 4,
+    "parserFunction": false
+   },
+   "perk suggestion": {
+    "name": "Perk suggestion",
+    "spellings": [
+     "Perk suggestion"
+    ],
+    "count": 4,
+    "parserFunction": false
+   },
+   "perk suggestions footer": {
+    "name": "Perk suggestions footer",
+    "spellings": [
+     "Perk suggestions footer"
+    ],
+    "count": 4,
+    "parserFunction": false
+   },
+   "plinkp": {
+    "name": "plinkp",
+    "spellings": [
+     "plinkp"
+    ],
+    "count": 2,
+    "parserFunction": false
+   },
+   "tablebottom": {
+    "name": "TableBottom",
+    "spellings": [
+     "TableBottom"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgcoins": {
+    "name": "MmgCoins",
+    "spellings": [
+     "MmgCoins"
+    ],
+    "count": 2,
+    "parserFunction": false
+   },
+   "#expr:1826*(12/128)": {
+    "name": "#expr:1826*(12/128)",
+    "spellings": [
+     "#expr:1826*(12/128)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "perk link": {
+    "name": "Perk link",
+    "spellings": [
+     "Perk link"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "#vardefineecho:scavvalueperkill": {
+    "name": "#vardefineecho:scavValuePerKill",
+    "spellings": [
+     "#vardefineecho:scavValuePerKill"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr: ( <!-- powerful & enhancing comp values --> (({{gep": {
+    "name": "#expr: ( <!-- Powerful & enhancing comp values --> (({{GEP",
+    "spellings": [
+     "#expr: ( <!-- Powerful & enhancing comp values --> (({{GEP"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "gep": {
+    "name": "GEP",
+    "spellings": [
+     "GEP"
+    ],
+    "count": 6,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "define variables",
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1value",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input4",
+     "input4value",
+     "input4num",
+     "input5",
+     "input5num",
+     "input5note",
+     "input5isph",
+     "input6",
+     "input6num",
+     "input6note",
+     "input6isph",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output5value",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "location",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing cave horrors",
+  "wikitextBytes": 2756,
+  "totalInvocations": 16,
+  "distinctTemplates": 7,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 10,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "coins": {
+    "name": "Coins",
+    "spellings": [
+     "Coins"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "gep": {
+    "name": "GEP",
+    "spellings": [
+     "GEP"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "fairycode": {
+    "name": "fairycode",
+    "spellings": [
+     "fairycode"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "#var:default_kph": {
+    "name": "#var:default_kph",
+    "spellings": [
+     "#var:default_kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1isph",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output2value",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "output15",
+     "output15num",
+     "location",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing cave slime",
+  "wikitextBytes": 2299,
+  "totalInvocations": 11,
+  "distinctTemplates": 3,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 9,
+    "parserFunction": false
+   },
+   "geprice": {
+    "name": "GEPrice",
+    "spellings": [
+     "GEPrice"
+    ],
+    "count": 1,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "output1",
+     "output1num",
+     "location",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing celestial dragons",
+  "wikitextBytes": 4303,
+  "totalInvocations": 11,
+  "distinctTemplates": 3,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 9,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "experience3",
+     "experience3num",
+     "kph",
+     "isperkill",
+     "input1",
+     "input1num",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input3isph",
+     "input4",
+     "input4num",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output2value",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "output15",
+     "output15num",
+     "output16",
+     "output16num",
+     "output17",
+     "output17num",
+     "output18",
+     "output18num",
+     "output19",
+     "output19num",
+     "output20",
+     "output20num",
+     "output21",
+     "output21num",
+     "location",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing chaos dwarves and hand cannoneers",
+  "wikitextBytes": 4223,
+  "totalInvocations": 16,
+  "distinctTemplates": 7,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 10,
+    "parserFunction": false
+   },
+   "#expr:1*(1/3000)": {
+    "name": "#expr:1*(1/3000)",
+    "spellings": [
+     "#expr:1*(1/3000)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:100*((1/132)/2)": {
+    "name": "#expr:100*((1/132)/2)",
+    "spellings": [
+     "#expr:100*((1/132)/2)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*((1/132)/2)": {
+    "name": "#expr:1*((1/132)/2)",
+    "spellings": [
+     "#expr:1*((1/132)/2)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(3/64)": {
+    "name": "#expr:1*(3/64)",
+    "spellings": [
+     "#expr:1*(3/64)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": "Yes",
+    "hasExcludeParam": true,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "isperkill",
+     "kph",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "input1",
+     "input1num",
+     "input1isph",
+     "input2",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "location",
+     "category",
+     "intensity",
+     "exclude",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing chickens",
+  "wikitextBytes": 2679,
+  "totalInvocations": 11,
+  "distinctTemplates": 5,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 5,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "geprice": {
+    "name": "GEPrice",
+    "spellings": [
+     "GEPrice"
+    ],
+    "count": 3,
+    "parserFunction": false
+   },
+   "coins": {
+    "name": "Coins",
+    "spellings": [
+     "Coins"
+    ],
+    "count": 1,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "experience3",
+     "experience3num",
+     "isperkill",
+     "kph",
+     "input2",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output3isph",
+     "location",
+     "category",
+     "members",
+     "intensity",
+     "input1",
+     "input1num",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing cockroach soldiers",
+  "wikitextBytes": 3762,
+  "totalInvocations": 101,
+  "distinctTemplates": 18,
+  "templates": {
+   "mmgwarning": {
+    "name": "MMGWarning",
+    "spellings": [
+     "MMGWarning"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 9,
+    "parserFunction": false
+   },
+   "#expr:1*(1/(8))": {
+    "name": "#expr:1*(1/(8))",
+    "spellings": [
+     "#expr:1*(1/(8))"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(1/(2))": {
+    "name": "#expr:1*(1/(2))",
+    "spellings": [
+     "#expr:1*(1/(2))"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(1/(64))": {
+    "name": "#expr:1*(1/(64))",
+    "spellings": [
+     "#expr:1*(1/(64))"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(1/(128))": {
+    "name": "#expr:1*(1/(128))",
+    "spellings": [
+     "#expr:1*(1/(128))"
+    ],
+    "count": 2,
+    "parserFunction": true
+   },
+   "#expr:1*(1/(256))": {
+    "name": "#expr:1*(1/(256))",
+    "spellings": [
+     "#expr:1*(1/(256))"
+    ],
+    "count": 2,
+    "parserFunction": true
+   },
+   "#expr:1*(7/(128))": {
+    "name": "#expr:1*(7/(128))",
+    "spellings": [
+     "#expr:1*(7/(128))"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(11/(128))": {
+    "name": "#expr:1*(11/(128))",
+    "spellings": [
+     "#expr:1*(11/(128))"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:3*(37/(128))": {
+    "name": "#expr:3*(37/(128))",
+    "spellings": [
+     "#expr:3*(37/(128))"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:225*(117/(128))": {
+    "name": "#expr:225*(117/(128))",
+    "spellings": [
+     "#expr:225*(117/(128))"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "scm": {
+    "name": "scm",
+    "spellings": [
+     "scm"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "plink": {
+    "name": "plink",
+    "spellings": [
+     "plink"
+    ],
+    "count": 14,
+    "parserFunction": false
+   },
+   "coins": {
+    "name": "Coins",
+    "spellings": [
+     "Coins"
+    ],
+    "count": 21,
+    "parserFunction": false
+   },
+   "gep": {
+    "name": "GEP",
+    "spellings": [
+     "GEP"
+    ],
+    "count": 35,
+    "parserFunction": false
+   },
+   "mmgcoins": {
+    "name": "MmgCoins",
+    "spellings": [
+     "MmgCoins"
+    ],
+    "count": 7,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [
+   {
+    "fold": "mmgwarning",
+    "name": "MMGWarning",
+    "text": "{{MMGWarning|Very low trading volumes}}"
+   }
+  ],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": "Yes",
+    "hasExcludeParam": true,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output10value",
+     "location",
+     "category",
+     "members",
+     "intensity",
+     "exclude",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 1
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": true
+  }
+ },
+ {
+  "page": "Money making guide/Killing corrupted scarabs",
+  "wikitextBytes": 3018,
+  "totalInvocations": 21,
+  "distinctTemplates": 12,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 10,
+    "parserFunction": false
+   },
+   "#expr:3*(1/10.7)": {
+    "name": "#expr:3*(1/10.7)",
+    "spellings": [
+     "#expr:3*(1/10.7)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(1/5.82)": {
+    "name": "#expr:1*(1/5.82)",
+    "spellings": [
+     "#expr:1*(1/5.82)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:20*(1/12.8)": {
+    "name": "#expr:20*(1/12.8)",
+    "spellings": [
+     "#expr:20*(1/12.8)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(1/21.3)": {
+    "name": "#expr:1*(1/21.3)",
+    "spellings": [
+     "#expr:1*(1/21.3)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(1/32)": {
+    "name": "#expr:1*(1/32)",
+    "spellings": [
+     "#expr:1*(1/32)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(1/64)": {
+    "name": "#expr:1*(1/64)",
+    "spellings": [
+     "#expr:1*(1/64)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(1/15000)": {
+    "name": "#expr:1*(1/15000)",
+    "spellings": [
+     "#expr:1*(1/15000)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(1/400)": {
+    "name": "#expr:1*(1/400)",
+    "spellings": [
+     "#expr:1*(1/400)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1250*(1/2.78)+2500*(1/4.92)": {
+    "name": "#expr:1250*(1/2.78)+2500*(1/4.92)",
+    "spellings": [
+     "#expr:1250*(1/2.78)+2500*(1/4.92)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "isperkill",
+     "kph",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "input1",
+     "input1num",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2value",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input4",
+     "input4num",
+     "input4value",
+     "input4note",
+     "input4isph",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output10value",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing cows",
+  "wikitextBytes": 1600,
+  "totalInvocations": 4,
+  "distinctTemplates": 2,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 3,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "category",
+     "members",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing crystal shapeshifters",
+  "wikitextBytes": 8254,
+  "totalInvocations": 54,
+  "distinctTemplates": 22,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 29,
+    "parserFunction": false
+   },
+   "#expr:6000<!--ticks per hour--> * 1<!--charges lost per tick--> * (15+50+2+2)<!--total recharge cost--> / 100000<!--charges-->": {
+    "name": "#expr:6000<!--Ticks per hour--> * 1<!--Charges lost per tick--> * (15+50+2+2)<!--Total recharge cost--> / 100000<!--Charges-->",
+    "spellings": [
+     "#expr:6000<!--Ticks per hour--> * 1<!--Charges lost per tick--> * (15+50+2+2)<!--Total recharge cost--> / 100000<!--Charges-->"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:60/36": {
+    "name": "#expr:60/36",
+    "spellings": [
+     "#expr:60/36"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:6/4": {
+    "name": "#expr:6/4",
+    "spellings": [
+     "#expr:6/4"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:((5/128) + (4/128) + (16/128))": {
+    "name": "#expr:((5/128) + (4/128) + (16/128))",
+    "spellings": [
+     "#expr:((5/128) + (4/128) + (16/128))"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:(161+107)/2/100000": {
+    "name": "#expr:(161+107)/2/100000",
+    "spellings": [
+     "#expr:(161+107)/2/100000"
+    ],
+    "count": 2,
+    "parserFunction": true
+   },
+   "#expr:7/2/100": {
+    "name": "#expr:7/2/100",
+    "spellings": [
+     "#expr:7/2/100"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:2*1/1024": {
+    "name": "#expr:2*1/1024",
+    "spellings": [
+     "#expr:2*1/1024"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:(2053+3536)/2 * 2/128": {
+    "name": "#expr:(2053+3536)/2 * 2/128",
+    "spellings": [
+     "#expr:(2053+3536)/2 * 2/128"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:4*8/128": {
+    "name": "#expr:4*8/128",
+    "spellings": [
+     "#expr:4*8/128"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:2*12/128": {
+    "name": "#expr:2*12/128",
+    "spellings": [
+     "#expr:2*12/128"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:2*8/128": {
+    "name": "#expr:2*8/128",
+    "spellings": [
+     "#expr:2*8/128"
+    ],
+    "count": 4,
+    "parserFunction": true
+   },
+   "#expr:2*14/128": {
+    "name": "#expr:2*14/128",
+    "spellings": [
+     "#expr:2*14/128"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:12*12/128": {
+    "name": "#expr:12*12/128",
+    "spellings": [
+     "#expr:12*12/128"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*5/128": {
+    "name": "#expr:1*5/128",
+    "spellings": [
+     "#expr:1*5/128"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*4/128": {
+    "name": "#expr:1*4/128",
+    "spellings": [
+     "#expr:1*4/128"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*16/128": {
+    "name": "#expr:1*16/128",
+    "spellings": [
+     "#expr:1*16/128"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:(6+8)/2*17/128": {
+    "name": "#expr:(6+8)/2*17/128",
+    "spellings": [
+     "#expr:(6+8)/2*17/128"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#vardefineecho:chargevalueperkill": {
+    "name": "#vardefineecho:chargeValuePerKill",
+    "spellings": [
+     "#vardefineecho:chargeValuePerKill"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "action bar": {
+    "name": "Action bar",
+    "spellings": [
+     "Action bar"
+    ],
+    "count": 1,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1value",
+     "input1note",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2value",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input3isph",
+     "input4",
+     "input4num",
+     "input4note",
+     "input5",
+     "input5num",
+     "input5note",
+     "input5isph",
+     "input6",
+     "input6num",
+     "input6note",
+     "input6isph",
+     "input7",
+     "input7value",
+     "input7num",
+     "output1",
+     "output1num",
+     "output1note",
+     "output2",
+     "output2num",
+     "output2note",
+     "output3",
+     "output3num",
+     "output3value",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11value",
+     "output11num",
+     "output12",
+     "output12value",
+     "output12num",
+     "output13",
+     "output13num",
+     "output13value",
+     "output14",
+     "output14num",
+     "output15",
+     "output15num",
+     "output16",
+     "output16num",
+     "category",
+     "members",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing dark beasts",
+  "wikitextBytes": 2818,
+  "totalInvocations": 22,
+  "distinctTemplates": 3,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 20,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1value",
+     "input1isph",
+     "input2",
+     "input2num",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output9value",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "location",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing edimmu",
+  "wikitextBytes": 5228,
+  "totalInvocations": 16,
+  "distinctTemplates": 3,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 14,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": "Ranged",
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "version",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "experience3",
+     "experience3num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1value",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input4",
+     "input4num",
+     "input4note",
+     "input5",
+     "input5num",
+     "input6",
+     "input6num",
+     "input6value",
+     "input6isph",
+     "input7",
+     "input7isph",
+     "input7num",
+     "input8",
+     "input8num",
+     "input9",
+     "input9num",
+     "input9isph",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "output15",
+     "output15num",
+     "output16",
+     "output16num",
+     "output17",
+     "output17num",
+     "output18",
+     "output18num",
+     "output19",
+     "output19num",
+     "output20",
+     "output20num",
+     "output21",
+     "output21num",
+     "output22",
+     "output22num",
+     "output23",
+     "output23num",
+     "output24",
+     "output24num",
+     "output25",
+     "output25num",
+     "output26",
+     "output26num",
+     "output27",
+     "output27num",
+     "output28",
+     "output28num",
+     "output29",
+     "output29num",
+     "output30",
+     "output30num",
+     "output31",
+     "output31num",
+     "output32",
+     "output32num",
+     "output33",
+     "output33num",
+     "output34",
+     "output34num",
+     "output35",
+     "output35num",
+     "output36",
+     "output36num",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing exiled kalphite paragons",
+  "wikitextBytes": 5459,
+  "totalInvocations": 56,
+  "distinctTemplates": 4,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 15,
+    "parserFunction": false
+   },
+   "coins": {
+    "name": "Coins",
+    "spellings": [
+     "Coins"
+    ],
+    "count": 20,
+    "parserFunction": false
+   },
+   "gep": {
+    "name": "GEP",
+    "spellings": [
+     "GEP"
+    ],
+    "count": 20,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "experience3",
+     "experience3num",
+     "input1",
+     "input1num",
+     "input2",
+     "input2num",
+     "output1",
+     "output1num",
+     "category",
+     "intensity",
+     "details",
+     "class",
+     "!level\n!chitin scraps\n!profit\n!rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan",
+     "rowspan"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing fiyr shades",
+  "wikitextBytes": 2457,
+  "totalInvocations": 12,
+  "distinctTemplates": 3,
+  "templates": {
+   "mmgwarning": {
+    "name": "MMGWarning",
+    "spellings": [
+     "MMGWarning"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 10,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [
+   {
+    "fold": "mmgwarning",
+    "name": "MMGWarning",
+    "text": "{{MMGWarning|Very low trading volumes}}"
+   }
+  ],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": "Yes",
+    "hasExcludeParam": true,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "output1",
+     "output1num",
+     "location",
+     "category",
+     "intensity",
+     "exclude",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 1
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": true
+  }
+ },
+ {
+  "page": "Money making guide/Killing frost dragons",
+  "wikitextBytes": 9687,
+  "totalInvocations": 142,
+  "distinctTemplates": 13,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 12,
+    "parserFunction": false
+   },
+   "#expr:1*(1/10000)": {
+    "name": "#expr:1*(1/10000)",
+    "spellings": [
+     "#expr:1*(1/10000)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "coins": {
+    "name": "Coins",
+    "spellings": [
+     "Coins"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "geprice": {
+    "name": "GEPrice",
+    "spellings": [
+     "GEPrice"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgcoins": {
+    "name": "Mmgcoins",
+    "spellings": [
+     "Mmgcoins"
+    ],
+    "count": 2,
+    "parserFunction": false
+   },
+   "gep": {
+    "name": "GEP",
+    "spellings": [
+     "GEP"
+    ],
+    "count": 2,
+    "parserFunction": false
+   },
+   "getotalqty": {
+    "name": "GETotalqty",
+    "spellings": [
+     "GETotalqty"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "inventory": {
+    "name": "Inventory",
+    "spellings": [
+     "Inventory"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "recommended equipment": {
+    "name": "Recommended equipment",
+    "spellings": [
+     "Recommended equipment"
+    ],
+    "count": 2,
+    "parserFunction": false
+   },
+   "plink": {
+    "name": "plink",
+    "spellings": [
+     "plink"
+    ],
+    "count": 116,
+    "parserFunction": false
+   },
+   "incomplete": {
+    "name": "incomplete",
+    "spellings": [
+     "incomplete"
+    ],
+    "count": 1,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [
+   {
+    "fold": "incomplete",
+    "name": "incomplete",
+    "text": "{{incomplete|It doesn't work when you actually use it. Also missing essential info on action bars, etc.}}"
+   }
+  ],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input3value",
+     "input3isph",
+     "input3note",
+     "input4",
+     "input4num",
+     "input4isph",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "category",
+     "intensity",
+     "details",
+     "ranged"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 1,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": true,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing fungal magi",
+  "wikitextBytes": 3853,
+  "totalInvocations": 12,
+  "distinctTemplates": 5,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 7,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "geprice": {
+    "name": "GEPrice",
+    "spellings": [
+     "GEPrice"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "gep": {
+    "name": "GEP",
+    "spellings": [
+     "GEP"
+    ],
+    "count": 2,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "isperkill",
+     "kph",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "input1",
+     "input1num",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2isph",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "location",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing ganodermic beasts",
+  "wikitextBytes": 3258,
+  "totalInvocations": 14,
+  "distinctTemplates": 3,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 12,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input2",
+     "input2num",
+     "input3",
+     "input3num",
+     "input3isph",
+     "input3value",
+     "input4",
+     "input4num",
+     "input4isph",
+     "input4note",
+     "input4value",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "output15",
+     "output15num",
+     "output15value",
+     "output15note",
+     "location",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing gargoyles",
+  "wikitextBytes": 6172,
+  "totalInvocations": 31,
+  "distinctTemplates": 17,
+  "templates": {
+   "mmgwarning": {
+    "name": "MMGWarning",
+    "spellings": [
+     "MMGWarning"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 15,
+    "parserFunction": false
+   },
+   "#expr:({{#vardefineecho:tplatedaddy": {
+    "name": "#expr:({{#vardefineecho:tPlatedAddy",
+    "spellings": [
+     "#expr:({{#vardefineecho:tPlatedAddy"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#vardefineecho:tplatedaddy": {
+    "name": "#vardefineecho:tPlatedAddy",
+    "spellings": [
+     "#vardefineecho:tPlatedAddy"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#vardefineecho:smplatedaddy": {
+    "name": "#vardefineecho:smPlatedAddy",
+    "spellings": [
+     "#vardefineecho:smPlatedAddy"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#vardefineecho:mplatedrune": {
+    "name": "#vardefineecho:mPlatedRune",
+    "spellings": [
+     "#vardefineecho:mPlatedRune"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#vardefineecho:lgplatedrune": {
+    "name": "#vardefineecho:lgPlatedRune",
+    "spellings": [
+     "#vardefineecho:lgPlatedRune"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#vardefineecho:mbladedrune": {
+    "name": "#vardefineecho:mBladedRune",
+    "spellings": [
+     "#vardefineecho:mBladedRune"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:({{#var:tplatedaddy}}*2000) + ({{#var:smplatedaddy}}*4000) + ({{#var:mplatedrune}}*24000) + ({{#var:lgplatedrune}}*32000) + ({{#var:mbladedrune}}*24000)": {
+    "name": "#expr:({{#var:tPlatedAddy}}*2000) + ({{#var:smPlatedAddy}}*4000) + ({{#var:mPlatedRune}}*24000) + ({{#var:lgPlatedRune}}*32000) + ({{#var:mBladedRune}}*24000)",
+    "spellings": [
+     "#expr:({{#var:tPlatedAddy}}*2000) + ({{#var:smPlatedAddy}}*4000) + ({{#var:mPlatedRune}}*24000) + ({{#var:lgPlatedRune}}*32000) + ({{#var:mBladedRune}}*24000)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:tplatedaddy": {
+    "name": "#var:tPlatedAddy",
+    "spellings": [
+     "#var:tPlatedAddy"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:smplatedaddy": {
+    "name": "#var:smPlatedAddy",
+    "spellings": [
+     "#var:smPlatedAddy"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:mplatedrune": {
+    "name": "#var:mPlatedRune",
+    "spellings": [
+     "#var:mPlatedRune"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:lgplatedrune": {
+    "name": "#var:lgPlatedRune",
+    "spellings": [
+     "#var:lgPlatedRune"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:mbladedrune": {
+    "name": "#var:mBladedRune",
+    "spellings": [
+     "#var:mBladedRune"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "geprice": {
+    "name": "GEPrice",
+    "spellings": [
+     "GEPrice"
+    ],
+    "count": 1,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [
+   {
+    "fold": "mmgwarning",
+    "name": "MMGWarning",
+    "text": "{{MMGWarning|slow GE resale}}"
+   }
+  ],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": "yes",
+    "hasExcludeParam": true,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "experience3",
+     "experience3num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input2note",
+     "input3",
+     "input3num",
+     "input3note",
+     "input4",
+     "input4num",
+     "input4note",
+     "input5",
+     "input5num",
+     "input6",
+     "input6num",
+     "input7",
+     "input7num",
+     "input10value",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12value",
+     "output12num",
+     "output12note",
+     "exclude",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 1
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": true
+  }
+ },
+ {
+  "page": "Money making guide/Killing gelatinous abominations",
+  "wikitextBytes": 2576,
+  "totalInvocations": 9,
+  "distinctTemplates": 2,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 8,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1isph",
+     "output1",
+     "output1num",
+     "output1value",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "output15",
+     "output15num",
+     "output16",
+     "output16num",
+     "output17",
+     "output17num",
+     "output18",
+     "output18num",
+     "output19",
+     "output19num",
+     "output20",
+     "output20num",
+     "output21",
+     "output21num",
+     "output22",
+     "output22num",
+     "output23",
+     "output23num",
+     "output24",
+     "output24num",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing glacors",
+  "wikitextBytes": 3596,
+  "totalInvocations": 22,
+  "distinctTemplates": 7,
+  "templates": {
+   "mmgwarning": {
+    "name": "MMGWarning",
+    "spellings": [
+     "MMGWarning"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 15,
+    "parserFunction": false
+   },
+   "potioncost": {
+    "name": "potioncost",
+    "spellings": [
+     "potioncost"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "gep": {
+    "name": "GEP",
+    "spellings": [
+     "GEP"
+    ],
+    "count": 2,
+    "parserFunction": false
+   },
+   "plink": {
+    "name": "plink",
+    "spellings": [
+     "plink"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [
+   {
+    "fold": "mmgwarning",
+    "name": "MMGWarning",
+    "text": "{{MMGWarning|This is also a long term money making because the profit without 100 shards is much worse.}}"
+   }
+  ],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": "Yes",
+    "hasExcludeParam": true,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1value",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input3isph",
+     "input4",
+     "input4num",
+     "input4isph",
+     "input5",
+     "input5num",
+     "input5isph",
+     "input6",
+     "input6num",
+     "input6isph",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output4value",
+     "output4note",
+     "output5",
+     "output5value",
+     "output5num",
+     "output5note",
+     "location",
+     "category",
+     "intensity",
+     "exclude",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 1
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": true
+  }
+ },
+ {
+  "page": "Money making guide/Killing gladii",
+  "wikitextBytes": 3666,
+  "totalInvocations": 10,
+  "distinctTemplates": 2,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 9,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input3isph",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output11value",
+     "output12",
+     "output12num",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing green dragons",
+  "wikitextBytes": 1111,
+  "totalInvocations": 15,
+  "distinctTemplates": 8,
+  "templates": {
+   "external": {
+    "name": "External",
+    "spellings": [
+     "External"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 4,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "formatnum:{{gep": {
+    "name": "formatnum:{{GEP",
+    "spellings": [
+     "formatnum:{{GEP"
+    ],
+    "count": 2,
+    "parserFunction": false
+   },
+   "gep": {
+    "name": "GEP",
+    "spellings": [
+     "GEP"
+    ],
+    "count": 4,
+    "parserFunction": false
+   },
+   "formatnum:{{#expr:{{gep": {
+    "name": "formatnum:{{#expr:{{GEP",
+    "spellings": [
+     "formatnum:{{#expr:{{GEP"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "#expr:{{gep": {
+    "name": "#expr:{{GEP",
+    "spellings": [
+     "#expr:{{GEP"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "isperkill",
+     "kph",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "category",
+     "members",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing grifolapines",
+  "wikitextBytes": 3433,
+  "totalInvocations": 12,
+  "distinctTemplates": 2,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 11,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "input1",
+     "input1num",
+     "input2",
+     "input2num",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "output14value",
+     "output14note",
+     "output15",
+     "output15num",
+     "location",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing guards",
+  "wikitextBytes": 2492,
+  "totalInvocations": 7,
+  "distinctTemplates": 4,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 4,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "geprice": {
+    "name": "GEPrice",
+    "spellings": [
+     "GEPrice"
+    ],
+    "count": 1,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "isperkill",
+     "kph",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output2value",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "category",
+     "members",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing lava strykewyrms",
+  "wikitextBytes": 4127,
+  "totalInvocations": 14,
+  "distinctTemplates": 4,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 11,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "action bar": {
+    "name": "Action bar",
+    "spellings": [
+     "Action bar"
+    ],
+    "count": 1,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1value",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input3isph",
+     "input4",
+     "input4num",
+     "input4isph",
+     "input5",
+     "input5num",
+     "input5isph",
+     "input6",
+     "input6num",
+     "input6isph",
+     "input7",
+     "input7num",
+     "input7isph",
+     "input8",
+     "input8num",
+     "input8isph",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output2note",
+     "output3",
+     "output3num",
+     "output3note",
+     "output4",
+     "output4num",
+     "output4note",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "output15",
+     "output15num",
+     "output16",
+     "output16num",
+     "output17",
+     "output17num",
+     "output18",
+     "output18num",
+     "output19",
+     "output19num",
+     "output20",
+     "output20num",
+     "output21",
+     "output21num",
+     "output21value",
+     "output22",
+     "output22num",
+     "output23",
+     "output23num",
+     "output24",
+     "output24num",
+     "output25",
+     "output25num",
+     "output26",
+     "output26num",
+     "location",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing legiones to make ascension crossbows",
+  "wikitextBytes": 3925,
+  "totalInvocations": 13,
+  "distinctTemplates": 6,
+  "templates": {
+   "outdated": {
+    "name": "Outdated",
+    "spellings": [
+     "Outdated"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 8,
+    "parserFunction": false
+   },
+   "#expr:1*(1/180)": {
+    "name": "#expr:1*(1/180)",
+    "spellings": [
+     "#expr:1*(1/180)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#expr:1*(1/3)": {
+    "name": "#expr:1*(1/3)",
+    "spellings": [
+     "#expr:1*(1/3)"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var: kph": {
+    "name": "#var: kph",
+    "spellings": [
+     "#var: kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [
+   {
+    "fold": "outdated",
+    "name": "Outdated",
+    "text": "{{Outdated|Signet drop rates were reduced to 1/30 on the 23rd of November.}}"
+   }
+  ],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1isph",
+     "input1num",
+     "input2",
+     "input2isph",
+     "input2num",
+     "input3",
+     "input3isph",
+     "input3num",
+     "input3value",
+     "input4",
+     "input4isph",
+     "input4num",
+     "input5",
+     "input5isph",
+     "input5num",
+     "input6",
+     "input6num",
+     "input7",
+     "input7num",
+     "input8",
+     "input8num",
+     "input9",
+     "input9value",
+     "input9num",
+     "input9note",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output2note",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "output15",
+     "output15num",
+     "output16",
+     "output16num",
+     "output16value",
+     "output17",
+     "output17num",
+     "output18",
+     "output18num",
+     "output19",
+     "output19num",
+     "output20",
+     "output20num",
+     "location",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 1,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": true,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing liverworts",
+  "wikitextBytes": 4092,
+  "totalInvocations": 27,
+  "distinctTemplates": 8,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 19,
+    "parserFunction": false
+   },
+   "#expr:{{average drop value": {
+    "name": "#expr:{{Average drop value",
+    "spellings": [
+     "#expr:{{Average drop value"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "average drop value": {
+    "name": "Average drop value",
+    "spellings": [
+     "Average drop value"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "gep": {
+    "name": "GEP",
+    "spellings": [
+     "GEP"
+    ],
+    "count": 2,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "coins": {
+    "name": "Coins",
+    "spellings": [
+     "Coins"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "#expr:{{gep": {
+    "name": "#expr:{{GEP",
+    "spellings": [
+     "#expr:{{GEP"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "other",
+     "isperkill",
+     "kph",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "experience3",
+     "experience3num",
+     "input1",
+     "input1num",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input2value",
+     "input3",
+     "input3isph",
+     "input3num",
+     "input4",
+     "input4num",
+     "input4isph",
+     "output1",
+     "output1num",
+     "output1note",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output10value",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output12value",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "output15",
+     "output15num",
+     "output16",
+     "output16num",
+     "output17",
+     "output17num",
+     "output18",
+     "output18num",
+     "location",
+     "category",
+     "members",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing luminous snagglers",
+  "wikitextBytes": 3628,
+  "totalInvocations": 22,
+  "distinctTemplates": 6,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 17,
+    "parserFunction": false
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "coins": {
+    "name": "Coins",
+    "spellings": [
+     "Coins"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "#expr:{{gep": {
+    "name": "#expr:{{GEP",
+    "spellings": [
+     "#expr:{{GEP"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "gep": {
+    "name": "GEP",
+    "spellings": [
+     "GEP"
+    ],
+    "count": 1,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "other",
+     "isperkill",
+     "kph",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "experience3",
+     "experience3num",
+     "input1",
+     "input1num",
+     "input1value",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input3isph",
+     "input4",
+     "input4num",
+     "output1",
+     "output1num",
+     "output1note",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output8value",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "output12",
+     "output12num",
+     "output13",
+     "output13num",
+     "output14",
+     "output14num",
+     "output15",
+     "output15num",
+     "output16",
+     "output16num",
+     "output17",
+     "output17num",
+     "output18",
+     "output18num",
+     "location",
+     "category",
+     "members",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing mature grotworms",
+  "wikitextBytes": 2997,
+  "totalInvocations": 20,
+  "distinctTemplates": 8,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 6,
+    "parserFunction": false
+   },
+   "#vardefine:hla num perkill": {
+    "name": "#vardefine:hla num perkill",
+    "spellings": [
+     "#vardefine:hla num perkill"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#vardefine:salvage coins": {
+    "name": "#vardefine:salvage coins",
+    "spellings": [
+     "#vardefine:salvage coins"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "alch": {
+    "name": "Alch",
+    "spellings": [
+     "Alch"
+    ],
+    "count": 6,
+    "parserFunction": false
+   },
+   "#var:hla num perkill": {
+    "name": "#var:hla num perkill",
+    "spellings": [
+     "#var:hla num perkill"
+    ],
+    "count": 3,
+    "parserFunction": true
+   },
+   "#var:salvage coins": {
+    "name": "#var:salvage coins",
+    "spellings": [
+     "#var:salvage coins"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "#var:kph": {
+    "name": "#var:kph",
+    "spellings": [
+     "#var:kph"
+    ],
+    "count": 1,
+    "parserFunction": true
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "define variables",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "experience3",
+     "experience3num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input2",
+     "input2num",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output5value",
+     "output6",
+     "output6num",
+     "output6value",
+     "output6note",
+     "output7",
+     "output7num",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ },
+ {
+  "page": "Money making guide/Killing mithril dragons",
+  "wikitextBytes": 3355,
+  "totalInvocations": 15,
+  "distinctTemplates": 4,
+  "templates": {
+   "mmgtable": {
+    "name": "Mmgtable",
+    "spellings": [
+     "Mmgtable"
+    ],
+    "count": 1,
+    "parserFunction": false
+   },
+   "mmgreq": {
+    "name": "mmgreq",
+    "spellings": [
+     "mmgreq"
+    ],
+    "count": 12,
+    "parserFunction": false
+   },
+   "#expr:60/64": {
+    "name": "#expr:60/64",
+    "spellings": [
+     "#expr:60/64"
+    ],
+    "count": 1,
+    "parserFunction": true
+   },
+   "fairycode": {
+    "name": "fairycode",
+    "spellings": [
+     "fairycode"
+    ],
+    "count": 1,
+    "parserFunction": false
+   }
+  },
+  "flagHits": [],
+  "cautionHits": [],
+  "mmgTables": [
+   {
+    "version": null,
+    "exclude": null,
+    "hasExcludeParam": false,
+    "paramNames": [
+     "activity",
+     "image",
+     "skill",
+     "item",
+     "quest",
+     "other",
+     "experience1",
+     "experience1num",
+     "experience2",
+     "experience2num",
+     "isperkill",
+     "kph",
+     "input1",
+     "input1num",
+     "input1isph",
+     "input2",
+     "input2num",
+     "input2isph",
+     "input3",
+     "input3num",
+     "input3isph",
+     "input4",
+     "input4num",
+     "input5",
+     "input5num",
+     "input5value",
+     "input5isph",
+     "input5note",
+     "output1",
+     "output1num",
+     "output2",
+     "output2num",
+     "output3",
+     "output3num",
+     "output4",
+     "output4num",
+     "output5",
+     "output5num",
+     "output6",
+     "output6num",
+     "output6value",
+     "output7",
+     "output7num",
+     "output8",
+     "output8num",
+     "output9",
+     "output9num",
+     "output10",
+     "output10num",
+     "output11",
+     "output11num",
+     "category",
+     "intensity",
+     "details"
+    ]
+   }
+  ],
+  "byteScan": {
+   "obsolete": 0,
+   "outdated": 0,
+   "cleanup": 0,
+   "under construction": 0,
+   "incomplete": 0,
+   "rfd": 0,
+   "mmgwarning": 0
+  },
+  "flagsPresentByteScan": {
+   "obsolete": false,
+   "outdated": false,
+   "cleanup": false,
+   "under construction": false,
+   "incomplete": false,
+   "rfd": false
+  },
+  "cautionPresentByteScan": {
+   "mmgwarning": false
+  }
+ }
+]

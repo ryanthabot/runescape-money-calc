@@ -1,0 +1,8 @@
+Database initialized at C:\Users\ourde\AppData\Local\Temp\opencode\batch036\dataA\runescape_calc.db
+PRE-APPLY {"applied":true,"entries":0,"matched":0,"problems":[]}
+HARVEST {"status":"done","stage":"complete","counters":{"status":"done","failed_at":null,"last_success":{"status":"done","harvested_at":"2026-12-28T19:29:49.321Z","imported_recipes":3441,"imported_mmg":820,"skipped":12829},"stage":"complete"},"finishedAt":{"status":"done","harvested_at":"2026-12-28T19:29:49.321Z","imported_recipes":3441,"imported_mmg":820,"skipped":12829}}
+SYNC STARTED {"started":true}
+[wiki-titles] resolution failed, will retry next time: Wiki API error: toomanyvalues
+SYNC DONE {"status":"done","synced":596,"total":596,"errors":0,"last_sync":"2026-12-28T19:31:49.663Z"}
+POST-APPLY {"applied":true,"entries":0,"matched":0,"problems":[]}
+COUNTS {"methods_wiki_mmg":820,"methods_wiki_recipe":3441,"guides_wiki":596,"unreviewed_methods":4261,"unreviewed_guides":596}

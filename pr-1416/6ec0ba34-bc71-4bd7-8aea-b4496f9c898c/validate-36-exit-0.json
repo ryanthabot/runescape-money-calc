@@ -1,0 +1,57 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch036\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch036\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\6ec0ba34\\backend\\src\\data\\method-reviews\\batch-036.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\batch036\\dataA",
+  "batch": 36,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Killing chaos dwarves and hand cannoneers:55ef44b9ed32c488",
+      "title": "Killing chaos dwarves and hand cannoneers",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing cockroach soldiers:40604daf9275b0d4",
+      "title": "Killing cockroach soldiers",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing fiyr shades:287752900980df8d",
+      "title": "Killing fiyr shades",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing frost dragons:6eb334991ab72c51",
+      "title": "Killing frost dragons",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki tags the page with a maintenance banner ({{incomplete|It doesn't work when you actually use it. Also missing essential info on action bars, etc.}}): the wiki itself says the guide does not work as written and is missing essential information, so the stored method is no longer trustworthy as described."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing gargoyles:6175bfaaaff43046",
+      "title": "Killing gargoyles",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing glacors:7b7b1cab162e7f8a",
+      "title": "Killing glacors",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki's money-making guide table marks this method Exclude = Yes (Category: Obsolete money making guides)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing legiones to make ascension crossbows:3468036d6b6350bb",
+      "title": "Killing legiones to make ascension crossbows",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page outdated ({{Outdated|Signet drop rates were reduced to 1/30 on the 23rd of November.}}): the page's stated profit is computed from the old signet drop rate, so the stored stated profit/hour overstates the method."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}
