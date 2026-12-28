@@ -311,3 +311,64 @@ describe('GET /api/calculators/smithing with a 0 catalogue price', () => {
     expect(sword.profit_per_xp).toBeNull();
   });
 });
+
+describe('GET /api/calculators/machines/:machine with a 0 catalogue price', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(Date, 'now').mockReturnValue(NOW);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  // 0 is the catalogue's "no price" encoding (the live feed's own rule,
+  // #1129/#1140), never a free item: an input priced at the sentinel must
+  // not drop its cost from the total and inflate the conversion's profit
+  // (#1280), the same fabrication the smithing rows shed in #1271.
+  it('answers the honest unpriced shape when the input price is the 0 sentinel', async () => {
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(
+      weirdgloopMock.FIXTURE_ITEMS.map((item) => (item.id === 249 ? { ...item, price: 0 } : item))
+    );
+    const res = await request(app)
+      .get('/api/calculators/machines/partial-potion-producer')
+      .expect(200);
+    const guam = res.body.conversions.find((c) => c.input && c.input.name === 'Clean guam');
+    expect(guam).toBeDefined();
+    expect(guam.prices_known).toBe(false);
+    expect(guam.input.price).toBeNull();
+    expect(guam.costs.input).toBeNull();
+    expect(guam.costs.total).toBeNull();
+    expect(guam.profit_per_item).toBeNull();
+    expect(guam.profit_per_hour).toBeNull();
+    // The output's sale is still priced, so its tax stays a figure, and the
+    // output and secondary sides keep theirs.
+    expect(guam.costs.tax).toBe(17);
+    expect(guam.costs.secondary).toBe(20);
+    expect(guam.costs.charges).toEqual(expect.any(Number));
+  });
+
+  // A 0 output price must not make the sale's tax known and fabricate a full
+  // loss (0 - totalCost, #1280): with no sale price there is no tax and no
+  // profit figure, only the honest unknown.
+  it('answers the honest unpriced shape when the output price is the 0 sentinel', async () => {
+    weirdgloopMock.getItemMapping.mockResolvedValueOnce(
+      weirdgloopMock.FIXTURE_ITEMS.map((item) => (item.id === 91 ? { ...item, price: 0 } : item))
+    );
+    const res = await request(app)
+      .get('/api/calculators/machines/partial-potion-producer')
+      .expect(200);
+    const guam = res.body.conversions.find((c) => c.input && c.input.name === 'Clean guam');
+    expect(guam).toBeDefined();
+    expect(guam.prices_known).toBe(false);
+    expect(guam.output.price).toBeNull();
+    expect(guam.costs.tax).toBeNull();
+    expect(guam.costs.total).toBeNull();
+    expect(guam.profit_per_item).toBeNull();
+    expect(guam.profit_per_hour).toBeNull();
+    // Everything that does not depend on the output price is still a figure.
+    expect(guam.costs.input).toBe(474);
+    expect(guam.costs.secondary).toBe(20);
+    expect(guam.costs.charges).toEqual(expect.any(Number));
+    // The existing null-profit sort keeps the unpriced conversion last.
+    const profits = res.body.conversions.map((c) => c.profit_per_hour);
+    expect(profits[profits.length - 1]).toBeNull();
+  });
+});

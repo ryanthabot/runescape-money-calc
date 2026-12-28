@@ -1073,8 +1073,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   per item, where `tax` is the per-item Grand Exchange sale tax on the output's sale — the
   one rule in `services/geTax.js` (2% of the output's unit price, rounded down per item;
   under 50 gp and bonds exempt), folded into `total` and the profit figures and stated
-  again in the response's `assumptions.tax`. An unknown output price leaves `tax`, `total`
-  and both profit figures null with `prices_known: false`, never a 0 gp tax. The alchemiser
+  again in the response's `assumptions.tax`. An unknown input or output price — the
+  catalogue's 0 "no price" encoding included: a catalogue price is a price only when it
+  is a finite positive number, the live feed's own rule — leaves `total` and both profit
+  figures null with `prices_known: false`, and an unknown output price leaves `tax` null
+  too, never a 0 gp tax on a priceless sale or a free input folded into the profit. The alchemiser
   endpoint itself has no tax field: its profit is a High Alch sale, which the trade tariff
   does not touch. The page reads in three beats — Item,
   Assumptions, Result — as a shared Card, Panel or dense section by layout: the answer is

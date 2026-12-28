@@ -169,6 +169,16 @@ function instantMs(value) {
 // fetched_at and age_seconds are null rather than borrowing the catalogue's.
 const UNKNOWN_PRICE_META = { fetched_at: null, age_seconds: null };
 
+// A catalogue price is a price only when it is a finite positive number —
+// the live feed's own rule (services/livePrices.js parseFeedPrice,
+// #1129/#1140): 0 is the catalogue's "no price" encoding, never a free item.
+// Shaped like services/smithingProfit.js knownPrice (#1271); the machines
+// route's input, output and secondary gates share it, so a vanished price
+// answers the conversion's honest unpriced shape, never a folded 0 (#1280).
+function knownPrice(item) {
+  return item && Number.isFinite(item.price) && item.price > 0 ? item.price : null;
+}
+
 // The rune prices are the catalogue's own (no /latest read feeds them), so
 // their age is the catalogue snapshot's.
 function runeView(item, fetchedAt) {
@@ -1497,8 +1507,11 @@ router.get('/machines/:machine', async (req, res, next) => {
       const input = byName.get(String(inputName).toLowerCase()) || null;
       const output = byName.get(String(outputName).toLowerCase()) || null;
 
-      const inputPrice = input && Number.isFinite(input.price) ? input.price : null;
-      const outputPrice = output && Number.isFinite(output.price) ? output.price : null;
+      // 0 is the catalogue's "no price" encoding, so a delisted item (or a
+      // dump glitch answering 0) is an honest unknown here, never a free
+      // input or a priceless sale folded into the arithmetic (#1280).
+      const inputPrice = knownPrice(input);
+      const outputPrice = knownPrice(output);
 
       // Grand Exchange tax: the one rule in services/geTax.js (2% of the
       // output's sale, rounded down per item, exempt under 50 gp and for bonds).
@@ -1522,8 +1535,9 @@ router.get('/machines/:machine', async (req, res, next) => {
       let secondaryPricesKnown = true;
       if (secondaryRequired) {
         const sec = byName.get(String(machine.secondaryInput).toLowerCase()) || null;
-        if (sec && Number.isFinite(sec.price) && sec.price > 0) {
-          secondaryCost = machine.secondaryInputPerItem * sec.price;
+        const secPrice = knownPrice(sec);
+        if (secPrice !== null) {
+          secondaryCost = machine.secondaryInputPerItem * secPrice;
           secondaryView = runeView(sec, fetchedAt);
         } else {
           secondaryPricesKnown = false;
