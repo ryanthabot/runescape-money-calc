@@ -61,7 +61,9 @@ function getItemIndexCached() {
 const latestCache = new Map();
 // itemId (string) -> { points, fetchedAt }
 const historyCache = new Map();
-// itemId (string) -> last volume seen in a fetched /last90d series
+// itemId (string) -> { volume, fetchedAt }: the last volume seen in a
+// fetched /last90d series, stamped so the catalogue merge can sweep aged
+// entries (historyVolumesFromCache below).
 const historyVolumeCache = new Map();
 
 // Every outbound call in this client goes through the shared politeGet core.
@@ -81,6 +83,25 @@ function numbersFromCache(cache, field) {
   for (const [id, entry] of cache) {
     if (Number.isFinite(entry[field]) && now - entry.fetchedAt < LATEST_TTL) {
       values[id] = entry[field];
+    }
+  }
+  return values;
+}
+
+// The /last90d half of the same sweep, on the volume overlay: only entries
+// whose /last90d fetch is still inside the history freshness window — the
+// same bound getLast90d honours — so a chart opened days ago, or the last
+// successful /last90d fetch before an upstream outage, cannot put its last
+// point into item.volume at every hourly refresh (#1275). Nothing evicts
+// historyVolumeCache: an expired entry just falls out of the merge, and the
+// Module:GEVolumes figure the refresh refetched stands instead — exactly as
+// it does today for items nobody has charted.
+function historyVolumesFromCache() {
+  const now = Date.now();
+  const values = {};
+  for (const [id, entry] of historyVolumeCache) {
+    if (Number.isFinite(entry.volume) && now - entry.fetchedAt < HISTORY_TTL) {
+      values[id] = entry.volume;
     }
   }
   return values;
@@ -136,7 +157,7 @@ async function fetchCatalog() {
     volumesByName,
     latestPricesById: numbersFromCache(latestCache, 'price'),
     latestVolumesById: numbersFromCache(latestCache, 'volume'),
-    historyVolumesById: Object.fromEntries(historyVolumeCache)
+    historyVolumesById: historyVolumesFromCache()
   });
 }
 
@@ -320,7 +341,7 @@ async function getLast90d(id) {
   if (Array.isArray(points) && points.length > 0) {
     const last = points[points.length - 1];
     const volume = Array.isArray(last) ? last[2] : last && last.volume;
-    if (Number.isFinite(volume)) historyVolumeCache.set(key, volume);
+    if (Number.isFinite(volume)) historyVolumeCache.set(key, { volume, fetchedAt: now });
   }
   historyCache.set(key, { points, fetchedAt: now });
   return points;
