@@ -863,7 +863,10 @@ under Methods above and in DOCUMENTATION.md Part A. One pass:
    `entries` array holding the batch's entries in the worksheet's order, one
    entry per line - and touches nothing else under `backend/`. A guide whose
    `Mmgtable` carries `Exclude` is `outdated` - the wiki files it under
-   obsolete money-making guides.
+   obsolete money-making guides. The Exclude check reads every balanced
+   `{{Mmgtable}}...}}` block on the page, not only the first - a tabbed
+   page's later block can carry the flag the first lacks (batch-008's
+   revision, issue #1415, is the precedent).
 5. **Validate, then open the pull request.**
    `node backend/scripts/review-batch.js validate backend/src/data/method-reviews/batch-<n>.json --batch <n> --shipped`
    applies the shipped ledger — the main file plus every batch file in the
