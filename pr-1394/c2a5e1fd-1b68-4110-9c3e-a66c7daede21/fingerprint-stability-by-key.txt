@@ -1,0 +1,31 @@
+guides by key: keys 596/596, missing 0, moved 0
+methods by identity: keys 4261/4261, missing 0, moved 0
+guide id -> key binding (swap check): keys 596/596, missing 0, moved 14
+[
+ {
+  "key": 119,
+  "a": "Money making guide/Crafting death runes through the Abyss",
+  "b": "Money making guide/Crafting death runes with Tirannwn quiver 3"
+ },
+ {
+  "key": 118,
+  "a": "Money making guide/Crafting death runes with Tirannwn quiver 3",
+  "b": "Money making guide/Crafting death runes through the Abyss"
+ },
+ {
+  "key": 192,
+  "a": "Money making guide/Farming arbuck",
+  "b": "Money making guide/Farming avantoe"
+ },
+ {
+  "key": 191,
+  "a": "Money making guide/Farming avantoe",
+  "b": "Money making guide/Farming arbuck"
+ },
+ {
+  "key": 230,
+  "a": "Money making guide/Harvesting incandescent energy",
+  "b": "Money making guide/Harvesting luminous energy"
+ }
+]
+guides whose row id differs between runs: 0

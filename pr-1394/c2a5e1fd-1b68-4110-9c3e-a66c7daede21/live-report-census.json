@@ -1,0 +1,656 @@
+{
+  "categoryMembersTotal": 135,
+  "categorySample": [
+    "Money making guide/Buying broad arrowheads",
+    "Money making guide/Buying feathers of Ma'at",
+    "Money making guide/Buying pickaxes from Nurmof",
+    "Money making guide/Catching whirligigs",
+    "Money making guide/Charging dinarrows"
+  ],
+  "pages": {
+    "Money making guide/Crafting air runes through the Abyss": {
+      "resolution": {
+        "title": "Money making guide/Crafting air runes through the Abyss",
+        "pageId": 549760,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 549760,
+      "parseRevisionId": null,
+      "worksheetPageId": 549760,
+      "census": {
+        "invocationCount": 1,
+        "counts": {
+          "Mmgtable": 1
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[air rune]]s through the [[Abyss]]",
+            "version": null
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 4776
+    },
+    "Money making guide/Crafting astral runes": {
+      "resolution": {
+        "title": "Money making guide/Crafting astral runes",
+        "pageId": 461081,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 461081,
+      "parseRevisionId": null,
+      "worksheetPageId": 461081,
+      "census": {
+        "invocationCount": 1,
+        "counts": {
+          "Mmgtable": 1
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[astral rune]]s",
+            "version": null
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 4433
+    },
+    "Money making guide/Crafting astral runes through the Abyss": {
+      "resolution": {
+        "title": "Money making guide/Crafting astral runes through the Abyss",
+        "pageId": 1053217,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 1053217,
+      "parseRevisionId": null,
+      "worksheetPageId": 1053217,
+      "census": {
+        "invocationCount": 1,
+        "counts": {
+          "Mmgtable": 1
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[Astral rune]]s through the [[Abyss]]",
+            "version": null
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 4279
+    },
+    "Money making guide/Crafting battlestaves": {
+      "resolution": {
+        "title": "Money making guide/Crafting battlestaves",
+        "pageId": 861335,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 861335,
+      "parseRevisionId": null,
+      "worksheetPageId": 861335,
+      "census": {
+        "invocationCount": 4,
+        "counts": {
+          "Mmgtable": 4
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[water battlestaff|water battlestaves]]",
+            "version": "Water battlestaff"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[earth battlestaff|earth battlestaves]]",
+            "version": "Earth battlestaff"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[fire battlestaff|fire battlestaves]]",
+            "version": "Fire battlestaff"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[air battlestaff|air battlestaves]]",
+            "version": "Air battlestaff"
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 3041
+    },
+    "Money making guide/Crafting blood runes through the Abyss": {
+      "resolution": {
+        "title": "Money making guide/Crafting blood runes through the Abyss",
+        "pageId": 380214,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 380214,
+      "parseRevisionId": null,
+      "worksheetPageId": 380214,
+      "census": {
+        "invocationCount": 23,
+        "counts": {
+          "Mmgtable": 2,
+          "NoCoins": 1,
+          "Equipment": 1,
+          "Inventory": 1,
+          "Action bar": 1,
+          "plink": 10,
+          "QuestIcon": 1,
+          "perk link": 1,
+          "alink": 2,
+          "Perk suggestions header": 1,
+          "Perk suggestion": 1,
+          "Perk suggestions footer": 1
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[blood rune]]s through the [[Abyss]]",
+            "version": "with catalytic anima stones"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[blood rune]]s through the [[Abyss]]",
+            "version": "without catalytic anima stones"
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 11732
+    },
+    "Money making guide/Crafting carapace boots": {
+      "resolution": {
+        "title": "Money making guide/Crafting carapace boots",
+        "pageId": 715944,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 715944,
+      "parseRevisionId": null,
+      "worksheetPageId": 715944,
+      "census": {
+        "invocationCount": 1,
+        "counts": {
+          "Mmgtable": 1
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[carapace boots]]",
+            "version": null
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 1133
+    },
+    "Money making guide/Crafting carapace gloves": {
+      "resolution": {
+        "title": "Money making guide/Crafting carapace gloves",
+        "pageId": 715943,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 715943,
+      "parseRevisionId": null,
+      "worksheetPageId": 715943,
+      "census": {
+        "invocationCount": 1,
+        "counts": {
+          "Mmgtable": 1
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[carapace gloves]]",
+            "version": null
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 1139
+    },
+    "Money making guide/Crafting carapace legs": {
+      "resolution": {
+        "title": "Money making guide/Crafting carapace legs",
+        "pageId": 715946,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 715946,
+      "parseRevisionId": null,
+      "worksheetPageId": 715946,
+      "census": {
+        "invocationCount": 2,
+        "counts": {
+          "MMGWarning": 1,
+          "Mmgtable": 1
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": "Yes",
+            "activity": "Crafting [[carapace legs]]",
+            "version": null
+          }
+        ],
+        "mmgWarnings": [
+          "Very low trading volumes"
+        ]
+      },
+      "inObsoleteCategory": true,
+      "wikitextLength": 1130
+    },
+    "Money making guide/Crafting clockwork": {
+      "resolution": {
+        "title": "Money making guide/Crafting clockwork",
+        "pageId": 724126,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 724126,
+      "parseRevisionId": null,
+      "worksheetPageId": 724126,
+      "census": {
+        "invocationCount": 2,
+        "counts": {
+          "Mmgtable": 2
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[clockwork]]",
+            "version": "Using Taverley lodestone"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[clockwork]]",
+            "version": "Using House Teleport"
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 3152
+    },
+    "Money making guide/Crafting cosmic runes": {
+      "resolution": {
+        "title": "Money making guide/Crafting cosmic runes",
+        "pageId": 457884,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 457884,
+      "parseRevisionId": null,
+      "worksheetPageId": 457884,
+      "census": {
+        "invocationCount": 1,
+        "counts": {
+          "Mmgtable": 1
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[cosmic rune]]s",
+            "version": null
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 2502
+    },
+    "Money making guide/Crafting cosmic runes through the Abyss": {
+      "resolution": {
+        "title": "Money making guide/Crafting cosmic runes through the Abyss",
+        "pageId": 461390,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 461390,
+      "parseRevisionId": null,
+      "worksheetPageId": 461390,
+      "census": {
+        "invocationCount": 1,
+        "counts": {
+          "Mmgtable": 1
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[cosmic rune]]s through the [[Abyss]]",
+            "version": null
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 4717
+    },
+    "Money making guide/Crafting death runes through the Abyss": {
+      "resolution": {
+        "title": "Money making guide/Crafting death runes through the Abyss",
+        "pageId": 365478,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 365478,
+      "parseRevisionId": null,
+      "worksheetPageId": 365478,
+      "census": {
+        "invocationCount": 2,
+        "counts": {
+          "external": 1,
+          "Mmgtable": 1
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[death rune]]s through the [[Abyss]]",
+            "version": null
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 4488
+    },
+    "Money making guide/Crafting death runes with Tirannwn quiver 3": {
+      "resolution": {
+        "title": "Money making guide/Crafting death runes with Tirannwn quiver 3",
+        "pageId": 896429,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 896429,
+      "parseRevisionId": null,
+      "worksheetPageId": 896429,
+      "census": {
+        "invocationCount": 8,
+        "counts": {
+          "Mmgtable recurring": 1,
+          "coins": 7
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable recurring",
+            "exclude": null,
+            "activity": "Crafting death runes with Tirannwn quiver 3",
+            "version": null
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 2519
+    },
+    "Money making guide/Crafting decorated urns (no rune)": {
+      "resolution": {
+        "title": "Money making guide/Crafting decorated urns (no rune)",
+        "pageId": 817542,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 817542,
+      "parseRevisionId": null,
+      "worksheetPageId": 817542,
+      "census": {
+        "invocationCount": 29,
+        "counts": {
+          "Mmgtable": 1,
+          "Skill clickpic": 1,
+          "plinkt": 9,
+          "Coins": 18
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting d{{#sub:{{#var:best_urn}}|1|-10}}s (no rune)",
+            "version": null
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 5743
+    },
+    "Money making guide/Crafting diamond jewellery": {
+      "resolution": {
+        "title": "Money making guide/Crafting diamond jewellery",
+        "pageId": 714765,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 714765,
+      "parseRevisionId": null,
+      "worksheetPageId": 714765,
+      "census": {
+        "invocationCount": 2,
+        "counts": {
+          "Mmgtable": 2
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[diamond ring]]s",
+            "version": "Rings"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[diamond necklace]]s",
+            "version": "Necklaces"
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 3665
+    },
+    "Money making guide/Crafting dragonstone jewellery": {
+      "resolution": {
+        "title": "Money making guide/Crafting dragonstone jewellery",
+        "pageId": 901445,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 901445,
+      "parseRevisionId": null,
+      "worksheetPageId": 901445,
+      "census": {
+        "invocationCount": 5,
+        "counts": {
+          "MMGWarning": 1,
+          "Mmgtable": 4
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting dragonstone rings",
+            "version": "Rings"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting dragonstone necklaces",
+            "version": "Necklaces"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting dragonstone bracelets",
+            "version": "Bracelets"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting dragonstone amulets (unstrung)",
+            "version": "Unstrung amulets"
+          }
+        ],
+        "mmgWarnings": [
+          "Due to price instability, check margins before committing to the method."
+        ]
+      },
+      "inObsoleteCategory": false,
+      "wikitextLength": 7849
+    },
+    "Money making guide/Crafting dust runes": {
+      "resolution": {
+        "title": "Money making guide/Crafting dust runes",
+        "pageId": 594878,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 594878,
+      "parseRevisionId": null,
+      "worksheetPageId": 594878,
+      "census": {
+        "invocationCount": 4,
+        "counts": {
+          "MMGWarning": 1,
+          "Mmgtable": 3
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": "Yes",
+            "activity": "Crafting [[dust rune]]s",
+            "version": "Earth altar with Fort Forinthry Teleport"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[dust rune]]s",
+            "version": "Earth altar with hot air balloon"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[dust rune]]s",
+            "version": "Air altar"
+          }
+        ],
+        "mmgWarnings": [
+          "Low trading volumes"
+        ]
+      },
+      "inObsoleteCategory": true,
+      "wikitextLength": 14550
+    },
+    "Money making guide/Crafting emerald jewellery": {
+      "resolution": {
+        "title": "Money making guide/Crafting emerald jewellery",
+        "pageId": 714762,
+        "missing": false,
+        "redirects": false
+      },
+      "parsePageId": 714762,
+      "parseRevisionId": null,
+      "worksheetPageId": 714762,
+      "census": {
+        "invocationCount": 6,
+        "counts": {
+          "Mmgtable": 6
+        },
+        "flags": {},
+        "mmgtables": [
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Stringing [[emerald amulet]]s",
+            "version": "Stringing amulets"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[emerald ring]]s",
+            "version": "Rings"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[emerald necklace]]s",
+            "version": "Necklaces"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Crafting [[emerald amulet (unstrung)|emerald amulets (unstrung)]]",
+            "version": "Unstrung amulets"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Smelting and stringing [[emerald amulets]]",
+            "version": "Amulets"
+          },
+          {
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Making [[amulet of defence|amulets of defence]]",
+            "version": "Amulets of Defence"
+          }
+        ],
+        "mmgWarnings": []
+      },
+      "inObsoleteCategory": true,
+      "wikitextLength": 9564
+    }
+  },
+  "duplicates": []
+}

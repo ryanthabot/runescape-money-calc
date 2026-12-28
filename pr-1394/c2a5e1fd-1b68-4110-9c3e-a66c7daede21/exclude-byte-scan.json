@@ -1,0 +1,21 @@
+{
+  "Money making guide/Crafting carapace legs": {
+    "length": 1130,
+    "excludeHits": [
+      "essing\\n|Members = No\\n|Intensity = High\\n|Exclude = Yes\\n|Details = \\nThe player sho"
+    ],
+    "mmgWarningRaw": "{{MMGWarning|Very low trading volumes}}"
+  },
+  "Money making guide/Crafting dust runes": {
+    "length": 14550,
+    "excludeHits": [
+      "ategory = Processing\\n|Intensity = High\\n|Exclude = Yes\\n|Details = '''The profit r"
+    ],
+    "mmgWarningRaw": "{{MMGWarning|Low trading volumes}}"
+  },
+  "Money making guide/Crafting emerald jewellery": {
+    "length": 9564,
+    "excludeHits": [],
+    "mmgWarningRaw": null
+  }
+}
