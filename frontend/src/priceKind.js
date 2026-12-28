@@ -77,13 +77,23 @@ export function watchlistPrice(price) {
 }
 
 // The moment the oldest of a list of watched prices was fetched: what the
-// page's chip ages. A list is as fresh as its oldest figure, so the chip
-// never claims an age only the newest row has. null when no row says.
+// page's chip ages. Among the priced rows a list is as fresh as its oldest
+// figure, and when a priced figure carries no readable instant the oldest is
+// unknown — the portfolio snapshot's rule (services/portfolioSnapshot.js
+// summaryPriceMeta, priceAge.js oldestInstant): the list may be staler than
+// any instant the readable rows carry, so one missing or unreadable input
+// makes the whole answer null, never the oldest of the rest, which would
+// claim an "updated X ago" the figures do not hold. A row with no figure
+// (watchlistPrice's unknown: value null, a fabricated 0 included) has
+// nothing to age and contributes nothing. null when no priced row says, or
+// a priced instant is unreadable — the chip then claims no age at all.
 export function pricesFetchedAt(prices) {
   let oldest = null;
   for (const price of prices) {
-    const time = price && typeof price === 'object' ? toMilliseconds(price.fetched_at) : null;
-    if (time !== null && (oldest === null || time < oldest)) oldest = time;
+    if (!price || typeof price !== 'object' || priced(price.value) === null) continue;
+    const time = toMilliseconds(price.fetched_at);
+    if (time === null) return null;
+    if (oldest === null || time < oldest) oldest = time;
   }
   return oldest;
 }
