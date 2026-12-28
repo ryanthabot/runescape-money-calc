@@ -37,7 +37,11 @@ const SMITHING_RESULT = {
   ],
   ranked_by: 'profit_per_xp',
   not_covered: ['Smelting from ore is not covered.'],
-  wiki: { page: 'Module:Smithing profit calculator', url: 'https://runescape.wiki/w/Module:Smithing_profit_calculator', accessed: '2026-12-20' }
+  wiki: {
+    page: 'Module:Smithing profit calculator',
+    url: 'https://runescape.wiki/w/Module:Smithing%20profit%20calculator',
+    accessed: '2026-12-20'
+  }
 };
 
 function renderPage() {
@@ -286,7 +290,10 @@ describe('Calculators (smithing)', () => {
     const link = within(head).getByRole('link', {
       name: /The Smithing profit calculator on the RuneScape Wiki/
     });
-    expect(link).toHaveAttribute('href', 'https://runescape.wiki/w/Module:Smithing_profit_calculator');
+    expect(link).toHaveAttribute(
+      'href',
+      'https://runescape.wiki/w/Module:Smithing%20profit%20calculator'
+    );
     // Not at the bottom of the body any more.
     expect(
       within(section.querySelector('.card-body')).queryByRole('link', {

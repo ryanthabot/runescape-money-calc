@@ -59,7 +59,7 @@ describe('GET /api/calculators/smithing', () => {
   it('carries a wiki attribution block', async () => {
     const res = await request(app).get('/api/calculators/smithing').query({ metal: 'bronze' }).expect(200);
     expect(res.body.wiki).toBeDefined();
-    expect(res.body.wiki.url).toContain('Smithing_profit_calculator');
+    expect(res.body.wiki.url).toContain('Module:Smithing%20profit%20calculator');
   });
 
   it('maps an upstream failure to 502', async () => {
