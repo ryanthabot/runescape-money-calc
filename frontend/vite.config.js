@@ -83,13 +83,18 @@ export default defineConfig({
     globals: true,
     setupFiles: './src/test/setup.js',
     // Vitest's default of one forked worker per core minus one (15 on the
-    // factory's 16-core host) puts this suite at ~3.2-3.8 GB peak, every
+    // factory's 16-core host) puts this suite at ~3.9-4.1 GB peak, every
     // worker holding a jsdom environment, and several agent sessions share
-    // that machine, each admitted only when ~4 GB is free. Six workers hold
-    // the peak at ~1.9 GB with no time cost (~66 s vs ~64-72 s uncapped);
-    // four measured 111-134 s, doubling the run for ~0.5 GB more. The
-    // Math.min leaves smaller machines - CI's 4-vCPU runners, a developer
-    // laptop - at their own default of cores - 1, so CI is unaffected.
-    maxWorkers: Math.min(6, Math.max(1, availableParallelism() - 1)),
+    // that machine, each admitted only when ~4 GB is free. Measured there,
+    // three runs each, runs under visible foreign load marked busy:
+    // 15 forks 29.6-30.4 s at 3,923-4,056 MB; six forks 50.0-58.1 s at
+    // 1,941-2,109 MB; five forks 57.7 s (77.3-97.8 s busy) at 1,711-1,856
+    // MB; four forks 72.4 s (78.3-88.2 s busy) at 1,432-1,523 MB. Five
+    // holds the peak ~0.2-0.4 GB under six's at the least time past it,
+    // and four's further ~0.2-0.3 GB costs ~15 s more, so five is the
+    // smallest fork count inside the time envelope. The Math.min leaves
+    // smaller machines - CI's 4-vCPU runners, a developer laptop - at
+    // their own default of cores - 1, so CI is unaffected.
+    maxWorkers: Math.min(5, Math.max(1, availableParallelism() - 1)),
   },
 });
