@@ -1560,6 +1560,72 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   constrained. The display name comes from the request, else the warm item catalogue,
   else the item id - ingest never starts an upstream fetch. The existing trade list,
   CSV export, update and delete shapes are unchanged.
+- **Offer reader, the parse half** (`backend/src/services/offerReader/`, route in
+  `backend/src/routes/trades.js`): the opt-in reader that turns an open Grand Exchange
+  offer *on screen* into trade fields - the pixels half of the ingest above. The
+  desktop capture half (a separate, protected pull request) reads the offer the player
+  chose to show the app and posts the bytes to `POST /api/trades/offer-reader`; the
+  route runs the reader and answers either the fields for the page to show for
+  confirmation - which the page then posts to `/api/trades/ingest` itself - or the
+  reason nothing was read. **It stores nothing**: no trades row, no file in the data
+  directory (a test walks the directory before and after a read and requires it
+  byte-identical), and the screenshot buffer lives in memory for the one parse and is
+  dropped. **The screenshot is never sent anywhere**: the module has no network path -
+  the OCR engine's English language model ships inside the app
+  (`@tesseract.js-data/eng`, the 2.9 MB `best_int` LSTM, resolved from this install's
+  own `node_modules`, `cacheMethod: 'none'` so no engine cache file is ever written;
+  tesseract.js + core + data add about 46 MB unpacked to the packaged app's
+  `node_modules` - wasm 30.6, data 13.9, driver 1.4 - with no runtime download and no
+  new outbound request of any kind), and the backend test suite's offline guard fails
+  loudly if a read ever opens a connection.
+  - **Request contract.** `Content-Type` must be `image/png`; the body is read raw and
+    capped at 8 MB (the issue pointed at "the icon cache's limit"; no icon cache exists
+    in the codebase yet, so the reader states its own bound). A wrong content type, an
+    empty body, bytes without the PNG signature or a PNG that cannot decode answer 415
+    with `{ error: { message } }`; a body above the cap answers 413 the same shape; a
+    foreign `Origin` is refused 403 by the local API guard before the route runs, like
+    every write.
+  - **Answer contract.** 200 either way: `{ ok: true, fields, confidence, details }` or
+    `{ ok: false, reason }`. `fields` is exactly what `/api/trades/ingest` accepts for
+    one offer and can be read off the screen - `api_item_id` (resolved through the warm
+    catalogue, `getItemMappingCached`, never a fetch and never a fuzzy match),
+    `item_name` (the catalogue's exact spelling), `direction`, `quantity`,
+    `price_each`. `offer_placed_at` is not on an offer screen: the page supplies the
+    capture instant when it posts to ingest. The panel's total and any status words are
+    reported in `details` (ingest takes neither); the total also backs the
+    `quantity x price` cross-check.
+  - **The confidence rule (the reader never guesses).** Every field is built from OCR
+    words (tesseract word boxes and confidences, one unwhitelisted pass over the whole
+    crop, page segmentation mode 6) whose confidence must read at or above 80 of 100 -
+    the offer's `confidence` is the weakest of them. Every number must pass the strict
+    grouped-digits grammar (`^\d{1,3}([., ]\d{3})*$` or bare digits - the game's comma
+    often arrives as a full stop; both spellings mean the same grouped integer, and
+    anything else fails the read instead of being stripped down). The item name must
+    resolve in the catalogue, a cold catalogue and an unknown item answer differently,
+    a total that disagrees with `quantity x price` fails, `quantity x price` beyond
+    `Number.MAX_SAFE_INTEGER` fails (the trade log's own bound), and a value word is
+    only picked from directly under its label (within one and a half label heights, or
+    the same row to the right) so the reader can never quietly record another row's
+    figure. Any miss answers `{ ok: false, reason }` naming the field.
+  - **Module layout.** `offerReader/scan.js` is the pure decision core (words + a
+    catalogue lookup in, fields or a reason out - no file, clock, network or Electron
+    access, which a test proves with all of those stubbed to throw, the engine warmed
+    once so the model sits in wasm memory);
+    `offerReader/image.js` is the pure PNG check/decode;
+    `offerReader/engine.js` is the one impure piece - the OCR worker's lifecycle; and
+    `offerReader/index.js` wires them into `readOffer(imageBuffer)`.
+  - **Fixtures.** `backend/test/fixtures/offer-reader/` holds six constructed crops
+    drawn by `backend/scripts/draw-offer-fixtures.js` (kept in the repository; the
+    script defines its own anti-aliased stroke font, so no third-party font or data
+    file enters the repository, and the regeneration test fails if the committed PNGs
+    drift from what the script draws). Four offers cover the 100% and 150% UI scales, a
+    buy and a sell side, a sub-1k and a 100m+ price, an optional guide-price row and an
+    optional status row; the two negatives are the game but not an offer slot (a chat
+    box) and not the game at all (a gradient). Nothing personal is in any file. The
+    capture half's own recorded fixtures are that pull request's business.
+  - **Status.** No page calls this route yet: the capture half and the Portfolio/Trades
+    wiring are their own pull requests. The parse half, its route, its guarantees and
+    its fixtures are what this change ships.
 - **Player profile** (`backend/src/routes/profile.js`, `backend/src/services/hiscores.js`,
   `backend/src/schema/009_player_profile.sql`): `POST /api/profile` imports a character
   by name through Jagex's documented hiscores API (`services.runescape.com/m=hiscore`,
