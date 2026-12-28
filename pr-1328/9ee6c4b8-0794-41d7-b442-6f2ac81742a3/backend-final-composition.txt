@@ -1,0 +1,4 @@
+peak at 33s, 6 suite-tree node processes:
+  4x "C:\Program Files\nodejs\node.exe" C:\Users\ourde\.codeden\wt\runescape-calc\9ee6c4b8\backend\node_modules\jest-worker\build\workers\processChild.js
+  1x "C:\Program Files\nodejs\\node.exe"  "C:\Program Files\nodejs\\node_modules\npm\bin\npm-cli.js" test --prefix backend
+  1x "node"   "C:\Users\ourde\.codeden\wt\runescape-calc\9ee6c4b8\backend\node_modules\.bin\\..\jest\bin\jest.js" 

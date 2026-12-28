@@ -1,0 +1,92 @@
+Raw sampler output for every measurement run behind PR #1328.
+Method (per run): the suite is started as `cmd /c npm test --prefix <suite>`;
+every 2 s, Win32_Process parent chains attribute each node.exe to the run's
+own cmd.exe; the run's footprint is the sum of WorkingSet64 over its own
+processes only (the host's other agent session is excluded); "peak" is the
+max of that sum; "wall" is the sampler's stopwatch; the suite's own reported
+duration is in each run's suite log (attached separately).
+
+Machine: 16 logical processors, Windows, another agent session's dev servers
+(and once its own suites) running throughout.
+
+=== BACKEND, uncapped (default: cores - 1 = 15 workers) ===
+
+run 1 (backend-baseline.log):
+RESULT prefix=backend exit=0 wall=28s peak=5,267MB procs=17 samples=12
+PEAK      26s mine=   5,267MB procs= 17 allNode=   6,420MB
+suite: Test Suites 194 passed, Tests 2997 passed, Time 25.506 s
+
+run 2 (backend-base2.log):
+RESULT prefix=backend exit=0 wall=33s peak=4,967MB procs=17 samples=14
+PEAK      31s mine=   4,967MB procs= 17 allNode=   6,045MB
+suite: Time 30.611 s
+composition at peak: 15x jest-worker processChild.js + 1x jest.js + 1x npm-cli.js
+
+=== BACKEND, maxWorkers: 3 (rejected) ===
+
+run (backend-cap3.log):
+RESULT prefix=backend exit=0 wall=46s peak=1,939MB procs=5 samples=21
+PEAK      44s mine=   1,939MB procs= 5 allNode=   3,088MB
+suite: Test Suites 194 passed, Tests 2997 passed, Time 44.382 s
+
+=== BACKEND, maxWorkers: 4 (kept) ===
+
+run 1 (backend-cap4.log):
+RESULT prefix=backend exit=0 wall=36s peak=2,319MB procs=6 samples=16
+PEAK      34s mine=   2,319MB procs= 6 allNode=   3,607MB
+suite: Test Suites 194 passed, Tests 2997 passed, Time 33.866 s
+composition at peak: 4x jest-worker processChild.js + 1x jest.js + 1x npm-cli.js
+
+run 2 (backend-cap4b.log):
+RESULT prefix=backend exit=0 wall=53s peak=2,358MB procs=6 samples=23
+PEAK      51s mine=   2,358MB procs= 6 allNode=   2,694MB
+suite: Test Suites 194 passed, Time 47.797 s
+(host noise: the other session's load overlapped part of this run)
+
+run 3, final config `Math.min(4, cores-1)`, on the branch with master merged
+(backend-final.log):
+RESULT prefix=backend exit=0 wall=38s peak=2,241MB procs=6 samples=17
+PEAK      33s mine=   2,241MB procs= 6 allNode=   2,602MB
+suite: Test Suites 195 passed, Tests 3021 passed, Time 34.285 s
+composition at peak: 4x jest-worker processChild.js + 1x jest.js + 1x npm-cli.js
+(the Math.min guard resolves to 4 on this 16-core host: cap verified in the
+process tree)
+
+=== FRONTEND, uncapped (default: cores - 1 = 15 forks) ===
+
+run 1 (frontend-baseline.log):
+RESULT prefix=frontend exit=0 wall=66s peak=3,757MB procs=18 samples=28
+PEAK      12s mine=   3,757MB procs= 18 allNode=   4,996MB
+suite: Test Files 104 passed, Tests 1639 passed, Duration 63.86s
+
+run 2 (frontend-base2.log):
+RESULT prefix=frontend exit=0 wall=75s peak=3,244MB procs=18 samples=32
+PEAK      15s mine=   3,244MB procs= 18 allNode=   5,363MB
+suite: Duration 72.00s
+
+=== FRONTEND, maxWorkers: 4 (rejected) ===
+
+run 1 (frontend-cap4.log; the other session ran its own frontend suite mid-run,
+allNode climbed 2.3 -> 7.1 GB while this run's tree stayed ~0.7 GB):
+RESULT prefix=frontend exit=0 wall=135s peak=1,556MB procs=7 samples=59
+PEAK      16s mine=   1,556MB procs= 7 allNode=   2,353MB
+suite: Test Files 104 passed, Duration 134.09s
+
+run 2 (frontend-cap4b.log):
+RESULT prefix=frontend exit=0 wall=114s peak=1,377MB procs=7 samples=50
+PEAK      12s mine=   1,377MB procs= 7 allNode=   4,652MB
+suite: Test Files 104 passed, Duration 111.33s
+
+=== FRONTEND, maxWorkers: 6 (kept) ===
+
+run 1 (frontend-cap6.log, quiet host: allNode 1.3-2.2 GB throughout):
+RESULT prefix=frontend exit=0 wall=68s peak=1,867MB procs=9 samples=30
+PEAK       9s mine=   1,867MB procs= 9 allNode=   2,184MB
+suite: Test Files 104 passed, Duration 66.24s
+
+run 2, final config `Math.min(6, cores-1)`, on the branch with master merged
+(frontend-final.log; the other session's heaviest load overlapped this run,
+allNode 4.1-6.5 GB):
+RESULT prefix=frontend exit=0 wall=101s peak=1,866MB procs=9 samples=44
+PEAK      12s mine=   1,866MB procs= 9 allNode=   4,118MB
+suite: Test Files 104 passed, Tests 1639 passed, Duration 97.39s
