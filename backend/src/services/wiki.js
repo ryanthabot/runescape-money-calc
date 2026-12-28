@@ -436,26 +436,55 @@ function mmgCategoryFromWikitext(wikitext) {
   return match ? match[1].trim() : null;
 }
 
-// The stated profit lives only in the rendered table: the first data cell
-// after the "Profit" (or "Profit per instance" for recurring guides) header
-// that contains a number. The immediately-following cell can be the row's
-// image container, so several cells are scanned.
+// The stated profit lives only in the rendered table, and only a per-hour
+// figure may be stored (#1443): the column documents "what the wiki claims"
+// per hour and every consumer reads it that way.
+// - An hourly {{Mmgtable}} states the hourly figure under "<th>Profit</th>"
+//   (the cell is the hourly number, bare or "after tax" — the plain table
+//   is hourly by the template's own definition).
+// - A recurring {{Mmgtable recurring}} states it under "<th>Effective
+//   profit</th>" with "per hour" beside the number. The same-position
+//   "<th>Profit per instance</th>" figure is a different quantity (an
+//   instance may take minutes or days), so it is never stored under the
+//   hour column: prefer the table's own per-hour statement, and store null
+//   when the page states only a per-instance figure — the app never scales
+//   or derives the wiki's figure.
+// The immediately-following cell can be the row's image container, so
+// several cells are scanned; the first cell carrying a number decides.
 function parseProfitFromHtml(html) {
   if (!html) return null;
-  const headerMatch = /<th[^>]*>[^<]*\bProfit\b[^<]*<\/th>/i.exec(html);
-  if (!headerMatch) return null;
-  const after = html.slice(headerMatch.index + headerMatch[0].length);
-  const cellRe = /<td[^>]*>([\s\S]*?)<\/td>/gi;
-  let cellMatch;
-  let cellsChecked = 0;
-  while ((cellMatch = cellRe.exec(after)) !== null && cellsChecked++ < 6) {
-    const text = cellMatch[1].replace(/<[^>]+>/g, ' ');
-    const numberMatch = /[−-]?\d[\d,]*(?:\.\d+)?/.exec(text);
-    if (!numberMatch) continue;
-    const value = parseFloat(numberMatch[0].replace(/[−,]/g, (c) => (c === '−' ? '-' : '')));
-    if (Number.isFinite(value)) return value;
+
+  function firstNumberCellAfter(headerRe) {
+    const headerMatch = headerRe.exec(html);
+    if (!headerMatch) return null;
+    const after = html.slice(headerMatch.index + headerMatch[0].length);
+    const cellRe = /<td[^>]*>([\s\S]*?)<\/td>/gi;
+    let cellMatch;
+    let cellsChecked = 0;
+    while ((cellMatch = cellRe.exec(after)) !== null && cellsChecked++ < 6) {
+      const text = cellMatch[1].replace(/<[^>]+>/g, ' ');
+      const numberMatch = /[−-]?\d[\d,]*(?:\.\d+)?/.exec(text);
+      if (!numberMatch) continue;
+      const value = parseFloat(numberMatch[0].replace(/[−,]/g, (c) => (c === '−' ? '-' : '')));
+      if (!Number.isFinite(value)) continue;
+      return { value, text };
+    }
+    return null;
   }
-  return null;
+
+  // A recurring table's own per-hour statement wins when it carries one:
+  // "Effective profit … −1,866,805,200 per hour". A cell that does not say
+  // "per hour" is not a stated hourly figure and falls through.
+  const effective = firstNumberCellAfter(/<th[^>]*>[^<]*\bEffective profit\b[^<]*<\/th>/i);
+  if (effective && /per\s+hour/i.test(effective.text)) return effective.value;
+
+  // The hourly table's "Profit" header figure. A "per instance" qualifier
+  // in its cell means the page states no hourly figure at all: null, never
+  // the per-instance number.
+  const profit = firstNumberCellAfter(/<th[^>]*>[^<]*\bProfit\b[^<]*<\/th>/i);
+  if (!profit) return null;
+  if (/per\s+instance/i.test(profit.text)) return null;
+  return profit.value;
 }
 
 // ---------------------------------------------------------------------------
