@@ -1,0 +1,522 @@
+{
+  "summary": {
+    "identityStable": true,
+    "auditListTotalDb2": 4857,
+    "paramsAllEqual": true,
+    "wikitextAllEqual": true,
+    "wikitextChangedPages": [],
+    "fingerprintsRecompute": true,
+    "bannerPages": [
+      {
+        "page": "Money making guide/Killing TzekHaar-Jad",
+        "paramsEqual": true,
+        "wikitextEqual": true,
+        "wikitextChanged": false,
+        "storedOldFingerprint": 3594923260,
+        "storedNewFingerprint": 4122829887,
+        "recomputedMatchesStored": true,
+        "profitDrift": false,
+        "statedProfit": {
+          "auditDate": 1546452,
+          "fresh": 1546452
+        },
+        "banners": [
+          {
+            "banner": "Cleanup",
+            "arg": "This guide has been made obsolete as of the 14 July 2025 update \"Minions that respawn when failing Igneous waves will no longer drop loot after the first time.\" And should be made historical"
+          }
+        ],
+        "excludeFlag": null
+      }
+    ],
+    "excludePages": [],
+    "profitDriftPages": []
+  },
+  "findings": [
+    {
+      "page": "Money making guide/Killing Kerapac, the bound",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 2482874910,
+      "storedNewFingerprint": 3355828461,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 6721553,
+        "fresh": 6721553
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy)",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 2027647166,
+      "storedNewFingerprint": 1853978009,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 11734339,
+        "fresh": 11734339
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Kree'arra",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 1871879478,
+      "storedNewFingerprint": 4069302030,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 3986972,
+        "fresh": 3986972
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Nex",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 2769898765,
+      "storedNewFingerprint": 2993875366,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 30961444,
+        "fresh": 30961444
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 4152137768,
+      "storedNewFingerprint": 3154044076,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 62472615,
+        "fresh": 62472615
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Osseous",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 1839409715,
+      "storedNewFingerprint": 3006807729,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 5168840,
+        "fresh": 5168840
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Raksha",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 4189318700,
+      "storedNewFingerprint": 2096171725,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 36295695,
+        "fresh": 36295695
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Rasial, the First Necromancer",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 4268996737,
+      "storedNewFingerprint": 1260914838,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 56813794,
+        "fresh": 56813794
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 3838590580,
+      "storedNewFingerprint": 1057249391,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 8718917,
+        "fresh": 8718917
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Solak",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 4110676338,
+      "storedNewFingerprint": 71163304,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 38227928,
+        "fresh": 38227928
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Telos, the Warden",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 597595219,
+      "storedNewFingerprint": 4293604894,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 5728627,
+        "fresh": 5728627
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing The Barrows Brothers (High-Level)",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 2059727938,
+      "storedNewFingerprint": 4132350675,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 2647144,
+        "fresh": 2647144
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing TzKal-Zuk",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 3421195384,
+      "storedNewFingerprint": 2524050538,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 27320829,
+        "fresh": 27320829
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing TzekHaar-Jad",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 3594923260,
+      "storedNewFingerprint": 4122829887,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 1546452,
+        "fresh": 1546452
+      },
+      "banners": [
+        {
+          "banner": "Cleanup",
+          "arg": "This guide has been made obsolete as of the 14 July 2025 update \"Minions that respawn when failing Igneous waves will no longer drop loot after the first time.\" And should be made historical"
+        }
+      ],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Vindicta",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 2292971602,
+      "storedNewFingerprint": 2660961286,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 2147509,
+        "fresh": 2147509
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Vorago",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 489845370,
+      "storedNewFingerprint": 614139084,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 11738612,
+        "fresh": 11738612
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 4263160637,
+      "storedNewFingerprint": 3743039466,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 34378312,
+        "fresh": 34378312
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 3187059743,
+      "storedNewFingerprint": 3907315796,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 10455934,
+        "fresh": 10455934
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing aberrant spectres",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 4128985185,
+      "storedNewFingerprint": 1600179575,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 3152998,
+        "fresh": 3152998
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing abyssal beasts",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 3165640849,
+      "storedNewFingerprint": 3865062823,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 5846795,
+        "fresh": 5846795
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing abyssal demons",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 2837436658,
+      "storedNewFingerprint": 3716203638,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 1677191,
+        "fresh": 1677191
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing abyssal lords",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 2072812010,
+      "storedNewFingerprint": 1030297348,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 10069683,
+        "fresh": 10069683
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing abyssal savages",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 3049738916,
+      "storedNewFingerprint": 2182915507,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 5157466,
+        "fresh": 5157466
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing acheron mammoths",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 1585676298,
+      "storedNewFingerprint": 2557423334,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 3863588,
+        "fresh": 3863588
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing adamant dragons",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 2238053908,
+      "storedNewFingerprint": 1572764867,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 3329861,
+        "fresh": 3329861
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing adolescent white wolves",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 2721785744,
+      "storedNewFingerprint": 1604491549,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 931140,
+        "fresh": 931140
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing airut",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 3556798892,
+      "storedNewFingerprint": 2214398178,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 5919858,
+        "fresh": 5919858
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing arhats",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 1808496330,
+      "storedNewFingerprint": 3676332198,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 1134216,
+        "fresh": 1134216
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing automaton guardians",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 1937943895,
+      "storedNewFingerprint": 3630963597,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 3242499,
+        "fresh": 3242499
+      },
+      "banners": [],
+      "excludeFlag": null
+    },
+    {
+      "page": "Money making guide/Killing aviansie",
+      "paramsEqual": true,
+      "wikitextEqual": true,
+      "wikitextChanged": false,
+      "storedOldFingerprint": 3776529278,
+      "storedNewFingerprint": 1334481102,
+      "recomputedMatchesStored": true,
+      "profitDrift": false,
+      "statedProfit": {
+        "auditDate": 322169,
+        "fresh": 322169
+      },
+      "banners": [],
+      "excludeFlag": null
+    }
+  ]
+}
