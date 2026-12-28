@@ -68,6 +68,17 @@ export const addToWatchlist = (data) => api.post('/api/watchlist', data);
 export const updateWatchlistItem = (id, data) => api.patch(`/api/watchlist/${id}`, data);
 export const removeFromWatchlist = (id) => api.delete(`/api/watchlist/${id}`);
 
+// Price alerts (Goal 6): the rules the player has armed on an item's guide
+// price, evaluated by the backend after each hourly market snapshot. GET
+// lists them newest first (`?state=active|triggered` narrows it); POST arms
+// one; DELETE /:id removes it and POST /:id/rearm returns a fired alert to
+// active with today's guide price as its new base. POST /evaluate runs the
+// poller's evaluation now — no page calls it; the end-to-end suite does.
+export const getPriceAlerts = (params) => api.get('/api/price_alerts', { params });
+export const createPriceAlert = (data) => api.post('/api/price_alerts', data);
+export const deletePriceAlert = (id) => api.delete(`/api/price_alerts/${id}`);
+export const rearmPriceAlert = (id) => api.post(`/api/price_alerts/${id}/rearm`);
+
 // Collections
 export const getCollections = () => api.get('/api/collections');
 export const getCollection = (id) => api.get(`/api/collections/${id}`);

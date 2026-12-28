@@ -57,6 +57,7 @@ describe('/api/price_alerts', () => {
           'id',
           'item_id',
           'item_name',
+          'wiki_url',
           'kind',
           'threshold',
           'direction',
@@ -115,6 +116,9 @@ describe('/api/price_alerts', () => {
       const res = await request(app).get('/api/price_alerts');
       expect(res.status).toBe(200);
       expect(res.body.alerts[0].item_name).toBe('Abyssal whip');
+      // The wiki page rides beside the name, by the one rule every route
+      // uses: the catalogue's current name is the page title, encoded once.
+      expect(res.body.alerts[0].wiki_url).toBe('https://runescape.wiki/w/Abyssal%20whip');
       expect(weirdgloop.getItemMapping).not.toHaveBeenCalled();
     });
   });
@@ -303,6 +307,50 @@ describe('/api/price_alerts', () => {
       const res = await request(app).post('/api/price_alerts/999999/rearm');
       expect(res.status).toBe(404);
       expect(res.body.error.status).toBe(404);
+    });
+  });
+
+  describe('POST /evaluate', () => {
+    // No price_history row is seeded: runAlerts falls back to the cached
+    // catalogue's guide price (the whip's 1,523,456), the same fallback the
+    // hourly tick takes on a day the snapshot has not written yet.
+    it('runs the poller\'s evaluation now: a crossing alert fires, its row carries the trigger', async () => {
+      const alert = await createAlert({ item_id: 4151, kind: 'above', threshold: 1500000 });
+
+      const res = await request(app).post('/api/price_alerts/evaluate');
+      expect(res.status).toBe(200);
+      expect(res.body.fired).toBe(1);
+      expect(alertRow(alert.id)).toMatchObject({
+        state: 'triggered',
+        trigger_price: WHIP_GUIDE_PRICE
+      });
+      expect(typeof alertRow(alert.id).triggered_at).toBe('string');
+
+      // A second pass is the same once-only guard the tick has: the fired
+      // alert is never re-marked, and the answer says so.
+      const again = await request(app).post('/api/price_alerts/evaluate');
+      expect(again.status).toBe(200);
+      expect(again.body.fired).toBe(0);
+    });
+
+    it('leaves an alert alone whose condition the prices do not meet', async () => {
+      const alert = await createAlert({ item_id: 4151, kind: 'above', threshold: 2000000 });
+
+      const res = await request(app).post('/api/price_alerts/evaluate');
+      expect(res.status).toBe(200);
+      expect(res.body.fired).toBe(0);
+      expect(alertRow(alert.id).state).toBe('active');
+      expect(alertRow(alert.id).triggered_at).toBeNull();
+    });
+
+    it('refuses a cross-site POST with 403 and evaluates nothing', async () => {
+      const alert = await createAlert({ item_id: 4151, kind: 'above', threshold: 100 });
+
+      const res = await request(app)
+        .post('/api/price_alerts/evaluate')
+        .set('Origin', 'https://attacker.example');
+      expect(res.status).toBe(403);
+      expect(alertRow(alert.id).state).toBe('active');
     });
   });
 });

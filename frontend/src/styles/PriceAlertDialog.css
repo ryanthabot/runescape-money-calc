@@ -1,0 +1,37 @@
+/* The alert dialog (PriceAlertDialog.js): the form's own arrangement under
+   the shared picker or the read-only item line. What the controls, the
+   fields and the errors look like is the shared parts' (components.css);
+   the modal body spaces its children. Built only on tokens.css. */
+
+.alert-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The prefilled item, read-only: sprite and name on one line. */
+.alert-dialog-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A long name wraps inside the line rather than widening the dialog. */
+.alert-dialog-item-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* percent_move's two fields share one row: the percent takes the width, the
+   direction keeps its own. */
+.alert-dialog-pair {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.alert-dialog-pair .alert-dialog-percent {
+  flex: 1 1 auto;
+}

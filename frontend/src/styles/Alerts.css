@@ -1,0 +1,41 @@
+/* Alerts: the page's own layout. The header is the shared page header, the
+   filter the shared Fieldset with the shared chips, the list the shared
+   DataTable and its row's controls the shared small buttons; the figures are
+   the shared ones. Built only on tokens.css. */
+
+.alerts-page {
+  /* A short list scrolls with the page, not inside its frame. */
+  --data-table-max-height: none;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The status line under the header sits in the page's own rhythm: its own
+   margin belongs to a page whose regions are not spaced for it. */
+.alerts-page > .success-message,
+.alerts-page > .error-message {
+  margin-bottom: 0;
+}
+
+/* The item: its sprite and the name that opens the item's page. */
+.alerts-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The rule wraps inside its column rather than widening the table: a fired
+   alert's trigger price rides after the threshold on the same line. */
+.alerts-table td.alerts-rule {
+  min-width: 12rem;
+  white-space: normal;
+}
+
+/* The trigger price is the quieter half of the sentence. */
+.alerts-fired-price {
+  color: var(--text-secondary);
+}
