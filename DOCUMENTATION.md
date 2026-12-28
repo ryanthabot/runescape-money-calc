@@ -191,7 +191,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   keeps its stored key even when a sibling's relabel, removal or reorder would have moved the
   suffix (#1255), and only rows the stored set cannot pin fall back to the occurrence rule,
   suffixing past the pinned keys — so every variant row stores on its own, the counter reports
-  what is stored, and re-harvests keep row ids and slugs.
+  what is stored, and re-harvests keep row ids and slugs. Duplicate bucket rows (the Cargo
+  cache repeating a row) dedupe on that identity — page, version label and figures together,
+  so two same-figure variants of one page whose labels differ never collapse (#1419); recipe
+  rows dedupe on figures alone, which there is the identity (a recipe's variant key is a hash
+  of its priced entries).
 - **Wiki guides** (schema `004_guides.sql`, `services/wiki.js`, `services/guideSync.js`,
   `routes/guides.js`): discovers 590 structured money-making guide pages on runescape.wiki
   via template `embeddedin`, parses wikitext+HTML (requirements/category/members/stated
