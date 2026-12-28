@@ -1,0 +1,308 @@
+{
+  "batch": 13,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing skeletal wyverns:",
+      "page": "Money making guide/Killing skeletal wyverns",
+      "version": null,
+      "pageId": 746320,
+      "wikiRevisionId": 1713677464,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20skeletal%20wyverns",
+      "title": "Killing skeletal wyverns"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing skogres and zogres:",
+      "page": "Money making guide/Killing skogres and zogres",
+      "version": null,
+      "pageId": 459475,
+      "wikiRevisionId": 62775472,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20skogres%20and%20zogres",
+      "title": "Killing skogres and zogres"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing smoke nihils:",
+      "page": "Money making guide/Killing smoke nihils",
+      "version": null,
+      "pageId": 715930,
+      "wikiRevisionId": 3184454988,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20smoke%20nihils",
+      "title": "Killing smoke nihils"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing snakes:",
+      "page": "Money making guide/Killing snakes",
+      "version": null,
+      "pageId": 457879,
+      "wikiRevisionId": 1117940824,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20snakes",
+      "title": "Killing snakes"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing soulgazers:",
+      "page": "Money making guide/Killing soulgazers",
+      "version": null,
+      "pageId": 816698,
+      "wikiRevisionId": 68748383,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20soulgazers",
+      "title": "Killing soulgazers"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing spellwisps:",
+      "page": "Money making guide/Killing spellwisps",
+      "version": null,
+      "pageId": 718382,
+      "wikiRevisionId": 505786783,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20spellwisps",
+      "title": "Killing spellwisps"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing spiritual mages:",
+      "page": "Money making guide/Killing spiritual mages",
+      "version": null,
+      "pageId": 540025,
+      "wikiRevisionId": 1900232336,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20spiritual%20mages",
+      "title": "Killing spiritual mages"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing spiritual warriors:",
+      "page": "Money making guide/Killing spiritual warriors",
+      "version": null,
+      "pageId": 717415,
+      "wikiRevisionId": 2959832581,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20spiritual%20warriors",
+      "title": "Killing spiritual warriors"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing steel dragons:",
+      "page": "Money making guide/Killing steel dragons",
+      "version": null,
+      "pageId": 474031,
+      "wikiRevisionId": 3506856069,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20steel%20dragons",
+      "title": "Killing steel dragons"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing the Abomination:",
+      "page": "Money making guide/Killing the Abomination",
+      "version": null,
+      "pageId": 719371,
+      "wikiRevisionId": 546962604,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20the%20Abomination",
+      "title": "Killing the Abomination"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing the Arch-Glacor:",
+      "page": "Money making guide/Killing the Arch-Glacor",
+      "version": null,
+      "pageId": 846830,
+      "wikiRevisionId": 1850702444,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20the%20Arch-Glacor",
+      "title": "Killing the Arch-Glacor"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing the Corporeal Beast:",
+      "page": "Money making guide/Killing the Corporeal Beast",
+      "version": null,
+      "pageId": 714585,
+      "wikiRevisionId": 890303478,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20the%20Corporeal%20Beast",
+      "title": "Killing the Corporeal Beast"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing the Giant Mimic:",
+      "page": "Money making guide/Killing the Giant Mimic",
+      "version": null,
+      "pageId": 721897,
+      "wikiRevisionId": 1742007923,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20the%20Giant%20Mimic",
+      "title": "Killing the Giant Mimic"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing the Giant Mole (Free-to-play, Hard Mode):",
+      "page": "Money making guide/Killing the Giant Mole (Free-to-play, Hard Mode)",
+      "version": null,
+      "pageId": 1103691,
+      "wikiRevisionId": 1679315589,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20the%20Giant%20Mole%20(Free-to-play%2C%20Hard%20Mode)",
+      "title": "Killing the giant mole (free-to-play, hard mode)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing the Kalphite King:",
+      "page": "Money making guide/Killing the Kalphite King",
+      "version": null,
+      "pageId": 717270,
+      "wikiRevisionId": 885614841,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20the%20Kalphite%20King",
+      "title": "Killing Kalphite King"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing the King Black Dragon:",
+      "page": "Money making guide/Killing the King Black Dragon",
+      "version": null,
+      "pageId": 1105044,
+      "wikiRevisionId": 3447638519,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20the%20King%20Black%20Dragon",
+      "title": "Killing the King Black Dragon (Free-to-play)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing the Magister:",
+      "page": "Money making guide/Killing the Magister",
+      "version": null,
+      "pageId": 626155,
+      "wikiRevisionId": 3038139606,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20the%20Magister",
+      "title": "Killing the Magister"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing the Queen Black Dragon:",
+      "page": "Money making guide/Killing the Queen Black Dragon",
+      "version": null,
+      "pageId": 461457,
+      "wikiRevisionId": 455282706,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20the%20Queen%20Black%20Dragon",
+      "title": "Killing the Queen Black Dragon"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing the Twin Furies:",
+      "page": "Money making guide/Killing the Twin Furies",
+      "version": null,
+      "pageId": 699612,
+      "wikiRevisionId": 576471854,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20the%20Twin%20Furies",
+      "title": "Killing the Twin Furies"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing tormented demons:",
+      "page": "Money making guide/Killing tormented demons",
+      "version": null,
+      "pageId": 478310,
+      "wikiRevisionId": 2639548046,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20tormented%20demons",
+      "title": "Killing tormented demons"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing tortoises:",
+      "page": "Money making guide/Killing tortoises",
+      "version": null,
+      "pageId": 887149,
+      "wikiRevisionId": 3517303804,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20tortoises",
+      "title": "Killing tortoises"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing unicows:",
+      "page": "Money making guide/Killing unicows",
+      "version": null,
+      "pageId": 457609,
+      "wikiRevisionId": 1564004568,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20unicows",
+      "title": "Killing unicows"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing unspeakable horrors:",
+      "page": "Money making guide/Killing unspeakable horrors",
+      "version": null,
+      "pageId": 718258,
+      "wikiRevisionId": 1130012637,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20unspeakable%20horrors",
+      "title": "Killing unspeakable horrors"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing vinecrawlers:",
+      "page": "Money making guide/Killing vinecrawlers",
+      "version": null,
+      "pageId": 717274,
+      "wikiRevisionId": 4004205343,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20vinecrawlers",
+      "title": "Killing Vinecrawlers"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing vyrelords and vyreladies:",
+      "page": "Money making guide/Killing vyrelords and vyreladies",
+      "version": null,
+      "pageId": 701059,
+      "wikiRevisionId": 413038121,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20vyrelords%20and%20vyreladies",
+      "title": "Killing vyrelords and vyreladies"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing warped bats:",
+      "page": "Money making guide/Killing warped bats",
+      "version": null,
+      "pageId": 460894,
+      "wikiRevisionId": 2569163349,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20warped%20bats",
+      "title": "Killing warped bats"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing warped tortoises:",
+      "page": "Money making guide/Killing warped tortoises",
+      "version": null,
+      "pageId": 461197,
+      "wikiRevisionId": 587303164,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20warped%20tortoises",
+      "title": "Killing warped tortoises"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing wyverns:",
+      "page": "Money making guide/Killing wyverns",
+      "version": null,
+      "pageId": 717267,
+      "wikiRevisionId": 1025869156,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20wyverns",
+      "title": "Killing wyverns"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Killing zombie spiders:",
+      "page": "Money making guide/Killing zombie spiders",
+      "version": null,
+      "pageId": 616708,
+      "wikiRevisionId": 1024669644,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Killing%20zombie%20spiders",
+      "title": "Killing zombie spiders"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Looting Shifting Tombs:",
+      "page": "Money making guide/Looting Shifting Tombs",
+      "version": null,
+      "pageId": 739569,
+      "wikiRevisionId": 1057204461,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Looting%20Shifting%20Tombs",
+      "title": "Looting Shifting Tombs"
+    }
+  ]
+}
