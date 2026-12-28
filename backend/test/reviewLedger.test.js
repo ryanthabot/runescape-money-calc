@@ -296,6 +296,16 @@ describe('the shipped method review ledger', () => {
     ]);
     expect(shipped._format.example.kind).toBe('method');
     expect(reviewLedger.validateLedger(shipped)).toEqual([]);
+
+    // The ledger CI validates is the one the app loads (issue #1274): the
+    // main file plus every *.json in backend/src/data/method-reviews/ — the
+    // folder every full-audit batch-<n>.json pull request writes. An
+    // unparseable or shapeless batch file fails here, named by loadLedger,
+    // instead of merging unseen and shipping a ledger that fails closed for
+    // every user (the gap the PR #1285 review proved: a planted bad batch
+    // left the whole backend suite green when only the main file was read).
+    const combined = reviewLedger.loadLedger(reviewLedger.SHIPPED_LEDGER, { reload: true });
+    expect(reviewLedger.validateLedger(combined)).toEqual([]);
   });
 });
 
