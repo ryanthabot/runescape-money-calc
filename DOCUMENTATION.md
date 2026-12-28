@@ -732,7 +732,25 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   data stops early never reads as if it reached the end; a band too narrow for its span
   shows the length alone; a day with no stored price is a gap, not a point, so a volume
   stored for it has no bar — the chart reads a price per point and its overlays are
-  index-aligned to the points);
+  index-aligned to the points); **Replay** (issue #1315): a `Chip` beside the range chips
+  rewinds the chart to a stored day for paper trading — the start day within the stored
+  history (the app's own archive keeps 400 days), default 90 days back clamped to the first
+  stored day, the position riding the address as `&replay=YYYY-MM-DD` so a refresh keeps it.
+  The chart draws the series as of that day: every point after it hidden, the moving averages
+  and the 90-day median recomputed on the visible window, a day with no stored point still
+  the hatched gap — and the state named `Replay · as of 14 Nov 2026` in the `Section`'s head,
+  so it is never mistakable for the live chart. Day back / Day forward / Play (one day per
+  tick, stopping at today) / Today (leaves) drive it, every control a button the keyboard
+  reaches. Paper buy / Paper sell at any priced day trade one unit at that day's own stored
+  price (the archive capture when the hour archive holds the day, else the daily snapshot's,
+  with its kind and age — never a live fetch; a gap day offers no trade), a sell closing the
+  oldest open trade with the Grand Exchange tax of `backend/src/services/geTax.js` off it;
+  the positions strip shows the open trades' unrealized P/L at the shown day, the closed
+  ones' realized P/L after tax and the session's running total, every figure the shared
+  `Money`/`Change` labelled `replay` as its kind, held in memory for the session only (a
+  `Note` says so; nothing is stored). The chip is offered only when the item has stored
+  history to replay; the mode's decisions are the direction's section 6.22, and the mode
+  lands with issue #1315's build.
   the facts as a strip; "Where it comes from" as a shared `Section`; and a quantity calculator
   whose "Spend (gp)" field is the shared `MoneyInput` (a budget sets the quantity it buys).
   **`/search` is the market home**: the item search (the shared `ItemPicker`, controlled by the

@@ -316,7 +316,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   opens the item's own page (`/search?item=<id>`): both sides of the live market with their
   trade ages, the margin after tax and what to offer, the price chart with 7D / 1M /
   3M / 6M / 1Y ranges (each chip fetched at its own window, out to what the app has
-  stored), the facts (guide price, High Alch, Low Alch, buy limit, members), a quantity or
+  stored), a **Replay** mode that rewinds the chart to a stored day for paper trading —
+  step day by day or play it forward to today, the position held in the address
+  (`&replay=YYYY-MM-DD`); paper buys and sells at the shown day's stored price keep their
+  unrealized and realized P/L (after the Grand Exchange sale tax) in a strip that lives
+  only for the session, nothing stored, every figure labelled as a replay figure and never
+  a live price (the decisions in `docs/design/direction.md`, section 6.22; the mode lands
+  with issue #1315's build), the facts (guide price, High Alch, Low Alch, buy limit,
+  members), a quantity or
   budget calculator, and **Where it comes from**: the shops that sell the item (cheapest
   first, from the harvested wiki storeline stock) and the methods that make it (shipped
   seeds, wiki-harvested recipes and your own custom methods), each row deep-linking into the
