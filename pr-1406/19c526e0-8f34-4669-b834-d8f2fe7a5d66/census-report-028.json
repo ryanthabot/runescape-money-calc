@@ -1,0 +1,1543 @@
+{
+ "pages": {
+  "Money making guide/Crafting spider silk gloves": {
+   "invocationCount": 33,
+   "census": {
+    "MMGWarning": 1,
+    "mmgreq": 1,
+    "Mmgtable": 1,
+    "scm": 6,
+    "GEP": 18,
+    "coins": 6
+   },
+   "flags": [
+    {
+     "template": "MMGWarning",
+     "full": "{{MMGWarning|Very low trading volumes}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": "Yes",
+     "activity": "Crafting [[spider silk gloves]]",
+     "category": "Processing",
+     "members": "No",
+     "intensity": "High",
+     "location": "Bank",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Exclude",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Crafting spider silk robe bottoms": {
+   "invocationCount": 33,
+   "census": {
+    "MMGWarning": 1,
+    "mmgreq": 1,
+    "Mmgtable": 1,
+    "scm": 6,
+    "GEP": 18,
+    "coins": 6
+   },
+   "flags": [
+    {
+     "template": "MMGWarning",
+     "full": "{{MMGWarning|Very low trading volumes}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": "Yes",
+     "activity": "Crafting [[spider silk robe bottom]]s",
+     "category": "Processing",
+     "members": "No",
+     "intensity": "High",
+     "location": null,
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Output1",
+      "Output1num",
+      "Category",
+      "Members",
+      "Intensity",
+      "Exclude",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Crafting spider silk robe top": {
+   "invocationCount": 3,
+   "census": {
+    "MMGWarning": 1,
+    "mmgreq": 1,
+    "Mmgtable": 1
+   },
+   "flags": [
+    {
+     "template": "MMGWarning",
+     "full": "{{MMGWarning|Very low trading volumes}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": "Yes",
+     "activity": "Crafting spider silk robe top",
+     "category": "Processing",
+     "members": "No",
+     "intensity": "High",
+     "location": "Grand Exchange",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Input1",
+      "Input1num",
+      "Input1value",
+      "Input1note",
+      "Input2",
+      "Input2num",
+      "Output1",
+      "Output1num",
+      "Output1value",
+      "Output2",
+      "Output2num",
+      "Exclude",
+      "Details",
+      "Output1note"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Crafting steam runes": {
+   "invocationCount": 27,
+   "census": {
+    "MMGWarning": 1,
+    "mmgreq": 24,
+    "Action bar": 1,
+    "Mmgtable": 1
+   },
+   "flags": [
+    {
+     "template": "MMGWarning",
+     "full": "{{MMGWarning|Low trading volumes}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": "Yes",
+     "activity": "Crafting [[steam rune]]s",
+     "category": "Processing",
+     "members": null,
+     "intensity": "High",
+     "location": "[[Fire Altar]]",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Input3",
+      "Input3num",
+      "Input4",
+      "Input4num",
+      "Input5",
+      "Input5num",
+      "Input6",
+      "Input6num",
+      "Input7",
+      "Input7num",
+      "Input8",
+      "Input8num",
+      "Output1",
+      "Output1num",
+      "Output2",
+      "Location",
+      "Category",
+      "Intensity",
+      "Exclude",
+      "Details",
+      "Input5note",
+      "Input4note"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Crafting time runes through the Abyss": {
+   "invocationCount": 38,
+   "census": {
+    "mmgreq": 27,
+    "#expr": 5,
+    "#var": 1,
+    "GEP": 2,
+    "fe": 1,
+    "Equipment": 1,
+    "Mmgtable": 1
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Crafting [[Time rune]]s through the [[Abyss]]",
+     "category": "Processing",
+     "members": null,
+     "intensity": "High",
+     "location": "[[Time Altar]]",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Experience2isph",
+      "isperkill",
+      "kph name",
+      "kph",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Input2isph",
+      "Input3",
+      "Input3num",
+      "Input3isph",
+      "Input4",
+      "Input4num",
+      "Output1",
+      "Output1num",
+      "Output2",
+      "Output2num",
+      "Output2isph",
+      "Output2note",
+      "Output3",
+      "Output3num",
+      "Location",
+      "Category",
+      "Intensity",
+      "Output2value",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Crafting water runes through the Abyss": {
+   "invocationCount": 103,
+   "census": {
+    "mmgreq": 51,
+    "#expr": 40,
+    "#var": 2,
+    "GEP": 4,
+    "fe": 2,
+    "Equipment": 2,
+    "Mmgtable": 2
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "with Wild Runes",
+     "exclude": null,
+     "activity": "Crafting [[water rune]]s through the [[Abyss]]",
+     "category": "Processing",
+     "members": null,
+     "intensity": "High",
+     "location": "[[Water Altar]]",
+     "paramNames": [
+      "Activity",
+      "Version",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Experience2isph",
+      "isperkill",
+      "kph name",
+      "kph",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Input2isph",
+      "Input3",
+      "Input3num",
+      "Input3isph",
+      "Input4",
+      "Input4num",
+      "Input4value",
+      "Input4note",
+      "Input4isph",
+      "Input5",
+      "Input5num",
+      "Output1",
+      "Output1num",
+      "Output2",
+      "Output2num",
+      "Output2note",
+      "Output3",
+      "Output3num",
+      "Output3note",
+      "Output4",
+      "Output4note",
+      "Output4num",
+      "Output5",
+      "Output5note",
+      "Output5num",
+      "Output6",
+      "Output6note",
+      "Output6num",
+      "Output7",
+      "Output7note",
+      "Output7num",
+      "Output8",
+      "Output8note",
+      "Output8num",
+      "Output9",
+      "Output9note",
+      "Output9num",
+      "Output10",
+      "Output10num",
+      "Output10note",
+      "Output11",
+      "Output11note",
+      "Output11num",
+      "Output12",
+      "Output12note",
+      "Output12num",
+      "Output13",
+      "Output13note",
+      "Output13num",
+      "Output14",
+      "Output14note",
+      "Output14num",
+      "Output15",
+      "Output15note",
+      "Output15num",
+      "Output16",
+      "Output16note",
+      "Output16num",
+      "Output17",
+      "Output17num",
+      "Output17isph",
+      "Output17note",
+      "Output18",
+      "Output18note",
+      "Output18num",
+      "Output18isph",
+      "Output19",
+      "Output19note",
+      "Output19num",
+      "Output19isph",
+      "Output20",
+      "Output20note",
+      "Output20num",
+      "Output20isph",
+      "Output21",
+      "Output21note",
+      "Output21num",
+      "Output21isph",
+      "Output22",
+      "Output22note",
+      "Output22num",
+      "Output22isph",
+      "Output23",
+      "Output23note",
+      "Output23num",
+      "Output23isph",
+      "Output24",
+      "Output24note",
+      "Output24num",
+      "Output24isph",
+      "Output25",
+      "Output25note",
+      "Output25num",
+      "Output25isph",
+      "Output26",
+      "Output26note",
+      "Output26num",
+      "Output26isph",
+      "Output27",
+      "Output27note",
+      "Output27num",
+      "Output27isph",
+      "Output28",
+      "Output28note",
+      "Output28num",
+      "Output28isph",
+      "Output29",
+      "Output29note",
+      "Output29num",
+      "Output29isph",
+      "Output30",
+      "Output30note",
+      "Output30num",
+      "Output30isph",
+      "Output31",
+      "Output31note",
+      "Output31num",
+      "Output31isph",
+      "Output32",
+      "Output32note",
+      "Outputnum32",
+      "Outputisph32",
+      "Output33",
+      "Output33num",
+      "Output33note",
+      "Location",
+      "Category",
+      "Intensity",
+      "Output2value",
+      "Details"
+     ]
+    },
+    {
+     "template": "Mmgtable",
+     "version": "without Wild Runes",
+     "exclude": null,
+     "activity": "Crafting [[water rune]]s through the [[Abyss]]",
+     "category": "Processing",
+     "members": null,
+     "intensity": "High",
+     "location": "[[Water Altar]]",
+     "paramNames": [
+      "Activity",
+      "Version",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Experience2isph",
+      "isperkill",
+      "kph name",
+      "kph",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Input2isph",
+      "Input3",
+      "Input3num",
+      "Input3isph",
+      "Input4",
+      "Input4num",
+      "Input4value",
+      "Input4note",
+      "Input4isph",
+      "Input5",
+      "Input5num",
+      "Output1",
+      "Output1num",
+      "Output2",
+      "Output2num",
+      "Output2isph",
+      "Output2note",
+      "Output3",
+      "Output3num",
+      "Output3note",
+      "Location",
+      "Category",
+      "Intensity",
+      "Output2value",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Crafting wooden cats": {
+   "invocationCount": 5,
+   "census": {
+    "MMGWarning": 1,
+    "mmgreq": 2,
+    "FloorNumber": 1,
+    "Mmgtable": 1
+   },
+   "flags": [
+    {
+     "template": "MMGWarning",
+     "full": "{{MMGWarning|Very low trading volumes}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": "Yes",
+     "activity": "Crafting [[wooden cat]]s",
+     "category": "Processing",
+     "members": null,
+     "intensity": "Low",
+     "location": "Player-Owned house",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Intensity",
+      "Exclude",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Creating XP capacitor 5000s": {
+   "invocationCount": 11,
+   "census": {
+    "MMGWarning": 1,
+    "mmgreq": 5,
+    "Matcost": 4,
+    "Mmgtable": 1
+   },
+   "flags": [
+    {
+     "template": "MMGWarning",
+     "full": "{{MMGWarning|As it is hourly money making guide, it does not take into account the cost and time of disassembling the items into components.}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Creating XP capacitor 5000",
+     "category": "Processing",
+     "members": "Yes",
+     "intensity": "Low",
+     "location": null,
+     "paramNames": [
+      "Members",
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Input1isph",
+      "Input1",
+      "Input1num",
+      "Input1value",
+      "Input2isph",
+      "Input2",
+      "Input2num",
+      "Input2value",
+      "Input3isph",
+      "Input3",
+      "Input3num",
+      "Input3value",
+      "Input4isph",
+      "Input4",
+      "Input4num",
+      "Input4value",
+      "Output1",
+      "Output1num",
+      "Output1isph",
+      "Category",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Creating divine charges": {
+   "invocationCount": 30,
+   "census": {
+    "Cleanup": 1,
+    "mmgreq": 3,
+    "Mmgtable": 3,
+    "plinkt": 4,
+    "GEPT": 4,
+    "GEP": 10,
+    "NoCoins": 5
+   },
+   "flags": [
+    {
+     "template": "Cleanup",
+     "full": "{{Cleanup|As it is not recurring money making guide, it should take into account the cost and time of disassembling the items into components.}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "Incandescent energy",
+     "exclude": null,
+     "activity": "Creating [[divine charge]]s using Incandescent energy",
+     "category": "Processing",
+     "members": null,
+     "intensity": "Low",
+     "location": "Anywhere",
+     "paramNames": [
+      "Activity",
+      "Version",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Experience2",
+      "Experience2num",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Intensity",
+      "Details"
+     ]
+    },
+    {
+     "template": "Mmgtable",
+     "version": "Elder energy",
+     "exclude": null,
+     "activity": "Creating [[divine charge]]s using Elder energy",
+     "category": "Processing",
+     "members": null,
+     "intensity": "Low",
+     "location": "Anywhere",
+     "paramNames": [
+      "Activity",
+      "Version",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Experience2",
+      "Experience2num",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Intensity",
+      "Details"
+     ]
+    },
+    {
+     "template": "Mmgtable",
+     "version": "Brilliant energy",
+     "exclude": null,
+     "activity": "Creating [[divine charge]]s using Brilliant energy",
+     "category": "Processing",
+     "members": null,
+     "intensity": "Low",
+     "location": "Anywhere",
+     "paramNames": [
+      "Activity",
+      "Version",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Experience2",
+      "Experience2num",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Creating empty divine charges": {
+   "invocationCount": 6,
+   "census": {
+    "mmgreq": 4,
+    "Matcost": 1,
+    "Mmgtable": 1
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Creating empty divine charges",
+     "category": "Processing",
+     "members": "Yes",
+     "intensity": "Low",
+     "location": null,
+     "paramNames": [
+      "Activity",
+      "Image",
+      "isperkill",
+      "kph",
+      "kph name",
+      "Skill",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Input1value",
+      "Output1",
+      "Output1num",
+      "Category",
+      "Members",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Creating equipment siphon": {
+   "invocationCount": 7,
+   "census": {
+    "MMGWarning": 1,
+    "mmgreq": 2,
+    "Matcost": 3,
+    "Mmgtable": 1
+   },
+   "flags": [
+    {
+     "template": "MMGWarning",
+     "full": "{{MMGWarning|As it is hourly money making guide, it does not take into account the cost and time of disassembling the items into components.}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Creating equipment siphons",
+     "category": "Processing",
+     "members": "Yes",
+     "intensity": "Low",
+     "location": null,
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "isperkill",
+      "kph",
+      "kph name",
+      "Input1",
+      "Input1num",
+      "Input1value",
+      "Input2",
+      "Input2num",
+      "Input2value",
+      "Input3",
+      "Input3num",
+      "Input3value",
+      "Output1",
+      "Output1num",
+      "Category",
+      "Members",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Creating mechanised chinchompas": {
+   "invocationCount": 10,
+   "census": {
+    "MMGWarning": 1,
+    "mmgreq": 5,
+    "Matcost": 3,
+    "Mmgtable": 1
+   },
+   "flags": [
+    {
+     "template": "MMGWarning",
+     "full": "{{MMGWarning|As it is hourly money making guide, it does not take into account the cost and time of disassembling the items into components.}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Creating mechanised chinchompas",
+     "category": "Processing",
+     "members": "Yes",
+     "intensity": "Low",
+     "location": null,
+     "paramNames": [
+      "Members",
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "isperkill",
+      "kph",
+      "kph name",
+      "Input1",
+      "Input1num",
+      "Input1value",
+      "Input1note",
+      "Input2",
+      "Input2num",
+      "Input2value",
+      "Input2note",
+      "Input3",
+      "Input3num",
+      "Input3value",
+      "Input3note",
+      "Input4",
+      "Input4num",
+      "Input4value",
+      "Input4note",
+      "Output1",
+      "Output1num",
+      "Category",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Creating spirit mementos": {
+   "invocationCount": 9,
+   "census": {
+    "mmgreq": 1,
+    "#vardefine": 1,
+    "#var": 4,
+    "#expr": 2,
+    "Mmgtable recurring": 1
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable recurring",
+     "version": null,
+     "exclude": null,
+     "activity": "Creating [[spirit memento]]s",
+     "category": "Processing",
+     "members": "Yes",
+     "intensity": "High",
+     "location": "Any bank",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Activity Time",
+      "Recurrence Time",
+      "Quest",
+      "Other",
+      "Define variables",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Crushing desert goat horns": {
+   "invocationCount": 3,
+   "census": {
+    "MMGWarning": 1,
+    "Coins": 1,
+    "Mmgtable": 1
+   },
+   "flags": [
+    {
+     "template": "MMGWarning",
+     "full": "{{MMGWarning|Horns have very unstable prices/supply and the dust sells slowly.}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Crushing [[Desert goat horn]]",
+     "category": "Processing",
+     "members": "True",
+     "intensity": "Moderate",
+     "location": "Any [[bank]]",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Experience1",
+      "Experience1num",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Output1",
+      "Output1num",
+      "Output2",
+      "Output2num",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cultivating hydrangea bushes at Het's Oasis": {
+   "invocationCount": 13,
+   "census": {
+    "MMGWarning": 1,
+    "mmgreq": 2,
+    "GEP": 4,
+    "Coins": 4,
+    "Mmgtable": 1,
+    "DEFAULTSORT:Money_making_guide/Cultivating_Hydrangea_Bushes_at_Het's_Oasis": 1
+   },
+   "flags": [
+    {
+     "template": "MMGWarning",
+     "full": "{{MMGWarning|Prices may vary}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Cultivating [[Hydrangea bush]]es at [[Het's Oasis]]",
+     "category": "Gathering",
+     "members": "Yes",
+     "intensity": "Low",
+     "location": "Het's Oasis",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Experience1",
+      "Experience1num",
+      "Output1",
+      "Output1num",
+      "Output2",
+      "Output2num",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Input1",
+      "Input1num",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cutting acadia logs": {
+   "invocationCount": 17,
+   "census": {
+    "mmgreq": 15,
+    "Mmgtable": 2
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "With Sana's fyrtorch and perfect plus potion",
+     "exclude": null,
+     "activity": "Cutting [[acadia logs]]",
+     "category": "Gathering",
+     "members": "Yes",
+     "intensity": "Low",
+     "location": "VIP skilling area",
+     "paramNames": [
+      "Activity",
+      "version",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Experience1note",
+      "Input1",
+      "Input1num",
+      "Input1value",
+      "Input2",
+      "Input2num",
+      "Input3",
+      "Input3num",
+      "Input3note",
+      "Input4",
+      "Input4num",
+      "Input4note",
+      "Output1",
+      "Output1num",
+      "Output1note",
+      "Output2",
+      "Output2num",
+      "Output2note",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Details"
+     ]
+    },
+    {
+     "template": "Mmgtable",
+     "version": "Free To Play",
+     "exclude": null,
+     "activity": "Cutting [[acadia logs]]",
+     "category": "Gathering",
+     "members": "No",
+     "intensity": "Low",
+     "location": "West of [[Het's Oasis]]",
+     "paramNames": [
+      "Activity",
+      "version",
+      "Image",
+      "Skill",
+      "Item",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Experience1note",
+      "Input1",
+      "Input1num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cutting elder logs": {
+   "invocationCount": 26,
+   "census": {
+    "mmgreq": 20,
+    "plink": 4,
+    "Mmgtable": 2
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": "without wood spirits",
+     "exclude": null,
+     "activity": "Cutting [[Elder logs]]",
+     "category": "Gathering",
+     "members": "Yes",
+     "intensity": "Low",
+     "location": "Rotating",
+     "paramNames": [
+      "Activity",
+      "Version",
+      "Image",
+      "Location",
+      "Category",
+      "Members",
+      "Quest",
+      "Intensity",
+      "Skill",
+      "Item",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Input1value",
+      "Output1",
+      "Output1num",
+      "Details"
+     ]
+    },
+    {
+     "template": "Mmgtable",
+     "version": "with wood spirits",
+     "exclude": null,
+     "activity": "Cutting [[Elder logs]] with [[Elder wood spirit|wood spirits]]",
+     "category": "Gathering",
+     "members": "Yes",
+     "intensity": "Low",
+     "location": "Rotating",
+     "paramNames": [
+      "Activity",
+      "Version",
+      "Image",
+      "Location",
+      "Category",
+      "Members",
+      "Quest",
+      "Intensity",
+      "Skill",
+      "Item",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Input1value",
+      "Input2",
+      "Input2num",
+      "Input2note",
+      "Output1",
+      "Output1num",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cutting eternal magic logs": {
+   "invocationCount": 7,
+   "census": {
+    "mmgreq": 6,
+    "Mmgtable": 1
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Cutting [[eternal magic logs]]",
+     "category": "Gathering",
+     "members": "Yes",
+     "intensity": "Low",
+     "location": null,
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Input2",
+      "Input2num",
+      "Input3",
+      "Input3num",
+      "Output1",
+      "Output1num",
+      "Category",
+      "Members",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cutting granite": {
+   "invocationCount": 4,
+   "census": {
+    "GEP": 2,
+    "Coins": 1,
+    "Mmgtable": 1
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Cutting [[granite]]",
+     "category": "Processing",
+     "members": null,
+     "intensity": "High",
+     "location": "[[Grand Exchange]] recommended",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "isperkill",
+      "kph",
+      "kph name",
+      "Input1",
+      "Input1num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cutting jade": {
+   "invocationCount": 3,
+   "census": {
+    "mmgreq": 2,
+    "Mmgtable": 1
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Cutting [[uncut jade|jade]]",
+     "category": "Processing",
+     "members": "No",
+     "intensity": "Moderate",
+     "location": "Anywhere",
+     "paramNames": [
+      "Activity",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Other Benefits",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Output2num",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cutting logs": {
+   "invocationCount": 10,
+   "census": {
+    "Obsolete": 1,
+    "mmgreq": 6,
+    "GEPrice": 2,
+    "Mmgtable": 1
+   },
+   "flags": [
+    {
+     "template": "Obsolete",
+     "full": "{{Obsolete|Woodcutting mechanics were changed with the [[Update:Woodcutters' Grove & Parcels from the Dead - This Week In RuneScape|Woodcutters' Grove]] update. Mainly: Wood spirits, wood box & new location. Regular trees can now be cut for more than one log before they are felled.}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Cutting [[logs]]",
+     "category": "Gathering",
+     "members": "No",
+     "intensity": "High",
+     "location": "[[Port Sarim]] recommended",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cutting mahogany logs": {
+   "invocationCount": 16,
+   "census": {
+    "Obsolete": 1,
+    "scm": 4,
+    "mmgreq": 9,
+    "plink": 1,
+    "Mmgtable": 1
+   },
+   "flags": [
+    {
+     "template": "Obsolete",
+     "full": "{{Obsolete|Woodcutting mechanics were changed with the [[Update:Woodcutters' Grove & Parcels from the Dead - This Week In RuneScape|Woodcutters' Grove]] update}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Cutting [[mahogany logs]]",
+     "category": "Gathering",
+     "members": null,
+     "intensity": "Low",
+     "location": "[[Ape Atoll]]",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Other Benefits",
+      "Input1",
+      "Input1num",
+      "Input1note",
+      "Output1",
+      "Output1num",
+      "Output2",
+      "Output2num",
+      "Location",
+      "Category",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cutting oak logs": {
+   "invocationCount": 4,
+   "census": {
+    "mmgreq": 3,
+    "Mmgtable": 1
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Cutting [[oak logs]]",
+     "category": "Gathering",
+     "members": "No",
+     "intensity": "Moderate",
+     "location": "[[Draynor Village]]",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Output1",
+      "Output1num",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cutting willow and oak logs": {
+   "invocationCount": 6,
+   "census": {
+    "mmgreq": 4,
+    "Reflist": 1,
+    "Mmgtable": 1
+   },
+   "flags": [],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Cutting [[oak logs]] and [[willow logs]]",
+     "category": "Gathering",
+     "members": "No",
+     "intensity": "Moderate",
+     "location": "[[Varrock]]",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Input1num",
+      "Input1",
+      "Input2num",
+      "Input2",
+      "Output1num",
+      "Output1",
+      "Output2num",
+      "Output2",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  },
+  "Money making guide/Cutting willow logs": {
+   "invocationCount": 18,
+   "census": {
+    "Obsolete": 1,
+    "mmgreq": 3,
+    "GEP": 7,
+    "#ifexpr": 3,
+    "CiteNews": 1,
+    "Coins": 1,
+    "Reflist": 1,
+    "Mmgtable": 1
+   },
+   "flags": [
+    {
+     "template": "Obsolete",
+     "full": "{{Obsolete|Woodcutting mechanics were changed with the [[Update:Woodcutters' Grove & Parcels from the Dead - This Week In RuneScape|Woodcutters' Grove]] update. Change to woodcutting speed, tree respawn speed, wood spirits, new location, wood boxes, etc.}}"
+    }
+   ],
+   "tables": [
+    {
+     "template": "Mmgtable",
+     "version": null,
+     "exclude": null,
+     "activity": "Cutting [[willow logs]]",
+     "category": "Gathering",
+     "members": "No",
+     "intensity": "Moderate",
+     "location": "[[Draynor Village]]",
+     "paramNames": [
+      "Activity",
+      "Image",
+      "Skill",
+      "Item",
+      "Quest",
+      "Other",
+      "Experience1",
+      "Experience1num",
+      "Input1",
+      "Input1num",
+      "Input1note",
+      "Output1num",
+      "Output1",
+      "Location",
+      "Category",
+      "Members",
+      "Intensity",
+      "Details"
+     ]
+    }
+   ]
+  }
+ }
+}
