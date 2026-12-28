@@ -28,6 +28,7 @@ const itemSourcesRoutes = require('./routes/itemSources');
 const calculatorsRoutes = require('./routes/calculators');
 const buyPlanRoutes = require('./routes/buyPlan');
 const watchlistRoutes = require('./routes/watchlist');
+const priceAlertsRoutes = require('./routes/priceAlerts');
 const profileRoutes = require('./routes/profile');
 const portfolioRoutes = require('./routes/portfolio');
 const storageRoutes = require('./routes/storage');
@@ -142,6 +143,9 @@ app.use('/api/market/seasonal', marketSeasonalRoutes);
 app.use('/api/calculators', calculatorsRoutes);
 app.use('/api/buy_plan', buyPlanRoutes);
 app.use('/api/watchlist', watchlistRoutes);
+// Price alerts (Goal 6): the player's own alert rules, evaluated by the
+// poller after each hourly snapshot (services/priceAlerts.js).
+app.use('/api/price_alerts', priceAlertsRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/portfolio', portfolioRoutes);
 // Where the app keeps the player's own data (the Settings page's backup

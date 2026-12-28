@@ -6,6 +6,7 @@ jest.mock('../src/services/marketStore', () => ({ snapshotMarket: jest.fn() }));
 jest.mock('../src/services/backfill', () => ({ notifySnapshotComplete: jest.fn() }));
 jest.mock('../src/services/marketIndexes', () => ({ refreshIndexes: jest.fn() }));
 jest.mock('../src/services/liveArchive', () => ({ capture: jest.fn() }));
+jest.mock('../src/services/priceAlerts', () => ({ runAlerts: jest.fn() }));
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -16,16 +17,19 @@ function setup() {
   let marketStore;
   let marketIndexes;
   let liveArchive;
+  let priceAlerts;
   jest.isolateModules(() => {
     marketStore = require('../src/services/marketStore');
     marketIndexes = require('../src/services/marketIndexes');
     liveArchive = require('../src/services/liveArchive');
+    priceAlerts = require('../src/services/priceAlerts');
     poller = require('../src/services/poller');
   });
   marketStore.snapshotMarket.mockResolvedValue(3);
   marketIndexes.refreshIndexes.mockResolvedValue();
   liveArchive.capture.mockResolvedValue(0);
-  return { poller, marketStore, marketIndexes, liveArchive };
+  priceAlerts.runAlerts.mockResolvedValue(0);
+  return { poller, marketStore, marketIndexes, liveArchive, priceAlerts };
 }
 
 afterEach(() => {
@@ -155,6 +159,67 @@ test('records the outcome of its last tick, and reading it never ticks', async (
     poller.getStatus();
     expect(marketStore.snapshotMarket.mock.calls.length).toBe(snapshots);
     expect(marketIndexes.refreshIndexes.mock.calls.length).toBe(refreshes);
+    poller.stopPoller();
+  } finally {
+    logSpy.mockRestore();
+    errorSpy.mockRestore();
+  }
+});
+
+test('evaluates the price alerts after a successful snapshot on the same tick', async () => {
+  const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    const { poller, priceAlerts } = setup();
+    poller.startPoller();
+
+    await jest.advanceTimersByTimeAsync(10 * 1000);
+    expect(priceAlerts.runAlerts).toHaveBeenCalledTimes(1);
+    expect(priceAlerts.runAlerts).toHaveBeenCalledWith(expect.anything()); // the database handle
+
+    await jest.advanceTimersByTimeAsync(HOUR_MS);
+    expect(priceAlerts.runAlerts).toHaveBeenCalledTimes(2);
+    poller.stopPoller();
+  } finally {
+    logSpy.mockRestore();
+  }
+});
+
+test('a failing alert evaluation is logged and never stops the tick (and rejects nothing)', async () => {
+  const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const { poller, marketStore, marketIndexes, priceAlerts } = setup();
+    priceAlerts.runAlerts.mockRejectedValue(new Error('alerts down'));
+    poller.startPoller();
+
+    await jest.advanceTimersByTimeAsync(10 * 1000);
+    expect(marketStore.snapshotMarket).toHaveBeenCalledTimes(1);
+    expect(marketIndexes.refreshIndexes).toHaveBeenCalledTimes(1);
+
+    await jest.advanceTimersByTimeAsync(HOUR_MS);
+    expect(marketStore.snapshotMarket).toHaveBeenCalledTimes(2);
+    expect(marketIndexes.refreshIndexes).toHaveBeenCalledTimes(2);
+    poller.stopPoller();
+  } finally {
+    logSpy.mockRestore();
+    errorSpy.mockRestore();
+  }
+});
+
+test('a failed snapshot skips the alert evaluation for that tick', async () => {
+  const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const { poller, marketStore, priceAlerts } = setup();
+    poller.startPoller();
+
+    await jest.advanceTimersByTimeAsync(10 * 1000);
+    expect(priceAlerts.runAlerts).toHaveBeenCalledTimes(1);
+
+    marketStore.snapshotMarket.mockRejectedValueOnce(new Error('snapshot down'));
+    await jest.advanceTimersByTimeAsync(HOUR_MS);
+    // Stale prices are no basis for firing: no evaluation this tick.
+    expect(priceAlerts.runAlerts).toHaveBeenCalledTimes(1);
     poller.stopPoller();
   } finally {
     logSpy.mockRestore();

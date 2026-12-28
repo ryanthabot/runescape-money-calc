@@ -3,6 +3,7 @@ const { snapshotMarket } = require('./marketStore');
 const backfill = require('./backfill');
 const marketIndexes = require('./marketIndexes');
 const liveArchive = require('./liveArchive');
+const priceAlerts = require('./priceAlerts');
 
 // Background market poller: snapshots the full item catalogue shortly after boot
 // (giving the 1h catalogue cache time to warm on early requests) and then hourly,
@@ -34,9 +35,11 @@ async function runSnapshot() {
   snapshotInFlight = true;
   outcome.inFlight = true;
   try {
+    let snapshotOk = false;
     try {
       const started = Date.now();
       const written = await snapshotMarket(getDatabase());
+      snapshotOk = true;
       console.log(
         `[poller] market snapshot stored ${written} items in ${((Date.now() - started) / 1000).toFixed(1)}s`
       );
@@ -46,6 +49,21 @@ async function runSnapshot() {
     } catch (err) {
       console.error('[poller] market snapshot failed:', err.message);
       outcome.snapshotFailedAt = new Date().toISOString();
+    }
+    // The same hourly tick evaluates the player's price alerts against the
+    // snapshot that has just run (issue #1291). Only after a successful
+    // snapshot — stale prices are no basis for firing — and in its own
+    // guard: a failing evaluation is logged and never affects the snapshot,
+    // the archive or the indexes.
+    if (snapshotOk) {
+      try {
+        const fired = await priceAlerts.runAlerts(getDatabase());
+        if (fired > 0) {
+          console.log(`[poller] price alerts fired ${fired}`);
+        }
+      } catch (err) {
+        console.error('[poller] price alert evaluation failed:', err.message);
+      }
     }
     // The same hourly tick captures the live reported-trade feed into the
     // change-only archive (Vision Goal 9). Its own guard: a failing capture

@@ -29,6 +29,29 @@ function parsePositiveInteger(value, fieldName) {
   return { ok: true, value: candidate };
 }
 
+// Finite number > 0 and <= max. Numeric strings are coerced ("5" -> 5,
+// "12.5" -> 12.5); non-finite numbers, zero, negatives and non-numeric
+// strings are rejected. Unlike parsePositiveInteger this accepts fractions
+// and goes past its MAX_INT cap (1,000,000,000): item prices reach
+// 2,147,483,647, so a gp threshold is parsed with max = that price cap.
+function parsePositiveNumber(value, fieldName, max = Number.MAX_SAFE_INTEGER) {
+  let candidate = value;
+  if (typeof candidate === 'string') {
+    const trimmed = candidate.trim();
+    if (trimmed === '' || Number.isNaN(Number(trimmed))) {
+      return { ok: false, message: `${fieldName} must be a number` };
+    }
+    candidate = Number(trimmed);
+  }
+  if (typeof candidate !== 'number' || !Number.isFinite(candidate)) {
+    return { ok: false, message: `${fieldName} must be a number` };
+  }
+  if (candidate <= 0 || candidate > max) {
+    return { ok: false, message: `${fieldName} must be a number above 0 and at most ${max}` };
+  }
+  return { ok: true, value: candidate };
+}
+
 // Non-empty string, <= 200 chars after trim. Returns the trimmed value.
 function parseName(value, fieldName) {
   if (typeof value !== 'string') {
@@ -120,6 +143,7 @@ function parseApiItemId(value, fieldName = 'api_item_id') {
 module.exports = {
   validationMessage,
   parsePositiveInteger,
+  parsePositiveNumber,
   parseApiItemId,
   parseName,
   parseOptionalText,

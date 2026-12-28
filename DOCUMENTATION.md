@@ -1074,6 +1074,57 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (400 a malformed id, 404 an id the catalogue does not know, 409 a duplicate, 422 an
   invalid note), `PATCH /api/watchlist/:id` edits `note`/`position` and `DELETE
   /api/watchlist/:id` removes.
+- **The price-alerts API and evaluation** (`backend/src/routes/priceAlerts.js` mounted at
+  `/api/price_alerts`; `backend/src/services/priceAlerts.js`; the `price_alerts` table from
+  `schema/029_price_alerts.sql`, indexed by `state`): the player's own alert rules, one row
+  each (`item_id`, `kind`, `threshold`, `direction`, `target_date`, `state`
+  active|triggered, `base_price`, `created_at`, `triggered_at`, `trigger_price`).
+  `GET /api/price_alerts` answers `{ count, alerts }` newest first, each alert the stored
+  columns plus the item's catalogue `item_name` — resolved from the cached catalogue, so a
+  GET starts no fetch and a row served before the first successful fetch of this process
+  names null — narrowed by `?state=active|triggered` (anything else 400). `POST
+  /api/price_alerts` arms `{ item_id, kind, threshold?, direction?, target_date? }`: a
+  malformed `item_id` is 422, an id the catalogue does not know 404, and the answer 201 with
+  the alert, `base_price` recording the item's guide price at the moment of arming (null
+  when nothing prices the item — the alert still arms, and the day kinds do not need a
+  price). The five kinds: `above`/`below` need a gp threshold, parsed by the new
+  `parsePositiveNumber` in `middleware/validate.js` (a finite number above 0 up to `max`;
+  numeric strings coerced, fractions accepted; it goes past `parsePositiveInteger`'s
+  1,000,000,000 cap because item prices reach 2,147,483,647 — the gp cap is that price, the
+  percent kinds' cap 1,000,000); `percent_move` additionally needs `direction: up|down`;
+  `on_date` needs a real `YYYY-MM-DD` `target_date` (the shared `parseDayParam`). An unknown
+  kind, a missing, non-positive or over-cap threshold, a missing or non up|down direction,
+  or a missing or impossible day is 422 `{ error: { message } }`. `DELETE
+  /api/price_alerts/:id` removes an alert (404 for a missing or malformed id, the shared
+  `parseIdParam`); `POST /api/price_alerts/:id/rearm` returns a fired alert to `active` with
+  today's guide price as the new `base_price` and `triggered_at`/`trigger_price` cleared, so
+  the same rule can fire again from the new reference point. Writes go through the local API
+  guard like every other write.
+  The poller evaluates the alerts on the same hourly tick as the snapshot
+  (`runSnapshot` calls `runAlerts(getDatabase())` in its own guard, and only when the
+  snapshot succeeded — stale prices are no basis for firing): for every active alert,
+  `price` is today's `price_history` row — a stored 0-price day is an unknown, so the
+  catalogue's guide price stands in — or else that catalogue price, and `previousClose` is
+  the last stored row before today. The pure `evaluateAlert` decides: `above` at and above
+  its threshold, `below` at and below it (never without a price), `percent_move` when the
+  move from `base_price` reaches `threshold` percent in its direction (compared by
+  cross-multiplication, so a price exactly at the boundary fires), `stops_falling` when the
+  price is at least `threshold` percent below `base_price` AND above `previousClose` (the
+  fall and the rise; no stored close, no fire), `on_date` on and after its day with no price
+  at all. An alert that fires becomes `triggered` once (the update matches
+  `state = 'active'`, so a raced evaluation cannot fire it twice) with `triggered_at` and
+  `trigger_price`, and every listener registered through `priceAlerts.onFired(listener)` is
+  handed it — the stored alert plus `item_name`, `triggered_at`, `trigger_price` — only
+  after that update has committed; a listener that throws or whose promise rejects is logged
+  and neither the poller nor the other listeners hear of it (this is the hook the desktop
+  and tray notification pull request registers with, so it needs no backend change). A
+  triggered alert is never evaluated again until its re-arm; an alert whose item nothing
+  prices is skipped; a corrupt row is skipped with a log line and the others still fire; a
+  failure of the shared catalogue read rejects into the poller's guard (one log line, the
+  tick continues); with nothing armed, no catalogue read happens at all. A stored alert
+  survives closing and reopening the database in its data directory
+  (`backend/test/priceAlerts.test.js` proves it on a reopened file). No screen yet: the
+  Alerts page and the desktop/tray notifications are separate pull requests.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):

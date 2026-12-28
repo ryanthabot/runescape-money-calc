@@ -339,6 +339,7 @@ describe('upgrade: previous-release database opens without data loss', () => {
       'collections',
       'collection_items',
       'price_history',
+      'price_alerts',
       'market_meta',
       'live_price_archive',
       'methods',

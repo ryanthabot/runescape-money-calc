@@ -344,6 +344,26 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Watchlist** — the items you track, in the order you choose: add them through the item
   search, move a row up or down, keep a note on each, and read every price with its kind and
   its age. The item's name opens its item page; the link beside it opens the wiki page.
+- **Price alerts (backend)** — the rules behind the alerts feature, stored in the
+  `price_alerts` table (schema 029) and armed through `GET/POST /api/price_alerts`,
+  `DELETE /api/price_alerts/:id` (404 when missing) and `POST /api/price_alerts/:id/rearm`,
+  which returns a fired alert to `active` with today's guide price as the new base price.
+  Five kinds: `above`/`below` a gp threshold, `percent_move` (a move of at least the percent
+  from the armed price, `direction: up|down`), `stops_falling` (at least the percent below
+  the armed price AND up on the last stored close) and `on_date` (fires on its `YYYY-MM-DD`,
+  price or not). Bad input is 422 `{ error: { message } }`; an item outside the catalogue is
+  404; a cross-site write is refused by the local API guard. The hourly poller evaluates
+  every active alert right after each successful market snapshot
+  (`backend/src/services/priceAlerts.js`, pure `evaluateAlert` + `runAlerts`): today's
+  stored price — or the catalogue's guide price — against the rule; a firing alert becomes
+  `triggered` once with its time and price and is handed to every listener registered
+  through `priceAlerts.onFired` (the hook the desktop notification pull request registers
+  with) after its write commits; an alert whose item has no price is skipped, and a failure
+  is logged without ever stopping the snapshot. Thresholds are parsed by the new
+  `parsePositiveNumber` (`backend/src/middleware/validate.js`), which accepts fractions and
+  goes past `parsePositiveInteger`'s 1,000,000,000 cap — item prices reach 2,147,483,647.
+  No screen yet: the Alerts page and the desktop and tray notifications are separate pull
+  requests.
 - **Frequent items** — the items you looked at most recently, pinned ones first, each at its
   guide price. Pin, remove, or clear everything that is not pinned.
 - **Collections** — items grouped into a named collection (a gear set, a quest kit) and
