@@ -35,12 +35,13 @@
 //     batch's 'outdated' and 'duplicate' rows (honest review results,
 //     reported separately and never a failure), ledger entries that matched
 //     no row, ledger entries whose wikiRevisionId no longer equals the row's
-//     recorded fingerprint ('source changed since review'), and the duplicate
+//     recorded fingerprint ('source changed since review' -- such a row is
+//     back to unreviewed, so it fails its own batch there), and the duplicate
 //     count among the rows the app serves. A batch is complete when every row
 //     is reviewed; 'outdated' and 'duplicate' are review results, not
 //     failures. Exit code 1 when a batch row is still unreviewed, any entry
-//     matched nothing, a reviewed row's source changed, or the ledger itself
-//     does not hold together, 2 on a usage error, 0 on a complete batch.
+//     matched nothing, or the ledger itself does not hold together, 2 on a
+//     usage error, 0 on a complete batch.
 //
 //     Two forms. Without --shipped, <file> is the whole ledger (a
 //     method-reviews.json with every entry in it), as before. With --shipped,
@@ -109,8 +110,7 @@ backend/data).
             count. A batch is complete when every row is reviewed; 'outdated'
             and 'duplicate' count as reviewed. Exit code 0 on a complete
             batch, 1 when a batch row is still unreviewed, an entry matched
-            nothing, a reviewed row's source changed or the ledger does not
-            hold together, 2 on a usage error.
+            nothing or the ledger does not hold together, 2 on a usage error.
 
   Without --shipped, <file> is the whole ledger to apply. With --shipped, the
   ledger is the shipped one (backend/src/data/method-reviews.json plus every
@@ -495,10 +495,9 @@ function changedSourceRows(db) {
  *
  * Returns { code, report } -- code 0 on a complete batch (every row
  * reviewed; 'outdated' and 'duplicate' are review results, not failures), 1
- * when a batch row is still unreviewed, an entry matched nothing, a reviewed
- * row's source changed, or the ledger itself does not hold together -- or
- * { code: 2, error } on a usage problem (unreadable ledger file, no database
- * in the data directory).
+ * when a batch row is still unreviewed, an entry matched nothing, or the
+ * ledger itself does not hold together -- or { code: 2, error } on a usage
+ * problem (unreadable ledger file, no database in the data directory).
  *
  * @param {{ dataDir: string, ledgerFile?: string, batch: number, size?: number, shipped?: boolean }} options
  */
@@ -611,14 +610,13 @@ function runValidate({ dataDir, ledgerFile, batch, size = DEFAULT_BATCH_SIZE, sh
         .get().c +
       db.prepare("SELECT COUNT(*) AS c FROM guides WHERE origin = 'wiki' AND review_status = 'duplicate'").get().c;
     // A batch is complete when every row is reviewed: nothing left
-    // 'unreviewed', no entry matched nothing, no reviewed row's source moved
-    // on, and the ledger holds together (duplicate identities and other
-    // ledger problems fail earlier, through report.problems). 'outdated' and
-    // 'duplicate' are review results, not failures.
-    report.ok =
-      report.unreviewedRows.length === 0 &&
-      report.unmatchedEntries.length === 0 &&
-      report.changedSources.length === 0;
+    // 'unreviewed' and no entry matched nothing, with the ledger itself
+    // holding together (duplicate identities and other ledger problems fail
+    // earlier, through report.problems). 'outdated' and 'duplicate' are
+    // review results, not failures. A changed source outside the batch is
+    // reported above but is another batch's work, not this one's failure --
+    // a stale row inside the batch is back to 'unreviewed' and fails here.
+    report.ok = report.unreviewedRows.length === 0 && report.unmatchedEntries.length === 0;
     return { code: report.ok ? 0 : 1, report };
   } finally {
     if (db) db.close();

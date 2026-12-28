@@ -789,9 +789,9 @@ under Methods above and in DOCUMENTATION.md Part A. One pass:
    changed since the review, and the duplicate count. A batch is complete
    when every row is reviewed; `outdated` and `duplicate` are review results,
    not failures. Exit code 1 means a row is still `unreviewed`, an entry
-   matched nothing, a reviewed row's source changed, or the ledger does not
-   hold together (a duplicate identity across files, a batch file that does
-   not parse); 0 clears it for the pull request. `validate <ledger-file>
+   matched nothing, or the ledger does not hold together (a duplicate
+   identity across files, a batch file that does not parse); 0 clears it for
+   the pull request. `validate <ledger-file>
    --batch <n>` without `--shipped` still validates one whole-ledger file on
    its own.
 

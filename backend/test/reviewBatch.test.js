@@ -568,10 +568,11 @@ describe('runValidate', () => {
     expect(unreviewed).toMatchObject({ reviewStatus: 'unreviewed', reviewReason: CHANGED_REASON });
   });
 
-  it('fails on a changed source outside the batch too', () => {
-    // Batch 1 (size 3) is complete on its own rows -- but the ledger's entry
-    // for a row outside it carries a stale fingerprint. 'no changed sources'
-    // is part of ok wherever the stale row sits (issue #1301).
+  it('reports a changed source outside the batch without failing it', () => {
+    // Batch 1 (size 3) is complete on its own rows; a stale entry for a row
+    // outside it is another batch's work -- reported in changedSources (with
+    // the fingerprint to copy), never this batch's failure: a batch file
+    // cannot fix another batch file, and the audit runs in parallel.
     const stale = [
       verifiedEntry('guide', GUIDE_PAGE_A, 4002),
       verifiedEntry('guide', GUIDE_PAGE_B, 4001),
@@ -579,10 +580,8 @@ describe('runValidate', () => {
       verifiedEntry('method', OTHER_MMG_PAGE, 1002) // the row recorded 1001
     ];
     const { code, report } = runValidate({ dataDir, ledgerFile: writeLedger(stale), batch: 1, size: 3 });
-    expect(code).toBe(1);
-    expect(report.ok).toBe(false);
-    // The batch's own rows are all resolved -- the changed source is the
-    // only failure.
+    expect(code).toBe(0);
+    expect(report.ok).toBe(true);
     expect(report.unreviewedRows).toEqual([]);
     expect(report.resolvedWithStatus).toEqual([]);
     expect(report.changedSources).toEqual([

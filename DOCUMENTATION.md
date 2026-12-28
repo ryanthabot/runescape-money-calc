@@ -284,9 +284,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   'source changed since review', each with the fingerprint to copy), and the duplicate
   count among the rows the app serves (seeds included). A batch is complete when every
   row is reviewed; `outdated` and `duplicate` are review results, not failures. It exits
-  1 when a batch row is still unreviewed, an entry matched nothing, a reviewed row's
-  source changed, or the ledger itself does not hold together, 0 on a complete batch, 2
-  on a usage error. Without `--shipped`, `<file>` is the whole ledger to
+  1 when a batch row is still unreviewed, an entry matched nothing, or the ledger itself
+  does not hold together, 0 on a complete batch, 2 on a usage error. Without `--shipped`,
+  `<file>` is the whole ledger to
   apply. With `--shipped`, the ledger is the shipped one the app loads — the main file
   (`RS_CALC_REVIEW_LEDGER` overrides it) plus every `*.json` in the batch folder beside
   it, in file-name order — and `<file>` is the batch file under review, appended after the
