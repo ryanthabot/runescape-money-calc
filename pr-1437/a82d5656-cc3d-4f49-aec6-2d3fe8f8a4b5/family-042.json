@@ -1,0 +1,236 @@
+{
+  "Money making guide/Making ultracompost": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making ultracompost (infernus pyroclasts)": [
+    {
+      "template": "Mmgtable recurring",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making unfinished avantoe potions": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making unfinished dwarf weed potions": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making unfinished fellstalk potions": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making unfinished irit potions": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making unfinished kwuarm potions": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making unfinished lantadyme potions": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making unfinished ranarr potions": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making unfinished snapdragon potions": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making unfinished spirit weed potions": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making unfinished toadflax potions": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making vis wax": [
+    {
+      "template": "Mmgtable recurring",
+      "version": null,
+      "exclude": "yes",
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making weapon poison+++": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Making yew incense sticks": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining adamantite ore": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining animica": [
+    {
+      "template": "Mmgtable",
+      "version": "Dark animica",
+      "exclude": null,
+      "balanced": true
+    },
+    {
+      "template": "Mmgtable",
+      "version": "Light animica",
+      "exclude": null,
+      "balanced": true
+    },
+    {
+      "template": "Mmgtable",
+      "version": "During Trahaearn Voice of Seren",
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining banite": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining clay": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining common gem rocks in Al Kharid mine": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining concentrated coal rocks": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining concentrated gold rocks": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining copper ore": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining granite": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining iron ore": [
+    {
+      "template": "Mmgtable",
+      "version": "Free-to-play",
+      "exclude": null,
+      "balanced": true
+    },
+    {
+      "template": "Mmgtable",
+      "version": "Members",
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining limestone and crafting into limestone bricks": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ],
+  "Money making guide/Mining luminite": [
+    {
+      "template": "Mmgtable",
+      "version": null,
+      "exclude": null,
+      "balanced": true
+    }
+  ]
+}

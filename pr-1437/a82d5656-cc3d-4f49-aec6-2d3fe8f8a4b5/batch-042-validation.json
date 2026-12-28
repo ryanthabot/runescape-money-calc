@@ -1,0 +1,21 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-042\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-042\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\a82d5656\\backend\\src\\data\\method-reviews\\batch-042.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-audit-042\\data",
+  "batch": 42,
+  "size": 30,
+  "total": 4859,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Making vis wax:14e0242385dc25ad",
+      "title": "Making vis wax",
+      "reviewStatus": "outdated",
+      "reviewReason": "The page's money-making-guide table ({{Mmgtable recurring}}) carries |Exclude = yes: the wiki files the method under Category:Obsolete money making guides (membership checked against the live category on 2026-12-28: the page is a member), so the wiki itself has dropped it from its recommendations."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

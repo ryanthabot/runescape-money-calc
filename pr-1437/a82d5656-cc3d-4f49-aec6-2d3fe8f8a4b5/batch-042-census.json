@@ -1,0 +1,52 @@
+{
+  "invocationTotal": 850,
+  "summary": {
+    "pages": 27,
+    "rows": 30,
+    "allPagesResolve": true,
+    "pageIdsMatchStored": true,
+    "fingerprintAllMatch": true,
+    "allReviewedContentEqual": true,
+    "statedProfitMoves": [],
+    "pagesInObsoleteCategory": [
+      "Money making guide/Making vis wax"
+    ],
+    "excludePages": [],
+    "inBatchDuplicates": [],
+    "flagWordPages": [
+      {
+        "page": "Money making guide/Making ultracompost (infernus pyroclasts)",
+        "flags": {
+          "MMGWarning": [
+            {
+              "at": 2,
+              "inInvocation": "MMGWarning"
+            }
+          ]
+        }
+      },
+      {
+        "page": "Money making guide/Making yew incense sticks",
+        "flags": {
+          "MMGWarning": [
+            {
+              "at": 2,
+              "inInvocation": "MMGWarning"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "templatesByInvocation": {
+    "Coins": 44,
+    "GEP": 351,
+    "Inventory": 2,
+    "MMGWarning": 2,
+    "Mmgtable recurring": 2,
+    "Mmgtable": 28,
+    "R2Rbox/daily": 1,
+    "coins": 7,
+    "mmgreq": 187
+  }
+}
