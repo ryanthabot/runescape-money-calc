@@ -378,7 +378,7 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 
 | Page | Slice | What it does |
 |------|-------|--------------|
-| `/screener` | 2 — done | Market indexes become a strip of `Stat`s with `Change`; Most traded and Potential deals become panels of pills; the filters toolbar uses `FormControls` at `ds-sm`; the results table is the shared `DataTable` (item, price, volume, 7d/30d deviation as `Change`); the drawer keeps the chart. `Screener.js` (2 sites). Built in the second slice; how it is composed and arranged is in sections 6.4 and 6.5. **6b — done**: the summary's movers and anomalies as a band of ranked-row panels, the age chip in every list's head, every row's signals as badges, and a Signal filter of press-chips in the toolbar (section 6.18). |
+| `/screener` | 2 — done | Market indexes become a strip of `Stat`s with `Change`; Most traded and Potential deals become panels of pills; the filters toolbar uses `FormControls` at `ds-sm`; the results table is the shared `DataTable` (item, price, volume, 7d/30d deviation as `Change`); the drawer keeps the chart. `Screener.js` (2 sites). Built in the second slice; how it is composed and arranged is in sections 6.4 and 6.5. **6b — done**: the summary's movers and anomalies as a band of ranked-row panels, the age chip in every list's head, every row's signals as badges, and a Signal filter of press-chips in the toolbar (section 6.18). **6.24 — done**: the summary's `most_traded` as a fourth panel after the band, the whole served list of ranked rows in columns inside a scroll frame (section 6.24). |
 | `/alch` | 3 — done | The rune strip is a strip of `Stat`s (the two rune prices, and the fire-rune count as a stepper); the table is the shared `DataTable`; profit and profit % as `Money` and `Change`; the drawer's chart. `HighAlch.js` (2 sites, closed). Built in the second round; how it is composed and arranged is in section 6.14. |
 | `/shops` | 4 — done | The page header (`PageHeader`) with its subtitle and count, the harvest status as a chip in the header, the toolbar on `FormControls`, profit columns as `Money` / `Change`. `ShopDeals.js` (1 site, closed). Built in the second round; section 6.14. |
 
@@ -2759,3 +2759,62 @@ a row — a refresh glyph on a row reads as "refresh this row", and two unlabell
 side by side make the player guess. The prefilled item line's sprite is sized (it
 rendered at the wiki file's own size) and the dialog's direction field keeps a floor of
 its own beside the growing percent.
+
+### 6.24 The Screener's 100 most traded
+
+Goal 5's overview sentence names "the 100 most traded items built from own data". The backend
+has served the list since the summary's build (`most_traded`, capped at 100, ranked on the
+trailing mean daily volume of the stored history — deliberately not the live feed, so the
+ranking stays truthful offline) and no page read it; this slice puts it on the Screener
+(issue #1317). The page already fetches the summary every visit, so the change is frontend
+only.
+
+**Where it sits**
+
+- **A fourth panel after the movers band, before the filters** — titled "100 most traded", the
+  goal's own words, distinct from the pulse panel "Most traded" beside the deals (which shows
+  what is busiest right now, from the live feed's volume). The goal sentence's own order: what
+  is moving, then the market's standing busiest, then the tool. *Set aside:* a fourth panel in
+  the movers band — the band of three is a glance at what is moving, five rows a list, and a
+  100-row glance is not a glance; and folding the list into the pulse panel of pills — a pill
+  carries one figure (6.3), and the ranked rows carry two.
+- **The whole served list renders** — up to the route's cap of 100, not a top five: the
+  sentence's number is the point, and the summary already answers every row. The list flows in
+  three columns inside a scroll frame bounded to a fixed band of the page (26rem), so the full
+  ranking is on screen and one scroll away without pushing the filters and the results down
+  the page. The rows a column holds is the list's own (one custom property the page sets from
+  the served count), so the columns balance at whatever size the store holds yet — a fresh
+  install's few items spread over the three columns where a settled store's 100 fill them.
+  One column below 60rem, where the page's own grid collapses to one.
+
+**A row reads as a ranked row** (`RankedList`), as the movers' do (6.18)
+
+- **The figure the list ranks by, then the one that explains it**: the trailing mean daily
+  volume leads ("13.9m"), the window's total supports it ("1.25b"), both compact in the mono
+  face; the caption "Mean daily volume, and the window's total" says what the two figures
+  are, one line beside the chip as the movers' captions are. No `Change` and no colour of its
+  own: a volume has no sign and no up or down here.
+- **The row's tooltip is its figures in full**, with the window and their kind: `Headless
+  shaft: 13,892,226.5 a day on average, 1,250,300,385 in all over 90 stored days to 19 Dec.
+  Stored daily volume (mean and sum over window).` The window's length lives here, exact for
+  the item, as the movers' windows do.
+- **A figure the answer does not name is the em dash** (`UnknownFigure`), never 0, as
+  everywhere.
+- **The row opens the item's page** (`/search?item=<id>`), the ranked-row language's own
+  address.
+
+**The states**
+
+- **The chip ages the figure the list ranks by** — the stored data by the summary's `refresh`
+  (the last snapshot), as the guide movers' chip does (6.18); the placeholder holds its place
+  while the summary is out; a list with nothing to show carries no chip.
+- **Loading is the shape of its rows** — the ranked skeleton, five rows, the count the pulse
+  panels and the movers show.
+- **Empty teaches what it waits for**: "No stored history yet — the 100 most traded are
+  ranked on the app's own stored daily volume; they appear after the first market snapshot, a
+  few seconds after the app starts." A failed summary draws nothing here: the page says it
+  once, with the Retry, beside the pulse panels.
+- **The arrangement is the page stylesheet's** (`Screener.css`): the columns, the scroll
+  frame's height and the frame's reach into the panel padding (so a row's hover wash is never
+  clipped) — layout only, tokens only; the shared list itself is untouched, and the panel
+  spans the full page row in all three layouts by the page grid's own rule.

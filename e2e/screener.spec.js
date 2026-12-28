@@ -71,11 +71,45 @@ const ITEMS = [
 
 const MINUTE = 60 * 1000;
 
+// The 100 most traded (Goal 5), a slice of the route's own-data ranking:
+// the trailing mean daily volume of the stored history, with the window.
+const storedVolume = (value) => ({
+  value,
+  kind: 'stored daily volume (mean over window)',
+  age: { at: '2026-12-19', age_seconds: 50000 }
+});
+const storedTotal = (value) => ({
+  value,
+  kind: 'stored daily volume (sum over window)',
+  age: { at: '2026-12-19', age_seconds: 50000 }
+});
+const MOST_TRADED = [
+  {
+    id: 52,
+    name: 'Shaft',
+    icon: null,
+    wiki_url: SHAFT_URL,
+    trailing_volume: storedVolume(13205757.25),
+    total_volume: storedTotal(1188518152),
+    window: { days: 90, from_day: '2026-09-21', to_day: '2026-12-19' }
+  },
+  {
+    id: 4151,
+    name: 'Abyssal whip',
+    icon: null,
+    wiki_url: WHIP_URL,
+    trailing_volume: storedVolume(1234567),
+    total_volume: storedTotal(150000000),
+    window: { days: 90, from_day: '2026-09-21', to_day: '2026-12-19' }
+  }
+];
+
 // The last snapshot four minutes ago: the chip in each list's head ages the
 // stored lists by it, so it is recent, as STATUS's figures are.
 const SUMMARY = {
   most_active: [{ ...ITEMS[1], volume: 13205757 }],
   potential_deals: [{ ...ITEMS[0], deviation30dPct: -12.34, avg30d: 1739241 }],
+  most_traded: MOST_TRADED,
   refresh: new Date(Date.now() - 4 * MINUTE).toISOString(),
   backfill: { state: null, done: 0, total: 0 }
 };
@@ -236,6 +270,46 @@ test('the page is composed from the shared parts, with the shared figures', asyn
   await expect(coins.locator('.rs-figure--unknown').first()).toHaveText('—');
   await expect(coins).not.toContainText('0 gp');
   await expect(coins.locator('.rs-change').first()).toHaveText('—');
+});
+
+test('the 100 most traded render as ranked rows from the summary, each opening its item page', async ({ page }) => {
+  await answerScreener(page);
+  await openLedger(page);
+
+  const most = page.locator('.screener-most-traded');
+  await expect(most.getByRole('heading', { level: 3, name: '100 most traded' })).toBeVisible();
+  // The caption says what a row's two figures are.
+  await expect(most.locator('.panel-caption')).toHaveText("Mean daily volume, and the window's total");
+  // The whole served list: every row a link to the item's page.
+  await expect(most.locator('.rs-ranked-row')).toHaveCount(MOST_TRADED.length);
+  const shaft = most.locator('.rs-ranked-row', { hasText: 'Shaft' }).first();
+  await expect(shaft).toHaveAttribute('href', '/search?item=52');
+  // The figure the list ranks by, then the one that explains it.
+  await expect(shaft.locator('.rs-ranked-leading')).toHaveText('13.2m');
+  await expect(shaft.locator('.rs-ranked-support')).toHaveText('1.19b');
+  await expect(shaft).toHaveAttribute(
+    'title',
+    'Shaft: 13,205,757.25 a day on average, 1,188,518,152 in all over 90 stored days to 19 Dec. Stored daily volume (mean and sum over window).'
+  );
+  // The stored data's age is the chip in the head, like every list's.
+  await expect(most.locator('.panel-head .rs-data-status')).toContainText('Live · updated');
+
+  // After the movers band, before the filters: the goal's own order.
+  const order = await page.evaluate(() => {
+    const band = document.querySelector('.market-movers');
+    const traded = document.querySelector('.screener-most-traded');
+    const filters = [...document.querySelectorAll('.panel')].find(
+      (panel) => panel.getAttribute('aria-label') === 'Filters'
+    );
+    return Boolean(
+      band &&
+        traded &&
+        filters &&
+        band.compareDocumentPosition(traded) & Node.DOCUMENT_POSITION_FOLLOWING &&
+        traded.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  });
+  expect(order).toBe(true);
 });
 
 test('the table re-queries the server from the first chunk on every sort change', async ({ page }) => {
