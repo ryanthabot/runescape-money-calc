@@ -1,0 +1,2459 @@
+{
+  "total": 4857,
+  "count": 30,
+  "rows": 30,
+  "distinctPages": 24,
+  "perRow": [
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting dinosaur 'propellant':7bb29aea87b090e5",
+      "page": "Money making guide/Collecting dinosaur 'propellant'",
+      "version": null,
+      "rowId1": 4099,
+      "rowId2": 4099,
+      "recordedFingerprint": 3654373035,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting dinosaur 'propellant'",
+      "slug": "mmg-money-making-guide-collecting-dinosaur-propellant"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting dinosaur eggs from seggregation:88154a6b2baa6142",
+      "page": "Money making guide/Collecting dinosaur eggs from seggregation",
+      "version": null,
+      "rowId1": 4096,
+      "rowId2": 4096,
+      "recordedFingerprint": 3714208814,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting dinosaur eggs from seggregation",
+      "slug": "mmg-money-making-guide-collecting-dinosaur-eggs-from-seggregation"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting grapes:0069da65254dc2ca",
+      "page": "Money making guide/Collecting grapes",
+      "version": null,
+      "rowId1": 4104,
+      "rowId2": 4104,
+      "recordedFingerprint": 1597666556,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting grapes",
+      "slug": "mmg-money-making-guide-collecting-grapes"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting harmonic dust:325b0c5809f379a5",
+      "page": "Money making guide/Collecting harmonic dust",
+      "version": null,
+      "rowId1": 4085,
+      "rowId2": 4085,
+      "recordedFingerprint": 2566601135,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting harmonic dust",
+      "slug": "mmg-money-making-guide-collecting-harmonic-dust"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting honeycomb:c5139b1331db03f3",
+      "page": "Money making guide/Collecting honeycomb",
+      "version": null,
+      "rowId1": 3561,
+      "rowId2": 3561,
+      "recordedFingerprint": 1552597337,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting honeycomb",
+      "slug": "mmg-money-making-guide-collecting-honeycomb"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting jangerberries:92525c441f7af479",
+      "page": "Money making guide/Collecting jangerberries",
+      "version": null,
+      "rowId1": 3552,
+      "rowId2": 3552,
+      "recordedFingerprint": 3951659321,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting jangerberries",
+      "slug": "mmg-money-making-guide-collecting-jangerberries"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting limpwurt roots:7766653740f10360",
+      "page": "Money making guide/Collecting limpwurt roots",
+      "version": null,
+      "rowId1": 3443,
+      "rowId2": 3443,
+      "recordedFingerprint": 1682976042,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting limpwurt roots",
+      "slug": "mmg-money-making-guide-collecting-limpwurt-roots"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting logs from Coeden:15220ec7aeb0d261",
+      "page": "Money making guide/Collecting logs from Coeden",
+      "version": null,
+      "rowId1": 3947,
+      "rowId2": 3947,
+      "recordedFingerprint": 867009184,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting logs from Coeden",
+      "slug": "mmg-money-making-guide-collecting-logs-from-coeden"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting memory shards:a01400151147cd64",
+      "page": "Money making guide/Collecting memory shards",
+      "version": null,
+      "rowId1": 4084,
+      "rowId2": 4084,
+      "recordedFingerprint": 2208527371,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting memory shards",
+      "slug": "mmg-money-making-guide-collecting-memory-shards"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting mort myre fungi:b85747192665bde9",
+      "page": "Money making guide/Collecting mort myre fungi",
+      "version": null,
+      "rowId1": 3509,
+      "rowId2": 3509,
+      "recordedFingerprint": 907527574,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting mort myre fungi",
+      "slug": "mmg-money-making-guide-collecting-mort-myre-fungi"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting sandstone (5kg):56f4cd641095f954",
+      "page": "Money making guide/Collecting sandstone (5kg)",
+      "version": null,
+      "rowId1": 4169,
+      "rowId2": 4169,
+      "recordedFingerprint": 1132952877,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting sandstone (5kg)",
+      "slug": "mmg-money-making-guide-collecting-sandstone-5kg"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting sharp shell shards:810421ce84b27280",
+      "page": "Money making guide/Collecting sharp shell shards",
+      "version": null,
+      "rowId1": 4097,
+      "rowId2": 4097,
+      "recordedFingerprint": 1999713266,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting sharp shell shards",
+      "slug": "mmg-money-making-guide-collecting-sharp-shell-shards"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting swamp tar from the Lady Zay:f2df07ac9aeee19f",
+      "page": "Money making guide/Collecting swamp tar from the Lady Zay",
+      "version": null,
+      "rowId1": 3540,
+      "rowId2": 3540,
+      "recordedFingerprint": 2287952284,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting swamp tar from the Lady Zay",
+      "slug": "mmg-money-making-guide-collecting-swamp-tar-from-the-lady-zay"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting swamp toads:25f3f5aba37d7ec6",
+      "page": "Money making guide/Collecting swamp toads",
+      "version": null,
+      "rowId1": 3537,
+      "rowId2": 3537,
+      "recordedFingerprint": 1575191493,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting swamp toads",
+      "slug": "mmg-money-making-guide-collecting-swamp-toads"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting tempered fungal shafts:66ba05e12dc3cbf4",
+      "page": "Money making guide/Collecting tempered fungal shafts",
+      "version": null,
+      "rowId1": 4098,
+      "rowId2": 4098,
+      "recordedFingerprint": 176958784,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting tempered fungal shafts",
+      "slug": "mmg-money-making-guide-collecting-tempered-fungal-shafts"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting white berries:Isafdar",
+      "page": "Money making guide/Collecting white berries",
+      "version": "Isafdar",
+      "rowId1": 3526,
+      "rowId2": 3526,
+      "recordedFingerprint": 1688076990,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting white berries (Isafdar)",
+      "slug": "mmg-money-making-guide-collecting-white-berries"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Collecting white berries:Red Dragon Isle",
+      "page": "Money making guide/Collecting white berries",
+      "version": "Red Dragon Isle",
+      "rowId1": 3527,
+      "rowId2": 3527,
+      "recordedFingerprint": 1688076990,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Collecting white berries (Red Dragon Isle)",
+      "slug": "mmg-money-making-guide-collecting-white-berries-2"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing Barrows: Rise of the Six:312e5c54d5441a20",
+      "page": "Money making guide/Completing Barrows: Rise of the Six",
+      "version": null,
+      "rowId1": 3670,
+      "rowId2": 3670,
+      "recordedFingerprint": 2031514644,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 59952092,
+        "data2": 59952092,
+        "moved": false
+      },
+      "name": "Completing Barrows: Rise of the Six",
+      "slug": "mmg-money-making-guide-completing-barrows-rise-of-the-six"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED2 - Dragonkin Laboratory:Duo",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "version": "Duo",
+      "rowId1": 3978,
+      "rowId2": 3978,
+      "recordedFingerprint": 3658890951,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 17151182,
+        "data2": 17151182,
+        "moved": false
+      },
+      "name": "Completing ED2 - Dragonkin Laboratory (Duo)",
+      "slug": "mmg-money-making-guide-completing-ed2-dragonkin-laboratory-2"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED2 - Dragonkin Laboratory:Solo",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "version": "Solo",
+      "rowId1": 3977,
+      "rowId2": 3977,
+      "recordedFingerprint": 3658890951,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 31076430,
+        "data2": 31076430,
+        "moved": false
+      },
+      "name": "Completing ED2 - Dragonkin Laboratory (Solo)",
+      "slug": "mmg-money-making-guide-completing-ed2-dragonkin-laboratory"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED2 - Dragonkin Laboratory:Trio",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "version": "Trio",
+      "rowId1": 3979,
+      "rowId2": 3979,
+      "recordedFingerprint": 3658890951,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 9720675,
+        "data2": 9720675,
+        "moved": false
+      },
+      "name": "Completing ED2 - Dragonkin Laboratory (Trio)",
+      "slug": "mmg-money-making-guide-completing-ed2-dragonkin-laboratory-3"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED3 - Shadow Reef:Duo",
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "version": "Duo",
+      "rowId1": 3981,
+      "rowId2": 3981,
+      "recordedFingerprint": 2563167685,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 11905180,
+        "data2": 11905180,
+        "moved": false
+      },
+      "name": "Completing ED3 - Shadow Reef (Duo)",
+      "slug": "mmg-money-making-guide-completing-ed3-shadow-reef-2"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED3 - Shadow Reef:Solo",
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "version": "Solo",
+      "rowId1": 3980,
+      "rowId2": 3980,
+      "recordedFingerprint": 2563167685,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 23501629,
+        "data2": 23501629,
+        "moved": false
+      },
+      "name": "Completing ED3 - Shadow Reef (Solo)",
+      "slug": "mmg-money-making-guide-completing-ed3-shadow-reef"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED3 - Shadow Reef:Trio",
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "version": "Trio",
+      "rowId1": 3982,
+      "rowId2": 3982,
+      "recordedFingerprint": 2563167685,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 12073251,
+        "data2": 12073251,
+        "moved": false
+      },
+      "name": "Completing ED3 - Shadow Reef (Trio)",
+      "slug": "mmg-money-making-guide-completing-ed3-shadow-reef-3"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing Sanctum of Rebirth:Hard Mode",
+      "page": "Money making guide/Completing Sanctum of Rebirth",
+      "version": "Hard Mode",
+      "rowId1": 4174,
+      "rowId2": 4174,
+      "recordedFingerprint": 3507071225,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 62861287,
+        "data2": 62861287,
+        "moved": false
+      },
+      "name": "Completing Sanctum of Rebirth (Hard Mode)",
+      "slug": "mmg-money-making-guide-completing-sanctum-of-rebirth-2"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing Sanctum of Rebirth:Normal Mode",
+      "page": "Money making guide/Completing Sanctum of Rebirth",
+      "version": "Normal Mode",
+      "rowId1": 4173,
+      "rowId2": 4173,
+      "recordedFingerprint": 3507071225,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 15174521,
+        "data2": 15174521,
+        "moved": false
+      },
+      "name": "Completing Sanctum of Rebirth (Normal Mode)",
+      "slug": "mmg-money-making-guide-completing-sanctum-of-rebirth"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing Soul Reaper tasks:8f8ef4534e9ccfee",
+      "page": "Money making guide/Completing Soul Reaper tasks",
+      "version": null,
+      "rowId1": 4086,
+      "rowId2": 4086,
+      "recordedFingerprint": 3633597405,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": null,
+        "data2": null,
+        "moved": false
+      },
+      "name": "Completing Soul Reaper tasks",
+      "slug": "mmg-money-making-guide-completing-soul-reaper-tasks"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing the Asuran Arsenal:751cf01d7debac47",
+      "page": "Money making guide/Completing the Asuran Arsenal",
+      "version": null,
+      "rowId1": 4217,
+      "rowId2": 4217,
+      "recordedFingerprint": 1688861151,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 70029754,
+        "data2": 70029754,
+        "moved": false
+      },
+      "name": "Completing the Asuran Arsenal",
+      "slug": "mmg-money-making-guide-completing-the-asuran-arsenal"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing the Fight Kiln:c96c281fdcbf0543",
+      "page": "Money making guide/Completing the Fight Kiln",
+      "version": null,
+      "rowId1": 3602,
+      "rowId2": 3602,
+      "recordedFingerprint": 1415174906,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 1682288,
+        "data2": 1682288,
+        "moved": false
+      },
+      "name": "Completing the Fight Kiln",
+      "slug": "mmg-money-making-guide-completing-the-fight-kiln"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing the Vault of Hereditas:3491724e57140c39",
+      "page": "Money making guide/Completing the Vault of Hereditas",
+      "version": null,
+      "rowId1": 4218,
+      "rowId2": 4218,
+      "recordedFingerprint": 2806361305,
+      "contentDiffs": [],
+      "statedProfit": {
+        "data1": 39084165,
+        "data2": 39084165,
+        "moved": false
+      },
+      "name": "Completing the Vault of Hereditas",
+      "slug": "mmg-money-making-guide-completing-the-vault-of-hereditas"
+    }
+  ],
+  "fingerprints": [
+    {
+      "page": "Money making guide/Collecting dinosaur 'propellant'",
+      "variants": 1,
+      "recorded": [
+        3654373035
+      ],
+      "recomputedData1": 3654373035,
+      "recomputedData2": 3654373035,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting dinosaur eggs from seggregation",
+      "variants": 1,
+      "recorded": [
+        3714208814
+      ],
+      "recomputedData1": 3714208814,
+      "recomputedData2": 3714208814,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting grapes",
+      "variants": 1,
+      "recorded": [
+        1597666556
+      ],
+      "recomputedData1": 1597666556,
+      "recomputedData2": 1597666556,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting harmonic dust",
+      "variants": 1,
+      "recorded": [
+        2566601135
+      ],
+      "recomputedData1": 2566601135,
+      "recomputedData2": 2566601135,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting honeycomb",
+      "variants": 1,
+      "recorded": [
+        1552597337
+      ],
+      "recomputedData1": 1552597337,
+      "recomputedData2": 1552597337,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting jangerberries",
+      "variants": 1,
+      "recorded": [
+        3951659321
+      ],
+      "recomputedData1": 3951659321,
+      "recomputedData2": 3951659321,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting limpwurt roots",
+      "variants": 1,
+      "recorded": [
+        1682976042
+      ],
+      "recomputedData1": 1682976042,
+      "recomputedData2": 1682976042,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting logs from Coeden",
+      "variants": 1,
+      "recorded": [
+        867009184
+      ],
+      "recomputedData1": 867009184,
+      "recomputedData2": 867009184,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting memory shards",
+      "variants": 1,
+      "recorded": [
+        2208527371
+      ],
+      "recomputedData1": 2208527371,
+      "recomputedData2": 2208527371,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting mort myre fungi",
+      "variants": 1,
+      "recorded": [
+        907527574
+      ],
+      "recomputedData1": 907527574,
+      "recomputedData2": 907527574,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting sandstone (5kg)",
+      "variants": 1,
+      "recorded": [
+        1132952877
+      ],
+      "recomputedData1": 1132952877,
+      "recomputedData2": 1132952877,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting sharp shell shards",
+      "variants": 1,
+      "recorded": [
+        1999713266
+      ],
+      "recomputedData1": 1999713266,
+      "recomputedData2": 1999713266,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting swamp tar from the Lady Zay",
+      "variants": 1,
+      "recorded": [
+        2287952284
+      ],
+      "recomputedData1": 2287952284,
+      "recomputedData2": 2287952284,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting swamp toads",
+      "variants": 1,
+      "recorded": [
+        1575191493
+      ],
+      "recomputedData1": 1575191493,
+      "recomputedData2": 1575191493,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting tempered fungal shafts",
+      "variants": 1,
+      "recorded": [
+        176958784
+      ],
+      "recomputedData1": 176958784,
+      "recomputedData2": 176958784,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Collecting white berries",
+      "variants": 2,
+      "recorded": [
+        1688076990
+      ],
+      "recomputedData1": 1688076990,
+      "recomputedData2": 1688076990,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Completing Barrows: Rise of the Six",
+      "variants": 1,
+      "recorded": [
+        2031514644
+      ],
+      "recomputedData1": 2031514644,
+      "recomputedData2": 2031514644,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "variants": 3,
+      "recorded": [
+        3658890951
+      ],
+      "recomputedData1": 3658890951,
+      "recomputedData2": 3658890951,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "variants": 3,
+      "recorded": [
+        2563167685
+      ],
+      "recomputedData1": 2563167685,
+      "recomputedData2": 2563167685,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Completing Sanctum of Rebirth",
+      "variants": 2,
+      "recorded": [
+        3507071225
+      ],
+      "recomputedData1": 3507071225,
+      "recomputedData2": 3507071225,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Completing Soul Reaper tasks",
+      "variants": 1,
+      "recorded": [
+        3633597405
+      ],
+      "recomputedData1": 3633597405,
+      "recomputedData2": 3633597405,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Completing the Asuran Arsenal",
+      "variants": 1,
+      "recorded": [
+        1688861151
+      ],
+      "recomputedData1": 1688861151,
+      "recomputedData2": 1688861151,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Completing the Fight Kiln",
+      "variants": 1,
+      "recorded": [
+        1415174906
+      ],
+      "recomputedData1": 1415174906,
+      "recomputedData2": 1415174906,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    },
+    {
+      "page": "Money making guide/Completing the Vault of Hereditas",
+      "variants": 1,
+      "recorded": [
+        2806361305
+      ],
+      "recomputedData1": 2806361305,
+      "recomputedData2": 2806361305,
+      "recordedEqualsData1": true,
+      "data1EqualsData2": true
+    }
+  ],
+  "perPage": [
+    {
+      "page": "Money making guide/Collecting dinosaur 'propellant'",
+      "resolvedTitle": "Money making guide/Collecting dinosaur 'propellant'",
+      "resolvedPageId": 907303,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 907303,
+      "livePageId": 907303,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 12,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "#vardefine": {
+            "count": 2,
+            "spellings": {
+              "#vardefine": 2
+            }
+          },
+          "mmgreq": {
+            "count": 2,
+            "spellings": {
+              "mmgreq": 2
+            }
+          },
+          "#var": {
+            "count": 4,
+            "spellings": {
+              "#var": 4
+            }
+          },
+          "#expr": {
+            "count": 2,
+            "spellings": {
+              "#expr": 2
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          },
+          "'accidental' fletching and firemaking": {
+            "count": 1,
+            "spellings": {
+              "'Accidental' Fletching and Firemaking": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 10,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Gathering [[Dinosaur 'propellant']]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Gathering Dinosaur 'propellant'",
+        "category": "Collecting",
+        "members": true,
+        "profitPerHourStated": 11323125
+      },
+      "storedParsed": {
+        "name": "Collecting dinosaur 'propellant'",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting dinosaur eggs from seggregation",
+      "resolvedTitle": "Money making guide/Collecting dinosaur eggs from seggregation",
+      "resolvedPageId": 905786,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 905786,
+      "livePageId": 905786,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 40,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "#vardefine": {
+            "count": 2,
+            "spellings": {
+              "#vardefine": 2
+            }
+          },
+          "mmgreq": {
+            "count": 2,
+            "spellings": {
+              "mmgreq": 2
+            }
+          },
+          "#var": {
+            "count": 31,
+            "spellings": {
+              "#var": 31
+            }
+          },
+          "formatnum:{{#var:rate}}": {
+            "count": 1,
+            "spellings": {
+              "formatnum:{{#var:rate}}": 1
+            }
+          },
+          "#expr": {
+            "count": 1,
+            "spellings": {
+              "#expr": 1
+            }
+          },
+          "formatnum:{{#expr:{{#var:rate}} * {{#var:dinosaurdroprate}} * 13 round 0}}": {
+            "count": 1,
+            "spellings": {
+              "formatnum:{{#expr:{{#var:rate}} * {{#var:dinosaurDropRate}} * 13 round 0}}": 1
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          },
+          "'accidental' fletching and firemaking": {
+            "count": 1,
+            "spellings": {
+              "'Accidental' Fletching and Firemaking": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 38,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting dinosaur eggs from seggregation"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting dinosaur eggs from seggregation",
+        "category": "Collecting",
+        "members": true,
+        "profitPerHourStated": 6803000
+      },
+      "storedParsed": {
+        "name": "Collecting dinosaur eggs from seggregation",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting grapes",
+      "resolvedTitle": "Money making guide/Collecting grapes",
+      "resolvedPageId": 913033,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 913033,
+      "livePageId": 913033,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 8,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 2,
+            "spellings": {
+              "mmgreq": 2
+            }
+          },
+          "gep": {
+            "count": 3,
+            "spellings": {
+              "GEP": 3
+            }
+          },
+          "coins": {
+            "count": 2,
+            "spellings": {
+              "Coins": 2
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 7,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting grapes"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting grapes",
+        "category": "Collecting",
+        "members": false,
+        "profitPerHourStated": 1416800
+      },
+      "storedParsed": {
+        "name": "Collecting grapes",
+        "category": "gathering",
+        "members": false,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting harmonic dust",
+      "resolvedTitle": "Money making guide/Collecting harmonic dust",
+      "resolvedPageId": 903641,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 903641,
+      "livePageId": 903641,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 96,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 3,
+            "spellings": {
+              "mmgreq": 3
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          },
+          "skill clickpic": {
+            "count": 2,
+            "spellings": {
+              "Skill clickpic": 2
+            }
+          },
+          "plinkp": {
+            "count": 12,
+            "spellings": {
+              "plinkp": 12
+            }
+          },
+          "gep": {
+            "count": 51,
+            "spellings": {
+              "GEP": 51
+            }
+          },
+          "coins": {
+            "count": 27,
+            "spellings": {
+              "Coins": 27
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 3,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[harmonic dust]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting harmonic dust",
+        "category": "Gathering",
+        "members": true,
+        "profitPerHourStated": 579098
+      },
+      "storedParsed": {
+        "name": "Collecting harmonic dust",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting honeycomb",
+      "resolvedTitle": "Money making guide/Collecting honeycomb",
+      "resolvedPageId": 461302,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 461302,
+      "livePageId": 461302,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 1,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 0,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[honeycomb]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting honeycomb",
+        "category": "Collecting",
+        "members": null,
+        "profitPerHourStated": 2452950
+      },
+      "storedParsed": {
+        "name": "Collecting honeycomb",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting jangerberries",
+      "resolvedTitle": "Money making guide/Collecting jangerberries",
+      "resolvedPageId": 460899,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 460899,
+      "livePageId": 460899,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 4,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 2,
+            "spellings": {
+              "mmgreq": 2
+            }
+          },
+          "geprice": {
+            "count": 1,
+            "spellings": {
+              "GEPrice": 1
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 3,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[jangerberries]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting jangerberries",
+        "category": "Collecting",
+        "members": null,
+        "profitPerHourStated": 661469
+      },
+      "storedParsed": {
+        "name": "Collecting jangerberries",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting limpwurt roots",
+      "resolvedTitle": "Money making guide/Collecting limpwurt roots",
+      "resolvedPageId": 363623,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 363623,
+      "livePageId": 363623,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 4,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 3,
+            "spellings": {
+              "mmgreq": 3
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 3,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[limpwurt root]]s"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting limpwurt roots",
+        "category": "Collecting",
+        "members": false,
+        "profitPerHourStated": 223010
+      },
+      "storedParsed": {
+        "name": "Collecting limpwurt roots",
+        "category": "gathering",
+        "members": false,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting logs from Coeden",
+      "resolvedTitle": "Money making guide/Collecting logs from Coeden",
+      "resolvedPageId": 833612,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 833612,
+      "livePageId": 833612,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 4,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 2,
+            "spellings": {
+              "mmgreq": 2
+            }
+          },
+          "mmgtable recurring": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable recurring": 1
+            }
+          },
+          "npc map": {
+            "count": 1,
+            "spellings": {
+              "NPC map": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 2,
+            "template": "Mmgtable recurring",
+            "exclude": "Yes",
+            "activity": "Collecting logs from [[Coeden]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 1
+      },
+      "liveParsed": {
+        "name": "Collecting logs from Coeden",
+        "category": "Collecting",
+        "members": true,
+        "profitPerHourStated": 71197
+      },
+      "storedParsed": {
+        "name": "Collecting logs from Coeden",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting memory shards",
+      "resolvedTitle": "Money making guide/Collecting memory shards",
+      "resolvedPageId": 903598,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 903598,
+      "livePageId": 903598,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 92,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "scm": {
+            "count": 4,
+            "spellings": {
+              "scm": 4
+            }
+          },
+          "gep": {
+            "count": 38,
+            "spellings": {
+              "GEP": 38
+            }
+          },
+          "coins": {
+            "count": 37,
+            "spellings": {
+              "Coins": 37
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          },
+          "gevolume": {
+            "count": 12,
+            "spellings": {
+              "GEVolume": 12
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 7,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[memory shard]]s"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting memory shards",
+        "category": "Collecting",
+        "members": true,
+        "profitPerHourStated": 942600
+      },
+      "storedParsed": {
+        "name": "Collecting memory shards",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting mort myre fungi",
+      "resolvedTitle": "Money making guide/Collecting mort myre fungi",
+      "resolvedPageId": 457449,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 457449,
+      "livePageId": 457449,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 41,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "external": {
+            "count": 1,
+            "spellings": {
+              "external": 1
+            }
+          },
+          "mmgreq": {
+            "count": 15,
+            "spellings": {
+              "mmgreq": 15
+            }
+          },
+          "scm": {
+            "count": 1,
+            "spellings": {
+              "scm": 1
+            }
+          },
+          "gep": {
+            "count": 10,
+            "spellings": {
+              "GEP": 10
+            }
+          },
+          "#expr": {
+            "count": 5,
+            "spellings": {
+              "#expr": 5
+            }
+          },
+          "coins": {
+            "count": 5,
+            "spellings": {
+              "Coins": 5
+            }
+          },
+          "map": {
+            "count": 1,
+            "spellings": {
+              "Map": 1
+            }
+          },
+          "x": {
+            "count": 1,
+            "spellings": {
+              "x": 1
+            }
+          },
+          "fairycode": {
+            "count": 1,
+            "spellings": {
+              "fairycode": 1
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 40,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[Mort Myre fungi]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting Mort Myre fungi",
+        "category": "Collecting",
+        "members": null,
+        "profitPerHourStated": 5220362
+      },
+      "storedParsed": {
+        "name": "Collecting mort myre fungi",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting sandstone (5kg)",
+      "resolvedTitle": "Money making guide/Collecting sandstone (5kg)",
+      "resolvedPageId": 1009118,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 1009118,
+      "livePageId": 1009118,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 6,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 1,
+            "spellings": {
+              "mmgreq": 1
+            }
+          },
+          "gep": {
+            "count": 2,
+            "spellings": {
+              "GEP": 2
+            }
+          },
+          "coins": {
+            "count": 2,
+            "spellings": {
+              "coins": 2
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 5,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[sandstone (5kg)]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting sandstone (5kg)",
+        "category": "Collecting",
+        "members": true,
+        "profitPerHourStated": -175200
+      },
+      "storedParsed": {
+        "name": "Collecting sandstone (5kg)",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting sharp shell shards",
+      "resolvedTitle": "Money making guide/Collecting sharp shell shards",
+      "resolvedPageId": 907301,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 907301,
+      "livePageId": 907301,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 38,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "#vardefine": {
+            "count": 3,
+            "spellings": {
+              "#vardefine": 3
+            }
+          },
+          "mmgreq": {
+            "count": 2,
+            "spellings": {
+              "mmgreq": 2
+            }
+          },
+          "#var": {
+            "count": 29,
+            "spellings": {
+              "#var": 29
+            }
+          },
+          "#expr": {
+            "count": 2,
+            "spellings": {
+              "#expr": 2
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          },
+          "'accidental' fletching and firemaking": {
+            "count": 1,
+            "spellings": {
+              "'Accidental' Fletching and Firemaking": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 36,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Gathering [[Sharp shell shard]]s"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Gathering Sharp shell shards",
+        "category": "Collecting",
+        "members": true,
+        "profitPerHourStated": 12655966
+      },
+      "storedParsed": {
+        "name": "Collecting sharp shell shards",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting swamp tar from the Lady Zay",
+      "resolvedTitle": "Money making guide/Collecting swamp tar from the Lady Zay",
+      "resolvedPageId": 457782,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 457782,
+      "livePageId": 457782,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 3,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "external": {
+            "count": 1,
+            "spellings": {
+              "External": 1
+            }
+          },
+          "mmgreq": {
+            "count": 1,
+            "spellings": {
+              "mmgreq": 1
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 2,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[swamp tar]] from the [[Lady Zay]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting swamp tar from the Lady Zay",
+        "category": "Collecting",
+        "members": null,
+        "profitPerHourStated": 619695
+      },
+      "storedParsed": {
+        "name": "Collecting swamp tar from the Lady Zay",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting swamp toads",
+      "resolvedTitle": "Money making guide/Collecting swamp toads",
+      "resolvedPageId": 457707,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 457707,
+      "livePageId": 457707,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 8,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "floornumber": {
+            "count": 1,
+            "spellings": {
+              "FloorNumber": 1
+            }
+          },
+          "gep": {
+            "count": 3,
+            "spellings": {
+              "GEP": 3
+            }
+          },
+          "coins": {
+            "count": 3,
+            "spellings": {
+              "Coins": 3
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 7,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[swamp toad]]s"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting swamp toads",
+        "category": "Collecting",
+        "members": null,
+        "profitPerHourStated": 365568
+      },
+      "storedParsed": {
+        "name": "Collecting swamp toads",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting tempered fungal shafts",
+      "resolvedTitle": "Money making guide/Collecting tempered fungal shafts",
+      "resolvedPageId": 907302,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 907302,
+      "livePageId": 907302,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 27,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "#vardefine": {
+            "count": 3,
+            "spellings": {
+              "#vardefine": 3
+            }
+          },
+          "mmgreq": {
+            "count": 5,
+            "spellings": {
+              "mmgreq": 5
+            }
+          },
+          "#var": {
+            "count": 13,
+            "spellings": {
+              "#var": 13
+            }
+          },
+          "#expr": {
+            "count": 3,
+            "spellings": {
+              "#expr": 3
+            }
+          },
+          "formatnum:{{#var:rate}}": {
+            "count": 1,
+            "spellings": {
+              "formatnum:{{#var:rate}}": 1
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          },
+          "'accidental' fletching and firemaking": {
+            "count": 1,
+            "spellings": {
+              "'Accidental' Fletching and Firemaking": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 25,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Gathering [[Tempered fungal shaft]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Gathering Tempered fungal shaft",
+        "category": "Collecting",
+        "members": true,
+        "profitPerHourStated": 2315721
+      },
+      "storedParsed": {
+        "name": "Collecting tempered fungal shafts",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Collecting white berries",
+      "resolvedTitle": "Money making guide/Collecting white berries",
+      "resolvedPageId": 457644,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 457644,
+      "livePageId": 457644,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 18,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "scm": {
+            "count": 5,
+            "spellings": {
+              "scm": 5
+            }
+          },
+          "mmgreq": {
+            "count": 7,
+            "spellings": {
+              "mmgreq": 7
+            }
+          },
+          "gep": {
+            "count": 2,
+            "spellings": {
+              "GEP": 2
+            }
+          },
+          "coins": {
+            "count": 2,
+            "spellings": {
+              "Coins": 2
+            }
+          },
+          "mmgtable": {
+            "count": 2,
+            "spellings": {
+              "Mmgtable": 2
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 8,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[white berries]]"
+          },
+          {
+            "occurrence": 17,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Collecting [[white berries]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Collecting white berries",
+        "category": "Collecting",
+        "members": null,
+        "profitPerHourStated": 1216934
+      },
+      "storedParsed": {
+        "name": "Collecting white berries (Isafdar)",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Completing Barrows: Rise of the Six",
+      "resolvedTitle": "Money making guide/Completing Barrows: Rise of the Six",
+      "resolvedPageId": 607054,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 607054,
+      "livePageId": 607054,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 24,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 20,
+            "spellings": {
+              "mmgreq": 20
+            }
+          },
+          "#var": {
+            "count": 1,
+            "spellings": {
+              "#var": 1
+            }
+          },
+          "gep": {
+            "count": 1,
+            "spellings": {
+              "GEP": 1
+            }
+          },
+          "rots rotation": {
+            "count": 1,
+            "spellings": {
+              "Rots rotation": 1
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 23,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "[[Barrows: Rise of the Six]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Barrows: Rise of the Six",
+        "category": "Combat/High",
+        "members": null,
+        "profitPerHourStated": 59952092
+      },
+      "storedParsed": {
+        "name": "Completing Barrows: Rise of the Six",
+        "category": "combat",
+        "members": true,
+        "stated_profit": 59952092
+      }
+    },
+    {
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "resolvedTitle": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "resolvedPageId": 859547,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 859547,
+      "livePageId": 859547,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 114,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 108,
+            "spellings": {
+              "mmgreq": 108
+            }
+          },
+          "#var": {
+            "count": 3,
+            "spellings": {
+              "#var": 3
+            }
+          },
+          "mmgtable": {
+            "count": 3,
+            "spellings": {
+              "Mmgtable": 3
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 37,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Completing [[Dragonkin Laboratory]]"
+          },
+          {
+            "occurrence": 75,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Completing [[Dragonkin Laboratory]]"
+          },
+          {
+            "occurrence": 113,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Completing [[Dragonkin Laboratory]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Completing Dragonkin Laboratory",
+        "category": "Combat/High",
+        "members": null,
+        "profitPerHourStated": 31076430
+      },
+      "storedParsed": {
+        "name": "Completing ED2 - Dragonkin Laboratory (Duo)",
+        "category": "combat",
+        "members": true,
+        "stated_profit": 17151182
+      }
+    },
+    {
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "resolvedTitle": "Money making guide/Completing ED3 - Shadow Reef",
+      "resolvedPageId": 859549,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 859549,
+      "livePageId": 859549,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 135,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 87,
+            "spellings": {
+              "mmgreq": 87
+            }
+          },
+          "#expr": {
+            "count": 42,
+            "spellings": {
+              "#expr": 42
+            }
+          },
+          "#var": {
+            "count": 3,
+            "spellings": {
+              "#var": 3
+            }
+          },
+          "mmgtable": {
+            "count": 3,
+            "spellings": {
+              "Mmgtable": 3
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 44,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Completing [[the Shadow Reef]]"
+          },
+          {
+            "occurrence": 89,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Completing [[the Shadow Reef]]"
+          },
+          {
+            "occurrence": 134,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Completing [[the Shadow Reef]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Completing the Shadow Reef",
+        "category": "Combat/High",
+        "members": null,
+        "profitPerHourStated": 23501629
+      },
+      "storedParsed": {
+        "name": "Completing ED3 - Shadow Reef (Duo)",
+        "category": "combat",
+        "members": true,
+        "stated_profit": 11905180
+      }
+    },
+    {
+      "page": "Money making guide/Completing Sanctum of Rebirth",
+      "resolvedTitle": "Money making guide/Completing Sanctum of Rebirth",
+      "resolvedPageId": 1017320,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 1017320,
+      "livePageId": 1017320,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 61,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 46,
+            "spellings": {
+              "mmgreq": 46
+            }
+          },
+          "x": {
+            "count": 2,
+            "spellings": {
+              "x": 2
+            }
+          },
+          "#expr": {
+            "count": 9,
+            "spellings": {
+              "#expr": 9
+            }
+          },
+          "#var": {
+            "count": 2,
+            "spellings": {
+              "#var": 2
+            }
+          },
+          "mmgtable": {
+            "count": 2,
+            "spellings": {
+              "Mmgtable": 2
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 27,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "[[Sanctum of Rebirth]] (Normal Mode)"
+          },
+          {
+            "occurrence": 60,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "[[Sanctum of Rebirth]] (Hard Mode)"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Sanctum of Rebirth (Normal Mode)",
+        "category": "Combat/High",
+        "members": true,
+        "profitPerHourStated": 15174521
+      },
+      "storedParsed": {
+        "name": "Completing Sanctum of Rebirth (Hard Mode)",
+        "category": "combat",
+        "members": true,
+        "stated_profit": 62861287
+      }
+    },
+    {
+      "page": "Money making guide/Completing Soul Reaper tasks",
+      "resolvedTitle": "Money making guide/Completing Soul Reaper tasks",
+      "resolvedPageId": 903654,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 903654,
+      "livePageId": 903654,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 21,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 17,
+            "spellings": {
+              "mmgreq": 17
+            }
+          },
+          "ovlcost": {
+            "count": 1,
+            "spellings": {
+              "ovlcost": 1
+            }
+          },
+          "gep": {
+            "count": 1,
+            "spellings": {
+              "GEP": 1
+            }
+          },
+          "coins": {
+            "count": 1,
+            "spellings": {
+              "Coins": 1
+            }
+          },
+          "mmgtable recurring": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable recurring": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 20,
+            "template": "Mmgtable recurring",
+            "exclude": null,
+            "activity": "Completing [[Soul Reaper]] tasks"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Completing Soul Reaper tasks",
+        "category": "Combat/Mid",
+        "members": true,
+        "profitPerHourStated": 28833038
+      },
+      "storedParsed": {
+        "name": "Completing Soul Reaper tasks",
+        "category": "combat",
+        "members": true,
+        "stated_profit": null
+      }
+    },
+    {
+      "page": "Money making guide/Completing the Asuran Arsenal",
+      "resolvedTitle": "Money making guide/Completing the Asuran Arsenal",
+      "resolvedPageId": 1094631,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 1094631,
+      "livePageId": 1094631,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 21,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 20,
+            "spellings": {
+              "mmgreq": 20
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 20,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Completing the [[Asuran Arsenal]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Completing the Asuran Arsenal",
+        "category": "Gathering",
+        "members": true,
+        "profitPerHourStated": 70029754
+      },
+      "storedParsed": {
+        "name": "Completing the Asuran Arsenal",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": 70029754
+      }
+    },
+    {
+      "page": "Money making guide/Completing the Fight Kiln",
+      "resolvedTitle": "Money making guide/Completing the Fight Kiln",
+      "resolvedPageId": 490117,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 490117,
+      "livePageId": 490117,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 26,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 14,
+            "spellings": {
+              "mmgreq": 14
+            }
+          },
+          "scm": {
+            "count": 6,
+            "spellings": {
+              "scm": 6
+            }
+          },
+          "plink": {
+            "count": 1,
+            "spellings": {
+              "plink": 1
+            }
+          },
+          "#var": {
+            "count": 2,
+            "spellings": {
+              "#var": 2
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          },
+          "interactive fight kiln map": {
+            "count": 1,
+            "spellings": {
+              "Interactive fight kiln map": 1
+            }
+          },
+          "fight kiln table": {
+            "count": 1,
+            "spellings": {
+              "Fight Kiln table": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 23,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Completing the [[Fight Kiln]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Completing the Fight Kiln",
+        "category": "Combat/High",
+        "members": null,
+        "profitPerHourStated": 1682288
+      },
+      "storedParsed": {
+        "name": "Completing the Fight Kiln",
+        "category": "combat",
+        "members": true,
+        "stated_profit": 1682288
+      }
+    },
+    {
+      "page": "Money making guide/Completing the Vault of Hereditas",
+      "resolvedTitle": "Money making guide/Completing the Vault of Hereditas",
+      "resolvedPageId": 1094642,
+      "missing": false,
+      "redirects": false,
+      "storedPageId": 1094642,
+      "livePageId": 1094642,
+      "unreadable": null,
+      "census": {
+        "invocationCount": 20,
+        "unclosed": 0,
+        "lowerGrouped": {
+          "mmgreq": {
+            "count": 18,
+            "spellings": {
+              "mmgreq": 18
+            }
+          },
+          "plink": {
+            "count": 1,
+            "spellings": {
+              "plink": 1
+            }
+          },
+          "mmgtable": {
+            "count": 1,
+            "spellings": {
+              "Mmgtable": 1
+            }
+          }
+        },
+        "tables": [
+          {
+            "occurrence": 19,
+            "template": "Mmgtable",
+            "exclude": null,
+            "activity": "Completing the [[Vault of Hereditas]]"
+          }
+        ],
+        "warnings": [],
+        "flagHits": {},
+        "excludeByteHits": 0
+      },
+      "liveParsed": {
+        "name": "Completing the Vault of Hereditas",
+        "category": "Gathering",
+        "members": true,
+        "profitPerHourStated": 39084165
+      },
+      "storedParsed": {
+        "name": "Completing the Vault of Hereditas",
+        "category": "gathering",
+        "members": true,
+        "stated_profit": 39084165
+      }
+    }
+  ],
+  "category": {
+    "memberCount": 135,
+    "batchPagesInCategory": [
+      "Money making guide/Collecting logs from Coeden",
+      "Money making guide/Collecting sandstone (5kg)"
+    ],
+    "batchPagesNotInCategory": [
+      "Money making guide/Collecting dinosaur 'propellant'",
+      "Money making guide/Collecting dinosaur eggs from seggregation",
+      "Money making guide/Collecting grapes",
+      "Money making guide/Collecting harmonic dust",
+      "Money making guide/Collecting honeycomb",
+      "Money making guide/Collecting jangerberries",
+      "Money making guide/Collecting limpwurt roots",
+      "Money making guide/Collecting memory shards",
+      "Money making guide/Collecting mort myre fungi",
+      "Money making guide/Collecting sharp shell shards",
+      "Money making guide/Collecting swamp tar from the Lady Zay",
+      "Money making guide/Collecting swamp toads",
+      "Money making guide/Collecting tempered fungal shafts",
+      "Money making guide/Collecting white berries",
+      "Money making guide/Completing Barrows: Rise of the Six",
+      "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "Money making guide/Completing ED3 - Shadow Reef",
+      "Money making guide/Completing Sanctum of Rebirth",
+      "Money making guide/Completing Soul Reaper tasks",
+      "Money making guide/Completing the Asuran Arsenal",
+      "Money making guide/Completing the Fight Kiln",
+      "Money making guide/Completing the Vault of Hereditas"
+    ]
+  },
+  "duplicates": [
+    {
+      "note": "same page, two identities (variants, not duplicates)",
+      "page": "Money making guide/Collecting white berries"
+    },
+    {
+      "note": "same page, two identities (variants, not duplicates)",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory"
+    },
+    {
+      "note": "same page, two identities (variants, not duplicates)",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory"
+    },
+    {
+      "note": "same page, two identities (variants, not duplicates)",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory"
+    },
+    {
+      "note": "same page, two identities (variants, not duplicates)",
+      "page": "Money making guide/Completing ED3 - Shadow Reef"
+    },
+    {
+      "note": "same page, two identities (variants, not duplicates)",
+      "page": "Money making guide/Completing ED3 - Shadow Reef"
+    },
+    {
+      "note": "same page, two identities (variants, not duplicates)",
+      "page": "Money making guide/Completing ED3 - Shadow Reef"
+    },
+    {
+      "note": "same page, two identities (variants, not duplicates)",
+      "page": "Money making guide/Completing Sanctum of Rebirth"
+    }
+  ]
+}
