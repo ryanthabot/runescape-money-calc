@@ -1,0 +1,947 @@
+{
+  "obsoleteCategoryCount": 135,
+  "obsoleteCategory": [
+    "Money making guide/Brewing greenman's ale",
+    "Money making guide/Buying bagged plants",
+    "Money making guide/Buying beer from Surula",
+    "Money making guide/Buying beer in Varrock",
+    "Money making guide/Buying broad arrowheads",
+    "Money making guide/Buying feathers of Ma'at",
+    "Money making guide/Buying harpoons from Gerrant",
+    "Money making guide/Buying kebabs from Karim",
+    "Money making guide/Buying pickaxes from Nurmof",
+    "Money making guide/Buying seaweed and pineapples from Arhein",
+    "Money making guide/Buying summoning pouches",
+    "Money making guide/Buying supplies from the Hunter shop",
+    "Money making guide/Casting string jewellery",
+    "Money making guide/Catching whirligigs",
+    "Money making guide/Charging dinarrows",
+    "Money making guide/Charging water orbs",
+    "Money making guide/Claiming buckets of sand from Bert",
+    "Money making guide/Claiming flax from Geoffrey",
+    "Money making guide/Claiming fruit from Dell Monti",
+    "Money making guide/Claiming planks from Razmire",
+    "Money making guide/Claiming pure essence from Wizard Cromperty",
+    "Money making guide/Collecting Wine of Zamorak",
+    "Money making guide/Collecting logs from Coeden",
+    "Money making guide/Collecting sandstone (5kg)",
+    "Money making guide/Crafting carapace legs",
+    "Money making guide/Crafting dust runes",
+    "Money making guide/Crafting emerald jewellery",
+    "Money making guide/Crafting mist runes",
+    "Money making guide/Crafting mud runes",
+    "Money making guide/Crafting mystic robe tops",
+    "Money making guide/Crafting ruby jewellery",
+    "Money making guide/Crafting ruby jewellery (Stringing amulets)",
+    "Money making guide/Crafting sapphire jewellery",
+    "Money making guide/Crafting spider silk boots",
+    "Money making guide/Crafting spider silk gloves",
+    "Money making guide/Crafting spider silk robe bottoms",
+    "Money making guide/Crafting spider silk robe top",
+    "Money making guide/Crafting steam runes",
+    "Money making guide/Crafting wooden cats",
+    "Money making guide/Creating divine charges",
+    "Money making guide/Creating equipment siphons",
+    "Money making guide/Enchanting Enlightened amulets",
+    "Money making guide/Enchanting Traveller's necklaces",
+    "Money making guide/Enchanting amulets of defence",
+    "Money making guide/Enchanting bakriminel bolts",
+    "Money making guide/Enchanting rings of respawn",
+    "Money making guide/Farming bloodweed",
+    "Money making guide/Farming with harvest potion",
+    "Money making guide/Fishing a divine rocktail bubble",
+    "Money making guide/Fishing karambwan",
+    "Money making guide/Fletching ascendri bolts",
+    "Money making guide/Generating compost with a compost mound familiar",
+    "Money making guide/Gnome Restaurant",
+    "Money making guide/Grinding chocolate bars",
+    "Money making guide/High level private Grenwall hunting",
+    "Money making guide/Hiring Adam Antite the tracker",
+    "Money making guide/Humidifying clay",
+    "Money making guide/Humidifying vials",
+    "Money making guide/Hunting graahks",
+    "Money making guide/Hunting kyatt",
+    "Money making guide/Hunting larupia",
+    "Money making guide/Hunting orange salamanders",
+    "Money making guide/Hunting red salamanders",
+    "Money making guide/Hunting sabre-toothed kebbits",
+    "Money making guide/Hunting white rabbits",
+    "Money making guide/Killing bulbous crawlers",
+    "Money making guide/Killing camel warriors",
+    "Money making guide/Killing chaos dwarves and hand cannoneers",
+    "Money making guide/Killing cockroach soldiers",
+    "Money making guide/Killing cows and tanning cowhide",
+    "Money making guide/Killing fiyr shades",
+    "Money making guide/Killing gargoyles",
+    "Money making guide/Killing glacors",
+    "Money making guide/Killing skogres and zogres",
+    "Money making guide/Killing smoke nihils",
+    "Money making guide/Killing snakes",
+    "Money making guide/Killing soulgazers",
+    "Money making guide/Killing the Abomination",
+    "Money making guide/Looting ogre coffins",
+    "Money making guide/Mage Training Arena",
+    "Money making guide/Making Hunter potions",
+    "Money making guide/Making Menaphos teleport tablets",
+    "Money making guide/Making Saradomin brew flasks",
+    "Money making guide/Making Sophanem Slayer Dungeon Teleports",
+    "Money making guide/Making acadia incense sticks",
+    "Money making guide/Making ancient magicks teleport tablets",
+    "Money making guide/Making blood reaver scrolls during the Amlodd Voice of Seren",
+    "Money making guide/Making blue dye",
+    "Money making guide/Making bread dough",
+    "Money making guide/Making combat bracelets",
+    "Money making guide/Making divination potions",
+    "Money making guide/Making dust cloud scrolls during the Amlodd Voice of Seren",
+    "Money making guide/Making harralander tar with Telekinetic Grind",
+    "Money making guide/Making luck potions",
+    "Money making guide/Making lunar magic teleport tablets",
+    "Money making guide/Making molten glass with a desert amulet",
+    "Money making guide/Making pastry dough",
+    "Money making guide/Making pizza bases in Mess Sergeant Ramsey's shop",
+    "Money making guide/Making planks in Fort Forinthry",
+    "Money making guide/Making portents of restoration X",
+    "Money making guide/Making powerbursts of sorcery",
+    "Money making guide/Making pyre logs",
+    "Money making guide/Making raw admiral pie",
+    "Money making guide/Making raw summer pies",
+    "Money making guide/Making raw wild pies",
+    "Money making guide/Making runecrafting potions",
+    "Money making guide/Making scentless potions",
+    "Money making guide/Making steel of legends scrolls during the Amlodd Voice of Seren",
+    "Money making guide/Making super energy potions",
+    "Money making guide/Making super prayer potions",
+    "Money making guide/Making super runecrafting potions",
+    "Money making guide/Making the Spear of Annihilation",
+    "Money making guide/Making vis wax",
+    "Money making guide/Making waterfiend binding contracts",
+    "Money making guide/Operating high capacity plank maker",
+    "Money making guide/Operating optimised hide tanner",
+    "Money making guide/Picking a divine herb patch III",
+    "Money making guide/Picking bananas",
+    "Money making guide/Picking bloodweed with supreme growth potion (leafy)",
+    "Money making guide/Picking cactus spines",
+    "Money making guide/Picking spirit weed with supreme growth potions",
+    "Money making guide/Raising frogs",
+    "Money making guide/Recharging rings of Wealth",
+    "Money making guide/Smelting primal bars",
+    "Money making guide/Smithing adamant arrowheads",
+    "Money making guide/Smithing mithril spears",
+    "Money making guide/Smithing rune knives",
+    "Money making guide/Stringing longbows",
+    "Money making guide/Stringing oak shortbows",
+    "Money making guide/Stringing shortbows",
+    "Money making guide/Stringing yew shortbows",
+    "Money making guide/Taking onions from larder",
+    "Money making guide/Taking vials of water from the botanist's workbench",
+    "Money making guide/Tanning cowhides into leather",
+    "Money making guide/Tipping bakriminel bolts"
+  ],
+  "perPage": [
+    {
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "storedRows": 6,
+      "storedPageId": 882050,
+      "resolvedTitle": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "resolvedPageId": 882050,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 25838,
+      "invocationCount": 6,
+      "templateCounts": {
+        "Mmgtable": 6
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "50 enrage"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "100 enrage"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "300 enrage"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "500 enrage"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "1000 enrage"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "2000 enrage"
+        }
+      ],
+      "tableCount": 6,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 6,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        "100 enrage",
+        "1000 enrage",
+        "2000 enrage",
+        "300 enrage",
+        "50 enrage",
+        "500 enrage"
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "storedRows": 4,
+      "storedPageId": 935472,
+      "resolvedTitle": "Money making guide/Killing Zemouregal & Vorkath",
+      "resolvedPageId": 935472,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 14267,
+      "invocationCount": 4,
+      "templateCounts": {
+        "Mmgtable": 4
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Normal Mode"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Hard Mode, Necromancy"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Hard Mode, Magic"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Hard Mode w/ Flight Skip"
+        }
+      ],
+      "tableCount": 4,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 4,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        "Hard Mode w/ Flight Skip",
+        "Hard Mode, Magic",
+        "Hard Mode, Necromancy",
+        "Normal Mode"
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing aberrant spectres",
+      "storedRows": 1,
+      "storedPageId": 830433,
+      "resolvedTitle": "Money making guide/Killing aberrant spectres",
+      "resolvedPageId": 830433,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 1356,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing abyssal beasts",
+      "storedRows": 3,
+      "storedPageId": 864576,
+      "resolvedTitle": "Money making guide/Killing abyssal beasts",
+      "resolvedPageId": 864576,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 17899,
+      "invocationCount": 4,
+      "templateCounts": {
+        "Mmgtable": 4
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Necromancy"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Magic"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Melee"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Low requirements"
+        }
+      ],
+      "tableCount": 4,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 4,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        "Low requirements",
+        "Magic",
+        "Melee",
+        "Necromancy"
+      ],
+      "tupleMismatches": [
+        {
+          "live": [
+            "Killing Abyssal beasts (per kill)",
+            1,
+            "combat",
+            "Low",
+            "Melee",
+            "Slayer"
+          ],
+          "liveCount": 1,
+          "storedCount": 0
+        }
+      ],
+      "tuplesEqual": false
+    },
+    {
+      "page": "Money making guide/Killing abyssal demons",
+      "storedRows": 4,
+      "storedPageId": 631901,
+      "resolvedTitle": "Money making guide/Killing abyssal demons",
+      "resolvedPageId": 631901,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 20521,
+      "invocationCount": 5,
+      "templateCounts": {
+        "Mmgtable": 4,
+        "R2Rbox/combat": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Melee"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Melee with Death Note Relic"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Magic"
+        },
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": "Necromancy"
+        }
+      ],
+      "tableCount": 4,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 4,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        "Magic",
+        "Melee",
+        "Melee with Death Note Relic",
+        "Necromancy"
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing abyssal lords",
+      "storedRows": 1,
+      "storedPageId": 863855,
+      "resolvedTitle": "Money making guide/Killing abyssal lords",
+      "resolvedPageId": 863855,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 4258,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing abyssal savages",
+      "storedRows": 1,
+      "storedPageId": 1114978,
+      "resolvedTitle": "Money making guide/Killing abyssal savages",
+      "resolvedPageId": 1114978,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 5082,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing acheron mammoths",
+      "storedRows": 1,
+      "storedPageId": 717018,
+      "resolvedTitle": "Money making guide/Killing acheron mammoths",
+      "resolvedPageId": 717018,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 3532,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing adamant dragons",
+      "storedRows": 1,
+      "storedPageId": 720570,
+      "resolvedTitle": "Money making guide/Killing adamant dragons",
+      "resolvedPageId": 720570,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 3510,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing adolescent white wolves",
+      "storedRows": 1,
+      "storedPageId": 771553,
+      "resolvedTitle": "Money making guide/Killing adolescent white wolves",
+      "resolvedPageId": 771553,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 1817,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing airut",
+      "storedRows": 1,
+      "storedPageId": 717225,
+      "resolvedTitle": "Money making guide/Killing airut",
+      "resolvedPageId": 717225,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 3690,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing automaton guardians",
+      "storedRows": 1,
+      "storedPageId": 467393,
+      "resolvedTitle": "Money making guide/Killing automaton guardians",
+      "resolvedPageId": 467393,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 6735,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing aviansie",
+      "storedRows": 1,
+      "storedPageId": 460307,
+      "resolvedTitle": "Money making guide/Killing aviansie",
+      "resolvedPageId": 460307,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 3945,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing basilisks",
+      "storedRows": 1,
+      "storedPageId": 886685,
+      "resolvedTitle": "Money making guide/Killing basilisks",
+      "resolvedPageId": 886685,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 2335,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing black dragons",
+      "storedRows": 1,
+      "storedPageId": 457357,
+      "resolvedTitle": "Money making guide/Killing black dragons",
+      "resolvedPageId": 457357,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 2858,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing black unicorns",
+      "storedRows": 1,
+      "storedPageId": 461440,
+      "resolvedTitle": "Money making guide/Killing black unicorns",
+      "resolvedPageId": 461440,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 1654,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing blue dragons",
+      "storedRows": 1,
+      "storedPageId": 365398,
+      "resolvedTitle": "Money making guide/Killing blue dragons",
+      "resolvedPageId": 365398,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 4030,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": null,
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": false,
+      "inObsoleteCategory": false,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        null
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing bulbous crawlers",
+      "storedRows": 1,
+      "storedPageId": 717764,
+      "resolvedTitle": "Money making guide/Killing bulbous crawlers",
+      "resolvedPageId": 717764,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 3019,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {
+        "Exclude": true
+      },
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": "Yes",
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": true,
+      "inObsoleteCategory": true,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        "\"\""
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    },
+    {
+      "page": "Money making guide/Killing camel warriors",
+      "storedRows": 1,
+      "storedPageId": 717412,
+      "resolvedTitle": "Money making guide/Killing camel warriors",
+      "resolvedPageId": 717412,
+      "missing": false,
+      "redirected": false,
+      "pageIdMatches": true,
+      "wikitextChars": 2872,
+      "invocationCount": 1,
+      "templateCounts": {
+        "Mmgtable": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {
+        "Exclude": true
+      },
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "exclude": "Yes",
+          "version": null
+        }
+      ],
+      "tableCount": 1,
+      "anyExclude": true,
+      "inObsoleteCategory": true,
+      "liveRows": 1,
+      "liveObsoleteFlags": [
+        "\"\""
+      ],
+      "liveVersions": [
+        null
+      ],
+      "tupleMismatches": [],
+      "tuplesEqual": true
+    }
+  ]
+}

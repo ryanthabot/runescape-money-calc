@@ -1,0 +1,27 @@
+{
+  "ledger": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-035\\ledger\\method-reviews.json + C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-035\\ledger\\method-reviews + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\aeebbbad\\backend\\src\\data\\method-reviews\\batch-035.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\audit-035\\harvest-a",
+  "batch": 35,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Killing bulbous crawlers:bc1c84ae56c115ff",
+      "title": "Killing bulbous crawlers",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wikiΓÇÖs Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing camel warriors:2b8eb5e55b50cb32",
+      "title": "Killing camel warriors",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wikiΓÇÖs Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

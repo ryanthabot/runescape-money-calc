@@ -1,0 +1,491 @@
+{
+  "summary": {
+    "rows": 30,
+    "pages": 19,
+    "allContentEqual": true,
+    "allFingerprintsStable": true,
+    "problems": []
+  },
+  "perRow": [
+    {
+      "n": 1,
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:2000 enrage",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3496562480,
+        "storedB": 3496562480,
+        "recomputedA": 3496562480,
+        "recomputedB": 3496562480
+      },
+      "idA": 4038,
+      "idB": 4038,
+      "statedProfitA": 123621932,
+      "statedProfitB": 123621932
+    },
+    {
+      "n": 2,
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:300 enrage",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3496562480,
+        "storedB": 3496562480,
+        "recomputedA": 3496562480,
+        "recomputedB": 3496562480
+      },
+      "idA": 4035,
+      "idB": 4035,
+      "statedProfitA": 47569251,
+      "statedProfitB": 47569251
+    },
+    {
+      "n": 3,
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:50 enrage",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3496562480,
+        "storedB": 3496562480,
+        "recomputedA": 3496562480,
+        "recomputedB": 3496562480
+      },
+      "idA": 4033,
+      "idB": 4033,
+      "statedProfitA": 34378312,
+      "statedProfitB": 34378312
+    },
+    {
+      "n": 4,
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:500 enrage",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3496562480,
+        "storedB": 3496562480,
+        "recomputedA": 3496562480,
+        "recomputedB": 3496562480
+      },
+      "idA": 4036,
+      "idB": 4036,
+      "statedProfitA": 73900391,
+      "statedProfitB": 73900391
+    },
+    {
+      "n": 5,
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Hard Mode w/ Flight Skip",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 1643485442,
+        "storedB": 1643485442,
+        "recomputedA": 1643485442,
+        "recomputedB": 1643485442
+      },
+      "idA": 4161,
+      "idB": 4161,
+      "statedProfitA": 136394767,
+      "statedProfitB": 136394767
+    },
+    {
+      "n": 6,
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Hard Mode, Magic",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 1643485442,
+        "storedB": 1643485442,
+        "recomputedA": 1643485442,
+        "recomputedB": 1643485442
+      },
+      "idA": 4160,
+      "idB": 4160,
+      "statedProfitA": 56098002,
+      "statedProfitB": 56098002
+    },
+    {
+      "n": 7,
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Hard Mode, Necromancy",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 1643485442,
+        "storedB": 1643485442,
+        "recomputedA": 1643485442,
+        "recomputedB": 1643485442
+      },
+      "idA": 4159,
+      "idB": 4159,
+      "statedProfitA": 40231434,
+      "statedProfitB": 40231434
+    },
+    {
+      "n": 8,
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Normal Mode",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 1643485442,
+        "storedB": 1643485442,
+        "recomputedA": 1643485442,
+        "recomputedB": 1643485442
+      },
+      "idA": 4158,
+      "idB": 4158,
+      "statedProfitA": 10455934,
+      "statedProfitB": 10455934
+    },
+    {
+      "n": 9,
+      "identityKey": "method:rs3:Money making guide/Killing aberrant spectres:201e6699eb1081ee",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 4054167399,
+        "storedB": 4054167399,
+        "recomputedA": 4054167399,
+        "recomputedB": 4054167399
+      },
+      "idA": 3945,
+      "idB": 3945,
+      "statedProfitA": 3152998,
+      "statedProfitB": 3152998
+    },
+    {
+      "n": 10,
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Low requirements",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3371570713,
+        "storedB": 3371570713,
+        "recomputedA": 3371570713,
+        "recomputedB": 3371570713
+      },
+      "idA": 3994,
+      "idB": 3994,
+      "statedProfitA": 2697007,
+      "statedProfitB": 2697007
+    },
+    {
+      "n": 11,
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Magic",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3371570713,
+        "storedB": 3371570713,
+        "recomputedA": 3371570713,
+        "recomputedB": 3371570713
+      },
+      "idA": 3993,
+      "idB": 3993,
+      "statedProfitA": 5010819,
+      "statedProfitB": 5010819
+    },
+    {
+      "n": 12,
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Necromancy",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3371570713,
+        "storedB": 3371570713,
+        "recomputedA": 3371570713,
+        "recomputedB": 3371570713
+      },
+      "idA": 3992,
+      "idB": 3992,
+      "statedProfitA": 5846795,
+      "statedProfitB": 5846795
+    },
+    {
+      "n": 13,
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Magic",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3769095978,
+        "storedB": 3769095978,
+        "recomputedA": 3769095978,
+        "recomputedB": 3769095978
+      },
+      "idA": 3697,
+      "idB": 3697,
+      "statedProfitA": 4224335,
+      "statedProfitB": 4224335
+    },
+    {
+      "n": 14,
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Melee",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3769095978,
+        "storedB": 3769095978,
+        "recomputedA": 3769095978,
+        "recomputedB": 3769095978
+      },
+      "idA": 3695,
+      "idB": 3695,
+      "statedProfitA": 1677191,
+      "statedProfitB": 1677191
+    },
+    {
+      "n": 15,
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Melee with Death Note Relic",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3769095978,
+        "storedB": 3769095978,
+        "recomputedA": 3769095978,
+        "recomputedB": 3769095978
+      },
+      "idA": 3696,
+      "idB": 3696,
+      "statedProfitA": 3367416,
+      "statedProfitB": 3367416
+    },
+    {
+      "n": 16,
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Necromancy",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3769095978,
+        "storedB": 3769095978,
+        "recomputedA": 3769095978,
+        "recomputedB": 3769095978
+      },
+      "idA": 3698,
+      "idB": 3698,
+      "statedProfitA": 3588060,
+      "statedProfitB": 3588060
+    },
+    {
+      "n": 17,
+      "identityKey": "method:rs3:Money making guide/Killing abyssal lords:42fed3a4871bc817",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3641502139,
+        "storedB": 3641502139,
+        "recomputedA": 3641502139,
+        "recomputedB": 3641502139
+      },
+      "idA": 3990,
+      "idB": 3990,
+      "statedProfitA": 10069683,
+      "statedProfitB": 10069683
+    },
+    {
+      "n": 18,
+      "identityKey": "method:rs3:Money making guide/Killing abyssal savages:f670319dea59a3f8",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 25123963,
+        "storedB": 25123963,
+        "recomputedA": 25123963,
+        "recomputedB": 25123963
+      },
+      "idA": 4241,
+      "idB": 4241,
+      "statedProfitA": 5157466,
+      "statedProfitB": 5157466
+    },
+    {
+      "n": 19,
+      "identityKey": "method:rs3:Money making guide/Killing acheron mammoths:c7b51c052ec5fabe",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 2107185449,
+        "storedB": 2107185449,
+        "recomputedA": 2107185449,
+        "recomputedB": 2107185449
+      },
+      "idA": 3783,
+      "idB": 3783,
+      "statedProfitA": 3863588,
+      "statedProfitB": 3863588
+    },
+    {
+      "n": 20,
+      "identityKey": "method:rs3:Money making guide/Killing adamant dragons:2490647948ddb7d2",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 2010733634,
+        "storedB": 2010733634,
+        "recomputedA": 2010733634,
+        "recomputedB": 2010733634
+      },
+      "idA": 3806,
+      "idB": 3806,
+      "statedProfitA": 3329861,
+      "statedProfitB": 3329861
+    },
+    {
+      "n": 21,
+      "identityKey": "method:rs3:Money making guide/Killing adolescent white wolves:f2ecd5365d32877b",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 2092721687,
+        "storedB": 2092721687,
+        "recomputedA": 2092721687,
+        "recomputedB": 2092721687
+      },
+      "idA": 3900,
+      "idB": 3900,
+      "statedProfitA": null,
+      "statedProfitB": null
+    },
+    {
+      "n": 22,
+      "identityKey": "method:rs3:Money making guide/Killing airut:b3f88d5bb0a8b5e4",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3779581257,
+        "storedB": 3779581257,
+        "recomputedA": 3779581257,
+        "recomputedB": 3779581257
+      },
+      "idA": 3785,
+      "idB": 3785,
+      "statedProfitA": 5919858,
+      "statedProfitB": 5919858
+    },
+    {
+      "n": 23,
+      "identityKey": "method:rs3:Money making guide/Killing automaton guardians:6c0c1cd2160760d0",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 1635394996,
+        "storedB": 1635394996,
+        "recomputedA": 1635394996,
+        "recomputedB": 1635394996
+      },
+      "idA": 3579,
+      "idB": 3579,
+      "statedProfitA": 3242499,
+      "statedProfitB": 3242499
+    },
+    {
+      "n": 24,
+      "identityKey": "method:rs3:Money making guide/Killing aviansie:7823b1d43b758bee",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3460256160,
+        "storedB": 3460256160,
+        "recomputedA": 3460256160,
+        "recomputedB": 3460256160
+      },
+      "idA": 3546,
+      "idB": 3546,
+      "statedProfitA": 322169,
+      "statedProfitB": 322169
+    },
+    {
+      "n": 25,
+      "identityKey": "method:rs3:Money making guide/Killing basilisks:d31d7aee9aa16aa5",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 1117978027,
+        "storedB": 1117978027,
+        "recomputedA": 1117978027,
+        "recomputedB": 1117978027
+      },
+      "idA": 4040,
+      "idB": 4040,
+      "statedProfitA": 1160841,
+      "statedProfitB": 1160841
+    },
+    {
+      "n": 26,
+      "identityKey": "method:rs3:Money making guide/Killing black dragons:3b23ed209c58ae97",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 790336222,
+        "storedB": 790336222,
+        "recomputedA": 790336222,
+        "recomputedB": 790336222
+      },
+      "idA": 3482,
+      "idB": 3482,
+      "statedProfitA": 249491,
+      "statedProfitB": 249491
+    },
+    {
+      "n": 27,
+      "identityKey": "method:rs3:Money making guide/Killing black unicorns:bfa15e98fea61edf",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 3056741870,
+        "storedB": 3056741870,
+        "recomputedA": 3056741870,
+        "recomputedB": 3056741870
+      },
+      "idA": 3569,
+      "idB": 3569,
+      "statedProfitA": 198300,
+      "statedProfitB": 198300
+    },
+    {
+      "n": 28,
+      "identityKey": "method:rs3:Money making guide/Killing blue dragons:9b30fe6a3913b2c7",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 1406288446,
+        "storedB": 1406288446,
+        "recomputedA": 1406288446,
+        "recomputedB": 1406288446
+      },
+      "idA": 3447,
+      "idB": 3447,
+      "statedProfitA": 218620,
+      "statedProfitB": 218620
+    },
+    {
+      "n": 29,
+      "identityKey": "method:rs3:Money making guide/Killing bulbous crawlers:bc1c84ae56c115ff",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 2675697479,
+        "storedB": 2675697479,
+        "recomputedA": 2675697479,
+        "recomputedB": 2675697479
+      },
+      "idA": 3796,
+      "idB": 3796,
+      "statedProfitA": 9872728,
+      "statedProfitB": 9872728
+    },
+    {
+      "n": 30,
+      "identityKey": "method:rs3:Money making guide/Killing camel warriors:2b8eb5e55b50cb32",
+      "equal": true,
+      "fingerprintStable": true,
+      "fingerprint": {
+        "storedA": 1673853555,
+        "storedB": 1673853555,
+        "recomputedA": 1673853555,
+        "recomputedB": 1673853555
+      },
+      "idA": 3794,
+      "idB": 3794,
+      "statedProfitA": 1517427,
+      "statedProfitB": 1517427
+    }
+  ]
+}

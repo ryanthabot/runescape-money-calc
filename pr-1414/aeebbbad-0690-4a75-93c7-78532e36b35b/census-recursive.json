@@ -1,0 +1,743 @@
+{
+  "pages": 19,
+  "totalInvocations": 881,
+  "templates": {
+    "#expr: {{ovlcost": 1,
+    "#expr:(1/400)": 1,
+    "#expr:(10000+2000)/2*(1/10)": 1,
+    "#expr:(11+8)/2*(1/10)": 1,
+    "#expr:(39+26*2)/2/100000": 3,
+    "#expr:(9+15)/2*(15/100)": 1,
+    "#expr:(9/75)": 1,
+    "#expr:({{GEP": 1,
+    "#expr:1*(1/1000)": 4,
+    "#expr:1*(1/128)": 3,
+    "#expr:1*(1/1500)": 2,
+    "#expr:1*(1/20)": 1,
+    "#expr:1*(1/2056)": 1,
+    "#expr:1*(1/25)": 2,
+    "#expr:1*(1/2500)": 3,
+    "#expr:1*(1/256)": 4,
+    "#expr:1*(1/400)": 1,
+    "#expr:1*(1/512)": 3,
+    "#expr:1*(10/1000)": 3,
+    "#expr:1*(10/128)": 1,
+    "#expr:1*(2/128)": 2,
+    "#expr:1*(3/128)": 1,
+    "#expr:1*(3/50)": 1,
+    "#expr:1*(30/1000)": 1,
+    "#expr:1*(4/1000)": 1,
+    "#expr:1*(4/128)": 1,
+    "#expr:1*(9/100)": 1,
+    "#expr:1/12.92*0.09": 4,
+    "#expr:1/12.92*0.165": 1,
+    "#expr:1/12.92*0.225": 1,
+    "#expr:1/12.92*0.25": 1,
+    "#expr:1/150": 6,
+    "#expr:1/18.68*0.09": 4,
+    "#expr:1/18.68*0.165": 1,
+    "#expr:1/18.68*0.2": 1,
+    "#expr:1/18.68*0.275": 1,
+    "#expr:1/20": 1,
+    "#expr:1/30.1 * 0.30": 1,
+    "#expr:1/30.1*0.09": 4,
+    "#expr:1/30.1*0.165": 1,
+    "#expr:1/30.1*0.175": 1,
+    "#expr:1/40.65*0.09": 4,
+    "#expr:1/40.65*0.15": 1,
+    "#expr:1/40.65*0.165": 1,
+    "#expr:1/40.65*0.325": 1,
+    "#expr:1/46.85*0.09": 4,
+    "#expr:1/46.85*0.15": 1,
+    "#expr:1/46.85*0.165": 1,
+    "#expr:1/46.85*0.325": 1,
+    "#expr:1/97*0.09": 4,
+    "#expr:1/97*0.125": 1,
+    "#expr:1/97*0.165": 1,
+    "#expr:1/97*0.35": 1,
+    "#expr:10*(0.086)": 1,
+    "#expr:10*(0.109)": 1,
+    "#expr:10*(40/1000)": 3,
+    "#expr:10*(75/1000)": 3,
+    "#expr:104*(75/1000)": 3,
+    "#expr:10536.5*(0.25)": 1,
+    "#expr:11*(124/1000)": 3,
+    "#expr:11*(2/128)": 1,
+    "#expr:11*(40/1000)": 3,
+    "#expr:12*(3/128)": 1,
+    "#expr:135*(75/1000)": 3,
+    "#expr:14*(50/1000)": 1,
+    "#expr:15*(50/1000)": 3,
+    "#expr:19.5*(15/1000)": 1,
+    "#expr:2*(0.077)": 1,
+    "#expr:2*(1/20)": 1,
+    "#expr:2*(15/128)": 1,
+    "#expr:2*(3/100)": 1,
+    "#expr:2*(3/20)": 1,
+    "#expr:2.5*(40/1000)": 3,
+    "#expr:2.5*(45/1000)": 1,
+    "#expr:2.5*(75/1000)": 1,
+    "#expr:20*(50/1000)": 1,
+    "#expr:25*(75/1000)": 1,
+    "#expr:251.5*(75/1000)": 3,
+    "#expr:28*(25/1000)": 1,
+    "#expr:3*(0.048)": 1,
+    "#expr:3*(3/128)": 1,
+    "#expr:3*(30/1000)": 3,
+    "#expr:3": 1,
+    "#expr:3.5*(40/1000)": 1,
+    "#expr:30*(13/128)": 1,
+    "#expr:35*(75/1000)": 1,
+    "#expr:36*(0.092)": 1,
+    "#expr:371*(45/128)": 1,
+    "#expr:4*(0.092)": 1,
+    "#expr:4*(0.093)": 1,
+    "#expr:4*(3/100)": 1,
+    "#expr:4*(30/128)": 1,
+    "#expr:4.5*(0.188)": 1,
+    "#expr:5*(115/1000)": 1,
+    "#expr:52.5*(75/1000)": 1,
+    "#expr:6*(0.015)": 1,
+    "#expr:6.5*{{#var:loot points": 12,
+    "#expr:60.5*(50/1000)": 3,
+    "#expr:65*(75/1000)": 1,
+    "#expr:66.5*(60/1000)": 3,
+    "#expr:7.5*(1/15)": 3,
+    "#expr:7.5*(30/1000)": 3,
+    "#expr:7.5*(35/1000)": 3,
+    "#expr:74.5*(75/1000)": 3,
+    "#expr:75*(20/1000)": 3,
+    "#expr:8*(35/1000)": 3,
+    "#expr:83.5*(25/1000)": 3,
+    "#expr:84*(75/1000)": 1,
+    "#expr:9*(4/128)": 1,
+    "#expr:{{#var:loot points": 72,
+    "#expr:{{GEP": 3,
+    "#expr:{{average drop value": 3,
+    "#var:default_kph": 1,
+    "#var:kph": 25,
+    "#vardefine:loot points": 6,
+    "#vardefineecho:chargeValuePerKill": 3,
+    "Action bar": 7,
+    "Alch": 12,
+    "Coins": 4,
+    "Equipment": 4,
+    "GEP": 17,
+    "GEPrice": 3,
+    "HerbDTValue": 2,
+    "Inventory": 4,
+    "MmgCoins": 3,
+    "Mmgtable": 33,
+    "Necromancy AoE Bar": 1,
+    "R2Rbox/combat": 1,
+    "RDTValue": 1,
+    "RaptorChestValue": 2,
+    "Spell": 1,
+    "SpellCost": 2,
+    "formatnum:{{#expr:{{GEP": 1,
+    "mmgreq": 459,
+    "plink": 9,
+    "potioncost": 1,
+    "scm": 1
+  },
+  "perPage": [
+    {
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "invocations": 252,
+      "templates": {
+        "#expr:1/12.92*0.09": 4,
+        "#expr:1/12.92*0.165": 1,
+        "#expr:1/12.92*0.225": 1,
+        "#expr:1/12.92*0.25": 1,
+        "#expr:1/18.68*0.09": 4,
+        "#expr:1/18.68*0.165": 1,
+        "#expr:1/18.68*0.2": 1,
+        "#expr:1/18.68*0.275": 1,
+        "#expr:1/30.1 * 0.30": 1,
+        "#expr:1/30.1*0.09": 4,
+        "#expr:1/30.1*0.165": 1,
+        "#expr:1/30.1*0.175": 1,
+        "#expr:1/40.65*0.09": 4,
+        "#expr:1/40.65*0.15": 1,
+        "#expr:1/40.65*0.165": 1,
+        "#expr:1/40.65*0.325": 1,
+        "#expr:1/46.85*0.09": 4,
+        "#expr:1/46.85*0.15": 1,
+        "#expr:1/46.85*0.165": 1,
+        "#expr:1/46.85*0.325": 1,
+        "#expr:1/97*0.09": 4,
+        "#expr:1/97*0.125": 1,
+        "#expr:1/97*0.165": 1,
+        "#expr:1/97*0.35": 1,
+        "#expr:6.5*{{#var:loot points": 12,
+        "#expr:{{#var:loot points": 72,
+        "#var:kph": 6,
+        "#vardefine:loot points": 6,
+        "Mmgtable": 6,
+        "mmgreq": 108
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 6,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": "50 enrage",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "100 enrage",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "300 enrage",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "500 enrage",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "1000 enrage",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "2000 enrage",
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "invocations": 130,
+      "templates": {
+        "#expr:1*(1/1000)": 4,
+        "#expr:1*(1/2500)": 3,
+        "#expr:1*(10/1000)": 3,
+        "#expr:1*(30/1000)": 1,
+        "#expr:1*(4/1000)": 1,
+        "#expr:1/150": 6,
+        "#expr:10*(40/1000)": 3,
+        "#expr:10*(75/1000)": 3,
+        "#expr:104*(75/1000)": 3,
+        "#expr:11*(124/1000)": 3,
+        "#expr:11*(40/1000)": 3,
+        "#expr:135*(75/1000)": 3,
+        "#expr:14*(50/1000)": 1,
+        "#expr:15*(50/1000)": 3,
+        "#expr:19.5*(15/1000)": 1,
+        "#expr:2.5*(40/1000)": 3,
+        "#expr:2.5*(45/1000)": 1,
+        "#expr:2.5*(75/1000)": 1,
+        "#expr:20*(50/1000)": 1,
+        "#expr:25*(75/1000)": 1,
+        "#expr:251.5*(75/1000)": 3,
+        "#expr:28*(25/1000)": 1,
+        "#expr:3*(30/1000)": 3,
+        "#expr:3.5*(40/1000)": 1,
+        "#expr:35*(75/1000)": 1,
+        "#expr:5*(115/1000)": 1,
+        "#expr:52.5*(75/1000)": 1,
+        "#expr:60.5*(50/1000)": 3,
+        "#expr:65*(75/1000)": 1,
+        "#expr:66.5*(60/1000)": 3,
+        "#expr:7.5*(1/15)": 3,
+        "#expr:7.5*(30/1000)": 3,
+        "#expr:7.5*(35/1000)": 3,
+        "#expr:74.5*(75/1000)": 3,
+        "#expr:75*(20/1000)": 3,
+        "#expr:8*(35/1000)": 3,
+        "#expr:83.5*(25/1000)": 3,
+        "#expr:84*(75/1000)": 1,
+        "#var:kph": 3,
+        "Mmgtable": 4,
+        "mmgreq": 35
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 4,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": "Normal Mode",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "Hard Mode, Necromancy",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "Hard Mode, Magic",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "Hard Mode w/ Flight Skip",
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing aberrant spectres",
+      "invocations": 8,
+      "templates": {
+        "#var:kph": 1,
+        "HerbDTValue": 1,
+        "Mmgtable": 1,
+        "mmgreq": 5
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing abyssal beasts",
+      "invocations": 74,
+      "templates": {
+        "Action bar": 4,
+        "Alch": 12,
+        "Equipment": 4,
+        "GEP": 7,
+        "Inventory": 4,
+        "Mmgtable": 4,
+        "mmgreq": 39
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 4,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": "Necromancy",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "Magic",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "Melee",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "Low requirements",
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing abyssal demons",
+      "invocations": 135,
+      "templates": {
+        "#expr:(39+26*2)/2/100000": 3,
+        "#var:default_kph": 1,
+        "#var:kph": 5,
+        "#vardefineecho:chargeValuePerKill": 3,
+        "Action bar": 2,
+        "Coins": 2,
+        "GEP": 1,
+        "GEPrice": 1,
+        "Mmgtable": 4,
+        "Necromancy AoE Bar": 1,
+        "R2Rbox/combat": 1,
+        "mmgreq": 102,
+        "plink": 9
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 4,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": "Melee",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "Melee with Death Note Relic",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "Magic",
+          "exclude": null
+        },
+        {
+          "template": "Mmgtable",
+          "version": "Necromancy",
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing abyssal lords",
+      "invocations": 29,
+      "templates": {
+        "#expr:{{average drop value": 3,
+        "#var:kph": 1,
+        "Mmgtable": 1,
+        "Spell": 1,
+        "SpellCost": 2,
+        "mmgreq": 21
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing abyssal savages",
+      "invocations": 28,
+      "templates": {
+        "#var:kph": 1,
+        "Action bar": 1,
+        "GEP": 4,
+        "Mmgtable": 1,
+        "mmgreq": 21
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing acheron mammoths",
+      "invocations": 11,
+      "templates": {
+        "#var:kph": 1,
+        "Mmgtable": 1,
+        "RaptorChestValue": 1,
+        "mmgreq": 7,
+        "scm": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing adamant dragons",
+      "invocations": 20,
+      "templates": {
+        "#var:kph": 1,
+        "Mmgtable": 1,
+        "RDTValue": 1,
+        "mmgreq": 17
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing adolescent white wolves",
+      "invocations": 6,
+      "templates": {
+        "Mmgtable": 1,
+        "mmgreq": 5
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing airut",
+      "invocations": 27,
+      "templates": {
+        "#expr:(1/400)": 1,
+        "#expr:(10000+2000)/2*(1/10)": 1,
+        "#expr:(11+8)/2*(1/10)": 1,
+        "#expr:(9+15)/2*(15/100)": 1,
+        "#expr:(9/75)": 1,
+        "#expr:1*(1/20)": 1,
+        "#expr:1*(1/2056)": 1,
+        "#expr:1*(1/25)": 2,
+        "#expr:1*(1/400)": 1,
+        "#expr:1*(3/50)": 1,
+        "#expr:1*(9/100)": 1,
+        "#expr:2*(1/20)": 1,
+        "#expr:2*(3/100)": 1,
+        "#expr:2*(3/20)": 1,
+        "#expr:4*(3/100)": 1,
+        "#var:kph": 1,
+        "Mmgtable": 1,
+        "mmgreq": 9
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing automaton guardians",
+      "invocations": 21,
+      "templates": {
+        "#var:kph": 1,
+        "Coins": 1,
+        "GEP": 1,
+        "HerbDTValue": 1,
+        "Mmgtable": 1,
+        "mmgreq": 16
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing aviansie",
+      "invocations": 40,
+      "templates": {
+        "#expr:1*(1/128)": 3,
+        "#expr:1*(1/256)": 4,
+        "#expr:1*(1/512)": 2,
+        "#expr:1*(10/128)": 1,
+        "#expr:1*(2/128)": 2,
+        "#expr:1*(3/128)": 1,
+        "#expr:1*(4/128)": 1,
+        "#expr:11*(2/128)": 1,
+        "#expr:12*(3/128)": 1,
+        "#expr:2*(15/128)": 1,
+        "#expr:3*(3/128)": 1,
+        "#expr:3": 1,
+        "#expr:30*(13/128)": 1,
+        "#expr:371*(45/128)": 1,
+        "#expr:4*(30/128)": 1,
+        "#expr:9*(4/128)": 1,
+        "#var:kph": 1,
+        "Mmgtable": 1,
+        "mmgreq": 15
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing basilisks",
+      "invocations": 11,
+      "templates": {
+        "Mmgtable": 1,
+        "mmgreq": 10
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing black dragons",
+      "invocations": 6,
+      "templates": {
+        "Mmgtable": 1,
+        "mmgreq": 5
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing black unicorns",
+      "invocations": 9,
+      "templates": {
+        "Coins": 1,
+        "GEP": 1,
+        "Mmgtable": 1,
+        "mmgreq": 6
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing blue dragons",
+      "invocations": 25,
+      "templates": {
+        "#expr:({{GEP": 1,
+        "#expr:1/20": 1,
+        "#var:kph": 1,
+        "GEP": 2,
+        "GEPrice": 2,
+        "Mmgtable": 1,
+        "formatnum:{{#expr:{{GEP": 1,
+        "mmgreq": 16
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {},
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": null
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing bulbous crawlers",
+      "invocations": 30,
+      "templates": {
+        "#expr: {{ovlcost": 1,
+        "#expr:1*(1/1500)": 2,
+        "#expr:1*(1/512)": 1,
+        "#expr:10*(0.086)": 1,
+        "#expr:10*(0.109)": 1,
+        "#expr:10536.5*(0.25)": 1,
+        "#expr:2*(0.077)": 1,
+        "#expr:3*(0.048)": 1,
+        "#expr:36*(0.092)": 1,
+        "#expr:4*(0.092)": 1,
+        "#expr:4*(0.093)": 1,
+        "#expr:4.5*(0.188)": 1,
+        "#expr:6*(0.015)": 1,
+        "#expr:{{GEP": 3,
+        "#var:kph": 1,
+        "GEP": 1,
+        "MmgCoins": 3,
+        "Mmgtable": 1,
+        "mmgreq": 7
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {
+        "Exclude": "he Lost Grove]]. |Category = Combat/High |Intensity = High |Exclude = Yes |Details = '''The profit rate assumes {{#var:kph}} ki"
+      },
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ]
+    },
+    {
+      "page": "Money making guide/Killing camel warriors",
+      "invocations": 19,
+      "templates": {
+        "#var:kph": 1,
+        "Mmgtable": 1,
+        "RaptorChestValue": 1,
+        "mmgreq": 15,
+        "potioncost": 1
+      },
+      "flags": {},
+      "cautions": {},
+      "byteScan": {
+        "Exclude": " of [[Sophanem]] |Category = Combat/High |Intensity = High |Exclude = Yes |Details = '''The profit rate assumes {{#var:kph}} ki"
+      },
+      "tableCount": 1,
+      "tables": [
+        {
+          "template": "Mmgtable",
+          "version": null,
+          "exclude": "Yes"
+        }
+      ]
+    }
+  ],
+  "problems": []
+}
