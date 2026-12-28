@@ -1,0 +1,308 @@
+{
+  "batch": 16,
+  "size": 30,
+  "total": 4857,
+  "count": 30,
+  "rows": [
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making torstol incense sticks:",
+      "page": "Money making guide/Making torstol incense sticks",
+      "version": null,
+      "pageId": 750289,
+      "wikiRevisionId": 1690683479,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20torstol%20incense%20sticks",
+      "title": "Making torstol incense sticks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making ultracompost:",
+      "page": "Money making guide/Making ultracompost",
+      "version": null,
+      "pageId": 888101,
+      "wikiRevisionId": 2145755533,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20ultracompost",
+      "title": "Making ultracompost"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making ultracompost (infernus pyroclasts):",
+      "page": "Money making guide/Making ultracompost (infernus pyroclasts)",
+      "version": null,
+      "pageId": 877209,
+      "wikiRevisionId": 1159242268,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20ultracompost%20(infernus%20pyroclasts)",
+      "title": "Making ultracompost (infernus pyroclasts)"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making unfinished avantoe potions:",
+      "page": "Money making guide/Making unfinished avantoe potions",
+      "version": null,
+      "pageId": 379942,
+      "wikiRevisionId": 1278604181,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20unfinished%20avantoe%20potions",
+      "title": "Making unfinished avantoe potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making unfinished dwarf weed potions:",
+      "page": "Money making guide/Making unfinished dwarf weed potions",
+      "version": null,
+      "pageId": 365931,
+      "wikiRevisionId": 526469821,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20unfinished%20dwarf%20weed%20potions",
+      "title": "Making unfinished dwarf weed potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making unfinished fellstalk potions:",
+      "page": "Money making guide/Making unfinished fellstalk potions",
+      "version": null,
+      "pageId": 379939,
+      "wikiRevisionId": 1438894566,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20unfinished%20fellstalk%20potions",
+      "title": "Making unfinished fellstalk potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making unfinished irit potions:",
+      "page": "Money making guide/Making unfinished irit potions",
+      "version": null,
+      "pageId": 762278,
+      "wikiRevisionId": 1930733209,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20unfinished%20irit%20potions",
+      "title": "Making unfinished irit potionss"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making unfinished kwuarm potions:",
+      "page": "Money making guide/Making unfinished kwuarm potions",
+      "version": null,
+      "pageId": 508958,
+      "wikiRevisionId": 3347903627,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20unfinished%20kwuarm%20potions",
+      "title": "Making unfinished kwuarm potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making unfinished lantadyme potions:",
+      "page": "Money making guide/Making unfinished lantadyme potions",
+      "version": null,
+      "pageId": 365930,
+      "wikiRevisionId": 4191606799,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20unfinished%20lantadyme%20potions",
+      "title": "Making unfinished lantadyme potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making unfinished ranarr potions:",
+      "page": "Money making guide/Making unfinished ranarr potions",
+      "version": null,
+      "pageId": 379941,
+      "wikiRevisionId": 760590891,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20unfinished%20ranarr%20potions",
+      "title": "Making unfinished ranarr potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making unfinished snapdragon potions:",
+      "page": "Money making guide/Making unfinished snapdragon potions",
+      "version": null,
+      "pageId": 365904,
+      "wikiRevisionId": 1174301307,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20unfinished%20snapdragon%20potions",
+      "title": "Making unfinished snapdragon potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making unfinished spirit weed potions:",
+      "page": "Money making guide/Making unfinished spirit weed potions",
+      "version": null,
+      "pageId": 762282,
+      "wikiRevisionId": 1229642715,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20unfinished%20spirit%20weed%20potions",
+      "title": "Making unfinished spirit weed potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making unfinished toadflax potions:",
+      "page": "Money making guide/Making unfinished toadflax potions",
+      "version": null,
+      "pageId": 379940,
+      "wikiRevisionId": 1583940534,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20unfinished%20toadflax%20potions",
+      "title": "Making unfinished toadflax potions"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making vis wax:",
+      "page": "Money making guide/Making vis wax",
+      "version": null,
+      "pageId": 624924,
+      "wikiRevisionId": 2913827800,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20vis%20wax",
+      "title": "Making vis wax"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making waterfiend binding contracts:",
+      "page": "Money making guide/Making waterfiend binding contracts",
+      "version": null,
+      "pageId": 767017,
+      "wikiRevisionId": 22315123,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20waterfiend%20binding%20contracts",
+      "title": "Killing Waterfiends"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making weapon poison++:",
+      "page": "Money making guide/Making weapon poison++",
+      "version": null,
+      "pageId": 457343,
+      "wikiRevisionId": 4133683414,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20weapon%20poison%2B%2B",
+      "title": "Making weapon poison++"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making weapon poison+++:",
+      "page": "Money making guide/Making weapon poison+++",
+      "version": null,
+      "pageId": 826642,
+      "wikiRevisionId": 2073272365,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20weapon%20poison%2B%2B%2B",
+      "title": "Making weapon poison+++"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Making yew incense sticks:",
+      "page": "Money making guide/Making yew incense sticks",
+      "version": null,
+      "pageId": 739970,
+      "wikiRevisionId": 3684211160,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Making%20yew%20incense%20sticks",
+      "title": "Making Yew incense sticks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mega shop run:",
+      "page": "Money making guide/Mega shop run",
+      "version": null,
+      "pageId": 901196,
+      "wikiRevisionId": 534293474,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mega%20shop%20run",
+      "title": "Mega shop run"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining adamantite ore:",
+      "page": "Money making guide/Mining adamantite ore",
+      "version": null,
+      "pageId": 459667,
+      "wikiRevisionId": 4123797308,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20adamantite%20ore",
+      "title": "Mining adamantite ore"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining animica:",
+      "page": "Money making guide/Mining animica",
+      "version": null,
+      "pageId": 722365,
+      "wikiRevisionId": 1780641099,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20animica",
+      "title": "Mining dark animica"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining banite:",
+      "page": "Money making guide/Mining banite",
+      "version": null,
+      "pageId": 848542,
+      "wikiRevisionId": 1201190256,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20banite",
+      "title": "Mining banite"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining clay:",
+      "page": "Money making guide/Mining clay",
+      "version": null,
+      "pageId": 494671,
+      "wikiRevisionId": 1385370423,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20clay",
+      "title": "Mining clay"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining common gem rocks in Al Kharid mine:",
+      "page": "Money making guide/Mining common gem rocks in Al Kharid mine",
+      "version": null,
+      "pageId": 1102334,
+      "wikiRevisionId": 1508038554,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20common%20gem%20rocks%20in%20Al%20Kharid%20mine",
+      "title": "Mining common gem rocks in Al Kharid mine"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining concentrated coal rocks:",
+      "page": "Money making guide/Mining concentrated coal rocks",
+      "version": null,
+      "pageId": 867886,
+      "wikiRevisionId": 350812125,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20concentrated%20coal%20rocks",
+      "title": "Mining concentrated coal deposits"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining concentrated gold rocks:",
+      "page": "Money making guide/Mining concentrated gold rocks",
+      "version": null,
+      "pageId": 457571,
+      "wikiRevisionId": 2914926642,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20concentrated%20gold%20rocks",
+      "title": "Mining concentrated gold deposits"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining copper ore:",
+      "page": "Money making guide/Mining copper ore",
+      "version": null,
+      "pageId": 715891,
+      "wikiRevisionId": 3857115180,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20copper%20ore",
+      "title": "Mining Copper ore"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining granite:",
+      "page": "Money making guide/Mining granite",
+      "version": null,
+      "pageId": 534886,
+      "wikiRevisionId": 3304769635,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20granite",
+      "title": "Mining granite rocks"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining iron ore:",
+      "page": "Money making guide/Mining iron ore",
+      "version": null,
+      "pageId": 365698,
+      "wikiRevisionId": 4054184075,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20iron%20ore",
+      "title": "Mining iron ore"
+    },
+    {
+      "kind": "guide",
+      "identityKey": "guide:rs3:Money making guide/Mining limestone and crafting into limestone bricks:",
+      "page": "Money making guide/Mining limestone and crafting into limestone bricks",
+      "version": null,
+      "pageId": 897886,
+      "wikiRevisionId": 516038891,
+      "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20limestone%20and%20crafting%20into%20limestone%20bricks",
+      "title": "Mining limestone and crafting into limestone bricks"
+    }
+  ]
+}
