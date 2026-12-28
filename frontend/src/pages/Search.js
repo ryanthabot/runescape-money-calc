@@ -232,7 +232,12 @@ export default function Search() {
         <ErrorState message={current.error} onRetry={() => setAttempt((n) => n + 1)} />
       )}
       {showItem ? (
+        // A mount per item: everything the page holds — the armed alert's
+        // note included — belongs to the item it was made on, so the next
+        // item opens a fresh page (direction 6.23: the note is said until
+        // the player leaves the item).
         <ItemPage
+          key={itemId}
           itemId={itemId}
           item={current.status === 'ready' ? current.item : null}
           onBack={search.status !== 'idle' ? closeItem : null}
