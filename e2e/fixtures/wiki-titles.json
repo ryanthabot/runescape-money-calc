@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-27",
+  "checked": "2026-12-29",
   "how": "Each title was read through the RuneScape Wiki API (action=query&titles=<title>&redirects=1): every one answers a page under exactly that title, with no normalization and no redirect.",
-  "source": "The wiki pages the views link to offline: the built-in seed methods (backend/src/data/seed-methods.json), the six Grand Exchange Market Watch index pages the Screener's index strip links, the Calculators page's own wiki pages (the smithing profit module and the alchemiser machine), the Settings page's source link to the wiki's main page, and the item names the market home's curated price tables link (the rares and dyes sets and Jagex's Grand Exchange category the e2e fixtures fill).",
+  "source": "The wiki pages the views link to offline: the built-in seed methods (backend/src/data/seed-methods.json), the six Grand Exchange Market Watch index pages the Screener's index strip links, the Calculators page's own wiki pages (the smithing profit module, the alchemiser machine, the three machines beside it and the archaeology costs' Chronotes page), the Settings page's source link to the wiki's main page, and the item names the market home's curated price tables link (the rares and dyes sets and Jagex's Grand Exchange category the e2e fixtures fill).",
   "titles": [
     "Cooking",
     "Crafting",
@@ -31,6 +31,10 @@
     "RuneScape Wiki",
     "Module:Smithing profit calculator",
     "Alchemiser",
+    "Plank maker (machine)",
+    "Automatic hide tanner",
+    "Partial potion producer",
+    "Chronotes",
     "Red partyhat",
     "Yellow partyhat",
     "Blue partyhat",
