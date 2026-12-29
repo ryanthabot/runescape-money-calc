@@ -651,6 +651,116 @@ describe('renderBatchFile', () => {
   });
 });
 
+// --- The batch file's _review note --------------------------------------------------
+
+describe('buildReviewNote', () => {
+  const OPTIONS = { reviewer: 'factory-audit', today: '2026-12-29', excludeSource: null, categoryMembers: 135 };
+
+  function note(batchNumber, batchPages, pages) {
+    return sweep.buildReviewNote(
+      { batch: batchNumber, verified: 1, outdated: 1, pages: batchPages },
+      pages,
+      OPTIONS
+    );
+  }
+
+  it('names the listing and the batch-018 rule for a listed page with no flag and no Exclude block', () => {
+    const census = sweep.censusWikitext(WIKITEXTS[LISTED_PRICE_PAGE]);
+    const text = note(
+      45,
+      new Map([[LISTED_PRICE_PAGE, 1]]),
+      new Map([[LISTED_PRICE_PAGE, { census, listed: true, renderedProfits: [-12345] }]])
+    );
+    // The sentence names the listing found, with the filing reason the hand
+    // batches give, instead of asserting "(no Exclude ...)" about every
+    // listed page.
+    expect(text).toContain(
+      `Pages the live ${sweep.OBSOLETE_CATEGORY} lists (Template:Mmgtable files a page there whenever a block's computed profit is not above zero as well as when Exclude is set): ${LISTED_PRICE_PAGE} (rendered stated profits -12345 gp/hour; no flag, no Exclude block - the listing is the price fact, the row stays verified per the batch-018 precedent)`
+    );
+    // The rule tail states both branches of the hand batches' rule.
+    expect(text).toContain(
+      "a listing that comes from the price branch alone, with no flag and no Exclude block, stays verified per the batch-018 precedent, while a listing beside a flag or an Exclude block files the page's rows outdated under that signal's rule."
+    );
+  });
+
+  it('says a flag also stands on a listed page and files its rows outdated under the flag rule', () => {
+    const census = sweep.censusWikitext('{{Cleanup|fix}}\n{{Mmgtable|Activity = Flagged and listed}}');
+    const text = note(
+      46,
+      new Map([[FLAG_PAGE, 1]]),
+      new Map([[FLAG_PAGE, { census, listed: true, renderedProfits: [-10] }]])
+    );
+    expect(text).toContain(
+      `${FLAG_PAGE} (rendered stated profits -10 gp/hour; a maintenance flag also stands - the rows file outdated under the flag rule)`
+    );
+    // The scanner's other notes stay as they are.
+    expect(text).toContain('No block on any page of this batch carries Exclude.');
+  });
+
+  it('says an Exclude block also stands on a listed page instead of claiming no Exclude', () => {
+    // The shipped batch-045 shape: the page is listed and carries Exclude = Yes,
+    // yet the old sentence claimed "(no Exclude ...)" about it.
+    const census = sweep.censusWikitext(WIKITEXTS[EXCLUDE_PAGE]);
+    const text = note(
+      45,
+      new Map([[EXCLUDE_PAGE, 1]]),
+      new Map([[EXCLUDE_PAGE, { census, listed: true, renderedProfits: [null, 5452800] }]])
+    );
+    expect(text).toContain(
+      `${EXCLUDE_PAGE} (rendered stated profits no readable figure, 5452800 gp/hour; an Exclude block also stands - the rows file outdated per the batch-006 rule)`
+    );
+    expect(text).not.toContain('no Exclude, computed profit not above zero');
+  });
+
+  it('names both signals when a listed page carries a flag and an Exclude block', () => {
+    const census = sweep.censusWikitext('{{Rfd}}\n{{Mmgtable|Exclude = Yes}}');
+    const text = note(
+      45,
+      new Map([[EXCLUDE_PAGE, 1]]),
+      new Map([[EXCLUDE_PAGE, { census, listed: true, renderedProfits: [] }]])
+    );
+    expect(text).toContain('a maintenance flag and an Exclude block also stand - the rows file outdated under those rules');
+  });
+
+  it('never calls an unexplained listing a price-branch verification', () => {
+    const census = sweep.censusWikitext(WIKITEXTS[LISTED_UNEXPLAINED_PAGE]);
+    const text = note(
+      45,
+      new Map([[LISTED_UNEXPLAINED_PAGE, 1]]),
+      new Map([[LISTED_UNEXPLAINED_PAGE, { census, listed: true, renderedProfits: [500] }]])
+    );
+    expect(text).toContain(
+      `${LISTED_UNEXPLAINED_PAGE} (rendered stated profits 500 gp/hour; no flag, no Exclude block, but every rendered table states a profit above zero - an unexplained listing, the rows file outdated)`
+    );
+  });
+
+  it('annotates each listed page of a mixed batch with its own case', () => {
+    const priceCensus = sweep.censusWikitext(WIKITEXTS[LISTED_PRICE_PAGE]);
+    const flaggedCensus = sweep.censusWikitext('{{Cleanup|fix}}\n{{Mmgtable|Activity = x}}');
+    const text = note(
+      45,
+      new Map([[LISTED_PRICE_PAGE, 1], [FLAG_PAGE, 1]]),
+      new Map([
+        [LISTED_PRICE_PAGE, { census: priceCensus, listed: true, renderedProfits: [-12345] }],
+        [FLAG_PAGE, { census: flaggedCensus, listed: true, renderedProfits: [-10] }]
+      ])
+    );
+    expect(text).toContain('; Money making guide/Tagged cleanup (rendered stated profits -10 gp/hour; a maintenance flag also stands');
+    expect(text).toContain(': Money making guide/Picking somethings (rendered stated profits -12345 gp/hour; no flag, no Exclude block');
+  });
+
+  it('keeps the no-listed-pages branch wording', () => {
+    const census = sweep.censusWikitext(WIKITEXTS[CLEAN_PAGE]);
+    const text = note(
+      45,
+      new Map([[CLEAN_PAGE, 1]]),
+      new Map([[CLEAN_PAGE, { census, listed: false, renderedProfits: [] }]])
+    );
+    expect(text).toContain('No page of this batch rides the category price branch.');
+    expect(text).not.toContain('Pages the live');
+  });
+});
+
 // --- Emission chaining -------------------------------------------------------------
 
 describe('chainStart', () => {

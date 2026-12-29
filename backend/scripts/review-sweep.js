@@ -83,8 +83,9 @@
 //
 // The pure parts (normalizeTemplateName, censusWikitext, pageVerdict,
 // rowIdentity, buildEntry, buildReason, buildHistoryNote, renderBatchFile,
-// parseArgs, chainStart, nextChunk, sweepWroteStatus) are exported for
-// backend/test/reviewSweep.test.js; requiring this file runs nothing.
+// buildReviewNote, parseArgs, chainStart, nextChunk, sweepWroteStatus) are
+// exported for backend/test/reviewSweep.test.js; requiring this file runs
+// nothing.
 
 const fs = require('fs');
 const path = require('path');
@@ -978,6 +979,33 @@ function owningBatch(folderFiles, key) {
   return null;
 }
 
+// The listed-page clause a batch note carries for one listed page: whether a
+// maintenance flag or an Exclude block also stands on the page, and the
+// status rule that follows -- a listing beside a signal files the rows
+// outdated under that signal's rule, a listing from the price branch alone
+// stays verified per the batch-018 precedent with the figures recorded, and
+// a listed page with neither signal whose every rendered table states a
+// profit above zero is an unexplained listing that files outdated. Derived
+// from the census and pageVerdict so the wording cannot drift from the
+// classification.
+function listedPageClause(census, renderedProfits) {
+  const withFlag = census.flags.length > 0 || census.flagByteHits.length > 0;
+  const withExclude = census.excludeBlocks.length > 0;
+  if (withFlag && withExclude) {
+    return 'a maintenance flag and an Exclude block also stand - the rows file outdated under those rules';
+  }
+  if (withFlag) {
+    return 'a maintenance flag also stands - the rows file outdated under the flag rule';
+  }
+  if (withExclude) {
+    return 'an Exclude block also stands - the rows file outdated per the batch-006 rule';
+  }
+  if (pageVerdict(census, { listed: true, renderedProfits }) === 'listed-unexplained') {
+    return 'no flag, no Exclude block, but every rendered table states a profit above zero - an unexplained listing, the rows file outdated';
+  }
+  return 'no flag, no Exclude block - the listing is the price fact, the row stays verified per the batch-018 precedent';
+}
+
 // The batch file's _review note: the sweep's evidence for exactly this
 // batch's pages, in the shape the hand-written batches use.
 function buildReviewNote(batch, pages, { reviewer, today, excludeSource, categoryMembers }) {
@@ -996,7 +1024,9 @@ function buildReviewNote(batch, pages, { reviewer, today, excludeSource, categor
     if (page.census.excludeBlocks.length > 0) excluded.push(pageName);
     if (page.listed) {
       const figures = page.renderedProfits.map((value) => (typeof value === 'number' ? value : 'no readable figure'));
-      listed.push(`${pageName} (rendered stated profits ${figures.join(', ')} gp/hour)`);
+      listed.push(
+        `${pageName} (rendered stated profits ${figures.join(', ')} gp/hour; ${listedPageClause(page.census, page.renderedProfits)})`
+      );
     }
   }
   const parts = [];
@@ -1018,7 +1048,7 @@ function buildReviewNote(batch, pages, { reviewer, today, excludeSource, categor
   );
   parts.push(
     listed.length > 0
-      ? `Listed pages riding the price branch (no Exclude, computed profit not above zero): ${listed.join('; ')}.`
+      ? `Pages the live ${OBSOLETE_CATEGORY} lists (Template:Mmgtable files a page there whenever a block's computed profit is not above zero as well as when Exclude is set): ${listed.join('; ')} - a listing that comes from the price branch alone, with no flag and no Exclude block, stays verified per the batch-018 precedent, while a listing beside a flag or an Exclude block files the page's rows outdated under that signal's rule.`
       : 'No page of this batch rides the category price branch.'
   );
   parts.push(
@@ -1244,6 +1274,7 @@ module.exports = {
   buildHistoryNote,
   quoteInvocation,
   renderBatchFile,
+  buildReviewNote,
   chainStart,
   nextChunk,
   sweepWroteStatus,
