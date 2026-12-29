@@ -388,6 +388,62 @@ in the renderer's localStorage and no backend settings route exists, so the
 wiring answers on until a settings read the main process can reach exists —
 the alerts still fire and are listed either way.
 
+## Offer reader capture (the desktop half)
+
+The offer reader turns an open Grand Exchange offer on screen into a
+trade-log entry. The parse half lives in the backend (`POST /api/trades/offer-reader`,
+see DOCUMENTATION.md Part A); this is the desktop capture half that feeds it.
+Three files, each with one job:
+
+- `desktop/preload.js` — the bridge, a protected path (`desktop/preload*.js`).
+  It exposes exactly one thing to the app window:
+  `window.rsDesktop.captureOfferScreens`. The window keeps
+  `contextIsolation: true` and `nodeIntegration: false`; the renderer gets
+  the one function, never `ipcRenderer`.
+- `desktop/offer-capture.js` — the capture module, in the
+  injected-collaborator shape `updater.js` uses. It imports nothing at all —
+  not Electron, not a Node built-in — so the backend's Jest setup can run it
+  with fakes (`backend/test/desktop-offer-capture.test.js`).
+- `desktop/main.js` (a protected area) wires the two: one ipc channel,
+  `offer-reader:capture-screens`, registered before the window exists and
+  answered by the module. The handler passes the module no argument —
+  nothing the renderer sends reaches the operating system.
+
+### The contract
+
+```js
+const capture = createOfferCapture({ desktopCapturer, screen });
+await capture.captureScreens();
+// => { ok: true, screens: [{ id, name, width, height, png }, ...] }
+// or { ok: false, reason }
+```
+
+`captureScreens()` takes no argument and **always resolves**: one capture of
+the player's displays, one entry per screen, `png` the PNG bytes at the size
+the capture came back at. The capture is requested at the largest display's
+native pixel size — its DIP size times its `scaleFactor`, so a 150 % UI scale
+reads cleanly. Every failure — no screens found, a rejected capture, an empty
+thumbnail (a secure desktop such as a UAC prompt covers the screen), a
+failing PNG encode — resolves `{ ok: false, reason }`, the reason a short
+message that can never carry the captured bytes.
+
+### The guarantees
+
+- **Opt-in, one press, one capture.** Nothing is captured at startup, on a
+  timer, on a hotkey or by polling: the module registers no listener of any
+  kind, and the capture runs only when the renderer invokes the channel,
+  once per invocation.
+- **Never on disk, never off the machine.** The module makes no `fs` call
+  and no network request, and keeps no cache. The PNG bytes live in memory,
+  cross the bridge once and are dropped. The tests stub the file system, the
+  network and Electron itself to throw and the capture still succeeds, and
+  another walks the data directory before and after a capture and requires
+  the listing unchanged. The page that crops the bytes and posts the crop to
+  the local backend is the Trades page's dialog (see DOCUMENTATION.md Part A);
+  the shell never talks to the network for this.
+- **Screens only.** `desktopCapturer.getSources({ types: ['screen'] })`,
+  never another application's window.
+
 ## Icon
 
 `desktop/assets/icon.ico` is committed — builds do not regenerate it. To

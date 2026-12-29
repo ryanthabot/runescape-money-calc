@@ -1689,8 +1689,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Offer reader, the parse half** (`backend/src/services/offerReader/`, route in
   `backend/src/routes/trades.js`): the opt-in reader that turns an open Grand Exchange
   offer *on screen* into trade fields - the pixels half of the ingest above. The
-  desktop capture half (a separate, protected pull request) reads the offer the player
-  chose to show the app and posts the bytes to `POST /api/trades/offer-reader`; the
+  desktop capture half (the next bullet) reads the displays the player chose to show
+  the app; the offer-reader page (its own pull request) crops one offer slot from
+  those bytes and posts the crop to `POST /api/trades/offer-reader`; the
   route runs the reader and answers either the fields for the page to show for
   confirmation - which the page then posts to `/api/trades/ingest` itself - or the
   reason nothing was read. **It stores nothing**: no trades row, no file in the data
@@ -1791,13 +1792,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
     price agreement) and 2 x 2,147,483,647 (a ten-digit total the OCR reads as two
     adjacent fragments, joined and verified); the two negatives are the game but not
     an offer slot (a chat box) and not the game at all (a gradient). Nothing personal
-    is in any file. The capture half's own recorded fixtures are that pull request's
-    business.
+    is in any file. The capture half needs no recorded fixtures: it is unit-tested with
+    fakes for the capturer and the display list
+    (`backend/test/desktop-offer-capture.test.js`).
   - **Status.** The parse half, its route, its guarantees and its fixtures are
     shipped, and the page now calls it (below). The desktop capture half — the Electron
-    bridge `window.rsDesktop.captureOfferScreens()` the dialog feature-detects — is its
-    own pull request; until it lands, and in the browser dev server, the file path is
-    the flow.
+    bridge `window.rsDesktop.captureOfferScreens()` the dialog feature-detects — is
+    shipped too (below).
 - **Offer reader, the page** (`frontend/src/components/OfferReader.js`, composed by
   `frontend/src/pages/Trades.js`; issue #1355): one press on the Trades page turns an
   open Grand Exchange offer into one logged trade, over the two routes above. The
@@ -1869,6 +1870,40 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
     it with the same placed-at instant → still one; `not-an-offer.png` → the reason,
     verbatim, and no trade; the dialog axe clean at the crop and confirm steps; the
     entry action under all three layouts.
+- **Offer reader, the capture half** (`desktop/offer-capture.js`,
+  `desktop/preload.js`, wired in `desktop/main.js` - both new files protected paths,
+  the wiring a ~fifteen-line diff): the desktop half that feeds the parse half, kept
+  thin for the same reason. `desktop/offer-capture.js` is a pure module in the
+  injected-collaborator shape `desktop/updater.js` uses -
+  `createOfferCapture({ desktopCapturer, screen })` - and imports nothing at all (no
+  Electron, no Node built-in), so the backend's Jest setup runs it with fakes
+  (`backend/test/desktop-offer-capture.test.js`); `desktop/preload.js` exposes exactly
+  one thing to the app window, `window.rsDesktop.captureOfferScreens`, over the one
+  ipc channel the shell registers (`offer-reader:capture-screens`); the window keeps
+  `contextIsolation: true` and `nodeIntegration: false`. The page (the bullet above)
+  feature-detects the bridge: with it, the countdown and the screen previews are the
+  live flow; without it - the browser dev server - the screenshot file path is the
+  flow.
+  - **The contract.** `captureScreens()` takes no argument - nothing the renderer
+    sends reaches the operating system - and always resolves: one capture of the
+    player's displays (`desktopCapturer.getSources({ types: ['screen'] })`, never
+    another application's window), requested at the largest display's native pixel
+    size (DIP size x `scaleFactor`, so a 150 % UI scale reads cleanly) and answered
+    `{ ok: true, screens: [{ id, name, width, height, png }] }` - `png` the PNG bytes
+    at the size the capture came back at - or `{ ok: false, reason }`.
+  - **The guarantees.** *Opt-in, one press, one capture*: nothing runs at startup, on
+    a timer, on a hotkey or by polling - the module registers no listener of any kind,
+    and a capture exists only while the renderer invokes the channel, once per
+    invocation. *Never on disk, never off the machine*: the module makes no `fs` call
+    and no network request - pinned by a source scan and by a test that stubs the
+    file system, the network and Electron itself to throw and the capture still
+    succeeds - keeps no cache, and the data directory holds no new file after a
+    capture (a test walks it before and after). *Screens only.* Failures are answers,
+    not crashes: no screens, a rejected capture, an empty thumbnail (a secure desktop
+    such as a UAC prompt covers the screen) or a failing PNG encode resolve
+    `{ ok: false, reason }`, the reason a short message that can never carry the
+    captured bytes. The shell never talks to the network for this: the page crops the
+    bytes and posts the crop to the local backend itself.
 - **Player profile** (`backend/src/routes/profile.js`, `backend/src/services/hiscores.js`,
   `backend/src/schema/009_player_profile.sql`): `POST /api/profile` imports a character
   by name through Jagex's documented hiscores API (`services.runescape.com/m=hiscore`,
