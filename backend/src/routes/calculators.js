@@ -32,16 +32,16 @@ const xpCurve = require('../../../shared/xpCurve');
 // assumptions. The Calculators page renders the served list.
 const MACHINES_NOT_COVERED = [
   'The list prices nothing: it serves each machine\'s name and Invention level only, and a machine\'s own economics live on its separate answer.',
-  'Only the mk. I machines transcribed from the wiki are listed; the mk. II variants are not covered.',
+  'Only the machines transcribed from the wiki are listed; the wiki\u2019s upgraded variants (the alchemiser mk. II, the high capacity plank maker, the optimised hide tanner and the partial potion producer DX) are not covered.',
   'Charge-drain variance is not covered: the wiki documents an hourly charge budget, not an exact per-item drain.',
   'Perk, gizmo and boost effects on machine output are not covered.'
 ];
 
 const MACHINE_NOT_COVERED = [
-  'Only the mk. I machine is priced; the wiki\'s mk. II variants are not covered.',
+  'Only the mk. I machine is priced; the wiki\u2019s upgraded variants (the alchemiser mk. II, the high capacity plank maker, the optimised hide tanner and the partial potion producer DX) are not covered.',
   'Charge-drain variance is not covered: the wiki documents an hourly charge budget, not an exact per-item drain.',
   'Perk, gizmo and boost effects on machine output are not covered.',
-  'The charge cost is the player\'s assumption; the wiki\'s own per-item figure is shown beside it as a cross-check.'
+  'The charge cost is the player\u2019s assumption; the wiki\u2019s own per-item figure is shown beside it as a cross-check.'
 ];
 
 // The alchemiser's limits — the page's own statement of them, now served so

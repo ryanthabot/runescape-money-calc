@@ -55,6 +55,12 @@ const MACHINES = {
     charge_cost_gp: 20,
     tax: 'Profit is after the Grand Exchange sale tax (2% of each sale, rounded down per item; under 50 gp and bonds exempt).'
   },
+  not_covered: [
+    'Only the mk. I machine is priced; the wiki\u2019s upgraded variants (the alchemiser mk. II, the high capacity plank maker, the optimised hide tanner and the partial potion producer DX) are not covered.',
+    'Charge-drain variance is not covered: the wiki documents an hourly charge budget, not an exact per-item drain.',
+    'Perk, gizmo and boost effects on machine output are not covered.',
+    'The charge cost is the player\u2019s assumption; the wiki\u2019s own per-item figure is shown beside it as a cross-check.'
+  ],
   wiki: { page: 'Plank maker (machine)', url: 'https://runescape.wiki/w/Plank%20maker%20(machine)', accessed: '2026-12-19' }
 };
 
@@ -338,7 +344,9 @@ test('the Invention machines price every conversion beside the alchemiser', asyn
   await expect(page.getByText('Best profit per hour', { exact: true })).toBeVisible();
   await expect(page.getByText(/Prices: guide price \(daily\)/).first()).toBeVisible();
   await expect(page.getByText('What this does not cover').first()).toBeVisible();
-  await expect(page.getByText(/upgraded versions/)).toBeVisible();
+  // The route serves the limits, naming the machines' upgraded versions as the
+  // wiki does.
+  await expect(page.getByText(/upgraded variants/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'The machine on the RuneScape Wiki' })).toHaveAttribute(
     'href',
     'https://runescape.wiki/w/Plank%20maker%20(machine)'
