@@ -1,0 +1,343 @@
+{
+ "batchesChecked": 44,
+ "batchesWithRowsWithoutEntry": [
+  {
+   "batch": 21,
+   "windowRows": 31,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Brewing greenman's ale:93df6ea9567f2baf",
+     "wikiRevisionId": 2195445510,
+     "title": "Brewing greenman's ale"
+    }
+   ]
+  },
+  {
+   "batch": 24,
+   "windowRows": 31,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Completing ED1 - Temple of Aminishi (Solo):71bf0062ad48194a",
+     "wikiRevisionId": 2865268385,
+     "title": "Completing ED1 - Temple of Aminishi (Solo)"
+    }
+   ]
+  },
+  {
+   "batch": 26,
+   "windowRows": 31,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Crafting air runes with a wicked hood:ce952f36720c9635",
+     "wikiRevisionId": 1769932085,
+     "title": "Crafting air runes with a wicked hood"
+    }
+   ]
+  },
+  {
+   "batch": 28,
+   "windowRows": 32,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Creating equipment siphons:21f7ee62af366a01",
+     "wikiRevisionId": 2555925968,
+     "title": "Creating equipment siphons"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Creating small classic and large historic crates:87ebc2054b45608d",
+     "wikiRevisionId": 3785636876,
+     "title": "Creating small classic and large historic crates"
+    }
+   ]
+  },
+  {
+   "batch": 29,
+   "windowRows": 32,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Defeating Croesus:4-person",
+     "wikiRevisionId": 1665854440,
+     "title": "Defeating Croesus (4-person)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Defeating Croesus:Duo",
+     "wikiRevisionId": 1665854440,
+     "title": "Defeating Croesus (Duo)"
+    }
+   ]
+  },
+  {
+   "batch": 30,
+   "windowRows": 31,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Exchanging agility arena tickets for pirate hook:cba8688152fa6375",
+     "wikiRevisionId": 3081246945,
+     "title": "Exchanging agility arena tickets for pirate hook"
+    }
+   ]
+  },
+  {
+   "batch": 33,
+   "windowRows": 32,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Hunting white rabbits:955b15e1fc1c6b3f",
+     "wikiRevisionId": 3138979428,
+     "title": "Hunting white rabbits"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Iorwerth scouts:f7f1f45019e9173a",
+     "wikiRevisionId": 2370087213,
+     "title": "Killing Iorwerth scouts"
+    }
+   ]
+  },
+  {
+   "batch": 34,
+   "windowRows": 36,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound:Duo hard mode",
+     "wikiRevisionId": 3958997559,
+     "title": "Killing Kerapac, the bound (Duo hard mode)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound:Normal mode",
+     "wikiRevisionId": 3958997559,
+     "title": "Killing Kerapac, the bound (Normal mode)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound:Solo hard mode",
+     "wikiRevisionId": 3958997559,
+     "title": "Killing Kerapac, the bound (Solo hard mode)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound:Trio hard mode",
+     "wikiRevisionId": 3958997559,
+     "title": "Killing Kerapac, the bound (Trio hard mode)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing TzKal-Zuk:Hard mode",
+     "wikiRevisionId": 1734056557,
+     "title": "Killing TzKal-Zuk (Hard mode)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing TzKal-Zuk:Normal mode",
+     "wikiRevisionId": 1734056557,
+     "title": "Killing TzKal-Zuk (Normal mode)"
+    }
+   ]
+  },
+  {
+   "batch": 36,
+   "windowRows": 36,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing corrupted scorpions:Off Slayer task",
+     "wikiRevisionId": 1525034322,
+     "title": "Killing corrupted scorpions (Off Slayer task)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing corrupted scorpions:On Slayer task",
+     "wikiRevisionId": 1525034322,
+     "title": "Killing corrupted scorpions (On Slayer task)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing elite profane scabarites (AFK):8fab4f102fb5a55e",
+     "wikiRevisionId": 3002135532,
+     "title": "Killing elite profane scabarites (AFK)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing glacytes:718886e3ea629e36",
+     "wikiRevisionId": 449971564,
+     "title": "Killing glacytes"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing hellhounds:9f2310f0bff89703",
+     "wikiRevisionId": 3285840451,
+     "title": "Killing hellhounds"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing kal'gerion demons:60fc7b6123dfc840",
+     "wikiRevisionId": 1374563650,
+     "title": "Killing kal'gerion demons"
+    }
+   ]
+  },
+  {
+   "batch": 37,
+   "windowRows": 38,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing muspah:19e8be68a7697837",
+     "wikiRevisionId": 4046081218,
+     "title": "Killing muspah"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing ripper demons:0c69a658ba57dc17",
+     "wikiRevisionId": 3362747574,
+     "title": "Killing ripper demons"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing spiritual mages:4ff23f844e09bc0e",
+     "wikiRevisionId": 3592289630,
+     "title": "Killing spiritual mages"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing the Arch-Glacor:Hard Mode 0 percent enrage claims",
+     "wikiRevisionId": 2782760720,
+     "title": "Killing the Arch-Glacor (Hard Mode 0 percent enrage claims)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing the Arch-Glacor:Hard Mode 1000 percent enrage claims",
+     "wikiRevisionId": 2782760720,
+     "title": "Killing the Arch-Glacor (Hard Mode 1000 percent enrage claims)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing the Arch-Glacor:Hard Mode 200 killstreak",
+     "wikiRevisionId": 2782760720,
+     "title": "Killing the Arch-Glacor (Hard Mode 200 killstreak)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing the Arch-Glacor:Hard Mode streaking",
+     "wikiRevisionId": 2782760720,
+     "title": "Killing the Arch-Glacor (Hard Mode streaking)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing the Arch-Glacor:Normal Mode, AFK with 1 mechanic",
+     "wikiRevisionId": 2782760720,
+     "title": "Killing the Arch-Glacor (Normal Mode, AFK with 1 mechanic)"
+    }
+   ]
+  },
+  {
+   "batch": 38,
+   "windowRows": 31,
+   "entries": 29,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Killing the Magister:44cc697550511766",
+     "wikiRevisionId": 1469236814,
+     "title": "Killing the Magister"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Killing vyrelords and vyreladies:f9ed69de680768df",
+     "wikiRevisionId": 2303663491,
+     "title": "Killing vyrelords and vyreladies"
+    }
+   ]
+  },
+  {
+   "batch": 41,
+   "windowRows": 31,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Making the Spear of Annihilation:f6dab154a1594f99",
+     "wikiRevisionId": 3174239393,
+     "title": "Making the Spear of Annihilation"
+    }
+   ]
+  },
+  {
+   "batch": 42,
+   "windowRows": 32,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Making waterfiend binding contracts:7f143fd1adfc3b87",
+     "wikiRevisionId": 1824689986,
+     "title": "Making waterfiend binding contracts"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Making weapon poison++:4b35881caed5d8cd",
+     "wikiRevisionId": 3973676105,
+     "title": "Making weapon poison++"
+    }
+   ]
+  },
+  {
+   "batch": 44,
+   "windowRows": 43,
+   "entries": 30,
+   "rowsWithoutEntry": [
+    {
+     "identityKey": "method:rs3:Money making guide/Performing manifest ectoplasm rituals:f0fc0df10ab651a8",
+     "wikiRevisionId": 3483380947,
+     "title": "Performing manifest ectoplasm rituals"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Archaeology Campus",
+     "wikiRevisionId": 1229765015,
+     "title": "Pickpocketing Archaeology professors (Archaeology Campus)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Daemonheim",
+     "wikiRevisionId": 1229765015,
+     "title": "Pickpocketing Archaeology professors (Daemonheim)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Everlight",
+     "wikiRevisionId": 1229765015,
+     "title": "Pickpocketing Archaeology professors (Everlight)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Infernal Source",
+     "wikiRevisionId": 1229765015,
+     "title": "Pickpocketing Archaeology professors (Infernal Source)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Kharid-et",
+     "wikiRevisionId": 1229765015,
+     "title": "Pickpocketing Archaeology professors (Kharid-et)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Orthen",
+     "wikiRevisionId": 1229765015,
+     "title": "Pickpocketing Archaeology professors (Orthen)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Senntisten",
+     "wikiRevisionId": 1229765015,
+     "title": "Pickpocketing Archaeology professors (Senntisten)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Stormguard Citadel",
+     "wikiRevisionId": 1229765015,
+     "title": "Pickpocketing Archaeology professors (Stormguard Citadel)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Warforge",
+     "wikiRevisionId": 1229765015,
+     "title": "Pickpocketing Archaeology professors (Warforge)"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Goebie scavengers:44e95a943629877f",
+     "wikiRevisionId": 2463584292,
+     "title": "Pickpocketing Goebie scavengers"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing Menaphos market guards:8f96f6b1b9353121",
+     "wikiRevisionId": 2227626451,
+     "title": "Pickpocketing Menaphos market guards"
+    },
+    {
+     "identityKey": "method:rs3:Money making guide/Pickpocketing TzHaar-Hur traders:21c51c6b99c95b91",
+     "wikiRevisionId": 2989566385,
+     "title": "Pickpocketing TzHaar-Hur traders"
+    }
+   ]
+  }
+ ]
+}

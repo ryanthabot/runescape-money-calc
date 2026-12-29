@@ -1,0 +1,95 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\72a2b76d\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\72a2b76d\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1467\\scratch",
+  "batch": 32,
+  "size": 30,
+  "afterIdentityKey": "method:rs3:Money making guide/Folding glorious bars:ee7f04aba0b2419b",
+  "lastIdentityKey": "method:rs3:Money making guide/Hunting larupia:d3cb653c8df435a3",
+  "total": 4923,
+  "count": 32,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Generating compost with a compost mound familiar:Ironman",
+      "title": "Generating compost with a compost mound familiar (Ironman)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The row's own money-making-guide table (Version: Ironman) carries |Exclude = Yes, filing the page under Category: Obsolete money making guides: the wiki itself excludes this variant (the batch-006 rule)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Gnome Restaurant:24b9b855b12a2cfa",
+      "title": "Gnome Restaurant",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Grinding chocolate bars:a770f84f76c053a4",
+      "title": "Grinding chocolate bars",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting luminous energy:98e9851315594fd0",
+      "title": "Harvesting luminous energy",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)}}): the wiki itself marks the page's numbers out of date, so the stored stated profit/hour and the method's shape cannot be trusted as current."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting radiant energy:5b7d7ac4ea96c588",
+      "title": "Harvesting radiant energy",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc).}}): the wiki itself marks the page's numbers out of date, so the stored stated profit/hour and the method's shape cannot be trusted as current."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting vibrant energy:c52bea1faf9099d2",
+      "title": "Harvesting vibrant energy",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc).}}): the wiki itself marks the page's numbers out of date, so the stored stated profit/hour and the method's shape cannot be trusted as current."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/High level private Grenwall hunting:8af6215dde38f154",
+      "title": "High level private Grenwall hunting",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hiring Adam Antite the tracker:70cf8eca61f1ad2d",
+      "title": "Hiring Adam Antite the tracker",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Humidifying clay:239fd556a7688a48",
+      "title": "Humidifying clay",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting crimson skillchompas:002717025bb680e2",
+      "title": "Hunting crimson skillchompas",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|Numbers may need adjusting for Agility's new impact on hourly rate.}}): the wiki itself marks the page's numbers out of date, so the stored stated profit/hour and the method's shape cannot be trusted as current."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting graahks:57a7d58953b09812",
+      "title": "Hunting graahks",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting kyatt:90be281600dcc222",
+      "title": "Hunting kyatt",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting larupia:d3cb653c8df435a3",
+      "title": "Hunting larupia",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

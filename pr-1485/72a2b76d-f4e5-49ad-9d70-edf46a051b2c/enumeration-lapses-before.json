@@ -1,0 +1,381 @@
+{
+  "ranAt": "2026-12-29T05:53:27.448Z",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1467\\scratch",
+  "batches": {
+    "1": {
+      "file": "batch-001.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "2": {
+      "file": "batch-002.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "3": {
+      "file": "batch-003.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "4": {
+      "file": "batch-004.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "5": {
+      "file": "batch-005.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "6": {
+      "file": "batch-006.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "7": {
+      "file": "batch-007.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "8": {
+      "file": "batch-008.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "9": {
+      "file": "batch-009.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "10": {
+      "file": "batch-010.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "11": {
+      "file": "batch-011.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "12": {
+      "file": "batch-012.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "13": {
+      "file": "batch-013.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "14": {
+      "file": "batch-014.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "15": {
+      "file": "batch-015.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "16": {
+      "file": "batch-016.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "17": {
+      "file": "batch-017.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "18": {
+      "file": "batch-018.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "19": {
+      "file": "batch-019.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "20": {
+      "file": "batch-020.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "21": {
+      "file": "batch-021.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "22": {
+      "file": "batch-022.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "23": {
+      "file": "batch-023.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "24": {
+      "file": "batch-024.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "25": {
+      "file": "batch-025.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "26": {
+      "file": "batch-026.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "27": {
+      "file": "batch-027.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "28": {
+      "file": "batch-028.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "29": {
+      "file": "batch-029.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "30": {
+      "file": "batch-030.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "31": {
+      "file": "batch-031.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "32": {
+      "file": "batch-032.json",
+      "entries": 30,
+      "lapsed": 1,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "33": {
+      "file": "batch-033.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "34": {
+      "file": "batch-034.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "35": {
+      "file": "batch-035.json",
+      "entries": 33,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 33
+    },
+    "36": {
+      "file": "batch-036.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "37": {
+      "file": "batch-037.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "38": {
+      "file": "batch-038.json",
+      "entries": 29,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 29
+    },
+    "39": {
+      "file": "batch-039.json",
+      "entries": 31,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 31
+    },
+    "40": {
+      "file": "batch-040.json",
+      "entries": 29,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 29
+    },
+    "41": {
+      "file": "batch-041.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "42": {
+      "file": "batch-042.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "43": {
+      "file": "batch-043.json",
+      "entries": 30,
+      "lapsed": 2,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "44": {
+      "file": "batch-044.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    }
+  },
+  "lapsed": [
+    {
+      "batch": 32,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Generating compost with a compost mound familiar:Normal account",
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "version": "Normal account",
+      "pageId": 899155,
+      "status": "verified",
+      "recorded": "1603634140",
+      "fresh": [
+        "1960053584"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 43,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Mining runite ore:Free to play",
+      "page": "Money making guide/Mining runite ore",
+      "version": "Free to play",
+      "pageId": 461404,
+      "status": "verified",
+      "recorded": "2951984657",
+      "fresh": [
+        "3829930561"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 43,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Mining runite ore:Members high intensity",
+      "page": "Money making guide/Mining runite ore",
+      "version": "Members high intensity",
+      "pageId": 461404,
+      "status": "verified",
+      "recorded": "2951984657",
+      "fresh": [
+        "3829930561"
+      ],
+      "rowCount": 1
+    }
+  ],
+  "unmatched": [],
+  "nullFingerprint": [],
+  "lapsedCount": 3,
+  "unmatchedCount": 0,
+  "nullFingerprintCount": 0,
+  "batchesWithFindings": [
+    {
+      "batch": 32,
+      "file": "batch-032.json",
+      "entries": 30,
+      "lapsed": 1,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 43,
+      "file": "batch-043.json",
+      "entries": 30,
+      "lapsed": 2,
+      "unmatched": 0,
+      "matched": 30
+    }
+  ]
+}

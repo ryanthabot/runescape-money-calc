@@ -1,0 +1,23 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\72a2b76d\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\72a2b76d\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1467\\scratch",
+  "batch": 43,
+  "size": 30,
+  "afterIdentityKey": "method:rs3:Money making guide/Mining luminite:3bc3fceef260c487",
+  "lastIdentityKey": "method:rs3:Money making guide/Operating optimised hide tanner:Blue dragonhide",
+  "total": 4923,
+  "count": 31,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Mucking dragon manure:a327c5de60011faf",
+      "title": "Mucking dragon manure",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page {{Obsolete|Composting mechanic changes.}}: the method's hourly rate rests on the composting mechanic the wiki says has changed, so the stored method is no longer current as described."
+    }
+  ],
+  "unmatchedEntries": [],
+  "changedSources": [],
+  "duplicateCount": 0,
+  "ok": true
+}

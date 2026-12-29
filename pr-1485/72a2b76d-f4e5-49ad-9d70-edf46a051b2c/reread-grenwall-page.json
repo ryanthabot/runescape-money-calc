@@ -1,0 +1,379 @@
+{
+  "ranAt": "2026-12-29T05:58:11.890Z",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1467\\scratch",
+  "pages": {
+    "Money making guide/Generating compost with a compost mound familiar": {
+      "lapsedRows": [
+        {
+          "batch": 32,
+          "kind": "method",
+          "identityKey": "method:rs3:Money making guide/Generating compost with a compost mound familiar:Normal account",
+          "page": "Money making guide/Generating compost with a compost mound familiar",
+          "version": "Normal account",
+          "pageId": 899155,
+          "status": "verified",
+          "recorded": "1603634140",
+          "fresh": [
+            "1960053584"
+          ],
+          "rowCount": 1
+        }
+      ],
+      "resolved": {
+        "title": "Money making guide/Generating compost with a compost mound familiar",
+        "page_id": 899155,
+        "pageId": 899155,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Generating%20compost%20with%20a%20compost%20mound%20familiar"
+      },
+      "wikitextBytes": 5046,
+      "census": {
+        "invocations": 2,
+        "flags": [],
+        "flagByteHits": [],
+        "mmgBlocks": [
+          {
+            "exclude": false
+          },
+          {
+            "exclude": true
+          }
+        ],
+        "excludeBlocks": [
+          "{{Mmgtable\n|Activity        = Generating [[compost]] with a [[compost mound]] familiar\n|Version         = Ironman\n|Image           = [[File:Generate Compost.gif|294px]]\n|Skill           = {{mmgreq|Summoning|28}}\n|Quest           = {{mmgreq|Wolf Whistle}}\n|Other           = Buckets All the Way Down upgrade from [[Sydekix's Shop of Balance]]\n|Input1          = Green charm\n|Input1num       = 14\n|Input1value     = 0\n|Input2          = Spirit shards\n|Input2num       = 658\n|Input2value     = 25\n|Input3          = Pouch\n|Input3num       = 14\n|Input3value     = 1\n|Input4          = Compost\n|Input4num       = 14\n|Input4value     = 20\n|Input4note      = Bought from any farming supply shop for 20 coins each. \n|Output1         = Compost\n|Output1num      = 2250\n|Output1value    = 6\n|Output1note     = Sold to any General Store\n|Output2         = Supercompost\n|Output2num      = 250\n|Output2value    = 25\n|Output2note     = Sold to any General Store\n|Location        = Taverley\n|Category        = Processing\n|Members         = Yes\n|Intensity       = Moderate\n|Exclude         = Yes\n|Details         = It's recommended to complete this method in [[Taverley]], just north of the Player-owned house portal, where the [[Tool leprechaun]] stands right next to the [[compost bin]]. The tool leprechaun at this location will also never move from his position. Each use of the scroll requires 12 special move points, which regenerate back normally in slightly less than 22 seconds, allowing the player to use approximately 167 scrolls per hour without the use of any special move boosting effects. A compost mound familiar lasts 36 minutes without any extensions.\n\nBuckets All the Way Down upgrade allows players to draw compost from the compost bin without requiring any buckets, and is therefore ultimately required for maximum profit and uptime. This can be bought at Sydekix's Shop of Balance for 10,000 Crux Eqal favour.\n\nWhen the special move bar is regenerating, you should take compost from the bin and  …"
+        ],
+        "mmgWarnings": [],
+        "skipped": []
+      },
+      "listed": true,
+      "renderedProfits": [
+        1140552,
+        3006
+      ],
+      "verdict": "exclude",
+      "stored": [
+        {
+          "id": 4099,
+          "source": "wiki-mmg",
+          "version": "Ironman",
+          "variant_key": "Ironman",
+          "variant_label": null,
+          "wiki_revision_id": 1960053584,
+          "stated_profit": null
+        },
+        {
+          "id": 4098,
+          "source": "wiki-mmg",
+          "version": "Normal account",
+          "variant_key": "Normal account",
+          "variant_label": null,
+          "wiki_revision_id": 1960053584,
+          "stated_profit": null
+        }
+      ],
+      "storedFingerprints": [
+        "1960053584"
+      ],
+      "recomputedFingerprint": 2995036201,
+      "derivedVariants": [
+        "Normal account",
+        "Ironman"
+      ],
+      "drifts": [],
+      "guideFingerprint": 2105637106,
+      "guideStored": [
+        {
+          "id": 224,
+          "wiki_key": "Money making guide/Generating compost with a compost mound familiar",
+          "wiki_revision_id": 2105637106,
+          "review_status": "unreviewed"
+        }
+      ],
+      "guidePage": {
+        "name": "Generating compost with a compost mound familiar",
+        "category": "Processing",
+        "members": true,
+        "profitPerHourStated": 1140552,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Summoning 28"
+          },
+          {
+            "type": "quest",
+            "label": "Wolf Whistle"
+          }
+        ],
+        "description": "It's recommended to complete this method in Taverley, just north of the Player-owned house portal, where the Tool leprechaun stands right next to the compost bin. The tool leprechaun at this location will also never move from his position. Each use of the scroll requires 12 special move points, which regenerate back normally in slightly less than 22 seconds, allowing the player to use approximately 167 scrolls per hour without the use of any special move boosting effects. A compost mound familiar lasts 36 minutes without any extensions.\n\nBuckets All the Way Down upgrade allows players to draw compost from the compost bin without requiring any buckets, and is therefore ultimately required for maximum profit and uptime. This can be bought at Sydekix's Shop of Balance for 10,000 Crux Eqal favour.\n\nWhen the special move bar is regenerating, you should take compost from the bin and right-click 'Exchange' with the tool leprechaun to store all the compost with him, you may then right click the stored buckets to withdraw them in noted form at any point. The compost bin will hold a maximum of 1000 processed compost of each type, so it is not possible to do an entire hour without drawing any buckets from the bin. \n\nThe amounts of compost and super compost are slightly random, as the scroll generates super compost instead at about 1 in 10 times, but both types are generated 15 at a time. The Compost Mound familiar will also generate compost and super compost into its inventory every once in a while, which can be withdrawn for slightly more profit in total.",
+        "pageId": 899155
+      }
+    },
+    "Money making guide/Mining runite ore": {
+      "lapsedRows": [
+        {
+          "batch": 43,
+          "kind": "method",
+          "identityKey": "method:rs3:Money making guide/Mining runite ore:Free to play",
+          "page": "Money making guide/Mining runite ore",
+          "version": "Free to play",
+          "pageId": 461404,
+          "status": "verified",
+          "recorded": "2951984657",
+          "fresh": [
+            "3829930561"
+          ],
+          "rowCount": 1
+        },
+        {
+          "batch": 43,
+          "kind": "method",
+          "identityKey": "method:rs3:Money making guide/Mining runite ore:Members high intensity",
+          "page": "Money making guide/Mining runite ore",
+          "version": "Members high intensity",
+          "pageId": 461404,
+          "status": "verified",
+          "recorded": "2951984657",
+          "fresh": [
+            "3829930561"
+          ],
+          "rowCount": 1
+        }
+      ],
+      "resolved": {
+        "title": "Money making guide/Mining runite ore",
+        "page_id": 461404,
+        "pageId": 461404,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20runite%20ore"
+      },
+      "wikitextBytes": 10279,
+      "census": {
+        "invocations": 40,
+        "flags": [],
+        "flagByteHits": [],
+        "mmgBlocks": [
+          {
+            "exclude": false
+          },
+          {
+            "exclude": false
+          },
+          {
+            "exclude": false
+          }
+        ],
+        "excludeBlocks": [],
+        "mmgWarnings": [],
+        "skipped": []
+      },
+      "listed": false,
+      "verdict": "clean",
+      "stored": [
+        {
+          "id": 3570,
+          "source": "wiki-mmg",
+          "version": "Free to play",
+          "variant_key": "Free to play",
+          "variant_label": null,
+          "wiki_revision_id": 3829930561,
+          "stated_profit": null
+        },
+        {
+          "id": 3568,
+          "source": "wiki-mmg",
+          "version": "Members high intensity",
+          "variant_key": "Members high intensity",
+          "variant_label": null,
+          "wiki_revision_id": 3829930561,
+          "stated_profit": null
+        },
+        {
+          "id": 3569,
+          "source": "wiki-mmg",
+          "version": "Members low intensity",
+          "variant_key": "Members low intensity",
+          "variant_label": null,
+          "wiki_revision_id": 3829930561,
+          "stated_profit": null
+        }
+      ],
+      "storedFingerprints": [
+        "3829930561"
+      ],
+      "recomputedFingerprint": 2492278653,
+      "derivedVariants": [
+        "Members high intensity",
+        "Members low intensity",
+        "Free to play"
+      ],
+      "drifts": [],
+      "guideFingerprint": 1844263124,
+      "guideStored": [
+        {
+          "id": 487,
+          "wiki_key": "Money making guide/Mining runite ore",
+          "wiki_revision_id": 1844263124,
+          "review_status": "unreviewed"
+        }
+      ],
+      "guidePage": {
+        "name": "Mining runite ore",
+        "category": "Gathering",
+        "members": true,
+        "profitPerHourStated": 1221697,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Mining 99"
+          },
+          {
+            "type": "item",
+            "label": "Pickaxe of earth and song"
+          },
+          {
+            "type": "item",
+            "label": "Golden mining suit"
+          },
+          {
+            "type": "item",
+            "label": "Magic golem outfit"
+          },
+          {
+            "type": "item",
+            "label": "Elder rune ore box"
+          },
+          {
+            "type": "item",
+            "label": "Runite stone spirit"
+          },
+          {
+            "type": "item",
+            "label": "Lava titan pouch"
+          },
+          {
+            "type": "other",
+            "label": "Varrock Set Tasks - Elite"
+          }
+        ],
+        "description": "Runite ore can be somewhat profitable to mine since it is used to make rune equipment and Elder rune bars. For a close approximation of ore mined per hour (of pure mining) based on your levels and gear see the mining rate calculator.",
+        "pageId": 461404
+      }
+    },
+    "Money making guide/High level private Grenwall hunting": {
+      "lapsedRows": [
+        {
+          "batch": 32,
+          "kind": "method",
+          "identityKey": "method:rs3:Money making guide/High level private Grenwall hunting:8af6215dde38f154",
+          "page": "Money making guide/High level private Grenwall hunting",
+          "version": null,
+          "variantKey": "8af6215dde38f154",
+          "pageId": null,
+          "status": "new-row"
+        }
+      ],
+      "resolved": {
+        "title": "Money making guide/High level private Grenwall hunting",
+        "page_id": 682691,
+        "pageId": 682691,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/High%20level%20private%20Grenwall%20hunting"
+      },
+      "wikitextBytes": 3815,
+      "census": {
+        "invocations": 1,
+        "flags": [],
+        "flagByteHits": [],
+        "mmgBlocks": [
+          {
+            "exclude": true
+          }
+        ],
+        "excludeBlocks": [
+          "{{Mmgtable\n|Activity = High-level private [[Grenwall]] hunting\n|Image = [[File:Grenwall boxtrap setup.png|400px]]\n|Skill =\n* {{mmgreq|Hunter|77}} ({{mmgreq|Hunter|99|required=recommended}})\n* {{mmgreq|Summoning|71|required=recommended}}\n|Item =\n* {{mmgreq|Box trap|4x Box trap}}\n* {{mmgreq|Bonecrusher|required=recommended}}\n* {{mmgreq|Herbicide|required=recommended}}\n* {{mmgreq|Tirannwn quiver 2}}\n|Other =\n* {{mmgreq|Medium Tirannwn achievements|pic=Tirannwn quiver 2}} \n|Experience1 = Hunter\n|Experience1num = 726\n|isperkill = y\n|kph = 250\n|kph name = Catches per hour\n|Input1 = Scentless flask (6)\n|Input1num = 2\n|Input1isph = y\n|Input2 = Sign of the porter VI\n|Input2num = {{#expr:(1/30)}}\n|Input2value = {{#expr:{{GEP|Diamond necklace}} + {{GEP|Incandescent energy|80}}}}\n|Input3 = Arctic bear pouch\n|Input3num = 2\n|Input3isph = y\n|Input4 = Grenwall quota ticket\n|Input4num = 1\n|Input4value = 0\n|Input4note = non-tradable\n|Output1 = Grenwall spikes\n|Output1num = 19.5\n|Output2 = Grimy ranarr\n|Output2num = {{#expr:(6/100)}}\n|Output3 = Grimy toadflax\n|Output3num = {{#expr:(3/100)}}\n|Output4 = Grimy irit\n|Output4num = {{#expr:(6/100)}}\n|Output5 = Grimy avantoe\n|Output5num = {{#expr:(6/100)}}\n|Output6 = Grimy kwuarm\n|Output6num = {{#expr:(3/100)}}\n|Output7 = Grimy cadantine\n|Output7num = {{#expr:(3/100)}}\n|Output8 = Grimy lantadyme\n|Output8num = {{#expr:(3/100)}}\n|Output9 = Grimy dwarf weed\n|Output9num = {{#expr:(3/100)}}\n|Location =  [[Tree Gnome Stronghold]]\n|Category = Gathering\n|Intensity = High\n|Exclude = Yes\n|Details = \n{{Object map|2477,3401|plane=1|objectname=Grenwall portal|caption=Grenwall portal location|align=left}}\n'''The profit rate assumes {{#var:kph}} catches per hour.''' This guide covers hunting [[Grenwall]]s at higher levels within the [[Big Chinchompa#Private hunting areas|private hunting areas]]. A guide on hunting [[Grenwall]]s normally in [[Tirannwn]] can be found [[Money making guide/Hunting grenwalls|here]]. The private hunting areas are located in the  …"
+        ],
+        "mmgWarnings": [],
+        "skipped": []
+      },
+      "listed": true,
+      "renderedProfits": [
+        121908
+      ],
+      "verdict": "exclude",
+      "stored": [
+        {
+          "id": 3717,
+          "source": "wiki-mmg",
+          "version": null,
+          "variant_key": "8af6215dde38f154",
+          "variant_label": null,
+          "wiki_revision_id": 4210792538,
+          "stated_profit": 121908
+        }
+      ],
+      "storedFingerprints": [
+        "4210792538"
+      ],
+      "recomputedFingerprint": 1604359496,
+      "derivedVariants": [
+        null
+      ],
+      "drifts": [],
+      "guideFingerprint": 1817210130,
+      "guideStored": [
+        {
+          "id": 236,
+          "wiki_key": "Money making guide/High level private Grenwall hunting",
+          "wiki_revision_id": 1817210130,
+          "review_status": "unreviewed"
+        }
+      ],
+      "guidePage": {
+        "name": "High-level private Grenwall hunting",
+        "category": "Gathering",
+        "members": null,
+        "profitPerHourStated": 121908,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Hunter 77"
+          },
+          {
+            "type": "skill",
+            "label": "Hunter 99"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 71"
+          },
+          {
+            "type": "item",
+            "label": "Box trap"
+          },
+          {
+            "type": "item",
+            "label": "Bonecrusher"
+          },
+          {
+            "type": "item",
+            "label": "Herbicide"
+          },
+          {
+            "type": "item",
+            "label": "Tirannwn quiver 2"
+          },
+          {
+            "type": "other",
+            "label": "Medium Tirannwn achievements"
+          }
+        ],
+        "description": "The profit rate assumes catches per hour. This guide covers hunting Grenwalls at higher levels within the private hunting areas. A guide on hunting Grenwalls normally in Tirannwn can be found here. The private hunting areas are located in the Tree Gnome Stronghold, near the entrance and the Gnome Stronghold Agility Course. Using the private hunting areas requires quota tickets, which can be purchased with Competence points earned from participating in Big Chinchompa.\n\nGrenwall spikes, worth coins each, are used as an ingredient for extreme ranging potions. Due to their use in Herblore, they maintain high demand. When caught, Grenwalls yield bones, between 18 and 21 Grenwall spikes, and occasionally a grimy herb.\n\nHunter gear does not improve the chances of catching Grenwalls successfully, however standing too close to the traps may deter the Grenwall from the trap. The Tirannwn quiver 2 from the Tirannwn tasks set will remove the need for bait, effectively increasing profits and reducing the time it takes to completely set a trap. The Arctic bear familiar gives an invisible +7 boost to Hunter, and the Scentless potion renders traps set by the player as if they have been smoked. \n\nUsing both the Tirannwn quiver 2 and the Arctic Bear familiar, it's possible to achieve over 200 catches per hour at level 85+ Hunter. With Scentless potions, the Arctic Bear familiar, and the Tirannwn quiver 2, at level 99 Hunter, it's possible to achieve 300 to 350 catches per hour.\n\nThey may also drop an assortment of grimy herbs, from ranarr to dwarf weed (excluding spirit weed, wergali, and snapdragon). It can be advantageous to bring a Bonecrusher for easy prayer experience and a herbicide for unwanted herbs.",
+        "pageId": 682691
+      }
+    }
+  },
+  "obsoleteCategory": {
+    "title": "Category:Obsolete money making guides",
+    "members": 135
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "ranAt": "2026-12-29T05:55:09.633Z",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1467\\scratch",
+  "pages": {
+    "Money making guide/Generating compost with a compost mound familiar": {
+      "lapsedRows": [
+        {
+          "batch": 32,
+          "kind": "method",
+          "identityKey": "method:rs3:Money making guide/Generating compost with a compost mound familiar:Normal account",
+          "page": "Money making guide/Generating compost with a compost mound familiar",
+          "version": "Normal account",
+          "pageId": 899155,
+          "status": "verified",
+          "recorded": "1603634140",
+          "fresh": [
+            "1960053584"
+          ],
+          "rowCount": 1
+        }
+      ],
+      "resolved": {
+        "title": "Money making guide/Generating compost with a compost mound familiar",
+        "page_id": 899155,
+        "pageId": 899155,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Generating%20compost%20with%20a%20compost%20mound%20familiar"
+      },
+      "wikitextBytes": 5046,
+      "census": {
+        "invocations": 2,
+        "flags": [],
+        "flagByteHits": [],
+        "mmgBlocks": [
+          {
+            "exclude": false
+          },
+          {
+            "exclude": true
+          }
+        ],
+        "excludeBlocks": [
+          "{{Mmgtable\n|Activity        = Generating [[compost]] with a [[compost mound]] familiar\n|Version         = Ironman\n|Image           = [[File:Generate Compost.gif|294px]]\n|Skill           = {{mmgreq|Summoning|28}}\n|Quest           = {{mmgreq|Wolf Whistle}}\n|Other           = Buckets All the Way Down upgrade from [[Sydekix's Shop of Balance]]\n|Input1          = Green charm\n|Input1num       = 14\n|Input1value     = 0\n|Input2          = Spirit shards\n|Input2num       = 658\n|Input2value     = 25\n|Input3          = Pouch\n|Input3num       = 14\n|Input3value     = 1\n|Input4          = Compost\n|Input4num       = 14\n|Input4value     = 20\n|Input4note      = Bought from any farming supply shop for 20 coins each. \n|Output1         = Compost\n|Output1num      = 2250\n|Output1value    = 6\n|Output1note     = Sold to any General Store\n|Output2         = Supercompost\n|Output2num      = 250\n|Output2value    = 25\n|Output2note     = Sold to any General Store\n|Location        = Taverley\n|Category        = Processing\n|Members         = Yes\n|Intensity       = Moderate\n|Exclude         = Yes\n|Details         = It's recommended to complete this method in [[Taverley]], just north of the Player-owned house portal, where the [[Tool leprechaun]] stands right next to the [[compost bin]]. The tool leprechaun at this location will also never move from his position. Each use of the scroll requires 12 special move points, which regenerate back normally in slightly less than 22 seconds, allowing the player to use approximately 167 scrolls per hour without the use of any special move boosting effects. A compost mound familiar lasts 36 minutes without any extensions.\n\nBuckets All the Way Down upgrade allows players to draw compost from the compost bin without requiring any buckets, and is therefore ultimately required for maximum profit and uptime. This can be bought at Sydekix's Shop of Balance for 10,000 Crux Eqal favour.\n\nWhen the special move bar is regenerating, you should take compost from the bin and  …"
+        ],
+        "mmgWarnings": [],
+        "skipped": []
+      },
+      "listed": true,
+      "renderedProfits": [
+        1140552,
+        3006
+      ],
+      "verdict": "exclude",
+      "stored": [
+        {
+          "id": 4099,
+          "source": "wiki-mmg",
+          "version": "Ironman",
+          "variant_key": "Ironman",
+          "variant_label": null,
+          "wiki_revision_id": 1960053584,
+          "stated_profit": null
+        },
+        {
+          "id": 4098,
+          "source": "wiki-mmg",
+          "version": "Normal account",
+          "variant_key": "Normal account",
+          "variant_label": null,
+          "wiki_revision_id": 1960053584,
+          "stated_profit": null
+        }
+      ],
+      "storedFingerprints": [
+        "1960053584"
+      ],
+      "recomputedFingerprint": 2995036201,
+      "derivedVariants": [
+        "Normal account",
+        "Ironman"
+      ],
+      "drifts": [],
+      "guideFingerprint": 2105637106,
+      "guideStored": [
+        {
+          "id": 224,
+          "wiki_key": "Money making guide/Generating compost with a compost mound familiar",
+          "wiki_revision_id": 2105637106,
+          "review_status": "unreviewed"
+        }
+      ],
+      "guidePage": {
+        "name": "Generating compost with a compost mound familiar",
+        "category": "Processing",
+        "members": true,
+        "profitPerHourStated": 1140552,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Summoning 28"
+          },
+          {
+            "type": "quest",
+            "label": "Wolf Whistle"
+          }
+        ],
+        "description": "It's recommended to complete this method in Taverley, just north of the Player-owned house portal, where the Tool leprechaun stands right next to the compost bin. The tool leprechaun at this location will also never move from his position. Each use of the scroll requires 12 special move points, which regenerate back normally in slightly less than 22 seconds, allowing the player to use approximately 167 scrolls per hour without the use of any special move boosting effects. A compost mound familiar lasts 36 minutes without any extensions.\n\nBuckets All the Way Down upgrade allows players to draw compost from the compost bin without requiring any buckets, and is therefore ultimately required for maximum profit and uptime. This can be bought at Sydekix's Shop of Balance for 10,000 Crux Eqal favour.\n\nWhen the special move bar is regenerating, you should take compost from the bin and right-click 'Exchange' with the tool leprechaun to store all the compost with him, you may then right click the stored buckets to withdraw them in noted form at any point. The compost bin will hold a maximum of 1000 processed compost of each type, so it is not possible to do an entire hour without drawing any buckets from the bin. \n\nThe amounts of compost and super compost are slightly random, as the scroll generates super compost instead at about 1 in 10 times, but both types are generated 15 at a time. The Compost Mound familiar will also generate compost and super compost into its inventory every once in a while, which can be withdrawn for slightly more profit in total.",
+        "pageId": 899155
+      }
+    },
+    "Money making guide/Mining runite ore": {
+      "lapsedRows": [
+        {
+          "batch": 43,
+          "kind": "method",
+          "identityKey": "method:rs3:Money making guide/Mining runite ore:Free to play",
+          "page": "Money making guide/Mining runite ore",
+          "version": "Free to play",
+          "pageId": 461404,
+          "status": "verified",
+          "recorded": "2951984657",
+          "fresh": [
+            "3829930561"
+          ],
+          "rowCount": 1
+        },
+        {
+          "batch": 43,
+          "kind": "method",
+          "identityKey": "method:rs3:Money making guide/Mining runite ore:Members high intensity",
+          "page": "Money making guide/Mining runite ore",
+          "version": "Members high intensity",
+          "pageId": 461404,
+          "status": "verified",
+          "recorded": "2951984657",
+          "fresh": [
+            "3829930561"
+          ],
+          "rowCount": 1
+        }
+      ],
+      "resolved": {
+        "title": "Money making guide/Mining runite ore",
+        "page_id": 461404,
+        "pageId": 461404,
+        "missing": false,
+        "url": "https://runescape.wiki/w/Money%20making%20guide/Mining%20runite%20ore"
+      },
+      "wikitextBytes": 10279,
+      "census": {
+        "invocations": 40,
+        "flags": [],
+        "flagByteHits": [],
+        "mmgBlocks": [
+          {
+            "exclude": false
+          },
+          {
+            "exclude": false
+          },
+          {
+            "exclude": false
+          }
+        ],
+        "excludeBlocks": [],
+        "mmgWarnings": [],
+        "skipped": []
+      },
+      "listed": false,
+      "verdict": "clean",
+      "stored": [
+        {
+          "id": 3570,
+          "source": "wiki-mmg",
+          "version": "Free to play",
+          "variant_key": "Free to play",
+          "variant_label": null,
+          "wiki_revision_id": 3829930561,
+          "stated_profit": null
+        },
+        {
+          "id": 3568,
+          "source": "wiki-mmg",
+          "version": "Members high intensity",
+          "variant_key": "Members high intensity",
+          "variant_label": null,
+          "wiki_revision_id": 3829930561,
+          "stated_profit": null
+        },
+        {
+          "id": 3569,
+          "source": "wiki-mmg",
+          "version": "Members low intensity",
+          "variant_key": "Members low intensity",
+          "variant_label": null,
+          "wiki_revision_id": 3829930561,
+          "stated_profit": null
+        }
+      ],
+      "storedFingerprints": [
+        "3829930561"
+      ],
+      "recomputedFingerprint": 2492278653,
+      "derivedVariants": [
+        "Members high intensity",
+        "Members low intensity",
+        "Free to play"
+      ],
+      "drifts": [],
+      "guideFingerprint": 1844263124,
+      "guideStored": [
+        {
+          "id": 487,
+          "wiki_key": "Money making guide/Mining runite ore",
+          "wiki_revision_id": 1844263124,
+          "review_status": "unreviewed"
+        }
+      ],
+      "guidePage": {
+        "name": "Mining runite ore",
+        "category": "Gathering",
+        "members": true,
+        "profitPerHourStated": 1221697,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Mining 99"
+          },
+          {
+            "type": "item",
+            "label": "Pickaxe of earth and song"
+          },
+          {
+            "type": "item",
+            "label": "Golden mining suit"
+          },
+          {
+            "type": "item",
+            "label": "Magic golem outfit"
+          },
+          {
+            "type": "item",
+            "label": "Elder rune ore box"
+          },
+          {
+            "type": "item",
+            "label": "Runite stone spirit"
+          },
+          {
+            "type": "item",
+            "label": "Lava titan pouch"
+          },
+          {
+            "type": "other",
+            "label": "Varrock Set Tasks - Elite"
+          }
+        ],
+        "description": "Runite ore can be somewhat profitable to mine since it is used to make rune equipment and Elder rune bars. For a close approximation of ore mined per hour (of pure mining) based on your levels and gear see the mining rate calculator.",
+        "pageId": 461404
+      }
+    }
+  },
+  "obsoleteCategory": {
+    "title": "Category:Obsolete money making guides",
+    "members": 135
+  }
+}
