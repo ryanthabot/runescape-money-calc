@@ -234,6 +234,34 @@ describe('frontend/src', () => {
   });
 });
 
+// Issue #1251: the flat config's `ignores` are the one way out of the gate
+// nothing watched. A pattern naming a frontend/src path — a generated file,
+// a scratch file, a 'temporary' exclusion — would drop the file from every
+// lint pass: the rule at error would not apply to it, --max-warnings=0 would
+// never see it, and the disable-comment sweep above can only sweep files the
+// config still lints. So the gate walks frontend/src and holds every ignore
+// pattern against every file, the way a flat-config pattern is matched.
+describe('the flat config ignores (#1251)', () => {
+  const ignorePatterns = loadEslintConfig().flatMap((block) => block.ignores || []);
+  const frontendFiles = listJsFiles(path.join(root, 'frontend/src'), 'frontend/src');
+
+  // `matchesFilePattern` reads the `*` and `**` shapes the config writes. A
+  // wildcard-free ignore names a directory, and eslint ignores everything
+  // under it, so that form is matched by prefix.
+  const ignoresFile = (pattern, file) =>
+    matchesFilePattern(pattern, file) ||
+    (!/[*?]/.test(pattern) && file.startsWith(`${pattern.replace(/\/+$/, '')}/`));
+
+  it('name no frontend/src file, so no source escapes the whole gate', () => {
+    const escaped = frontendFiles.flatMap((file) =>
+      ignorePatterns
+        .filter((pattern) => ignoresFile(pattern, file))
+        .map((pattern) => `${file} (ignored by '${pattern}')`)
+    );
+    expect(escaped).toEqual([]);
+  });
+});
+
 describe("a workflow step's command", () => {
   const workflow = [
     'jobs:',
