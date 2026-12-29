@@ -237,6 +237,24 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   subtracted, only the outfit's flat XP buff). `?profile=<name>` checks each
   collection's stored Archaeology level against a stored character and `&can_do=1`
   keeps only what it can make. No screen yet. Data from the RuneScape Wiki.
+- **Archaeology disassembly money-maker** — `GET
+  /api/calculators/archaeology/disassembly?collection=&artefacts_per_hour=&invention_level=`
+  prices excavating, restoring and disassembling each collection's artefacts for their
+  components: the wiki's own Calculator:Archaeology/Disassembly profit arithmetic
+  (Module:Restoration profit) over the two harvested stores. The guaranteed ancient
+  components are expected from each artefact's stored special-material chances and
+  quantities and priced through their tradeable material crates (the crate price less
+  the Padded parts and Protective components that making one costs, per the crate's
+  component count, the better crate winning), the normal Invention components at the
+  disassembly chance table's per-category chances with the artefact's junk chance at
+  the chosen Invention level, and the restoration materials cost (the artefact's
+  stored recipe at live prices) subtracted — profit per artefact, and per hour at the
+  player's own artefacts-per-hour assumption, ranked by profit per artefact. The
+  wiki's own profit figure and the profile's stated materials cost ride beside the
+  live ones; a collection's mean answers null (never a partial mean) when one of its
+  artefacts cannot be priced, and an artefact with no disassembly profile is listed
+  with its reason. Chronotes, excavation-speed mechanics and damaged artefacts are
+  not covered. No screen yet. Data from the RuneScape Wiki.
 - **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
   reaching a level range in one skill costs and how long it takes. It takes a skill and
   a level range, converts it to XP with the shared XP curve, and ranks that skill's

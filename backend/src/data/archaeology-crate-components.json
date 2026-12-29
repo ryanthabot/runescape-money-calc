@@ -1,0 +1,42 @@
+{
+  "source": "Module:Restoration profit (the module behind Calculator:Archaeology/Disassembly profit's artefact-disassembly table)",
+  "sourceUrl": "https://runescape.wiki/w/Module:Restoration_profit",
+  "accessed": "2026-12-29",
+  "licence": "CC BY-NC-SA 3.0",
+  "attribution": "Data from the RuneScape Wiki",
+  "notes": "The ancient (Archaeology) components trade only inside material crates, so the wiki prices each of them through its crates: a small crate holds small_crate_size components and making one consumes the auxiliary_parts' small_crate quantities (25 Padded parts and 1 Protective components); a large crate holds large_crate_size and consumes 100 Padded parts and 2 Protective components. Module:Restoration profit's per-component small/large bases are (crate GE price - auxiliary parts' cost) / crate size, and its profit figure uses the better of the two per component. Transcribed verbatim from the module's disassemblyCompVal(); the route serves it in services/archaeologyDisassembly.js.",
+  "auxiliary_parts": {
+    "small_crate": { "Padded parts": 25, "Protective components": 1 },
+    "large_crate": { "Padded parts": 100, "Protective components": 2 }
+  },
+  "component_families": {
+    "historic": {
+      "components": "Historic components",
+      "small_crate": "Small crate (historic components)",
+      "small_crate_size": 100,
+      "large_crate": "Large crate (historic components)",
+      "large_crate_size": 1000
+    },
+    "classic": {
+      "components": "Classic components",
+      "small_crate": "Small crate (classic components)",
+      "small_crate_size": 100,
+      "large_crate": "Large crate (classic components)",
+      "large_crate_size": 1000
+    },
+    "timeworn": {
+      "components": "Timeworn components",
+      "small_crate": "Small crate (timeworn components)",
+      "small_crate_size": 5,
+      "large_crate": "Large crate (timeworn components)",
+      "large_crate_size": 25
+    },
+    "vintage": {
+      "components": "Vintage components",
+      "small_crate": "Small crate (vintage components)",
+      "small_crate_size": 5,
+      "large_crate": "Large crate (vintage components)",
+      "large_crate_size": 25
+    }
+  }
+}

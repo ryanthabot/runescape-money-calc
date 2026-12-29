@@ -11,6 +11,8 @@ const { pageUrl } = require('../services/wiki');
 const { badRequest, parseIntParam } = require('../middleware/queryParams');
 const { taxOnSale } = require('../services/geTax');
 const archaeologyCost = require('../services/archaeologyCost');
+const archaeologyDisassembly = require('../services/archaeologyDisassembly');
+const { compareCodeUnits } = require('../services/compareCodeUnits');
 const { ensureSeeded } = require('../services/methodsSeed');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
 const wikiTitles = require('../services/wikiTitles');
@@ -1533,6 +1535,608 @@ router.get('/archaeology', async (req, res, next) => {
       wiki: ARCHAEOLOGY_WIKI
     };
     if (profileState.profile) body.profile = { name: profileState.profile.name };
+    res.json(body);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Archaeology disassembly money-maker ------------------------------------
+//
+// GET /api/calculators/archaeology/disassembly?collection=&artefacts_per_hour=&invention_level=
+//
+// The wiki's Calculator:Archaeology/Disassembly profit (Module:Restoration
+// profit) over the two harvested stores: for each collection the archaeology
+// route prices, every artefact is excavated, restored (its stored materials
+// bought at live prices) and disassembled - the guaranteed ancient components
+// through the module's material-crate valuation (services/
+// archaeologyDisassembly.js over backend/src/data/archaeology-crate-
+// components.json), the normal Invention components at the disassembly
+// chance table's per-category chances with junk at the chosen Invention
+// level, and the restoration materials cost subtracted. Profit per artefact,
+// and per hour at the player's own artefacts-per-hour assumption, ranked by
+// profit per artefact. Every figure is computed live on the request; the
+// wiki's own profit figure and materials cost (the calculator's profit basis
+// and the profile's stated recipe cost) ride beside them. It complements
+// Methods and the collection-cost calculator and states what it does not
+// cover.
+
+// The response's `wiki` block carries the wiki attribution line's source:
+// the calculator page this route transcribes, its module and the access
+// date. Its page is a Calculator-namespace page, not a money-making guide,
+// so no money-maker row in Methods shares its wiki page id.
+const ARCHAEOLOGY_DISASSEMBLY_WIKI = {
+  page: 'Calculator:Archaeology/Disassembly profit',
+  url: 'https://runescape.wiki/w/Calculator:Archaeology/Disassembly%20profit',
+  module: 'Module:Restoration profit',
+  module_url: 'https://runescape.wiki/w/Module:Restoration%20profit',
+  accessed: '2026-12-29'
+};
+
+const PADDED_PARTS_NAME = 'Padded parts';
+const PROTECTIVE_COMPONENTS_NAME = 'Protective components';
+const MAX_ARTEFACTS_PER_HOUR = 1000000;
+
+const ARCHAEOLOGY_DISASSEMBLY_ASSUMPTIONS = [
+  'Every artefact is excavated, restored (its restoration materials bought at live prices) and then disassembled; nothing is handed in for chronotes.',
+  "A collection's profit per artefact is the mean across its disassemblable artefacts, and profit per hour multiplies that mean by the artefacts-per-hour assumption.",
+  "Artefacts per hour is the player's own assumption, not a measured rate.",
+  'The ancient components are guaranteed on disassembly and unaffected by junk: they are expected from each artefact\'s stored special-material chances and quantities.',
+  'Ancient components trade only inside material crates, so each is priced at the better of the wiki\'s two crate bases: selling small crates nets (crate price - 25 Padded parts - 1 Protective components) per small-crate size, selling large crates (crate price - 100 Padded parts - 2 Protective components) per large-crate size.',
+  'Normal Invention components are expected at the profile\'s per-category chances (the disassembly chance table, its master modifier served beside each) with the artefact\'s junk chance at the chosen Invention level (default 1: no junk-reduction research); the expectation uses the unmodified chances, because the master disassembler changes the mix, not the expected total.',
+  PRICE_AGE_NOTE
+];
+
+const ARCHAEOLOGY_DISASSEMBLY_NOT_COVERED = [
+  'Chronotes are not priced here: handing restored artefacts to a collector or the museum is the collection-cost calculator\'s figure (GET /api/calculators/archaeology), and chronotes per hour from excavating is the wiki\'s separate Chronotes calculator.',
+  'Only restored artefacts are disassembled - damaged artefacts are not modelled (only restored artefacts disassemble).',
+  'The wiki calculator\'s "Components value" column prices each ancient component at its own curated material price (RS:Material prices); this route prices components through their tradeable material crates only.',
+  'Excavation speed itself (time sprites and Sprite Focus, mattock precision, hotspot hitpoints, the bad-luck mitigation that shapes which artefact arrives) is not modelled - the artefacts-per-hour assumption stands in for all of it.',
+  'Disassembly (Invention) XP is not computed; the XP shown is the artefact\'s own restoration XP.',
+  'A price the catalogue cannot know makes the figures that need it null (never 0); the wiki\'s own table prices an unresolvable material at 0.',
+  'The Grand Exchange sale tax is not subtracted.',
+  'No money-maker in Methods duplicates this route: its source page is Calculator:Archaeology/Disassembly profit, not a money-making guide.'
+];
+
+// Optional artefacts-per-hour assumption: a positive number (decimals are a
+// real assumption, like the methods' actions per hour and the drops
+// calculator's kills per hour). Absent means no per-hour figure at all.
+function parseArtefactsPerHour(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(str)) {
+    return { ok: false, message: 'artefacts_per_hour must be a positive number' };
+  }
+  const value = Number(str);
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_ARTEFACTS_PER_HOUR) {
+    return {
+      ok: false,
+      message: `artefacts_per_hour must be greater than 0 and at most ${MAX_ARTEFACTS_PER_HOUR}`
+    };
+  }
+  return { ok: true, value };
+}
+
+// One disassembly store row per artefact. The store's own join is the item
+// id; the page name resolves an artefact whose id the harvest could not
+// resolve. When several profiles match (an item carrying several), the
+// non-augmented, lowest-level one answers, with the profile key as the
+// stable tie-break.
+function pickProfile(rows) {
+  if (!rows || rows.length === 0) return null;
+  const sorted = [...rows].sort((a, b) =>
+    a.augmented - b.augmented ||
+    (a.level === null ? 1 : a.level) - (b.level === null ? 1 : b.level) ||
+    compareCodeUnits(String(a.profile_key), String(b.profile_key))
+  );
+  return sorted[0];
+}
+
+function parseProfileJson(row) {
+  if (!row || row.raw_json == null) return {};
+  try {
+    const parsed = JSON.parse(row.raw_json);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+// The collections' ranking: profit per artefact, best first; a collection
+// with no computable figure ranks last; ties break on the collection's name,
+// in code-unit order (services/compareCodeUnits.js), like the
+// collection-cost route's ranking.
+function rankDisassemblyCollections(rows) {
+  return [...rows].sort((a, b) => {
+    const av = a.profit_per_artefact;
+    const bv = b.profit_per_artefact;
+    if (av === null && bv === null) {
+      return compareCodeUnits(a.collection.name, b.collection.name);
+    }
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    return bv - av || compareCodeUnits(a.collection.name, b.collection.name);
+  });
+}
+
+router.get('/archaeology/disassembly', async (req, res, next) => {
+  try {
+    const collectionParam = parseArchaeologyCollection(req.query.collection);
+    if (!collectionParam.ok) return badRequest(res, collectionParam.message);
+    const artefactsPerHour = parseArtefactsPerHour(req.query.artefacts_per_hour);
+    if (!artefactsPerHour.ok) return badRequest(res, artefactsPerHour.message);
+    const parsedLevel = parseIntParam(req.query.invention_level, 'invention_level', { min: 1, max: 120 });
+    if (!parsedLevel.ok) return badRequest(res, parsedLevel.message);
+    const inventionLevel = parsedLevel.value === undefined ? 1 : parsedLevel.value;
+
+    const collections = getAll(
+      `SELECT page_name, name, level, chronotes
+       FROM archaeology_collections
+       ORDER BY page_name`
+    );
+    if (collections.length === 0) {
+      return res.json({
+        collections: [],
+        ranked_by: 'profit_per_artefact',
+        count: 0,
+        prices_known: false,
+        invention_level: inventionLevel,
+        artefacts_per_hour: artefactsPerHour.value === undefined ? null : artefactsPerHour.value,
+        note: 'The Archaeology collection store is empty - run the harvest first (POST /api/archaeology/harvest).',
+        assumptions: [...ARCHAEOLOGY_DISASSEMBLY_ASSUMPTIONS],
+        not_covered: ARCHAEOLOGY_DISASSEMBLY_NOT_COVERED,
+        wiki: ARCHAEOLOGY_DISASSEMBLY_WIKI
+      });
+    }
+
+    let selected = collections;
+    if (collectionParam.value !== undefined) {
+      const key = collectionParam.value.toLowerCase();
+      selected = collections.filter(
+        (c) =>
+          String(c.name).toLowerCase() === key ||
+          String(c.page_name).toLowerCase() === key
+      );
+      if (selected.length === 0) {
+        return badRequest(res, `Unknown collection: ${collectionParam.value}`);
+      }
+    }
+    const selectedPages = new Set(selected.map((c) => c.page_name));
+
+    // The store's rows: ordered membership joined to the artefacts'
+    // economics (restoration XP and the archaeology level), and each
+    // artefact's stored materials. Same reads the collection tables and the
+    // collection-cost calculator make - served stored rows only, never a
+    // harvest run.
+    const membership = getAll(
+      `SELECT m.collection_page_name, m.artefact_page_name, m.position,
+              a.level AS artefact_level, a.experience AS artefact_experience,
+              a.item_id AS artefact_item_id
+       FROM archaeology_collection_artefacts m
+       LEFT JOIN archaeology_artefacts a ON a.page_name = m.artefact_page_name
+       ORDER BY m.position, m.artefact_page_name`
+    );
+    const materialRows = getAll(
+      'SELECT artefact_page_name, material_name, item_id, quantity FROM archaeology_artefact_materials'
+    );
+
+    const artefactsByCollection = new Map();
+    const selectedArtefactNames = new Set();
+    const selectedArtefactIds = new Set();
+    for (const row of membership) {
+      if (!artefactsByCollection.has(row.collection_page_name)) {
+        artefactsByCollection.set(row.collection_page_name, []);
+      }
+      artefactsByCollection.get(row.collection_page_name).push(row);
+      if (selectedPages.has(row.collection_page_name)) {
+        selectedArtefactNames.add(row.artefact_page_name);
+        if (row.artefact_item_id !== null && row.artefact_item_id !== undefined) {
+          selectedArtefactIds.add(row.artefact_item_id);
+        }
+      }
+    }
+    const materialsByArtefact = new Map();
+    for (const row of materialRows) {
+      if (!materialsByArtefact.has(row.artefact_page_name)) {
+        materialsByArtefact.set(row.artefact_page_name, []);
+      }
+      materialsByArtefact.get(row.artefact_page_name).push(row);
+    }
+
+    // The disassembly profiles for exactly the selected artefacts: the
+    // store's own item-id join first, the page name for an artefact whose id
+    // the harvest could not resolve. Two bounded IN reads, not a store scan.
+    const profilesById = new Map();
+    const idList = [...selectedArtefactIds];
+    if (idList.length > 0) {
+      const placeholders = idList.map(() => '?').join(',');
+      for (const row of getAll(
+        `SELECT * FROM disassembly_items WHERE item_id IN (${placeholders})`,
+        idList
+      )) {
+        if (!profilesById.has(row.item_id)) profilesById.set(row.item_id, []);
+        profilesById.get(row.item_id).push(row);
+      }
+    }
+    // An artefact falls back to its page name when none of its membership
+    // rows carries an id the disassembly store knows.
+    const nameLookupList = [...selectedArtefactNames].filter(
+      (name) =>
+        !(artefactsByCollection.get(name) || []).some(
+          (row) =>
+            row.artefact_item_id !== null &&
+            row.artefact_item_id !== undefined &&
+            profilesById.has(row.artefact_item_id)
+        )
+    );
+    const profilesByName = new Map();
+    if (nameLookupList.length > 0) {
+      const placeholders = nameLookupList.map(() => '?').join(',');
+      for (const row of getAll(
+        `SELECT * FROM disassembly_items WHERE name IN (${placeholders}) COLLATE NOCASE`,
+        nameLookupList
+      )) {
+        const key = String(row.name).trim().toLowerCase();
+        if (!profilesByName.has(key)) profilesByName.set(key, []);
+        profilesByName.get(key).push(row);
+      }
+    }
+    const resolveProfile = (member) => {
+      if (member.artefact_item_id !== null && member.artefact_item_id !== undefined) {
+        const rows = profilesById.get(member.artefact_item_id);
+        if (rows && rows.length) return pickProfile(rows);
+      }
+      const rows = profilesByName.get(String(member.artefact_page_name).trim().toLowerCase());
+      return rows && rows.length ? pickProfile(rows) : null;
+    };
+
+    // One profile answer per selected artefact, parsed once: its raw_json
+    // names every component and crate family the run prices.
+    const profileByArtefact = new Map();
+    const pricedNames = new Set([PADDED_PARTS_NAME, PROTECTIVE_COMPONENTS_NAME]);
+    for (const name of selectedArtefactNames) {
+      const member = (artefactsByCollection.get(name) || [])[0] || { artefact_page_name: name };
+      const profile = resolveProfile(member);
+      const raw = parseProfileJson(profile);
+      profileByArtefact.set(name, { profile, raw });
+      for (const displayName of Object.keys(raw.materials || {})) pricedNames.add(displayName);
+      for (const entry of archaeologyDisassembly.specialEntries(raw.special)) {
+        const family = archaeologyDisassembly.familyFor(entry.short_name);
+        if (family) {
+          pricedNames.add(family.small_crate);
+          pricedNames.add(family.large_crate);
+        }
+      }
+    }
+    for (const name of selectedArtefactNames) {
+      for (const material of materialsByArtefact.get(name) || []) {
+        pricedNames.add(material.material_name);
+      }
+    }
+
+    // The catalogue and one cached /latest call for every priced item: the
+    // route's only upstream work (the price path, nothing else). A stored
+    // material's item id wins its resolution, as the collection tables do.
+    const mapping = await weirdgloop.getItemMapping();
+    const itemById = new Map(mapping.map((item) => [item.id, item]));
+    const itemByName = new Map();
+    for (const item of mapping) {
+      if (item && item.name) itemByName.set(String(item.name).trim().toLowerCase(), item);
+    }
+    const materialItemByName = new Map();
+    for (const row of materialRows) {
+      const key = String(row.material_name).trim().toLowerCase();
+      if (materialItemByName.has(key)) continue;
+      if (row.item_id !== null && row.item_id !== undefined && itemById.has(row.item_id)) {
+        materialItemByName.set(key, itemById.get(row.item_id));
+      }
+    }
+    const resolveItem = (name) => {
+      const key = String(name).trim().toLowerCase();
+      return materialItemByName.get(key) || itemByName.get(key) || null;
+    };
+
+    const itemsByNameKey = new Map();
+    for (const name of pricedNames) {
+      itemsByNameKey.set(String(name).trim().toLowerCase(), resolveItem(name));
+    }
+    const priceIds = [
+      ...new Set([...itemsByNameKey.values()].filter(Boolean).map((item) => String(item.id)))
+    ];
+    const latestById = await weirdgloop.getLatestPrices(priceIds);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(priceIds);
+
+    // One price view per priced name, kept beside its value: each total
+    // below ages by the stalest instant among the views that entered it
+    // (the collection-cost route's rule), never by the catalogue's
+    // unconditionally.
+    const viewsByName = new Map();
+    for (const [key, item] of itemsByNameKey) {
+      viewsByName.set(
+        key,
+        item
+          ? priceView(item, latestById[String(item.id)], fetchedAt, latestTimestamps[String(item.id)])
+          : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' }
+      );
+    }
+    const priceForName = (name) => {
+      const view = viewsByName.get(String(name).trim().toLowerCase());
+      return view ? view.value : null;
+    };
+    const viewForName = (name) =>
+      viewsByName.get(String(name).trim().toLowerCase()) || {
+        ...UNKNOWN_PRICE_META,
+        value: null,
+        kind: 'unknown'
+      };
+
+    const rows = selected.map((coll) => {
+      const artefactRows = artefactsByCollection.get(coll.page_name) || [];
+      const artefacts = artefactRows.map((member) => {
+        const memberName = member.artefact_page_name;
+        const base = {
+          name: memberName,
+          item_id: member.artefact_item_id,
+          wiki_url: pageUrl(memberName),
+          archaeology_level: member.artefact_level,
+          xp_per_artefact:
+            member.artefact_experience === null || member.artefact_experience === undefined
+              ? null
+              : { value: member.artefact_experience, kind: 'wiki-stated' }
+        };
+        const materials = (materialsByArtefact.get(memberName) || []).map((m) => ({
+          name: m.material_name,
+          quantity: m.quantity
+        }));
+
+        const { profile, raw } = profileByArtefact.get(memberName) || { profile: null, raw: {} };
+        if (!profile) {
+          return {
+            ...base,
+            excluded_reason:
+              'no disassembly profile for this artefact in the store (run POST /api/disassembly/harvest)'
+          };
+        }
+
+        const figures = archaeologyDisassembly.computeArtefactDisassembly({
+          profile: {
+            category: profile.category,
+            augmented: profile.augmented === 1,
+            rolls: profile.normal_material_quantity,
+            raw
+          },
+          artefact: { page_name: memberName, materials },
+          priceForName,
+          inventionLevel
+        });
+        if (figures.excluded_reason) {
+          return { ...base, excluded_reason: figures.excluded_reason };
+        }
+
+        // The views behind this artefact's figures: the ancient figures age
+        // by the stalest instant among the crate-auxiliary prices that
+        // entered them, the normal figures by their components', the
+        // materials cost by its materials'.
+        const crateViews = [];
+        for (const comp of figures.special_components) {
+          const family = archaeologyDisassembly.familyFor(comp.short_name);
+          if (!family) continue;
+          const winningCrate =
+            comp.price.basis === 'small crate' ? family.small_crate : family.large_crate;
+          const basisViews = [
+            viewForName(winningCrate),
+            viewForName(PADDED_PARTS_NAME),
+            viewForName(PROTECTIVE_COMPONENTS_NAME)
+          ];
+          crateViews.push(...basisViews);
+          comp.price = {
+            ...comp.price,
+            kind: 'live-computed (material crate)',
+            ...totalAgeMeta(comp.price.value, basisViews)
+          };
+          comp.value = {
+            value: comp.value,
+            kind: 'live-computed',
+            ...totalAgeMeta(comp.value, basisViews)
+          };
+        }
+        const normalViews = figures.normal_components.map((comp) => viewForName(comp.name));
+        for (const comp of figures.normal_components) {
+          comp.price = archaeologyPriceFigure(viewForName(comp.name));
+          comp.value = {
+            value: comp.value,
+            kind: 'live-computed',
+            ...totalAgeMeta(comp.value, [viewForName(comp.name)])
+          };
+        }
+        const materialViews = materials
+          .filter((material) => !archaeologyCost.isOwnMaterial(memberName, material.material_name))
+          .map((material) => viewForName(material.material_name));
+
+        // The wiki's own stated materials cost: the profile's recipe-cost
+        // figure (the bucket's calcvalue), the same figure the wiki's
+        // Materials cost column states. An unreadable one stays null.
+        const calcvalue = Number(raw.calcvalue);
+        const wikiStatedMaterialsCost = Number.isFinite(calcvalue)
+          ? { value: calcvalue, kind: 'wiki-stated' }
+          : null;
+
+        const componentsValue = figures.components_value;
+        const materialsCost = figures.materials_cost;
+        const profit =
+          componentsValue === null || materialsCost === null ? null : componentsValue - materialsCost;
+        const wikiBasisProfit =
+          figures.ancient_components_value === null || materialsCost === null
+            ? null
+            : figures.ancient_components_value.best - materialsCost;
+        const xp = member.artefact_experience;
+        // The calculator's own Profit/XP rounding: ceil to two decimals.
+        const profitPerXp =
+          wikiBasisProfit === null || !Number.isFinite(xp) || xp === 0
+            ? null
+            : Math.ceil((wikiBasisProfit / xp) * 100) / 100;
+
+        return {
+          ...base,
+          disassembly_profile: {
+            category: profile.category,
+            invention_level:
+              profile.level === null || profile.level === undefined
+                ? null
+                : { value: profile.level, kind: 'wiki-stated' },
+            augmented: profile.augmented === 1,
+            rolls: figures.rolls,
+            junk: figures.junk,
+            master_modifier: figures.master_modifier
+          },
+          special_components: figures.special_components,
+          normal_components: figures.normal_components,
+          crate_pricing: {
+            padded_parts: archaeologyPriceFigure(viewForName(PADDED_PARTS_NAME)),
+            protective_components: archaeologyPriceFigure(viewForName(PROTECTIVE_COMPONENTS_NAME))
+          },
+          ancient_components_value:
+            figures.ancient_components_value === null
+              ? null
+              : {
+                  small_crates: {
+                    value: figures.ancient_components_value.small_crates,
+                    kind: 'live-computed (wiki basis)',
+                    ...totalAgeMeta(figures.ancient_components_value.small_crates, crateViews)
+                  },
+                  large_crates: {
+                    value: figures.ancient_components_value.large_crates,
+                    kind: 'live-computed (wiki basis)',
+                    ...totalAgeMeta(figures.ancient_components_value.large_crates, crateViews)
+                  },
+                  best: {
+                    value: figures.ancient_components_value.best,
+                    kind: 'live-computed (wiki basis)',
+                    ...totalAgeMeta(figures.ancient_components_value.best, crateViews)
+                  }
+                },
+          normal_components_value: {
+            value: figures.normal_components_value,
+            kind: 'live-computed',
+            ...totalAgeMeta(figures.normal_components_value, normalViews)
+          },
+          components_value: {
+            value: componentsValue,
+            kind: 'live-computed',
+            ...totalAgeMeta(componentsValue, [...crateViews, ...normalViews])
+          },
+          materials_cost: {
+            value: materialsCost === null ? null : Math.round(materialsCost * 100) / 100,
+            kind: 'live-computed',
+            ...totalAgeMeta(materialsCost, materialViews)
+          },
+          wiki_stated_materials_cost: wikiStatedMaterialsCost,
+          profit_per_artefact: {
+            value: profit === null ? null : Math.round(profit * 100) / 100,
+            kind: 'live-computed',
+            ...totalAgeMeta(profit, [...crateViews, ...normalViews, ...materialViews])
+          },
+          wiki_basis_profit_per_artefact: {
+            value: wikiBasisProfit,
+            kind: 'live-computed (wiki basis)',
+            ...totalAgeMeta(wikiBasisProfit, [...crateViews, ...materialViews])
+          },
+          profit_per_xp: {
+            value: profitPerXp,
+            kind: 'live-computed (wiki basis)'
+          },
+          prices_known: figures.prices_known,
+          unpriced: figures.unpriced
+        };
+      });
+
+      // The collection's own figures: the mean across its disassemblable
+      // artefacts, null (never a partial mean) when any of them has no
+      // figure. An excluded artefact - no profile, or a profile with no
+      // ancient components, as the wiki's own table excludes - is not a
+      // member of the mean.
+      const priced = artefacts.filter((a) => a.excluded_reason === undefined);
+      const profits = priced.map((a) => a.profit_per_artefact.value);
+      const meanProfit =
+        priced.length === 0 || profits.some((p) => p === null)
+          ? null
+          : profits.reduce((sum, p) => sum + p, 0) / priced.length;
+      const meanViews = [];
+      for (const artefact of priced) {
+        for (const comp of artefact.special_components) {
+          const family = archaeologyDisassembly.familyFor(comp.short_name);
+          if (!family) continue;
+          const winningCrate =
+            comp.price.basis === 'small crate' ? family.small_crate : family.large_crate;
+          meanViews.push(
+            viewForName(winningCrate),
+            viewForName(PADDED_PARTS_NAME),
+            viewForName(PROTECTIVE_COMPONENTS_NAME)
+          );
+        }
+        for (const comp of artefact.normal_components) meanViews.push(viewForName(comp.name));
+        for (const material of materialsByArtefact.get(artefact.name) || []) {
+          if (!archaeologyCost.isOwnMaterial(artefact.name, material.material_name)) {
+            meanViews.push(viewForName(material.material_name));
+          }
+        }
+      }
+
+      const profitPerHour =
+        meanProfit === null || artefactsPerHour.value === undefined
+          ? null
+          : meanProfit * artefactsPerHour.value;
+
+      return {
+        collection: {
+          page_name: coll.page_name,
+          name: coll.name,
+          level: coll.level,
+          chronotes: coll.chronotes,
+          wiki_url: pageUrl(coll.page_name)
+        },
+        artefacts,
+        disassemblable_artefacts: priced.length,
+        profit_per_artefact: {
+          value: meanProfit === null ? null : Math.round(meanProfit * 100) / 100,
+          kind: 'live-computed',
+          ...totalAgeMeta(meanProfit, meanViews)
+        },
+        profit_per_hour:
+          artefactsPerHour.value === undefined
+            ? null
+            : {
+                value: profitPerHour === null ? null : Math.round(profitPerHour * 100) / 100,
+                artefacts_per_hour: artefactsPerHour.value,
+                kind: 'live-computed (assumed artefacts per hour)',
+                ...totalAgeMeta(profitPerHour, meanViews)
+              },
+        prices_known: priced.length > 0 && priced.every((a) => a.prices_known)
+      };
+    });
+
+    const decorated = rankDisassemblyCollections(
+      rows.map((row) => ({
+        collection: row.collection,
+        profit_per_artefact: row.profit_per_artefact.value
+      }))
+    ).map((rankEntry) =>
+      rows.find((row) => row.collection.page_name === rankEntry.collection.page_name)
+    );
+
+    const body = {
+      collections: decorated,
+      ranked_by: 'profit_per_artefact',
+      count: decorated.length,
+      prices_known: decorated.every((row) => row.prices_known),
+      invention_level: inventionLevel,
+      artefacts_per_hour: artefactsPerHour.value === undefined ? null : artefactsPerHour.value,
+      assumptions: [...ARCHAEOLOGY_DISASSEMBLY_ASSUMPTIONS],
+      not_covered: ARCHAEOLOGY_DISASSEMBLY_NOT_COVERED,
+      wiki: ARCHAEOLOGY_DISASSEMBLY_WIKI
+    };
     res.json(body);
   } catch (error) {
     next(error);
