@@ -1353,9 +1353,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   returns the focus to the field. An entry the backend would refuse (negative or over its 1b
   cap), or one the control cannot read, is answered in the control's message line in place of
   the hint, and the calculation pauses, keeping the last answer with a note. It links the
-  Alchemiser page, attributes the wiki, and states what it does not cover (mk II, boosts,
-  junk chance, charge-drain variance). `GET /api/calculators/machines` lists the family,
-  and every machine endpoint takes the profile filter described in the player-profile
+  Alchemiser page, attributes the wiki, and serves what it does not cover (mk II, boosts,
+  junk chance, charge-drain variance, the charge-cost assumption) in the response's
+  `not_covered`, which the page renders. `GET /api/calculators/machines` lists the family
+  and serves its own `not_covered` (the list prices nothing; mk. I machines only;
+  charge-drain variance; perks and boosts), as does `GET /api/calculators/machines/:machine`,
+  so the machines carry the same limits field as every calculator route; and every machine
+  endpoint takes the profile filter described in the player-profile
   section.
 - **Calculators: Invention disassembly** (`backend/src/routes/calculators.js`, arithmetic in
   the pure `services/disassemblyCost.js`): `GET /api/calculators/disassembly?component=&invention_level=`
@@ -1560,6 +1564,21 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   400. It states what it does not cover (boosts and bonus XP, wastage, Grand Exchange tax,
   requirements) and leaves each method's own assumptions on that method. The visual
   calculator page waits for the design lead.
+- **Calculators: no duplicate of Methods, checked structurally**
+  (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
+  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
+  and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
+  services for their stored rows), each row naming the calculator, its label, the wiki page
+  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  and the seed + `wiki-mmg` methods the recorded harvest fixtures
+  (`backend/test/fixtures/`) produce through the app's own services, and fails when a
+  calculator row and a method share a wiki page (compared by the canonical title — the
+  harvest writes it on its rows, a seed's is decoded from its stored wiki_url — with the
+  numeric page id resolved beside it at harvest time) or an output item + skill pair —
+  naming both sides in its failure. The same item under a different skill is two
+  money-makers (the machine's Invention-driven conversion versus the player's hands), not a
+  duplicate. This is the structural guarantee behind "no money-maker duplicates a method
+  shown in Methods".
 - **Buy planner** (`backend/src/routes/buyPlan.js`):
   `GET /api/buy_plan?itemId=&quantity=` splits one target purchase across the item's
   4-hour Grand Exchange buy-limit windows from the catalogue alone (no upstream work

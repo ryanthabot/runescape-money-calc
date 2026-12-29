@@ -463,10 +463,29 @@ function getArchaeologyHarvestStatus() {
   return harvestStatus.readHarvestStatus(getDatabase(), STATUS, currentRun !== null);
 }
 
+// The collection calculator's rows for the structural checks
+// (test/calculatorsNoMethodDuplicates.test.js): one per stored collection
+// page — the calculator serves the store read-only — its one skill and the
+// hand-in's payout, the Chronotes item the route prices as the collection's
+// value (the same commodity `routes/calculators.js` names CHRONOTES_ITEM_NAME).
+function listRows() {
+  const rows = getDatabase()
+    .prepare('SELECT page_name, name FROM archaeology_collections ORDER BY page_name')
+    .all();
+  return rows.map((row) => ({
+    calculator: 'archaeology',
+    label: row.name,
+    wiki_page: row.page_name,
+    skill: 'Archaeology',
+    outputs: [{ name: 'Chronotes' }]
+  }));
+}
+
 module.exports = {
   runArchaeologyHarvest,
   isRunning,
   getArchaeologyHarvestStatus,
+  listRows,
   // Parsing helpers are pure; the tests pin them directly.
   collectionFromRow,
   recipeFromRow
