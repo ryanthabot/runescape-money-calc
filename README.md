@@ -860,7 +860,11 @@ through the app's own client and politeness budget — a census of every
 balanced template invocation for the six maintenance flags (`{{Obsolete}}`,
 `{{Outdated}}`, `{{Cleanup}}`, `{{Under construction}}`, `{{Incomplete}}`,
 `{{Rfd}}`), every balanced `{{Mmgtable}}` block for `Exclude = Yes` (all
-blocks read, the #1415 tabbed-page rule), the live
+blocks read, the #1415 tabbed-page rule; an invocation that never closes is
+skipped and recorded — page, position, the opening up to a bounded length —
+in the scan report and the check output, the census continuing past it, the
+#1459 rule, so a malformed opening never blinds the sweep to a block below
+it), the live
 `Category:Obsolete money making guides` membership with its price branch
 (the batch-018 precedent), and the pages the wiki answers as missing — and
 emits the wrapper-shaped batch files that finish the audit, chained from the

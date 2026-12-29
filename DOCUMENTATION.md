@@ -367,7 +367,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the flag quoted, an {{Mmgtable}} block carrying `Exclude = Yes` files every row of its
   page outdated (the batch-006 rule), a page listed in the obsolete category with no
   Exclude whose every rendered table states a profit above zero is an unexplained listing
-  (outdated), and a page the wiki answers as missing is outdated — emitting the
+  (outdated), and a page the wiki answers as missing is outdated; an
+  invocation that never closes is skipped and recorded in the scan and check
+  reports (page, position, the bounded opening; the census continues past
+  it, issue #1459) — emitting the
   wrapper-shaped `batch-<n>.json` files that finish the audit, chained from the last
   merged batch's boundary with the in-flight batches' identityKeys excluded; every
   emitted entry carries `reviewer: "review-sweep"` (issue #1456), the field the check
