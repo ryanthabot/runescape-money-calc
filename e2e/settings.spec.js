@@ -271,8 +271,14 @@ test('the data folder is the one the app answers; Copy puts it on the clipboard 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(storage.data_dir);
   // The hint that says what the folder holds stays.
   await expect(page.locator('.settings-storage')).toContainText('Saved items, the watchlist, frequent items');
-  await expect(page.locator('.settings-storage .rs-note')).toContainText(
+  // The backup note, not the archive coverage line beside it.
+  await expect(page.locator('.settings-storage .rs-note.settings-backup')).toContainText(
     'close the app and copy this folder somewhere safe'
+  );
+  // The archive's coverage (issue #1475) rides on the status read: this run's
+  // throwaway archive holds no rows, so the line says so in words.
+  await expect(page.locator('.settings-storage .rs-note.settings-archive')).toContainText(
+    'Archive is empty'
   );
 });
 

@@ -498,9 +498,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   figures still on screen — read from `GET /api/market/status`, a read that never starts a
   refresh itself. Beside it, once the app's own hourly price archive has captured, an
   **Archive** chip ages that capture the same way, so a history that has gone quiet shows
-  even when nothing else failed. A page whose own figures are older says so in its header,
-  and the Settings page breaks the status down into a tile for each kind of price.
-  An unknown figure is a dash, never a zero.
+  even when nothing else failed; hovering it says how far back the archive reaches —
+  **Archive covers 12 days · 3,410 items**, or **Archive is empty** — and the Settings
+  page carries the same line under Your data. A page whose own figures are older says so
+  in its header, and the Settings page breaks the status down into a tile for each kind of
+  price. An unknown figure is a dash, never a zero.
 
 ### Experience curve
 - **XP and levels** — `shared/xpCurve.js` is the one implementation of RuneScape's
@@ -612,7 +614,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   400-day retention — beyond the wiki's longest series), so intraday history accumulates
   past the wiki's own window; one item's series is served by
   `GET /api/market/archive/:itemId` with the kind and age of every figure (its optional
-  `from`/`to` window is inclusive, and a date-only `to` covers that whole UTC day). Both
+  `from`/`to` window is inclusive, and a date-only `to` covers that whole UTC day). The
+  archive's coverage — rows, distinct items, first and last capture and the span in days
+  (`{ rows, items, first_captured_at, last_captured_at, span_days }`, nulls and `rows: 0`
+  when empty) — is answered by `GET /api/market/status` from four indexed reads, and shown
+  in the app as the Archive chip's tooltip and a line on the Settings page, so how far a
+  month of use has reached can be read off the app. Both
   it and the history read answer local-first: the stored rows serve even when
   the wiki is unreachable (the item's name shows only when the catalogue
   happens to be cached, and stays null otherwise), while an id the app holds

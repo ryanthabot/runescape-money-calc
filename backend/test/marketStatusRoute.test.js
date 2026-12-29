@@ -13,7 +13,18 @@ jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
 // which door set that source is the poller suite's business (poller.test.js).
 jest.mock('../src/services/liveArchive', () => ({
   capture: jest.fn(),
-  getStatus: jest.fn(() => ({ lastAttemptAt: null, lastSuccessAt: null, failedAt: null }))
+  getStatus: jest.fn(() => ({ lastAttemptAt: null, lastSuccessAt: null, failedAt: null })),
+  // The coverage readout (issue #1475): the route passes whatever the store
+  // answers through, so the mock answers the empty archive's shape by
+  // default. The seeded shape is getCoverage's own business, pinned on the
+  // real store in liveArchive.test.js.
+  getCoverage: jest.fn(() => ({
+    rows: 0,
+    items: 0,
+    first_captured_at: null,
+    last_captured_at: null,
+    span_days: 0
+  }))
 }));
 // The live client calls axios.get; the app's other clients build an instance
 // with axios.create at load, so the mock answers both with the same spy.
@@ -30,6 +41,16 @@ const HOUR_MS = 60 * 60 * 1000;
 
 // The catalogue mock's fixed fetch time (weirdgloopMock.CATALOG_FETCHED_AT).
 const GUIDE_PRICES_AT = '2026-12-18T00:00:00.000Z';
+
+// The mocked coverage the status route answers unless a test overrides it:
+// the empty archive's shape (getCoverage's own suite seeds the real store).
+const EMPTY_COVERAGE = Object.freeze({
+  rows: 0,
+  items: 0,
+  first_captured_at: null,
+  last_captured_at: null,
+  span_days: 0
+});
 
 const SNAPSHOT_ITEMS = [
   { id: 100, name: 'Traded sword', members: false, icon: null, highalch: 10, lowalch: 5, limit: 100, value: 20, price: 150, volume: 40 }
@@ -135,6 +156,7 @@ describe('GET /api/market/status', () => {
       last_archive_capture_attempt: null,
       last_archive_capture: null,
       archive_capture_failed_at: null,
+      archive: EMPTY_COVERAGE,
       last_refresh_failed: false
     });
     // Nothing was fetched to answer: every cache is still cold.
@@ -161,6 +183,7 @@ describe('GET /api/market/status', () => {
       last_archive_capture_attempt: null,
       last_archive_capture: null,
       archive_capture_failed_at: null,
+      archive: EMPTY_COVERAGE,
       last_refresh_failed: false
     });
     // Each time is an ISO moment a client can age.
@@ -336,6 +359,26 @@ describe('GET /api/market/status', () => {
     expect(recovered.body.last_refresh_failed).toBe(false);
     // Reading the status never runs a capture.
     expect(context.liveArchive.capture).not.toHaveBeenCalled();
+  });
+
+  it('answers the archive’s coverage beside the capture stamps, passing the store’s object through', async () => {
+    const context = setup();
+    const seeded = {
+      rows: 42,
+      items: 7,
+      first_captured_at: '2026-11-29T01:00:02.000Z',
+      last_captured_at: '2026-12-29T01:00:02.000Z',
+      span_days: 30
+    };
+    context.liveArchive.getCoverage.mockReturnValueOnce(seeded);
+
+    const res = await request(context.app).get('/api/market/status');
+
+    expect(res.status).toBe(200);
+    expect(res.body.archive).toEqual(seeded);
+    // One coverage read per status read, over the app's own database — the
+    // upstream doors stay shut (the no-refresh pins above cover them).
+    expect(context.liveArchive.getCoverage).toHaveBeenCalledTimes(1);
   });
 
   it('passes an error to the shared handler, which answers the fixed 500', async () => {

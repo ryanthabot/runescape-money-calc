@@ -387,6 +387,65 @@ describe('Settings: Your data', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.getByRole('button', { name: 'Copy data folder' })).toBeDisabled();
   });
+
+  // The live-price archive's coverage (issue #1475), from the same status
+  // read as the chips: said in words, under the folder it is stored in.
+  it('says what the app’s own archive covers, in words, once the status has been read', async () => {
+    api.getMarketStatus.mockResolvedValue({
+      data: {
+        ...STATUS,
+        archive: {
+          rows: 2412,
+          items: 3410,
+          first_captured_at: ago(12 * DAY),
+          last_captured_at: ago(2 * MINUTE),
+          span_days: 12
+        }
+      }
+    });
+    renderSettings();
+    await waitFor(() =>
+      expect(region('settings-storage').querySelector('.settings-archive')).toHaveTextContent(
+        'Archive covers 12 days · 3,410 items'
+      )
+    );
+  });
+
+  it('reads an empty archive in words rather than a made-up span', async () => {
+    api.getMarketStatus.mockResolvedValue({
+      data: {
+        ...STATUS,
+        archive: { rows: 0, items: 0, first_captured_at: null, last_captured_at: null, span_days: 0 }
+      }
+    });
+    renderSettings();
+    await waitFor(() =>
+      expect(region('settings-storage').querySelector('.settings-archive')).toHaveTextContent(
+        'Archive is empty'
+      )
+    );
+  });
+
+  it('says nothing about the archive when the status carries no coverage (an older backend)', async () => {
+    renderSettings();
+    await screen.findByDisplayValue(DATA_DIR);
+    await settled();
+    expect(region('settings-storage').querySelector('.settings-archive')).toBeNull();
+  });
+
+  it('says nothing about the archive while the status is being read', () => {
+    api.getMarketStatus.mockReturnValue(new Promise(() => {}));
+    renderSettings();
+    expect(region('settings-storage').querySelector('.settings-archive')).toBeNull();
+  });
+
+  it('says nothing about the archive when the status itself could not be read', async () => {
+    api.getMarketStatus.mockRejectedValue(new Error('offline'));
+    renderSettings();
+    await settled();
+    await waitFor(() => expect(headerChip()).toHaveTextContent(/^PricesStatus unavailable$/));
+    expect(region('settings-storage').querySelector('.settings-archive')).toBeNull();
+  });
 });
 
 describe('Settings: Sources', () => {

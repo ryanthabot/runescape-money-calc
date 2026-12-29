@@ -765,7 +765,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the poller now records the outcome of its last tick — `liveArchive.getStatus()` and
   `marketStore.getLastSnapshot()`,
   which also replaced `/summary`'s inline query), so a read never starts a refresh however
-  cold or expired the caches are. The shell reads it once, every five minutes, when the
+  cold or expired the caches are. It also answers `archive` (issue #1475), the
+  live-price archive's coverage — `{ rows, items, first_captured_at, last_captured_at,
+  span_days }` from `liveArchive.getCoverage()`, four reads each answered from a covering
+  index of `live_price_archive` (the counts walk the indexes, never the table; MIN and MAX
+  are two statements so each is a single index search — the plans are pinned in
+  `liveArchive.test.js`), with nulls and `rows: 0` for an empty archive — so Goal 9's
+  "the archive covers at least the wiki's window after a month of use" can be read off
+  the app. The shell reads it once, every five minutes, when the
   window becomes visible and when a page reports fresh figures (`MarketStatusProvider` in
   `components/DataStatus.js`), and shows the chip in the footer above Settings: "Live ·
   updated 12:04", "Stale · 3 days" from 48 hours, "Refresh failed · 2 hr old", "No data
@@ -775,10 +782,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   The footer stacks a second chip for the live-price archive capture once it has an outcome:
   the same grammar and states, aged by `last_archive_capture` and warning when
   `archive_capture_failed_at` is newer than the last success (the failure's moment is the
-  age when there never was one). The archive is deliberately not folded into the price
-  chip's moment, which keeps meaning how fresh the prices are; before the first capture
-  (the outcome is this process's memory) and against an older backend that sends no
-  archive fields, the chip is absent. A page
+  age when there never was one), with the coverage in words as its tooltip ("Archive
+  covers 12 days · 3,410 items", or "Archive is empty"). The archive is deliberately not
+  folded into the price chip's moment, which keeps meaning how fresh the prices are;
+  before the first capture (the outcome is this process's memory) and against an older
+  backend that sends no archive fields, the chip is absent. The Settings page's Your data
+  section carries the same words as a quiet line (`describeArchiveCoverage` in
+  `DataStatus.js`, shown only once the status has been read), and says nothing — never
+  "empty" — when the coverage object is missing. A page
   whose own figures are older than the shell's shows the same chip in its header with a label
   naming them. The shared figures are `Change` (a sign and a percent, in the mono face, in
   the colour of its sign; a part that rounds to zero is flat and has neither),
