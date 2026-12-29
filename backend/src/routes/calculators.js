@@ -1590,6 +1590,21 @@ router.get('/smithing', async (req, res, next) => {
     const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()));
     if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
 
+    // The from-scratch view: the recipe bucket's ore → bar rows as stored by
+    // the wiki harvest (read-only), priced at the same live catalogue prices.
+    // ensureSeeded first, like the /xp route: it adds the runtime identity
+    // columns (wiki_page) a database from before them still lacks.
+    await ensureSeeded();
+    const recipeRows = getAll(
+      `SELECT id, name, skill, members, requirements, inputs, outputs, base_xp, wiki_page, wiki_url
+         FROM methods WHERE source = 'wiki-recipe'`
+    );
+    const fromScratch = smithingProfit.computeFromScratch(
+      metal,
+      recipeRows,
+      (name) => byName.get(String(name).toLowerCase())
+    );
+
     const body = {
       metal: result.metal,
       bar_name: result.bar_name,
@@ -1599,6 +1614,7 @@ router.get('/smithing', async (req, res, next) => {
       high_alch_multiplier: result.high_alch_multiplier,
       rows: result.rows,
       ranked_by: 'profit_per_xp',
+      from_scratch: fromScratch,
       not_covered: result.not_covered,
       wiki: {
         page: smithingProfit.WIKI_PAGE,
@@ -1610,12 +1626,21 @@ router.get('/smithing', async (req, res, next) => {
       }
     };
     // Each row's verdict reads its own stored Smithing level; can_do=1 keeps
-    // only what the character can smith, best-first order preserved.
+    // only what the character can smith, best-first order preserved. The
+    // from-scratch rows are verdicted from the recipe's own stored level the
+    // same way.
     if (profileState.profile) {
       body.rows = profileVerdicts(body.rows, profileState.profile, (row) =>
         skillRequirements('Smithing', row.level)
       );
       if (profileState.canDo) body.rows = body.rows.filter((row) => row.can_do);
+      body.from_scratch.rows = profileVerdicts(body.from_scratch.rows, profileState.profile, (row) =>
+        skillRequirements('Smithing', row.level)
+      );
+      if (profileState.canDo) {
+        body.from_scratch.rows = body.from_scratch.rows.filter((row) => row.can_do);
+        body.from_scratch.count = body.from_scratch.rows.length;
+      }
       body.profile = { name: profileState.profile.name };
     }
     res.json(body);
