@@ -1,0 +1,940 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\72a2b76d\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\72a2b76d\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1467c\\scratch",
+  "batch": 32,
+  "size": 30,
+  "afterIdentityKey": "method:rs3:Money making guide/Folding glorious bars:ee7f04aba0b2419b",
+  "lastIdentityKey": "method:rs3:Money making guide/Hunting larupia:d3cb653c8df435a3",
+  "total": 4921,
+  "count": 32,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [
+    {
+      "identityKey": "method:rs3:Money making guide/Generating compost with a compost mound familiar:Ironman",
+      "title": "Generating compost with a compost mound familiar (Ironman)",
+      "reviewStatus": "outdated",
+      "reviewReason": "The row's own money-making-guide table (Version: Ironman) carries |Exclude = Yes, filing the page under Category: Obsolete money making guides: the wiki itself excludes this variant (the batch-006 rule)."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Gnome Restaurant:24b9b855b12a2cfa",
+      "title": "Gnome Restaurant",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Grinding chocolate bars:a770f84f76c053a4",
+      "title": "Grinding chocolate bars",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting luminous energy:98e9851315594fd0",
+      "title": "Harvesting luminous energy",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc)}}): the wiki itself marks the page's numbers out of date, so the stored stated profit/hour and the method's shape cannot be trusted as current."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting radiant energy:5b7d7ac4ea96c588",
+      "title": "Harvesting radiant energy",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc).}}): the wiki itself marks the page's numbers out of date, so the stored stated profit/hour and the method's shape cannot be trusted as current."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Harvesting vibrant energy:c52bea1faf9099d2",
+      "title": "Harvesting vibrant energy",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|There are a number of changes from 4 May 2021 that aren't in the article yet (e.g. Critical chance, enriched wisps spawning based on crit chance (not every 20min), increased gathering rate, etc).}}): the wiki itself marks the page's numbers out of date, so the stored stated profit/hour and the method's shape cannot be trusted as current."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/High level private Grenwall hunting:8af6215dde38f154",
+      "title": "High level private Grenwall hunting",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hiring Adam Antite the tracker:70cf8eca61f1ad2d",
+      "title": "Hiring Adam Antite the tracker",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable recurring}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Humidifying clay:239fd556a7688a48",
+      "title": "Humidifying clay",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting crimson skillchompas:002717025bb680e2",
+      "title": "Hunting crimson skillchompas",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki flags the page obsolete ({{Obsolete|Numbers may need adjusting for Agility's new impact on hourly rate.}}): the wiki itself marks the page's numbers out of date, so the stored stated profit/hour and the method's shape cannot be trusted as current."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting graahks:57a7d58953b09812",
+      "title": "Hunting graahks",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting kyatt:90be281600dcc222",
+      "title": "Hunting kyatt",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Hunting larupia:d3cb653c8df435a3",
+      "title": "Hunting larupia",
+      "reviewStatus": "outdated",
+      "reviewReason": "The wiki excludes the page from the live money-making guides: its single {{Mmgtable}} carries |Exclude = Yes, and the wiki's Mmgtable module files exactly those pages under Category:Obsolete money making guides (the live category lists the page), so the wiki itself no longer offers the method as playable."
+    }
+  ],
+  "unmatchedEntries": [
+    "method:rs3:Money making guide/Buying items from farm shops:8309c260174d25ea",
+    "method:rs3:Money making guide/Buying supplies from the Stonemason:49d7dd0f935535f2",
+    "method:rs3:Money making guide/Crafting decorated urns (no rune):bbe9dfc8c80c8fd3"
+  ],
+  "changedSources": [
+    {
+      "identityKey": "method:rs3:Money making guide/Catching blue blubber jellyfish:4afd57ba47edea44",
+      "page": "Money making guide/Catching blue blubber jellyfish",
+      "recorded": 214754863
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Catching sailfish:b20adc37283e03e0",
+      "page": "Money making guide/Catching sailfish",
+      "recorded": 3350963982
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing Barrows: Rise of the Six:312e5c54d5441a20",
+      "page": "Money making guide/Completing Barrows: Rise of the Six",
+      "recorded": 1654359382
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED2 - Dragonkin Laboratory:Duo",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "recorded": 2593424243
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED2 - Dragonkin Laboratory:Solo",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "recorded": 2593424243
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED2 - Dragonkin Laboratory:Trio",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "recorded": 2593424243
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED3 - Shadow Reef:Duo",
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "recorded": 1046079070
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED3 - Shadow Reef:Solo",
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "recorded": 1046079070
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED3 - Shadow Reef:Trio",
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "recorded": 1046079070
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing Sanctum of Rebirth:Hard Mode",
+      "page": "Money making guide/Completing Sanctum of Rebirth",
+      "recorded": 3093203891
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing Sanctum of Rebirth:Normal Mode",
+      "page": "Money making guide/Completing Sanctum of Rebirth",
+      "recorded": 3093203891
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing Soul Reaper tasks:8f8ef4534e9ccfee",
+      "page": "Money making guide/Completing Soul Reaper tasks",
+      "recorded": 79330017
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing the Fight Kiln:c96c281fdcbf0543",
+      "page": "Money making guide/Completing the Fight Kiln",
+      "recorded": 3651411477
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting air runes through the Abyss:52aede38c43aa363",
+      "page": "Money making guide/Crafting air runes through the Abyss",
+      "recorded": 918401629
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting blood runes through the Abyss:with catalytic anima stones",
+      "page": "Money making guide/Crafting blood runes through the Abyss",
+      "recorded": 2718633218
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting blood runes through the Abyss:without catalytic anima stones",
+      "page": "Money making guide/Crafting blood runes through the Abyss",
+      "recorded": 2718633218
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting cosmic runes through the Abyss:ba6fb3568c0e388a",
+      "page": "Money making guide/Crafting cosmic runes through the Abyss",
+      "recorded": 1925898102
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting death runes through the Abyss:f4fda5269559a422",
+      "page": "Money making guide/Crafting death runes through the Abyss",
+      "recorded": 3322899387
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting fire runes through the Abyss:4d101977038dcad5",
+      "page": "Money making guide/Crafting fire runes through the Abyss",
+      "recorded": 3384320246
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting law runes through the Abyss:2ec2fa62adf43339",
+      "page": "Money making guide/Crafting law runes through the Abyss",
+      "recorded": 2702754714
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting nature runes through the Abyss:aa3f93397dfce15a",
+      "page": "Money making guide/Crafting nature runes through the Abyss",
+      "recorded": 4215563002
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting necrotic runes:Bone runes",
+      "page": "Money making guide/Crafting necrotic runes",
+      "recorded": 2677000458
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting necrotic runes:Flesh runes",
+      "page": "Money making guide/Crafting necrotic runes",
+      "recorded": 2677000458
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting necrotic runes:Miasma runes",
+      "page": "Money making guide/Crafting necrotic runes",
+      "recorded": 2677000458
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting necrotic runes:Spirit runes",
+      "page": "Money making guide/Crafting necrotic runes",
+      "recorded": 2677000458
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting water runes through the Abyss:with Wild Runes",
+      "page": "Money making guide/Crafting water runes through the Abyss",
+      "recorded": 3546186937
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting water runes through the Abyss:without Wild Runes",
+      "page": "Money making guide/Crafting water runes through the Abyss",
+      "recorded": 3546186937
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Creating XP capacitor 5000s:8db0db68680c278a",
+      "page": "Money making guide/Creating XP capacitor 5000s",
+      "recorded": 133380704
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Creating empty divine charges:b81c0440acf3b8c6",
+      "page": "Money making guide/Creating empty divine charges",
+      "recorded": 1743792596
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Creating equipment siphon:d6507af7d59ff5ca",
+      "page": "Money making guide/Creating equipment siphon",
+      "recorded": 68479575
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Creating mechanised chinchompas:056ea093eb6f6ecc",
+      "page": "Money making guide/Creating mechanised chinchompas",
+      "recorded": 2715926849
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Cutting acadia logs:3a3b836017c1b167",
+      "page": "Money making guide/Cutting acadia logs",
+      "recorded": 1873991110
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Cutting acadia logs:56bafd9eac8ca3d5",
+      "page": "Money making guide/Cutting acadia logs",
+      "recorded": 1873991110
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Cutting elder logs:with wood spirits",
+      "page": "Money making guide/Cutting elder logs",
+      "recorded": 2652110855
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Cutting elder logs:without wood spirits",
+      "page": "Money making guide/Cutting elder logs",
+      "recorded": 2652110855
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Excavating Tsutsaroth remains:f0185cb062f0b23e",
+      "page": "Money making guide/Excavating Tsutsaroth remains",
+      "recorded": 3231493484
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Excavating Xolo remains:c57d61487a9593c7",
+      "page": "Money making guide/Excavating Xolo remains",
+      "recorded": 1999610636
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Excavating material cache (Blood of Orcus):ab930cc69a5fd03d",
+      "page": "Money making guide/Excavating material cache (Blood of Orcus)",
+      "recorded": 424472821
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Excavating saurthen debris and disassembling artefacts:ab25b3900573b453",
+      "page": "Money making guide/Excavating saurthen debris and disassembling artefacts",
+      "recorded": 2527613438
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/K'ril Tsutsaroth Alt Guide:High-level",
+      "page": "Money making guide/K'ril Tsutsaroth Alt Guide",
+      "recorded": 955029607
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/K'ril Tsutsaroth Alt Guide:Low-level",
+      "page": "Money making guide/K'ril Tsutsaroth Alt Guide",
+      "recorded": 955029607
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/K'ril Tsutsaroth Alt Guide:Mid-level",
+      "page": "Money making guide/K'ril Tsutsaroth Alt Guide",
+      "recorded": 955029607
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:100 Enrage",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "recorded": 2364601983
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:1000 Enrage",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "recorded": 2364601983
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:2000 Enrage",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "recorded": 2364601983
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:500 Enrage",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "recorded": 2364601983
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:750 Enrage",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "recorded": 2364601983
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:Normal Mode",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "recorded": 2364601983
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Araxxi:a8f60955e20d555a",
+      "page": "Money making guide/Killing Araxxi",
+      "recorded": 540847271
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Beastmaster Durzag:937678d5c5321b1a",
+      "page": "Money making guide/Killing Beastmaster Durzag",
+      "recorded": 2809623177
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode):with Inquisitor staff",
+      "page": "Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode)",
+      "recorded": 3965797138
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode):without Inquisitor staff",
+      "page": "Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode)",
+      "recorded": 3965797138
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Dagannoth Kings:High Level",
+      "page": "Money making guide/Killing Dagannoth Kings",
+      "recorded": 3730656848
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Dagannoth Kings:Mid Level",
+      "page": "Money making guide/Killing Dagannoth Kings",
+      "recorded": 3730656848
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing General Graardor:0a2858ae459ad726",
+      "page": "Money making guide/Killing General Graardor",
+      "recorded": 1073424192
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Gregorovic:High Level",
+      "page": "Money making guide/Killing Gregorovic",
+      "recorded": 3315872668
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Gregorovic:Mid Level",
+      "page": "Money making guide/Killing Gregorovic",
+      "recorded": 3315872668
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Helwyr:High Level",
+      "page": "Money making guide/Killing Helwyr",
+      "recorded": 3365517715
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Helwyr:Mid Level",
+      "page": "Money making guide/Killing Helwyr",
+      "recorded": 3365517715
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing K'ril Tsutsaroth:AFK Necromancy",
+      "page": "Money making guide/Killing K'ril Tsutsaroth",
+      "recorded": 1934977013
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing K'ril Tsutsaroth:High-Level",
+      "page": "Money making guide/Killing K'ril Tsutsaroth",
+      "recorded": 1934977013
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing K'ril Tsutsaroth:Low-Level",
+      "page": "Money making guide/Killing K'ril Tsutsaroth",
+      "recorded": 1934977013
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy):92389687f0a2fa79",
+      "page": "Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy)",
+      "recorded": 3951836376
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Kree'arra:6e66bf29bb75a4f2",
+      "page": "Money making guide/Killing Kree'arra",
+      "recorded": 3328519095
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:4-player",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "recorded": 274360898
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:7-player",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "recorded": 274360898
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:Duo",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "recorded": 274360898
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:Solo",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "recorded": 274360898
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Nex:0cc96bf14a26e3bf",
+      "page": "Money making guide/Killing Nex",
+      "recorded": 4091946719
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Osseous:3520ffff348730a5",
+      "page": "Money making guide/Killing Osseous",
+      "recorded": 2517949834
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Raksha:5220be72c482406e",
+      "page": "Money making guide/Killing Raksha",
+      "recorded": 652094574
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Rasial, the First Necromancer:8b24b2f85f9f1968",
+      "page": "Money making guide/Killing Rasial, the First Necromancer",
+      "recorded": 2774521635
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Rex Matriarchs:Orikalka",
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "recorded": 2814935051
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Rex Matriarchs:Pthentraken",
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "recorded": 2814935051
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Rex Matriarchs:Rathis",
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "recorded": 2814935051
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Solak:58dd20388ab0b492",
+      "page": "Money making guide/Killing Solak",
+      "recorded": 536369388
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:100 Enrage Claims",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "recorded": 413971725
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:200 Killstreak",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "recorded": 413971725
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:2449 Enrage Claims",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "recorded": 413971725
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:999 Enrage Claims",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "recorded": 413971725
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Vindicta:High Level",
+      "page": "Money making guide/Killing Vindicta",
+      "recorded": 2054552823
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Vindicta:Low Level",
+      "page": "Money making guide/Killing Vindicta",
+      "recorded": 2054552823
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Vindicta:Mid Level",
+      "page": "Money making guide/Killing Vindicta",
+      "recorded": 2054552823
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Vorago:Duo",
+      "page": "Money making guide/Killing Vorago",
+      "recorded": 3554329969
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Vorago:Solo",
+      "page": "Money making guide/Killing Vorago",
+      "recorded": 3554329969
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Vorago:Trio",
+      "page": "Money making guide/Killing Vorago",
+      "recorded": 3554329969
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:100 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "recorded": 4049722214
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:1000 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "recorded": 4049722214
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:2000 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "recorded": 4049722214
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:300 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "recorded": 4049722214
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:50 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "recorded": 4049722214
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:500 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "recorded": 4049722214
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Hard Mode w/ Flight Skip",
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "recorded": 2582235387
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Hard Mode, Magic",
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "recorded": 2582235387
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Hard Mode, Necromancy",
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "recorded": 2582235387
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Normal Mode",
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "recorded": 2582235387
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing aberrant spectres:201e6699eb1081ee",
+      "page": "Money making guide/Killing aberrant spectres",
+      "recorded": 35360138
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Low requirements",
+      "page": "Money making guide/Killing abyssal beasts",
+      "recorded": 3200803140
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Magic",
+      "page": "Money making guide/Killing abyssal beasts",
+      "recorded": 3200803140
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Melee",
+      "page": "Money making guide/Killing abyssal beasts",
+      "recorded": 3200803140
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Necromancy",
+      "page": "Money making guide/Killing abyssal beasts",
+      "recorded": 3200803140
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Magic",
+      "page": "Money making guide/Killing abyssal demons",
+      "recorded": 4037260076
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Melee",
+      "page": "Money making guide/Killing abyssal demons",
+      "recorded": 4037260076
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Melee with Death Note Relic",
+      "page": "Money making guide/Killing abyssal demons",
+      "recorded": 4037260076
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Necromancy",
+      "page": "Money making guide/Killing abyssal demons",
+      "recorded": 4037260076
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal lords:42fed3a4871bc817",
+      "page": "Money making guide/Killing abyssal lords",
+      "recorded": 4114783751
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing abyssal savages:f670319dea59a3f8",
+      "page": "Money making guide/Killing abyssal savages",
+      "recorded": 2880505666
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing acheron mammoths:c7b51c052ec5fabe",
+      "page": "Money making guide/Killing acheron mammoths",
+      "recorded": 1674100256
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing adamant dragons:2490647948ddb7d2",
+      "page": "Money making guide/Killing adamant dragons",
+      "recorded": 3058698111
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing airut:b3f88d5bb0a8b5e4",
+      "page": "Money making guide/Killing airut",
+      "recorded": 3902551922
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing arhats:f6ee4c2e9205313a",
+      "page": "Money making guide/Killing arhats",
+      "recorded": 4281807753
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing automaton guardians:6c0c1cd2160760d0",
+      "page": "Money making guide/Killing automaton guardians",
+      "recorded": 1334116052
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing basilisks:d31d7aee9aa16aa5",
+      "page": "Money making guide/Killing basilisks",
+      "recorded": 391229069
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing blood reavers:89b4ab6723da5c33",
+      "page": "Money making guide/Killing blood reavers",
+      "recorded": 1207075477
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing blue dragons:9b30fe6a3913b2c7",
+      "page": "Money making guide/Killing blue dragons",
+      "recorded": 3517013963
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing capsarii:c887b7947a8013ca",
+      "page": "Money making guide/Killing capsarii",
+      "recorded": 4216057230
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing corrupted scarabs:6b43952643ff9f2a",
+      "page": "Money making guide/Killing corrupted scarabs",
+      "recorded": 1074544292
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing crystal shapeshifters:9d5b93af5a7b647b",
+      "page": "Money making guide/Killing crystal shapeshifters",
+      "recorded": 3301552642
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing dark beasts:a2d8e302b095bbea",
+      "page": "Money making guide/Killing dark beasts",
+      "recorded": 339699840
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing edimmu:Ranged",
+      "page": "Money making guide/Killing edimmu",
+      "recorded": 627136281
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing ganodermic beasts:b7dd1e9a4ae0a250",
+      "page": "Money making guide/Killing ganodermic beasts",
+      "recorded": 2231844217
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing lava strykewyrms:50cda2bc922d9ff1",
+      "page": "Money making guide/Killing lava strykewyrms",
+      "recorded": 575702839
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing liverworts:067c0003af5ee3e3",
+      "page": "Money making guide/Killing liverworts",
+      "recorded": 544426050
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing luminous snagglers:f6eb969288de3b83",
+      "page": "Money making guide/Killing luminous snagglers",
+      "recorded": 3371141735
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing moss golems (On Task):f8bb70c58c96555c",
+      "page": "Money making guide/Killing moss golems (On Task)",
+      "recorded": 1057534970
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing moss golems:67e6f13e913e3ea9",
+      "page": "Money making guide/Killing moss golems",
+      "recorded": 2233579378
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing nightmares:fa25ddb2a2d8e5a1",
+      "page": "Money making guide/Killing nightmares",
+      "recorded": 3014273085
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing pyrefiends:7982c316622b4dd6",
+      "page": "Money making guide/Killing pyrefiends",
+      "recorded": 1674126716
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing ravenous strigoi (on task):Ranged",
+      "page": "Money making guide/Killing ravenous strigoi (on task)",
+      "recorded": 2621685136
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing revenants:7fa20b167bc3f461",
+      "page": "Money making guide/Killing revenants",
+      "recorded": 2997410060
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing rorarii:65fe27a2ff8ef42c",
+      "page": "Money making guide/Killing rorarii",
+      "recorded": 3027974508
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing rune dragons:82586a02a253c863",
+      "page": "Money making guide/Killing rune dragons",
+      "recorded": 1112430066
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing sanguine werewolves in a player-owned Slayer dungeon:Melee",
+      "page": "Money making guide/Killing sanguine werewolves in a player-owned Slayer dungeon",
+      "recorded": 2578166668
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing skeletal wyverns:cbb12e6eb4ea33d4",
+      "page": "Money making guide/Killing skeletal wyverns",
+      "recorded": 500640011
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing soulgazers:534c48514e17e1dc",
+      "page": "Money making guide/Killing soulgazers",
+      "recorded": 1473078659
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Corporeal Beast:AFK Necromancy",
+      "page": "Money making guide/Killing the Corporeal Beast",
+      "recorded": 4165059614
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Corporeal Beast:Melee",
+      "page": "Money making guide/Killing the Corporeal Beast",
+      "recorded": 4165059614
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Giant Mimic:Beginner",
+      "page": "Money making guide/Killing the Giant Mimic",
+      "recorded": 2958650912
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Giant Mimic:Elite",
+      "page": "Money making guide/Killing the Giant Mimic",
+      "recorded": 2958650912
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Giant Mimic:Hard",
+      "page": "Money making guide/Killing the Giant Mimic",
+      "recorded": 2958650912
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Giant Mimic:Medium",
+      "page": "Money making guide/Killing the Giant Mimic",
+      "recorded": 2958650912
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Kalphite King:Duo",
+      "page": "Money making guide/Killing the Kalphite King",
+      "recorded": 52363415
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Kalphite King:Solo",
+      "page": "Money making guide/Killing the Kalphite King",
+      "recorded": 52363415
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Queen Black Dragon:7e5b014796b8a369",
+      "page": "Money making guide/Killing the Queen Black Dragon",
+      "recorded": 3550056725
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Twin Furies:High Level",
+      "page": "Money making guide/Killing the Twin Furies",
+      "recorded": 3276969209
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Twin Furies:Mid Level",
+      "page": "Money making guide/Killing the Twin Furies",
+      "recorded": 3276969209
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing tormented demons:9559986df005d6a6",
+      "page": "Money making guide/Killing tormented demons",
+      "recorded": 2919259362
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing unspeakable horrors:ac5b2f3eeb8f3bb0",
+      "page": "Money making guide/Killing unspeakable horrors",
+      "recorded": 2119587368
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing vinecrawlers:34cca1010a95b5e9",
+      "page": "Money making guide/Killing vinecrawlers",
+      "recorded": 2725902261
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing wyverns:1e0fed75aaf87851",
+      "page": "Money making guide/Killing wyverns",
+      "recorded": 2582300040
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Making large historic component crates:61e3d75c2297509a",
+      "page": "Money making guide/Making large historic component crates",
+      "recorded": 3066841952
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Mining animica:Dark animica",
+      "page": "Money making guide/Mining animica",
+      "recorded": 709897894
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Mining animica:During Trahaearn Voice of Seren",
+      "page": "Money making guide/Mining animica",
+      "recorded": 709897894
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Mining animica:Light animica",
+      "page": "Money making guide/Mining animica",
+      "recorded": 709897894
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Mining banite:f140cc37e23161ea",
+      "page": "Money making guide/Mining banite",
+      "recorded": 2762395306
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Mining concentrated coal rocks:0d7296475ce88ad7",
+      "page": "Money making guide/Mining concentrated coal rocks",
+      "recorded": 3763543847
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Mining concentrated gold rocks:1b76396f8567afac",
+      "page": "Money making guide/Mining concentrated gold rocks",
+      "recorded": 4275828121
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Mining granite:9ac3505c6826187c",
+      "page": "Money making guide/Mining granite",
+      "recorded": 595310577
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Vyrewatch tither:a7bfbe2b6ac31222",
+      "page": "Money making guide/Pickpocketing Vyrewatch tither",
+      "recorded": 3926929480
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing vyrelord and vyrelady consumers:aab4117ac6811c94",
+      "page": "Money making guide/Pickpocketing vyrelord and vyrelady consumers",
+      "recorded": 2242740840
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Scavenging:7c1c22eb3c71c986",
+      "page": "Money making guide/Scavenging",
+      "recorded": 2758827325
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Screening aerated sediment:f3d17f6689a98684",
+      "page": "Money making guide/Screening aerated sediment",
+      "recorded": 4287227147
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Screening ancient gravel:Free-to-play",
+      "page": "Money making guide/Screening ancient gravel",
+      "recorded": 3721843202
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Screening ancient gravel:Members",
+      "page": "Money making guide/Screening ancient gravel",
+      "recorded": 3721843202
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Screening earthen clay:c81347a4853b4757",
+      "page": "Money making guide/Screening earthen clay",
+      "recorded": 2057034442
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Screening fiery brimstone:93f56914da3d4d0c",
+      "page": "Money making guide/Screening fiery brimstone",
+      "recorded": 1269927513
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Screening saltwater mud:bd3b576e4e62454c",
+      "page": "Money making guide/Screening saltwater mud",
+      "recorded": 1861619484
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Screening volcanic ash:65f27f3cf584d57a",
+      "page": "Money making guide/Screening volcanic ash",
+      "recorded": 1701510613
+    }
+  ],
+  "duplicateCount": 0,
+  "ok": false
+}

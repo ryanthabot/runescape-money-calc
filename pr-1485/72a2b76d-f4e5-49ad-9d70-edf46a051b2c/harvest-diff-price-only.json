@@ -1,0 +1,3164 @@
+{
+  "oldDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1467\\scratch",
+  "newDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1467b\\scratch",
+  "pages": {
+    "Money making guide/Catching blue blubber jellyfish": {
+      "oldFingerprints": [
+        "1040489238"
+      ],
+      "newFingerprints": [
+        "214754863"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "4afd57ba47edea44",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 14104 -> 14645"
+          ]
+        }
+      ],
+      "oldRecompute": 1040489238,
+      "newRecompute": 214754863
+    },
+    "Money making guide/Catching sailfish": {
+      "oldFingerprints": [
+        "3764428124"
+      ],
+      "newFingerprints": [
+        "3350963982"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "b20adc37283e03e0",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 14104 -> 14645"
+          ]
+        }
+      ],
+      "oldRecompute": 3764428124,
+      "newRecompute": 3350963982
+    },
+    "Money making guide/Completing Barrows: Rise of the Six": {
+      "oldFingerprints": [
+        "2031514644"
+      ],
+      "newFingerprints": [
+        "1654359382"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "312e5c54d5441a20",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 59952092 -> 58590261"
+          ]
+        }
+      ],
+      "oldRecompute": 2031514644,
+      "newRecompute": 1654359382
+    },
+    "Money making guide/Completing ED2 - Dragonkin Laboratory": {
+      "oldFingerprints": [
+        "3658890951"
+      ],
+      "newFingerprints": [
+        "2593424243"
+      ],
+      "oldRows": 3,
+      "newRows": 3,
+      "perRow": [
+        {
+          "variant_key": "Duo",
+          "version": "Duo",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[3].fixed_cost: 8850 -> 9086",
+            "stated_profit (not hashed): 17151182 -> 16938597"
+          ]
+        },
+        {
+          "variant_key": "Solo",
+          "version": "Solo",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[3].fixed_cost: 8850 -> 9086",
+            "stated_profit (not hashed): 31076430 -> 30825887"
+          ]
+        },
+        {
+          "variant_key": "Trio",
+          "version": "Trio",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[3].fixed_cost: 8850 -> 9086",
+            "stated_profit (not hashed): 9720675 -> 9517476"
+          ]
+        }
+      ],
+      "oldRecompute": 3658890951,
+      "newRecompute": 2593424243
+    },
+    "Money making guide/Completing ED3 - Shadow Reef": {
+      "oldFingerprints": [
+        "2563167685"
+      ],
+      "newFingerprints": [
+        "1046079070"
+      ],
+      "oldRows": 3,
+      "newRows": 3,
+      "perRow": [
+        {
+          "variant_key": "Duo",
+          "version": "Duo",
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "inputs[2].fixed_cost: 8850 -> 9086",
+            "stated_profit (not hashed): 11905180 -> 12011198"
+          ]
+        },
+        {
+          "variant_key": "Solo",
+          "version": "Solo",
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "inputs[2].fixed_cost: 8850 -> 9086",
+            "stated_profit (not hashed): 23501629 -> 23804157"
+          ]
+        },
+        {
+          "variant_key": "Trio",
+          "version": "Trio",
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "inputs[2].fixed_cost: 8850 -> 9086",
+            "stated_profit (not hashed): 12073251 -> 12156462"
+          ]
+        }
+      ],
+      "oldRecompute": 2563167685,
+      "newRecompute": 1046079070
+    },
+    "Money making guide/Completing Sanctum of Rebirth": {
+      "oldFingerprints": [
+        "3507071225"
+      ],
+      "newFingerprints": [
+        "3093203891"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "Hard Mode",
+          "version": "Hard Mode",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[5].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 62861287 -> 63195509"
+          ]
+        },
+        {
+          "variant_key": "Normal Mode",
+          "version": "Normal Mode",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[5].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 15174521 -> 15450269"
+          ]
+        }
+      ],
+      "oldRecompute": 3507071225,
+      "newRecompute": 3093203891
+    },
+    "Money making guide/Completing Soul Reaper tasks": {
+      "oldFingerprints": [
+        "3633597405"
+      ],
+      "newFingerprints": [
+        "79330017"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "8f8ef4534e9ccfee",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 50067 -> 49241"
+          ]
+        }
+      ],
+      "oldRecompute": 3633597405,
+      "newRecompute": 79330017
+    },
+    "Money making guide/Completing the Fight Kiln": {
+      "oldFingerprints": [
+        "1415174906"
+      ],
+      "newFingerprints": [
+        "3651411477"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "c96c281fdcbf0543",
+          "version": null,
+          "diffs": [
+            "inputs[2].fixed_cost: 115297 -> 112882.66666667",
+            "stated_profit (not hashed): 1682288 -> 1686253"
+          ]
+        }
+      ],
+      "oldRecompute": 1415174906,
+      "newRecompute": 3651411477
+    },
+    "Money making guide/Crafting air runes through the Abyss": {
+      "oldFingerprints": [
+        "2655202790"
+      ],
+      "newFingerprints": [
+        "918401629"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "52aede38c43aa363",
+          "version": null,
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 16284850 -> 16274949"
+          ]
+        }
+      ],
+      "oldRecompute": 2655202790,
+      "newRecompute": 918401629
+    },
+    "Money making guide/Crafting blood runes through the Abyss": {
+      "oldFingerprints": [
+        "3913865064"
+      ],
+      "newFingerprints": [
+        "2718633218"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "with catalytic anima stones",
+          "version": "with catalytic anima stones",
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 22364285 -> 22159675"
+          ]
+        },
+        {
+          "variant_key": "without catalytic anima stones",
+          "version": "without catalytic anima stones",
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 21199859 -> 21172663"
+          ]
+        }
+      ],
+      "oldRecompute": 3913865064,
+      "newRecompute": 2718633218
+    },
+    "Money making guide/Crafting cosmic runes through the Abyss": {
+      "oldFingerprints": [
+        "3572790983"
+      ],
+      "newFingerprints": [
+        "1925898102"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "ba6fb3568c0e388a",
+          "version": null,
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 24625370 -> 24773292"
+          ]
+        }
+      ],
+      "oldRecompute": 3572790983,
+      "newRecompute": 1925898102
+    },
+    "Money making guide/Crafting death runes through the Abyss": {
+      "oldFingerprints": [
+        "2432277031"
+      ],
+      "newFingerprints": [
+        "3322899387"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "f4fda5269559a422",
+          "version": null,
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 18811420 -> 19012335"
+          ]
+        }
+      ],
+      "oldRecompute": 2432277031,
+      "newRecompute": 3322899387
+    },
+    "Money making guide/Crafting fire runes through the Abyss": {
+      "oldFingerprints": [
+        "146147243"
+      ],
+      "newFingerprints": [
+        "3384320246"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "4d101977038dcad5",
+          "version": null,
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 16605167 -> 16696321"
+          ]
+        }
+      ],
+      "oldRecompute": 146147243,
+      "newRecompute": 3384320246
+    },
+    "Money making guide/Crafting law runes through the Abyss": {
+      "oldFingerprints": [
+        "2822117095"
+      ],
+      "newFingerprints": [
+        "2702754714"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "2ec2fa62adf43339",
+          "version": null,
+          "diffs": [
+            "inputs[2].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 28503804 -> 28492239"
+          ]
+        }
+      ],
+      "oldRecompute": 2822117095,
+      "newRecompute": 2702754714
+    },
+    "Money making guide/Crafting nature runes through the Abyss": {
+      "oldFingerprints": [
+        "494185230"
+      ],
+      "newFingerprints": [
+        "4215563002"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "aa3f93397dfce15a",
+          "version": null,
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 27518153 -> 27105026"
+          ]
+        }
+      ],
+      "oldRecompute": 494185230,
+      "newRecompute": 4215563002
+    },
+    "Money making guide/Crafting necrotic runes": {
+      "oldFingerprints": [
+        "1386281056"
+      ],
+      "newFingerprints": [
+        "2677000458"
+      ],
+      "oldRows": 4,
+      "newRows": 4,
+      "perRow": [
+        {
+          "variant_key": "Bone runes",
+          "version": "Bone runes",
+          "diffs": [
+            "stated_profit (not hashed): 42471853 -> 41264338"
+          ]
+        },
+        {
+          "variant_key": "Flesh runes",
+          "version": "Flesh runes",
+          "diffs": [
+            "stated_profit (not hashed): 38146139 -> 37667489"
+          ]
+        },
+        {
+          "variant_key": "Miasma runes",
+          "version": "Miasma runes",
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 38375465 -> 37901852"
+          ]
+        },
+        {
+          "variant_key": "Spirit runes",
+          "version": "Spirit runes",
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 41924222 -> 43133713"
+          ]
+        }
+      ],
+      "oldRecompute": 1386281056,
+      "newRecompute": 2677000458
+    },
+    "Money making guide/Crafting water runes through the Abyss": {
+      "oldFingerprints": [
+        "1709650603"
+      ],
+      "newFingerprints": [
+        "3546186937"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "with Wild Runes",
+          "version": "with Wild Runes",
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 19225503 -> 19261624"
+          ]
+        },
+        {
+          "variant_key": "without Wild Runes",
+          "version": "without Wild Runes",
+          "diffs": [
+            "inputs[3].fixed_cost: 26536.333333333 -> 26489.666666666",
+            "stated_profit (not hashed): 16668881 -> 16690937"
+          ]
+        }
+      ],
+      "oldRecompute": 1709650603,
+      "newRecompute": 3546186937
+    },
+    "Money making guide/Creating XP capacitor 5000s": {
+      "oldFingerprints": [
+        "2693723989"
+      ],
+      "newFingerprints": [
+        "133380704"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "8db0db68680c278a",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 9243 -> 9458",
+            "inputs[2].fixed_cost: 31746 -> 31483"
+          ]
+        }
+      ],
+      "oldRecompute": 2693723989,
+      "newRecompute": 133380704
+    },
+    "Money making guide/Creating empty divine charges": {
+      "oldFingerprints": [
+        "1863237768"
+      ],
+      "newFingerprints": [
+        "1743792596"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "b81c0440acf3b8c6",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 417 -> 416",
+            "stated_profit (not hashed): 4921000 -> 4931000"
+          ]
+        }
+      ],
+      "oldRecompute": 1863237768,
+      "newRecompute": 1743792596
+    },
+    "Money making guide/Creating equipment siphon": {
+      "oldFingerprints": [
+        "3479332981"
+      ],
+      "newFingerprints": [
+        "68479575"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "d6507af7d59ff5ca",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 417 -> 416",
+            "inputs[1].fixed_cost: 11066 -> 10789",
+            "inputs[2].fixed_cost: 7809 -> 8194",
+            "stated_profit (not hashed): 1270929 -> 1350987"
+          ]
+        }
+      ],
+      "oldRecompute": 3479332981,
+      "newRecompute": 68479575
+    },
+    "Money making guide/Creating mechanised chinchompas": {
+      "oldFingerprints": [
+        "1555073309"
+      ],
+      "newFingerprints": [
+        "2715926849"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "056ea093eb6f6ecc",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 1539 -> 1501",
+            "inputs[2].fixed_cost: 394 -> 550",
+            "stated_profit (not hashed): 1245100 -> 1629700"
+          ]
+        }
+      ],
+      "oldRecompute": 1555073309,
+      "newRecompute": 2715926849
+    },
+    "Money making guide/Cutting acadia logs": {
+      "oldFingerprints": [
+        "1144856609"
+      ],
+      "newFingerprints": [
+        "1873991110"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "3a3b836017c1b167",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 78541 -> 77275.666666667"
+          ]
+        },
+        {
+          "variant_key": "56bafd9eac8ca3d5",
+          "version": null,
+          "diffs": []
+        }
+      ],
+      "oldRecompute": 1144856609,
+      "newRecompute": 1873991110
+    },
+    "Money making guide/Cutting elder logs": {
+      "oldFingerprints": [
+        "813031173"
+      ],
+      "newFingerprints": [
+        "2652110855"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "with wood spirits",
+          "version": "with wood spirits",
+          "diffs": [
+            "inputs[0].fixed_cost: 78541 -> 77275.666666667"
+          ]
+        },
+        {
+          "variant_key": "without wood spirits",
+          "version": "without wood spirits",
+          "diffs": [
+            "inputs[0].fixed_cost: 78541 -> 77275.666666667"
+          ]
+        }
+      ],
+      "oldRecompute": 813031173,
+      "newRecompute": 2652110855
+    },
+    "Money making guide/Defeating the Ghrazi Blood Knights": {
+      "oldFingerprints": [
+        "548855144"
+      ],
+      "newFingerprints": [
+        "1966633851"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "100 enrage",
+          "version": "100 enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[3].fixed_cost: 17960 -> 18591",
+            "inputs[10].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 50658594 -> 50609772"
+          ]
+        },
+        {
+          "variant_key": "500 enrage",
+          "version": "500 enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[3].fixed_cost: 17960 -> 18591",
+            "inputs[10].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 61288932 -> 61241819"
+          ]
+        }
+      ],
+      "oldRecompute": 548855144,
+      "newRecompute": 1966633851
+    },
+    "Money making guide/Excavating Tsutsaroth remains": {
+      "oldFingerprints": [
+        "4124587881"
+      ],
+      "newFingerprints": [
+        "3231493484"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "f0185cb062f0b23e",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 26775 -> 25840"
+          ]
+        }
+      ],
+      "oldRecompute": 4124587881,
+      "newRecompute": 3231493484
+    },
+    "Money making guide/Excavating Xolo remains": {
+      "oldFingerprints": [
+        "1605880622"
+      ],
+      "newFingerprints": [
+        "1999610636"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "c57d61487a9593c7",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 26775 -> 25840"
+          ]
+        }
+      ],
+      "oldRecompute": 1605880622,
+      "newRecompute": 1999610636
+    },
+    "Money making guide/Excavating material cache (Blood of Orcus)": {
+      "oldFingerprints": [
+        "3670541908"
+      ],
+      "newFingerprints": [
+        "424472821"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "ab930cc69a5fd03d",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 14352 -> 15174",
+            "stated_profit (not hashed): 2775568 -> 2746016"
+          ]
+        }
+      ],
+      "oldRecompute": 3670541908,
+      "newRecompute": 424472821
+    },
+    "Money making guide/Excavating saurthen debris and disassembling artefacts": {
+      "oldFingerprints": [
+        "3277556778"
+      ],
+      "newFingerprints": [
+        "2527613438"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "ab25b3900573b453",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 26775 -> 25840"
+          ]
+        }
+      ],
+      "oldRecompute": 3277556778,
+      "newRecompute": 2527613438
+    },
+    "Money making guide/Harvesting incandescent energy": {
+      "oldFingerprints": [
+        "3272652649"
+      ],
+      "newFingerprints": [
+        "1039177569"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "With Divine-o-matic vacuum",
+          "version": "With Divine-o-matic vacuum",
+          "diffs": [
+            "inputs[3].fixed_cost: 28335 -> 30140"
+          ]
+        },
+        {
+          "variant_key": "Without Divine-o-matic vacuum",
+          "version": "Without Divine-o-matic vacuum",
+          "diffs": [
+            "inputs[2].fixed_cost: 28335 -> 30140"
+          ]
+        }
+      ],
+      "oldRecompute": 3272652649,
+      "newRecompute": 1039177569
+    },
+    "Money making guide/High level private Grenwall hunting": {
+      "oldFingerprints": [
+        "4210792538"
+      ],
+      "newFingerprints": [
+        "1691033012"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "8af6215dde38f154",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 15941 -> 15334",
+            "stated_profit (not hashed): 121908 -> 108974"
+          ]
+        }
+      ],
+      "oldRecompute": 4210792538,
+      "newRecompute": 1691033012
+    },
+    "Money making guide/K'ril Tsutsaroth Alt Guide": {
+      "oldFingerprints": [
+        "3245123392"
+      ],
+      "newFingerprints": [
+        "955029607"
+      ],
+      "oldRows": 3,
+      "newRows": 3,
+      "perRow": [
+        {
+          "variant_key": "High-level",
+          "version": "High-level",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 5011016 -> 4971066"
+          ]
+        },
+        {
+          "variant_key": "Low-level",
+          "version": "Low-level",
+          "diffs": [
+            "stated_profit (not hashed): 2987307 -> 2969117"
+          ]
+        },
+        {
+          "variant_key": "Mid-level",
+          "version": "Mid-level",
+          "diffs": [
+            "stated_profit (not hashed): 3209778 -> 3183892"
+          ]
+        }
+      ],
+      "oldRecompute": 3245123392,
+      "newRecompute": 955029607
+    },
+    "Money making guide/Killing Amascut, the Devourer": {
+      "oldFingerprints": [
+        "4208711660"
+      ],
+      "newFingerprints": [
+        "2364601983"
+      ],
+      "oldRows": 6,
+      "newRows": 6,
+      "perRow": [
+        {
+          "variant_key": "100 Enrage",
+          "version": "100 Enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 60206529 -> 60238933"
+          ]
+        },
+        {
+          "variant_key": "1000 Enrage",
+          "version": "1000 Enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 132584758 -> 132646635"
+          ]
+        },
+        {
+          "variant_key": "2000 Enrage",
+          "version": "2000 Enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 188507476 -> 188586304"
+          ]
+        },
+        {
+          "variant_key": "500 Enrage",
+          "version": "500 Enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 74454123 -> 74497753"
+          ]
+        },
+        {
+          "variant_key": "750 Enrage",
+          "version": "750 Enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 89972765 -> 90019330"
+          ]
+        },
+        {
+          "variant_key": "Normal Mode",
+          "version": "Normal Mode",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 10919306 -> 10944740"
+          ]
+        }
+      ],
+      "oldRecompute": 4208711660,
+      "newRecompute": 2364601983
+    },
+    "Money making guide/Killing Araxxi": {
+      "oldFingerprints": [
+        "1183881935"
+      ],
+      "newFingerprints": [
+        "540847271"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "a8f60955e20d555a",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "outputs[1].fixed_cost: 64985747 -> 64775341",
+            "outputs[2].fixed_cost: 5154363 -> 8095359",
+            "outputs[24].fixed_cost: 115001 -> 113104",
+            "stated_profit (not hashed): 29350906 -> 29353352"
+          ]
+        }
+      ],
+      "oldRecompute": 1183881935,
+      "newRecompute": 540847271
+    },
+    "Money making guide/Killing Beastmaster Durzag": {
+      "oldFingerprints": [
+        "1646062853"
+      ],
+      "newFingerprints": [
+        "2809623177"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "937678d5c5321b1a",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 33378 -> 32827",
+            "outputs[2].fixed_cost: 59743.408 -> 60340.85",
+            "outputs[3].fixed_cost: 119486.816 -> 120681.7",
+            "outputs[4].fixed_cost: 1194.86816 -> 1206.817",
+            "stated_profit (not hashed): 15443633 -> 15521481"
+          ]
+        }
+      ],
+      "oldRecompute": 1646062853,
+      "newRecompute": 2809623177
+    },
+    "Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode)": {
+      "oldFingerprints": [
+        "1207890442"
+      ],
+      "newFingerprints": [
+        "3965797138"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "with Inquisitor staff",
+          "version": "with Inquisitor staff",
+          "diffs": [
+            "inputs[2].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[6].fixed_cost: 1094262 -> 1114447",
+            "stated_profit (not hashed): 6377624 -> 6345200"
+          ]
+        },
+        {
+          "variant_key": "without Inquisitor staff",
+          "version": "without Inquisitor staff",
+          "diffs": [
+            "inputs[2].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 6175004 -> 6179273"
+          ]
+        }
+      ],
+      "oldRecompute": 1207890442,
+      "newRecompute": 3965797138
+    },
+    "Money making guide/Killing Dagannoth Kings": {
+      "oldFingerprints": [
+        "3730136899"
+      ],
+      "newFingerprints": [
+        "3730656848"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "High Level",
+          "version": "High Level",
+          "diffs": [
+            "inputs[4].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 15828737 -> 15711314"
+          ]
+        },
+        {
+          "variant_key": "Mid Level",
+          "version": "Mid Level",
+          "diffs": [
+            "inputs[4].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 9531883 -> 9460646"
+          ]
+        }
+      ],
+      "oldRecompute": 3730136899,
+      "newRecompute": 3730656848
+    },
+    "Money making guide/Killing General Graardor": {
+      "oldFingerprints": [
+        "4169508607"
+      ],
+      "newFingerprints": [
+        "1073424192"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "0a2858ae459ad726",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 115001 -> 113104",
+            "stated_profit (not hashed): 854814 -> 868755"
+          ]
+        }
+      ],
+      "oldRecompute": 4169508607,
+      "newRecompute": 1073424192
+    },
+    "Money making guide/Killing Gregorovic": {
+      "oldFingerprints": [
+        "3019253844"
+      ],
+      "newFingerprints": [
+        "3315872668"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "High Level",
+          "version": "High Level",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 8901740 -> 8740988"
+          ]
+        },
+        {
+          "variant_key": "Mid Level",
+          "version": "Mid Level",
+          "diffs": [
+            "inputs[0].fixed_cost: 115001 -> 113104",
+            "stated_profit (not hashed): 2428085 -> 2386057"
+          ]
+        }
+      ],
+      "oldRecompute": 3019253844,
+      "newRecompute": 3315872668
+    },
+    "Money making guide/Killing Helwyr": {
+      "oldFingerprints": [
+        "550815564"
+      ],
+      "newFingerprints": [
+        "3365517715"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "High Level",
+          "version": "High Level",
+          "diffs": [
+            "inputs[0].fixed_cost: 115297 -> 112882.66666667",
+            "stated_profit (not hashed): 8232886 -> 8200373"
+          ]
+        },
+        {
+          "variant_key": "Mid Level",
+          "version": "Mid Level",
+          "diffs": [
+            "inputs[0].fixed_cost: 115001 -> 113104",
+            "stated_profit (not hashed): 2243456 -> 2236407"
+          ]
+        }
+      ],
+      "oldRecompute": 550815564,
+      "newRecompute": 3365517715
+    },
+    "Money making guide/Killing K'ril Tsutsaroth": {
+      "oldFingerprints": [
+        "1881919554"
+      ],
+      "newFingerprints": [
+        "1934977013"
+      ],
+      "oldRows": 3,
+      "newRows": 3,
+      "perRow": [
+        {
+          "variant_key": "AFK Necromancy",
+          "version": "AFK Necromancy",
+          "diffs": [
+            "stated_profit (not hashed): 3209778 -> 3183892"
+          ]
+        },
+        {
+          "variant_key": "High-Level",
+          "version": "High-Level",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 5011016 -> 4971066"
+          ]
+        },
+        {
+          "variant_key": "Low-Level",
+          "version": "Low-Level",
+          "diffs": [
+            "stated_profit (not hashed): 1511820 -> 1502678"
+          ]
+        }
+      ],
+      "oldRecompute": 1881919554,
+      "newRecompute": 1934977013
+    },
+    "Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy)": {
+      "oldFingerprints": [
+        "757663109"
+      ],
+      "newFingerprints": [
+        "3951836376"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "92389687f0a2fa79",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "stated_profit (not hashed): 11734339 -> 11713367"
+          ]
+        }
+      ],
+      "oldRecompute": 757663109,
+      "newRecompute": 3951836376
+    },
+    "Money making guide/Killing Kree'arra": {
+      "oldFingerprints": [
+        "1045850996"
+      ],
+      "newFingerprints": [
+        "3328519095"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "6e66bf29bb75a4f2",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 3986972 -> 4032860"
+          ]
+        }
+      ],
+      "oldRecompute": 1045850996,
+      "newRecompute": 3328519095
+    },
+    "Money making guide/Killing Nex": {
+      "oldFingerprints": [
+        "1124792920"
+      ],
+      "newFingerprints": [
+        "4091946719"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "0cc96bf14a26e3bf",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[1].fixed_cost: 20276 -> 20009.666666667",
+            "stated_profit (not hashed): 30961444 -> 31049544"
+          ]
+        }
+      ],
+      "oldRecompute": 1124792920,
+      "newRecompute": 4091946719
+    },
+    "Money making guide/Killing Nex, Angel of Death": {
+      "oldFingerprints": [
+        "3622800760"
+      ],
+      "newFingerprints": [
+        "274360898"
+      ],
+      "oldRows": 4,
+      "newRows": 4,
+      "perRow": [
+        {
+          "variant_key": "4-player",
+          "version": "4-player",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[8].fixed_cost: 28513 -> 29318",
+            "outputs[23].fixed_cost: 105945.15248071 -> 105748.94667402",
+            "stated_profit (not hashed): 76241625 -> 75291557"
+          ]
+        },
+        {
+          "variant_key": "7-player",
+          "version": "7-player",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[8].fixed_cost: 28513 -> 29318",
+            "outputs[23].fixed_cost: 105945.15248071 -> 105748.94667402",
+            "stated_profit (not hashed): 62472615 -> 61696815"
+          ]
+        },
+        {
+          "variant_key": "Duo",
+          "version": "Duo",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[8].fixed_cost: 28513 -> 29318",
+            "outputs[23].fixed_cost: 105945.15248071 -> 105748.94667402",
+            "stated_profit (not hashed): 102486223 -> 101220913"
+          ]
+        },
+        {
+          "variant_key": "Solo",
+          "version": "Solo",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[8].fixed_cost: 28513 -> 29318",
+            "outputs[23].fixed_cost: 105945.15248071 -> 105748.94667402",
+            "stated_profit (not hashed): 88985606 -> 87861980"
+          ]
+        }
+      ],
+      "oldRecompute": 3622800760,
+      "newRecompute": 274360898
+    },
+    "Money making guide/Killing Osseous": {
+      "oldFingerprints": [
+        "2075093420"
+      ],
+      "newFingerprints": [
+        "2517949834"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "3520ffff348730a5",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[6].fixed_cost: 17990 -> 17735",
+            "stated_profit (not hashed): 5168840 -> 5122424"
+          ]
+        }
+      ],
+      "oldRecompute": 2075093420,
+      "newRecompute": 2517949834
+    },
+    "Money making guide/Killing Raksha": {
+      "oldFingerprints": [
+        "3228578429"
+      ],
+      "newFingerprints": [
+        "652094574"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "5220be72c482406e",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[2].fixed_cost: 20276 -> 20009.666666667",
+            "stated_profit (not hashed): 36295695 -> 36058654"
+          ]
+        }
+      ],
+      "oldRecompute": 3228578429,
+      "newRecompute": 652094574
+    },
+    "Money making guide/Killing Rasial, the First Necromancer": {
+      "oldFingerprints": [
+        "3655044581"
+      ],
+      "newFingerprints": [
+        "2774521635"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "8b24b2f85f9f1968",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[4].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 56813794 -> 57530816"
+          ]
+        }
+      ],
+      "oldRecompute": 3655044581,
+      "newRecompute": 2774521635
+    },
+    "Money making guide/Killing Rex Matriarchs": {
+      "oldFingerprints": [
+        "976755072"
+      ],
+      "newFingerprints": [
+        "2814935051"
+      ],
+      "oldRows": 3,
+      "newRows": 3,
+      "perRow": [
+        {
+          "variant_key": "Orikalka",
+          "version": "Orikalka",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 8718917 -> 8646142"
+          ]
+        },
+        {
+          "variant_key": "Pthentraken",
+          "version": "Pthentraken",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 5803870 -> 5668357"
+          ]
+        },
+        {
+          "variant_key": "Rathis",
+          "version": "Rathis",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 4358363 -> 4293643"
+          ]
+        }
+      ],
+      "oldRecompute": 976755072,
+      "newRecompute": 2814935051
+    },
+    "Money making guide/Killing Solak": {
+      "oldFingerprints": [
+        "3514032162"
+      ],
+      "newFingerprints": [
+        "536369388"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "58dd20388ab0b492",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[5].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 38227928 -> 37370328"
+          ]
+        }
+      ],
+      "oldRecompute": 3514032162,
+      "newRecompute": 536369388
+    },
+    "Money making guide/Killing Telos, the Warden": {
+      "oldFingerprints": [
+        "3066971346"
+      ],
+      "newFingerprints": [
+        "413971725"
+      ],
+      "oldRows": 4,
+      "newRows": 4,
+      "perRow": [
+        {
+          "variant_key": "100 Enrage Claims",
+          "version": "100 Enrage Claims",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "outputs[23].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "outputs[24].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "outputs[25].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "stated_profit (not hashed): 5728627 -> 5573185"
+          ]
+        },
+        {
+          "variant_key": "200 Killstreak",
+          "version": "200 Killstreak",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[4].fixed_cost: 28513 -> 29318",
+            "outputs[23].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "outputs[24].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "outputs[25].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "stated_profit (not hashed): 150682391 -> 147255660"
+          ]
+        },
+        {
+          "variant_key": "2449 Enrage Claims",
+          "version": "2449 Enrage Claims",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "outputs[23].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "outputs[24].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "outputs[25].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "stated_profit (not hashed): 82291377 -> 80575854"
+          ]
+        },
+        {
+          "variant_key": "999 Enrage Claims",
+          "version": "999 Enrage Claims",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "outputs[23].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "outputs[24].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "outputs[25].fixed_cost: 42432630.222222 -> 39940316.666667",
+            "stated_profit (not hashed): 29865906 -> 29216075"
+          ]
+        }
+      ],
+      "oldRecompute": 3066971346,
+      "newRecompute": 413971725
+    },
+    "Money making guide/Killing TzekHaar-Jad": {
+      "oldFingerprints": [
+        "4113098529"
+      ],
+      "newFingerprints": [
+        "1621228096"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "4f4e0badf00bb8af",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[4].fixed_cost: 20276 -> 20009.666666667",
+            "outputs[24].fixed_cost: 11500.270952159 -> 11813.898905832",
+            "outputs[28].fixed_cost: 154367 -> 154496",
+            "stated_profit (not hashed): 1546452 -> 1542754"
+          ]
+        }
+      ],
+      "oldRecompute": 4113098529,
+      "newRecompute": 1621228096
+    },
+    "Money making guide/Killing Vindicta": {
+      "oldFingerprints": [
+        "61515916"
+      ],
+      "newFingerprints": [
+        "2054552823"
+      ],
+      "oldRows": 3,
+      "newRows": 3,
+      "perRow": [
+        {
+          "variant_key": "High Level",
+          "version": "High Level",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 11078113 -> 10959911"
+          ]
+        },
+        {
+          "variant_key": "Low Level",
+          "version": "Low Level",
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 2147509 -> 2133926"
+          ]
+        },
+        {
+          "variant_key": "Mid Level",
+          "version": "Mid Level",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 6255189 -> 6179303"
+          ]
+        }
+      ],
+      "oldRecompute": 61515916,
+      "newRecompute": 2054552823
+    },
+    "Money making guide/Killing Vorago": {
+      "oldFingerprints": [
+        "3936786247"
+      ],
+      "newFingerprints": [
+        "3554329969"
+      ],
+      "oldRows": 3,
+      "newRows": 3,
+      "perRow": [
+        {
+          "variant_key": "Duo",
+          "version": "Duo",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 12979020 -> 13140828"
+          ]
+        },
+        {
+          "variant_key": "Solo",
+          "version": "Solo",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[5].fixed_cost: 39716.333333333 -> 40536",
+            "stated_profit (not hashed): 17885145 -> 18191338"
+          ]
+        },
+        {
+          "variant_key": "Trio",
+          "version": "Trio",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 11738612 -> 11893913"
+          ]
+        }
+      ],
+      "oldRecompute": 3936786247,
+      "newRecompute": 3554329969
+    },
+    "Money making guide/Killing Zamorak, Lord of Chaos": {
+      "oldFingerprints": [
+        "3496562480"
+      ],
+      "newFingerprints": [
+        "4049722214"
+      ],
+      "oldRows": 6,
+      "newRows": 6,
+      "perRow": [
+        {
+          "variant_key": "100 enrage",
+          "version": "100 enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 49876078 -> 51498324"
+          ]
+        },
+        {
+          "variant_key": "1000 enrage",
+          "version": "1000 enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 104508046 -> 107203609"
+          ]
+        },
+        {
+          "variant_key": "2000 enrage",
+          "version": "2000 enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 123621932 -> 126535835"
+          ]
+        },
+        {
+          "variant_key": "300 enrage",
+          "version": "300 enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 47569251 -> 49095986"
+          ]
+        },
+        {
+          "variant_key": "50 enrage",
+          "version": "50 enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 34378312 -> 35534209"
+          ]
+        },
+        {
+          "variant_key": "500 enrage",
+          "version": "500 enrage",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 17960 -> 18591",
+            "inputs[2].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 73900391 -> 75980299"
+          ]
+        }
+      ],
+      "oldRecompute": 3496562480,
+      "newRecompute": 4049722214
+    },
+    "Money making guide/Killing Zemouregal & Vorkath": {
+      "oldFingerprints": [
+        "1643485442"
+      ],
+      "newFingerprints": [
+        "2582235387"
+      ],
+      "oldRows": 4,
+      "newRows": 4,
+      "perRow": [
+        {
+          "variant_key": "Hard Mode w/ Flight Skip",
+          "version": "Hard Mode w/ Flight Skip",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[3].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 136394767 -> 138183737"
+          ]
+        },
+        {
+          "variant_key": "Hard Mode, Magic",
+          "version": "Hard Mode, Magic",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[5].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 56098002 -> 56923744"
+          ]
+        },
+        {
+          "variant_key": "Hard Mode, Necromancy",
+          "version": "Hard Mode, Necromancy",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[5].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 40231434 -> 40782375"
+          ]
+        },
+        {
+          "variant_key": "Normal Mode",
+          "version": "Normal Mode",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[5].fixed_cost: 28513 -> 29318",
+            "stated_profit (not hashed): 10455934 -> 10698985"
+          ]
+        }
+      ],
+      "oldRecompute": 1643485442,
+      "newRecompute": 2582235387
+    },
+    "Money making guide/Killing aberrant spectres": {
+      "oldFingerprints": [
+        "4054167399"
+      ],
+      "newFingerprints": [
+        "35360138"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "201e6699eb1081ee",
+          "version": null,
+          "diffs": [
+            "outputs[2].fixed_cost: 839.2265625 -> 824.2265625",
+            "stated_profit (not hashed): 3152998 -> 3200314"
+          ]
+        }
+      ],
+      "oldRecompute": 4054167399,
+      "newRecompute": 35360138
+    },
+    "Money making guide/Killing abyssal beasts": {
+      "oldFingerprints": [
+        "863153695"
+      ],
+      "newFingerprints": [
+        "3200803140"
+      ],
+      "oldRows": 4,
+      "newRows": 4,
+      "perRow": [
+        {
+          "variant_key": "Low requirements",
+          "version": "Low requirements",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "stated_profit (not hashed): 2697007 -> 2700490"
+          ]
+        },
+        {
+          "variant_key": "Magic",
+          "version": "Magic",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[7].fixed_cost: 1761 -> 1750",
+            "inputs[8].fixed_cost: 11607 -> 11724",
+            "stated_profit (not hashed): 5010819 -> 5015331"
+          ]
+        },
+        {
+          "variant_key": "Melee",
+          "version": "Melee",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "stated_profit (not hashed): 5846795 -> 5846796"
+          ]
+        },
+        {
+          "variant_key": "Necromancy",
+          "version": "Necromancy",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "stated_profit (not hashed): 5846795 -> 5846796"
+          ]
+        }
+      ],
+      "oldRecompute": 863153695,
+      "newRecompute": 3200803140
+    },
+    "Money making guide/Killing abyssal demons": {
+      "oldFingerprints": [
+        "3769095978"
+      ],
+      "newFingerprints": [
+        "4037260076"
+      ],
+      "oldRows": 4,
+      "newRows": 4,
+      "perRow": [
+        {
+          "variant_key": "Magic",
+          "version": "Magic",
+          "diffs": [
+            "inputs[0].fixed_cost: 130915 -> 129226.66666667",
+            "inputs[3].fixed_cost: 1184640 -> 1185089",
+            "stated_profit (not hashed): 4224335 -> 4206003"
+          ]
+        },
+        {
+          "variant_key": "Melee",
+          "version": "Melee",
+          "diffs": [
+            "inputs[0].fixed_cost: 135258 -> 133862.66666667",
+            "stated_profit (not hashed): 1677191 -> 1631951"
+          ]
+        },
+        {
+          "variant_key": "Melee with Death Note Relic",
+          "version": "Melee with Death Note Relic",
+          "diffs": [
+            "inputs[0].fixed_cost: 135258 -> 133862.66666667",
+            "inputs[3].fixed_cost: 1184640 -> 1185089",
+            "stated_profit (not hashed): 3367416 -> 3369811"
+          ]
+        },
+        {
+          "variant_key": "Necromancy",
+          "version": "Necromancy",
+          "diffs": [
+            "inputs[0].fixed_cost: 130915 -> 129226.66666667",
+            "inputs[3].fixed_cost: 1184640 -> 1185089",
+            "stated_profit (not hashed): 3588060 -> 3572258"
+          ]
+        }
+      ],
+      "oldRecompute": 3769095978,
+      "newRecompute": 4037260076
+    },
+    "Money making guide/Killing abyssal lords": {
+      "oldFingerprints": [
+        "3641502139"
+      ],
+      "newFingerprints": [
+        "4114783751"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "42fed3a4871bc817",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 147001 -> 145148",
+            "inputs[1].fixed_cost: 699 -> 706",
+            "inputs[2].fixed_cost: 11607 -> 11724",
+            "outputs[17].fixed_cost: 35315.050826903 -> 35249.64889134",
+            "outputs[18].fixed_cost: 35315.050826903 -> 35249.64889134",
+            "outputs[19].fixed_cost: 35315.050826903 -> 35249.64889134",
+            "stated_profit (not hashed): 10069683 -> 10363895"
+          ]
+        }
+      ],
+      "oldRecompute": 3641502139,
+      "newRecompute": 4114783751
+    },
+    "Money making guide/Killing abyssal savages": {
+      "oldFingerprints": [
+        "25123963"
+      ],
+      "newFingerprints": [
+        "2880505666"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "f670319dea59a3f8",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 130915 -> 129226.66666667",
+            "inputs[3].fixed_cost: 15560 -> 15480",
+            "stated_profit (not hashed): 5157466 -> 5180333"
+          ]
+        }
+      ],
+      "oldRecompute": 25123963,
+      "newRecompute": 2880505666
+    },
+    "Money making guide/Killing acheron mammoths": {
+      "oldFingerprints": [
+        "2107185449"
+      ],
+      "newFingerprints": [
+        "1674100256"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "c7b51c052ec5fabe",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 89440 -> 87662.666666667",
+            "outputs[17].fixed_cost: 56906.2475 -> 56890.9725",
+            "stated_profit (not hashed): 3863588 -> 3953454"
+          ]
+        }
+      ],
+      "oldRecompute": 2107185449,
+      "newRecompute": 1674100256
+    },
+    "Money making guide/Killing adamant dragons": {
+      "oldFingerprints": [
+        "2010733634"
+      ],
+      "newFingerprints": [
+        "3058698111"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "2490647948ddb7d2",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 91753 -> 90140.666666667",
+            "outputs[20].fixed_cost: 38047.729345703 -> 37733.763134766",
+            "stated_profit (not hashed): 3329861 -> 3198381"
+          ]
+        }
+      ],
+      "oldRecompute": 2010733634,
+      "newRecompute": 3058698111
+    },
+    "Money making guide/Killing airut": {
+      "oldFingerprints": [
+        "3779581257"
+      ],
+      "newFingerprints": [
+        "3902551922"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "b3f88d5bb0a8b5e4",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 5919858 -> 6056285"
+          ]
+        }
+      ],
+      "oldRecompute": 3779581257,
+      "newRecompute": 3902551922
+    },
+    "Money making guide/Killing arhats": {
+      "oldFingerprints": [
+        "2178506949"
+      ],
+      "newFingerprints": [
+        "4281807753"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "f6ee4c2e9205313a",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 1134216 -> 1113799"
+          ]
+        }
+      ],
+      "oldRecompute": 2178506949,
+      "newRecompute": 4281807753
+    },
+    "Money making guide/Killing automaton guardians": {
+      "oldFingerprints": [
+        "1635394996"
+      ],
+      "newFingerprints": [
+        "1334116052"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "6c0c1cd2160760d0",
+          "version": null,
+          "diffs": [
+            "outputs[1].fixed_cost: 839.2265625 -> 824.2265625",
+            "stated_profit (not hashed): 3242499 -> 3228339"
+          ]
+        }
+      ],
+      "oldRecompute": 1635394996,
+      "newRecompute": 1334116052
+    },
+    "Money making guide/Killing basilisks": {
+      "oldFingerprints": [
+        "1117978027"
+      ],
+      "newFingerprints": [
+        "391229069"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "d31d7aee9aa16aa5",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 130915 -> 129226.66666667",
+            "stated_profit (not hashed): 1160841 -> 1171088"
+          ]
+        }
+      ],
+      "oldRecompute": 1117978027,
+      "newRecompute": 391229069
+    },
+    "Money making guide/Killing blood reavers": {
+      "oldFingerprints": [
+        "3611905415"
+      ],
+      "newFingerprints": [
+        "1207075477"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "89b4ab6723da5c33",
+          "version": null,
+          "diffs": [
+            "inputs[6].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 18797518 -> 16389048"
+          ]
+        }
+      ],
+      "oldRecompute": 3611905415,
+      "newRecompute": 1207075477
+    },
+    "Money making guide/Killing blue dragons": {
+      "oldFingerprints": [
+        "1406288446"
+      ],
+      "newFingerprints": [
+        "3517013963"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "9b30fe6a3913b2c7",
+          "version": null,
+          "diffs": [
+            "inputs[2].fixed_cost: 14104 -> 14645",
+            "stated_profit (not hashed): 218620 -> 201157"
+          ]
+        }
+      ],
+      "oldRecompute": 1406288446,
+      "newRecompute": 3517013963
+    },
+    "Money making guide/Killing bulbous crawlers": {
+      "oldFingerprints": [
+        "2675697479"
+      ],
+      "newFingerprints": [
+        "3849957772"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "bc1c84ae56c115ff",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87663",
+            "stated_profit (not hashed): 9872728 -> 9752348"
+          ]
+        }
+      ],
+      "oldRecompute": 2675697479,
+      "newRecompute": 3849957772
+    },
+    "Money making guide/Killing camel warriors": {
+      "oldFingerprints": [
+        "1673853555"
+      ],
+      "newFingerprints": [
+        "3624529175"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "2b8eb5e55b50cb32",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "outputs[16].fixed_cost: 56906.2475 -> 56890.9725",
+            "stated_profit (not hashed): 1517427 -> 1561283"
+          ]
+        }
+      ],
+      "oldRecompute": 1673853555,
+      "newRecompute": 3624529175
+    },
+    "Money making guide/Killing capsarii": {
+      "oldFingerprints": [
+        "1410106931"
+      ],
+      "newFingerprints": [
+        "4216057230"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "c887b7947a8013ca",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 135258 -> 133862.66666667",
+            "inputs[3].fixed_cost: 1184640 -> 1185089",
+            "stated_profit (not hashed): 6654040 -> 6678660"
+          ]
+        }
+      ],
+      "oldRecompute": 1410106931,
+      "newRecompute": 4216057230
+    },
+    "Money making guide/Killing corrupted scarabs": {
+      "oldFingerprints": [
+        "1650494589"
+      ],
+      "newFingerprints": [
+        "1074544292"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "6b43952643ff9f2a",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 135258 -> 133862.66666667",
+            "stated_profit (not hashed): 1488090 -> 1529106"
+          ]
+        }
+      ],
+      "oldRecompute": 1650494589,
+      "newRecompute": 1074544292
+    },
+    "Money making guide/Killing crystal shapeshifters": {
+      "oldFingerprints": [
+        "164890438"
+      ],
+      "newFingerprints": [
+        "3301552642"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "9d5b93af5a7b647b",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[6].fixed_cost: 1184640 -> 1185089",
+            "stated_profit (not hashed): 7682618 -> 7730974"
+          ]
+        }
+      ],
+      "oldRecompute": 164890438,
+      "newRecompute": 3301552642
+    },
+    "Money making guide/Killing dark beasts": {
+      "oldFingerprints": [
+        "451812886"
+      ],
+      "newFingerprints": [
+        "339699840"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "a2d8e302b095bbea",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 2859988 -> 2914925"
+          ]
+        }
+      ],
+      "oldRecompute": 451812886,
+      "newRecompute": 339699840
+    },
+    "Money making guide/Killing edimmu": {
+      "oldFingerprints": [
+        "1938221656"
+      ],
+      "newFingerprints": [
+        "627136281"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "Ranged",
+          "version": "Ranged",
+          "diffs": [
+            "inputs[0].fixed_cost: 125469 -> 122536.66666667",
+            "stated_profit (not hashed): 7730054 -> 7694823"
+          ]
+        }
+      ],
+      "oldRecompute": 1938221656,
+      "newRecompute": 627136281
+    },
+    "Money making guide/Killing ganodermic beasts": {
+      "oldFingerprints": [
+        "454876327"
+      ],
+      "newFingerprints": [
+        "2231844217"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "b7dd1e9a4ae0a250",
+          "version": null,
+          "diffs": [
+            "inputs[2].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 3557885 -> 3587932"
+          ]
+        }
+      ],
+      "oldRecompute": 454876327,
+      "newRecompute": 2231844217
+    },
+    "Money making guide/Killing glacors": {
+      "oldFingerprints": [
+        "1889338239"
+      ],
+      "newFingerprints": [
+        "2800397503"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "7b7b1cab162e7f8a",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "outputs[3].fixed_cost: 1042367.99 -> 1042369.7",
+            "stated_profit (not hashed): 12200328 -> 12222048"
+          ]
+        }
+      ],
+      "oldRecompute": 1889338239,
+      "newRecompute": 2800397503
+    },
+    "Money making guide/Killing lava strykewyrms": {
+      "oldFingerprints": [
+        "1094751900"
+      ],
+      "newFingerprints": [
+        "575702839"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "50cda2bc922d9ff1",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 11306028 -> 11545830"
+          ]
+        }
+      ],
+      "oldRecompute": 1094751900,
+      "newRecompute": 575702839
+    },
+    "Money making guide/Killing legiones to make ascension crossbows": {
+      "oldFingerprints": [
+        "2922133125"
+      ],
+      "newFingerprints": [
+        "4284272598"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "3468036d6b6350bb",
+          "version": null,
+          "diffs": [
+            "inputs[2].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 5089222 -> 4518681"
+          ]
+        }
+      ],
+      "oldRecompute": 2922133125,
+      "newRecompute": 4284272598
+    },
+    "Money making guide/Killing liverworts": {
+      "oldFingerprints": [
+        "2685376487"
+      ],
+      "newFingerprints": [
+        "544426050"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "067c0003af5ee3e3",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 119358 -> 116934.66666667",
+            "outputs[11].fixed_cost: 1018.15 -> 991.222",
+            "stated_profit (not hashed): 6142144 -> 6121458"
+          ]
+        }
+      ],
+      "oldRecompute": 2685376487,
+      "newRecompute": 544426050
+    },
+    "Money making guide/Killing luminous snagglers": {
+      "oldFingerprints": [
+        "1037247782"
+      ],
+      "newFingerprints": [
+        "3371141735"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "f6eb969288de3b83",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 6007063 -> 5980377"
+          ]
+        }
+      ],
+      "oldRecompute": 1037247782,
+      "newRecompute": 3371141735
+    },
+    "Money making guide/Killing moss golems": {
+      "oldFingerprints": [
+        "910473394"
+      ],
+      "newFingerprints": [
+        "2233579378"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "67e6f13e913e3ea9",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 7067881 -> 6859576"
+          ]
+        }
+      ],
+      "oldRecompute": 910473394,
+      "newRecompute": 2233579378
+    },
+    "Money making guide/Killing moss golems (On Task)": {
+      "oldFingerprints": [
+        "463385119"
+      ],
+      "newFingerprints": [
+        "1057534970"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "f8bb70c58c96555c",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 21006692 -> 20586783"
+          ]
+        }
+      ],
+      "oldRecompute": 463385119,
+      "newRecompute": 1057534970
+    },
+    "Money making guide/Killing nightmares": {
+      "oldFingerprints": [
+        "4033466180"
+      ],
+      "newFingerprints": [
+        "3014273085"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "fa25ddb2a2d8e5a1",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[3].fixed_cost: 699 -> 706",
+            "inputs[4].fixed_cost: 11607 -> 11724",
+            "outputs[17].fixed_cost: 38047.729345703 -> 37733.763134766",
+            "stated_profit (not hashed): 10512718 -> 10264043"
+          ]
+        }
+      ],
+      "oldRecompute": 4033466180,
+      "newRecompute": 3014273085
+    },
+    "Money making guide/Killing pyrefiends": {
+      "oldFingerprints": [
+        "4098114076"
+      ],
+      "newFingerprints": [
+        "1674126716"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "7982c316622b4dd6",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 17087 -> 16837",
+            "stated_profit (not hashed): 3079064 -> 3234785"
+          ]
+        }
+      ],
+      "oldRecompute": 4098114076,
+      "newRecompute": 1674126716
+    },
+    "Money making guide/Killing ravenous strigoi (on task)": {
+      "oldFingerprints": [
+        "1718869004"
+      ],
+      "newFingerprints": [
+        "2621685136"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "Ranged",
+          "version": "Ranged",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "outputs[16].fixed_cost: 504010.95217391 -> 514413.07883818",
+            "stated_profit (not hashed): 30725375 -> 28661597"
+          ]
+        }
+      ],
+      "oldRecompute": 1718869004,
+      "newRecompute": 2621685136
+    },
+    "Money making guide/Killing revenants": {
+      "oldFingerprints": [
+        "3165383344"
+      ],
+      "newFingerprints": [
+        "2997410060"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "7fa20b167bc3f461",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 714029 -> 720898"
+          ]
+        }
+      ],
+      "oldRecompute": 3165383344,
+      "newRecompute": 2997410060
+    },
+    "Money making guide/Killing rorarii": {
+      "oldFingerprints": [
+        "1287748092"
+      ],
+      "newFingerprints": [
+        "3027974508"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "65fe27a2ff8ef42c",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 3085367 -> 3053167"
+          ]
+        }
+      ],
+      "oldRecompute": 1287748092,
+      "newRecompute": 3027974508
+    },
+    "Money making guide/Killing rune dragons": {
+      "oldFingerprints": [
+        "3038827960"
+      ],
+      "newFingerprints": [
+        "1112430066"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "82586a02a253c863",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "stated_profit (not hashed): 4085241 -> 3751546"
+          ]
+        }
+      ],
+      "oldRecompute": 3038827960,
+      "newRecompute": 1112430066
+    },
+    "Money making guide/Killing salawa akhs": {
+      "oldFingerprints": [
+        "589007537"
+      ],
+      "newFingerprints": [
+        "3665230936"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "8cb3c54d40262070",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 130915 -> 129226.66666667",
+            "stated_profit (not hashed): 1287087 -> 1357519"
+          ]
+        }
+      ],
+      "oldRecompute": 589007537,
+      "newRecompute": 3665230936
+    },
+    "Money making guide/Killing sanguine werewolves in a player-owned Slayer dungeon": {
+      "oldFingerprints": [
+        "2635325723"
+      ],
+      "newFingerprints": [
+        "2578166668"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "Melee",
+          "version": "Melee",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "outputs[9].fixed_cost: 504010.95217391 -> 514413.07883818",
+            "stated_profit (not hashed): 15410748 -> 15441931"
+          ]
+        }
+      ],
+      "oldRecompute": 2635325723,
+      "newRecompute": 2578166668
+    },
+    "Money making guide/Killing seekers": {
+      "oldFingerprints": [
+        "346533944"
+      ],
+      "newFingerprints": [
+        "1396560931"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "b06c01928b396a8d",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 130915 -> 129226.66666667",
+            "outputs[12].fixed_cost: 38047.729345703 -> 37733.763134766",
+            "stated_profit (not hashed): 5228990 -> 5275532"
+          ]
+        }
+      ],
+      "oldRecompute": 346533944,
+      "newRecompute": 1396560931
+    },
+    "Money making guide/Killing skeletal wyverns": {
+      "oldFingerprints": [
+        "1169494693"
+      ],
+      "newFingerprints": [
+        "500640011"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "cbb12e6eb4ea33d4",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 31889 -> 30895",
+            "stated_profit (not hashed): 2979317 -> 2792375"
+          ]
+        }
+      ],
+      "oldRecompute": 1169494693,
+      "newRecompute": 500640011
+    },
+    "Money making guide/Killing smoke nihils": {
+      "oldFingerprints": [
+        "3725864075"
+      ],
+      "newFingerprints": [
+        "716779525"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "d72290671ed97dd1",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87663"
+          ]
+        }
+      ],
+      "oldRecompute": 3725864075,
+      "newRecompute": 716779525
+    },
+    "Money making guide/Killing soulgazers": {
+      "oldFingerprints": [
+        "2322664833"
+      ],
+      "newFingerprints": [
+        "1473078659"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "534c48514e17e1dc",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667"
+          ]
+        }
+      ],
+      "oldRecompute": 2322664833,
+      "newRecompute": 1473078659
+    },
+    "Money making guide/Killing spiritual warriors": {
+      "oldFingerprints": [
+        "3673563141"
+      ],
+      "newFingerprints": [
+        "1371714355"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "f268bdcb210a4184",
+          "version": null,
+          "diffs": [
+            "inputs[4].fixed_cost: 20782 -> 20709",
+            "inputs[8].fixed_cost: 1191444 -> 1189475",
+            "stated_profit (not hashed): 2705454 -> 2672722"
+          ]
+        }
+      ],
+      "oldRecompute": 3673563141,
+      "newRecompute": 1371714355
+    },
+    "Money making guide/Killing the Abomination": {
+      "oldFingerprints": [
+        "2711800278"
+      ],
+      "newFingerprints": [
+        "2004591190"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "05145425ec774fe1",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 89440 -> 87663",
+            "stated_profit (not hashed): 3553956 -> 3557323"
+          ]
+        }
+      ],
+      "oldRecompute": 2711800278,
+      "newRecompute": 2004591190
+    },
+    "Money making guide/Killing the Corporeal Beast": {
+      "oldFingerprints": [
+        "274168454"
+      ],
+      "newFingerprints": [
+        "4165059614"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "AFK Necromancy",
+          "version": "AFK Necromancy",
+          "diffs": [
+            "inputs[0].fixed_cost: 171473 -> 167729.66666667",
+            "inputs[1].fixed_cost: 38131 -> 36320",
+            "inputs[2].fixed_cost: 1951 -> 1940",
+            "inputs[4].fixed_cost: 64614 -> 65041",
+            "inputs[5].fixed_cost: 1050518 -> 1021488",
+            "stated_profit (not hashed): 4296305 -> 4321003"
+          ]
+        },
+        {
+          "variant_key": "Melee",
+          "version": "Melee",
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "inputs[1].fixed_cost: 20276 -> 20009.666666667",
+            "stated_profit (not hashed): 6128984 -> 6154393"
+          ]
+        }
+      ],
+      "oldRecompute": 274168454,
+      "newRecompute": 4165059614
+    },
+    "Money making guide/Killing the Giant Mimic": {
+      "oldFingerprints": [
+        "1784498562"
+      ],
+      "newFingerprints": [
+        "2958650912"
+      ],
+      "oldRows": 4,
+      "newRows": 4,
+      "perRow": [
+        {
+          "variant_key": "Beginner",
+          "version": "Beginner",
+          "diffs": [
+            "stated_profit (not hashed): 10222414 -> 9914434"
+          ]
+        },
+        {
+          "variant_key": "Elite",
+          "version": "Elite",
+          "diffs": [
+            "inputs[1].fixed_cost: 119358 -> 116934.66666667",
+            "stated_profit (not hashed): 30590114 -> 30612974"
+          ]
+        },
+        {
+          "variant_key": "Hard",
+          "version": "Hard",
+          "diffs": [
+            "inputs[1].fixed_cost: 115297 -> 112882.66666667",
+            "stated_profit (not hashed): 17094305 -> 16998243"
+          ]
+        },
+        {
+          "variant_key": "Medium",
+          "version": "Medium",
+          "diffs": [
+            "stated_profit (not hashed): 10322562 -> 10244866"
+          ]
+        }
+      ],
+      "oldRecompute": 1784498562,
+      "newRecompute": 2958650912
+    },
+    "Money making guide/Killing the Kalphite King": {
+      "oldFingerprints": [
+        "1923694810"
+      ],
+      "newFingerprints": [
+        "52363415"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "Duo",
+          "version": "Duo",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 20276 -> 20009.666666667",
+            "stated_profit (not hashed): 14261154 -> 14337641"
+          ]
+        },
+        {
+          "variant_key": "Solo",
+          "version": "Solo",
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[1].fixed_cost: 20276 -> 20009.666666667",
+            "stated_profit (not hashed): 20246034 -> 20347574"
+          ]
+        }
+      ],
+      "oldRecompute": 1923694810,
+      "newRecompute": 52363415
+    },
+    "Money making guide/Killing the Queen Black Dragon": {
+      "oldFingerprints": [
+        "3252689893"
+      ],
+      "newFingerprints": [
+        "3550056725"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "7e5b014796b8a369",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 91753 -> 90140.666666667",
+            "outputs[29].fixed_cost: 277290.27387695 -> 273875.34829102",
+            "stated_profit (not hashed): 1992120 -> 1961872"
+          ]
+        }
+      ],
+      "oldRecompute": 3252689893,
+      "newRecompute": 3550056725
+    },
+    "Money making guide/Killing the Twin Furies": {
+      "oldFingerprints": [
+        "153780050"
+      ],
+      "newFingerprints": [
+        "3276969209"
+      ],
+      "oldRows": 2,
+      "newRows": 2,
+      "perRow": [
+        {
+          "variant_key": "High Level",
+          "version": "High Level",
+          "diffs": [
+            "inputs[0].fixed_cost: 115297 -> 112882.66666667",
+            "stated_profit (not hashed): 7535313 -> 7310680"
+          ]
+        },
+        {
+          "variant_key": "Mid Level",
+          "version": "Mid Level",
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 1875663 -> 1819375"
+          ]
+        }
+      ],
+      "oldRecompute": 153780050,
+      "newRecompute": 3276969209
+    },
+    "Money making guide/Killing tormented demons": {
+      "oldFingerprints": [
+        "291353267"
+      ],
+      "newFingerprints": [
+        "2919259362"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "9559986df005d6a6",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 119358 -> 116934.66666667",
+            "inputs[7].fixed_cost: 1184640 -> 1185089",
+            "outputs[27].fixed_cost: 38047.729345703 -> 37733.763134766",
+            "stated_profit (not hashed): 2990333 -> 2610886"
+          ]
+        }
+      ],
+      "oldRecompute": 291353267,
+      "newRecompute": 2919259362
+    },
+    "Money making guide/Killing unspeakable horrors": {
+      "oldFingerprints": [
+        "3089603166"
+      ],
+      "newFingerprints": [
+        "2119587368"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "ac5b2f3eeb8f3bb0",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 5876047 -> 5895281"
+          ]
+        }
+      ],
+      "oldRecompute": 3089603166,
+      "newRecompute": 2119587368
+    },
+    "Money making guide/Killing vinecrawlers": {
+      "oldFingerprints": [
+        "2666636834"
+      ],
+      "newFingerprints": [
+        "2725902261"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "34cca1010a95b5e9",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 89440 -> 87662.666666667",
+            "stated_profit (not hashed): 7542009 -> 7415273"
+          ]
+        }
+      ],
+      "oldRecompute": 2666636834,
+      "newRecompute": 2725902261
+    },
+    "Money making guide/Killing wyverns": {
+      "oldFingerprints": [
+        "3656162875"
+      ],
+      "newFingerprints": [
+        "2582300040"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "1e0fed75aaf87851",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 31889 -> 30895",
+            "inputs[8].fixed_cost: 119358 -> 116934.66666667",
+            "outputs[15].fixed_cost: 227624.99 -> 227563.89",
+            "stated_profit (not hashed): 5082057 -> 5026005"
+          ]
+        }
+      ],
+      "oldRecompute": 3656162875,
+      "newRecompute": 2582300040
+    },
+    "Money making guide/Making large historic component crates": {
+      "oldFingerprints": [
+        "391068708"
+      ],
+      "newFingerprints": [
+        "3066841952"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "61e3d75c2297509a",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 1688 -> 1582",
+            "inputs[2].fixed_cost: 8030 -> 8637",
+            "inputs[5].fixed_cost: 26775 -> 25840",
+            "outputs[1].fixed_cost: 31746 -> 31483",
+            "outputs[2].fixed_cost: 65003 -> 63897",
+            "stated_profit (not hashed): 7854631 -> 7806032"
+          ]
+        }
+      ],
+      "oldRecompute": 391068708,
+      "newRecompute": 3066841952
+    },
+    "Money making guide/Mining animica": {
+      "oldFingerprints": [
+        "1311839890"
+      ],
+      "newFingerprints": [
+        "709897894"
+      ],
+      "oldRows": 3,
+      "newRows": 3,
+      "perRow": [
+        {
+          "variant_key": "Dark animica",
+          "version": "Dark animica",
+          "diffs": [
+            "inputs[3].fixed_cost: 26775 -> 25840",
+            "outputs[2].fixed_cost: 702 -> 691",
+            "outputs[3].fixed_cost: 252291.80357143 -> 254184.60119048"
+          ]
+        },
+        {
+          "variant_key": "During Trahaearn Voice of Seren",
+          "version": "During Trahaearn Voice of Seren",
+          "diffs": []
+        },
+        {
+          "variant_key": "Light animica",
+          "version": "Light animica",
+          "diffs": [
+            "inputs[3].fixed_cost: 26775 -> 25840",
+            "outputs[2].fixed_cost: 702 -> 691",
+            "outputs[3].fixed_cost: 252291.80357143 -> 254184.60119048"
+          ]
+        }
+      ],
+      "oldRecompute": 1311839890,
+      "newRecompute": 709897894
+    },
+    "Money making guide/Mining banite": {
+      "oldFingerprints": [
+        "1434222630"
+      ],
+      "newFingerprints": [
+        "2762395306"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "f140cc37e23161ea",
+          "version": null,
+          "diffs": [
+            "outputs[2].fixed_cost: 702 -> 691",
+            "outputs[3].fixed_cost: 252291.80357143 -> 254184.60119048"
+          ]
+        }
+      ],
+      "oldRecompute": 1434222630,
+      "newRecompute": 2762395306
+    },
+    "Money making guide/Mining concentrated coal rocks": {
+      "oldFingerprints": [
+        "1492006257"
+      ],
+      "newFingerprints": [
+        "3763543847"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "0d7296475ce88ad7",
+          "version": null,
+          "diffs": [
+            "outputs[1].fixed_cost: 702 -> 691",
+            "outputs[2].fixed_cost: 252291.80357143 -> 254184.60119048"
+          ]
+        }
+      ],
+      "oldRecompute": 1492006257,
+      "newRecompute": 3763543847
+    },
+    "Money making guide/Mining concentrated gold rocks": {
+      "oldFingerprints": [
+        "2592885186"
+      ],
+      "newFingerprints": [
+        "4275828121"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "1b76396f8567afac",
+          "version": null,
+          "diffs": [
+            "inputs[3].fixed_cost: 14104 -> 14645"
+          ]
+        }
+      ],
+      "oldRecompute": 2592885186,
+      "newRecompute": 4275828121
+    },
+    "Money making guide/Mining granite": {
+      "oldFingerprints": [
+        "2340762836"
+      ],
+      "newFingerprints": [
+        "595310577"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "9ac3505c6826187c",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 14104 -> 14645"
+          ]
+        }
+      ],
+      "oldRecompute": 2340762836,
+      "newRecompute": 595310577
+    },
+    "Money making guide/Mining necrite ore": {
+      "oldFingerprints": [
+        "288750394"
+      ],
+      "newFingerprints": [
+        "766294306"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "054b6488c6b91064",
+          "version": null,
+          "diffs": [
+            "outputs[1].fixed_cost: 702 -> 691"
+          ]
+        }
+      ],
+      "oldRecompute": 288750394,
+      "newRecompute": 766294306
+    },
+    "Money making guide/Mining primal ores": {
+      "oldFingerprints": [
+        "1423506108"
+      ],
+      "newFingerprints": [
+        "1464790201"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "6d77b122134b718b",
+          "version": null,
+          "diffs": [
+            "inputs[2].fixed_cost: 26775 -> 25840",
+            "outputs[2].fixed_cost: 702 -> 691",
+            "outputs[3].fixed_cost: 252291.80357143 -> 254184.60119048"
+          ]
+        }
+      ],
+      "oldRecompute": 1423506108,
+      "newRecompute": 1464790201
+    },
+    "Money making guide/Mining soft porcelain clay": {
+      "oldFingerprints": [
+        "603973312"
+      ],
+      "newFingerprints": [
+        "669284580"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "484330e54c80157b",
+          "version": null,
+          "diffs": [
+            "inputs[0].fixed_cost: 26775 -> 25840"
+          ]
+        }
+      ],
+      "oldRecompute": 603973312,
+      "newRecompute": 669284580
+    },
+    "Money making guide/Picking bananas": {
+      "oldFingerprints": [
+        "2823767681"
+      ],
+      "newFingerprints": [
+        "118676182"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "9bcd84a10689a389",
+          "version": null,
+          "diffs": [
+            "inputs[1].fixed_cost: 18219 -> 17687"
+          ]
+        }
+      ],
+      "oldRecompute": 2823767681,
+      "newRecompute": 118676182
+    },
+    "Money making guide/Pickpocketing Vyrewatch tither": {
+      "oldFingerprints": [
+        "853191570"
+      ],
+      "newFingerprints": [
+        "3926929480"
+      ],
+      "oldRows": 1,
+      "newRows": 1,
+      "perRow": [
+        {
+          "variant_key": "a7bfbe2b6ac31222",
+          "version": null,
+          "diffs": [
+            "outputs[7].fixed_cost: 5760.0049215488 -> 5709.9217632997",
+            "stated_profit (not hashed): 2568722 -> 2581675"
+          ]
+        }
+      ],
+      "oldRecompute": 853191570,
+      "newRecompute": 3926929480
+    }
+  }
+}

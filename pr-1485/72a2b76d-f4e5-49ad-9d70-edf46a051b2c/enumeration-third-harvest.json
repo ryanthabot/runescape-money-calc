@@ -1,0 +1,2996 @@
+{
+  "ranAt": "2026-12-29T07:35:05.819Z",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1467c\\scratch",
+  "batches": {
+    "1": {
+      "file": "batch-001.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "2": {
+      "file": "batch-002.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "3": {
+      "file": "batch-003.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "4": {
+      "file": "batch-004.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "5": {
+      "file": "batch-005.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "6": {
+      "file": "batch-006.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "7": {
+      "file": "batch-007.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "8": {
+      "file": "batch-008.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "9": {
+      "file": "batch-009.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "10": {
+      "file": "batch-010.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "11": {
+      "file": "batch-011.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "12": {
+      "file": "batch-012.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "13": {
+      "file": "batch-013.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "14": {
+      "file": "batch-014.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "15": {
+      "file": "batch-015.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "16": {
+      "file": "batch-016.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "17": {
+      "file": "batch-017.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "18": {
+      "file": "batch-018.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "19": {
+      "file": "batch-019.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "20": {
+      "file": "batch-020.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "21": {
+      "file": "batch-021.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 1,
+      "matched": 29
+    },
+    "22": {
+      "file": "batch-022.json",
+      "entries": 30,
+      "lapsed": 2,
+      "unmatched": 1,
+      "matched": 29
+    },
+    "23": {
+      "file": "batch-023.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "24": {
+      "file": "batch-024.json",
+      "entries": 30,
+      "lapsed": 11,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "25": {
+      "file": "batch-025.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "26": {
+      "file": "batch-026.json",
+      "entries": 30,
+      "lapsed": 5,
+      "unmatched": 1,
+      "matched": 29
+    },
+    "27": {
+      "file": "batch-027.json",
+      "entries": 30,
+      "lapsed": 7,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "28": {
+      "file": "batch-028.json",
+      "entries": 30,
+      "lapsed": 10,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "29": {
+      "file": "batch-029.json",
+      "entries": 30,
+      "lapsed": 3,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "30": {
+      "file": "batch-030.json",
+      "entries": 30,
+      "lapsed": 3,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "31": {
+      "file": "batch-031.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "32": {
+      "file": "batch-032.json",
+      "entries": 32,
+      "lapsed": 1,
+      "unmatched": 0,
+      "matched": 32
+    },
+    "33": {
+      "file": "batch-033.json",
+      "entries": 30,
+      "lapsed": 21,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "34": {
+      "file": "batch-034.json",
+      "entries": 30,
+      "lapsed": 29,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "35": {
+      "file": "batch-035.json",
+      "entries": 33,
+      "lapsed": 29,
+      "unmatched": 0,
+      "matched": 33
+    },
+    "36": {
+      "file": "batch-036.json",
+      "entries": 30,
+      "lapsed": 11,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "37": {
+      "file": "batch-037.json",
+      "entries": 30,
+      "lapsed": 22,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "38": {
+      "file": "batch-038.json",
+      "entries": 29,
+      "lapsed": 9,
+      "unmatched": 0,
+      "matched": 29
+    },
+    "39": {
+      "file": "batch-039.json",
+      "entries": 31,
+      "lapsed": 1,
+      "unmatched": 0,
+      "matched": 31
+    },
+    "40": {
+      "file": "batch-040.json",
+      "entries": 29,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 29
+    },
+    "41": {
+      "file": "batch-041.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "42": {
+      "file": "batch-042.json",
+      "entries": 30,
+      "lapsed": 7,
+      "unmatched": 0,
+      "matched": 30
+    },
+    "43": {
+      "file": "batch-043.json",
+      "entries": 31,
+      "lapsed": 0,
+      "unmatched": 0,
+      "matched": 31
+    },
+    "44": {
+      "file": "batch-044.json",
+      "entries": 30,
+      "lapsed": 2,
+      "unmatched": 0,
+      "matched": 30
+    }
+  },
+  "lapsed": [
+    {
+      "batch": 22,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Catching blue blubber jellyfish:4afd57ba47edea44",
+      "page": "Money making guide/Catching blue blubber jellyfish",
+      "version": null,
+      "variantKey": "4afd57ba47edea44",
+      "pageId": 904352,
+      "status": "verified",
+      "recorded": "1040489238",
+      "fresh": [
+        "214754863"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 22,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Catching sailfish:b20adc37283e03e0",
+      "page": "Money making guide/Catching sailfish",
+      "version": null,
+      "variantKey": "b20adc37283e03e0",
+      "pageId": 772812,
+      "status": "verified",
+      "recorded": "3764428124",
+      "fresh": [
+        "3350963982"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing Barrows: Rise of the Six:312e5c54d5441a20",
+      "page": "Money making guide/Completing Barrows: Rise of the Six",
+      "version": null,
+      "variantKey": "312e5c54d5441a20",
+      "pageId": 607054,
+      "status": "verified",
+      "recorded": "2031514644",
+      "fresh": [
+        "1654359382"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing ED2 - Dragonkin Laboratory:Duo",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "version": "Duo",
+      "pageId": 859547,
+      "status": "verified",
+      "recorded": "3658890951",
+      "fresh": [
+        "2593424243"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing ED2 - Dragonkin Laboratory:Solo",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "version": "Solo",
+      "pageId": 859547,
+      "status": "verified",
+      "recorded": "3658890951",
+      "fresh": [
+        "2593424243"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing ED2 - Dragonkin Laboratory:Trio",
+      "page": "Money making guide/Completing ED2 - Dragonkin Laboratory",
+      "version": "Trio",
+      "pageId": 859547,
+      "status": "verified",
+      "recorded": "3658890951",
+      "fresh": [
+        "2593424243"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing ED3 - Shadow Reef:Duo",
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "version": "Duo",
+      "pageId": 859549,
+      "status": "verified",
+      "recorded": "2563167685",
+      "fresh": [
+        "1046079070"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing ED3 - Shadow Reef:Solo",
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "version": "Solo",
+      "pageId": 859549,
+      "status": "verified",
+      "recorded": "2563167685",
+      "fresh": [
+        "1046079070"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing ED3 - Shadow Reef:Trio",
+      "page": "Money making guide/Completing ED3 - Shadow Reef",
+      "version": "Trio",
+      "pageId": 859549,
+      "status": "verified",
+      "recorded": "2563167685",
+      "fresh": [
+        "1046079070"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing Sanctum of Rebirth:Hard Mode",
+      "page": "Money making guide/Completing Sanctum of Rebirth",
+      "version": "Hard Mode",
+      "pageId": 1017320,
+      "status": "verified",
+      "recorded": "3507071225",
+      "fresh": [
+        "3093203891"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing Sanctum of Rebirth:Normal Mode",
+      "page": "Money making guide/Completing Sanctum of Rebirth",
+      "version": "Normal Mode",
+      "pageId": 1017320,
+      "status": "verified",
+      "recorded": "3507071225",
+      "fresh": [
+        "3093203891"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing Soul Reaper tasks:8f8ef4534e9ccfee",
+      "page": "Money making guide/Completing Soul Reaper tasks",
+      "version": null,
+      "variantKey": "8f8ef4534e9ccfee",
+      "pageId": 903654,
+      "status": "verified",
+      "recorded": "3633597405",
+      "fresh": [
+        "79330017"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 24,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Completing the Fight Kiln:c96c281fdcbf0543",
+      "page": "Money making guide/Completing the Fight Kiln",
+      "version": null,
+      "variantKey": "c96c281fdcbf0543",
+      "pageId": 490117,
+      "status": "verified",
+      "recorded": "1415174906",
+      "fresh": [
+        "3651411477"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 26,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting air runes through the Abyss:52aede38c43aa363",
+      "page": "Money making guide/Crafting air runes through the Abyss",
+      "version": null,
+      "variantKey": "52aede38c43aa363",
+      "pageId": 549760,
+      "status": "verified",
+      "recorded": "2655202790",
+      "fresh": [
+        "918401629"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 26,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting blood runes through the Abyss:with catalytic anima stones",
+      "page": "Money making guide/Crafting blood runes through the Abyss",
+      "version": "with catalytic anima stones",
+      "pageId": 380214,
+      "status": "verified",
+      "recorded": "3913865064",
+      "fresh": [
+        "2718633218"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 26,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting blood runes through the Abyss:without catalytic anima stones",
+      "page": "Money making guide/Crafting blood runes through the Abyss",
+      "version": "without catalytic anima stones",
+      "pageId": 380214,
+      "status": "verified",
+      "recorded": "3913865064",
+      "fresh": [
+        "2718633218"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 26,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting cosmic runes through the Abyss:ba6fb3568c0e388a",
+      "page": "Money making guide/Crafting cosmic runes through the Abyss",
+      "version": null,
+      "variantKey": "ba6fb3568c0e388a",
+      "pageId": 461390,
+      "status": "verified",
+      "recorded": "3572790983",
+      "fresh": [
+        "1925898102"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 26,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting death runes through the Abyss:f4fda5269559a422",
+      "page": "Money making guide/Crafting death runes through the Abyss",
+      "version": null,
+      "variantKey": "f4fda5269559a422",
+      "pageId": 365478,
+      "status": "verified",
+      "recorded": "2432277031",
+      "fresh": [
+        "3322899387"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 27,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting fire runes through the Abyss:4d101977038dcad5",
+      "page": "Money making guide/Crafting fire runes through the Abyss",
+      "version": null,
+      "variantKey": "4d101977038dcad5",
+      "pageId": 549759,
+      "status": "verified",
+      "recorded": "146147243",
+      "fresh": [
+        "3384320246"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 27,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting law runes through the Abyss:2ec2fa62adf43339",
+      "page": "Money making guide/Crafting law runes through the Abyss",
+      "version": null,
+      "variantKey": "2ec2fa62adf43339",
+      "pageId": 461170,
+      "status": "verified",
+      "recorded": "2822117095",
+      "fresh": [
+        "2702754714"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 27,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting nature runes through the Abyss:aa3f93397dfce15a",
+      "page": "Money making guide/Crafting nature runes through the Abyss",
+      "version": null,
+      "variantKey": "aa3f93397dfce15a",
+      "pageId": 461171,
+      "status": "verified",
+      "recorded": "494185230",
+      "fresh": [
+        "4215563002"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 27,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting necrotic runes:Bone runes",
+      "page": "Money making guide/Crafting necrotic runes",
+      "version": "Bone runes",
+      "pageId": 919513,
+      "status": "verified",
+      "recorded": "1386281056",
+      "fresh": [
+        "2677000458"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 27,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting necrotic runes:Flesh runes",
+      "page": "Money making guide/Crafting necrotic runes",
+      "version": "Flesh runes",
+      "pageId": 919513,
+      "status": "verified",
+      "recorded": "1386281056",
+      "fresh": [
+        "2677000458"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 27,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting necrotic runes:Miasma runes",
+      "page": "Money making guide/Crafting necrotic runes",
+      "version": "Miasma runes",
+      "pageId": 919513,
+      "status": "verified",
+      "recorded": "1386281056",
+      "fresh": [
+        "2677000458"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 27,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting necrotic runes:Spirit runes",
+      "page": "Money making guide/Crafting necrotic runes",
+      "version": "Spirit runes",
+      "pageId": 919513,
+      "status": "verified",
+      "recorded": "1386281056",
+      "fresh": [
+        "2677000458"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 28,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting water runes through the Abyss:with Wild Runes",
+      "page": "Money making guide/Crafting water runes through the Abyss",
+      "version": "with Wild Runes",
+      "pageId": 856063,
+      "status": "verified",
+      "recorded": "1709650603",
+      "fresh": [
+        "3546186937"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 28,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Crafting water runes through the Abyss:without Wild Runes",
+      "page": "Money making guide/Crafting water runes through the Abyss",
+      "version": "without Wild Runes",
+      "pageId": 856063,
+      "status": "verified",
+      "recorded": "1709650603",
+      "fresh": [
+        "3546186937"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 28,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Creating XP capacitor 5000s:8db0db68680c278a",
+      "page": "Money making guide/Creating XP capacitor 5000s",
+      "version": null,
+      "variantKey": "8db0db68680c278a",
+      "pageId": 1029108,
+      "status": "verified",
+      "recorded": "2693723989",
+      "fresh": [
+        "133380704"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 28,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Creating empty divine charges:b81c0440acf3b8c6",
+      "page": "Money making guide/Creating empty divine charges",
+      "version": null,
+      "variantKey": "b81c0440acf3b8c6",
+      "pageId": 1028161,
+      "status": "verified",
+      "recorded": "1863237768",
+      "fresh": [
+        "1743792596"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 28,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Creating equipment siphon:d6507af7d59ff5ca",
+      "page": "Money making guide/Creating equipment siphon",
+      "version": null,
+      "variantKey": "d6507af7d59ff5ca",
+      "pageId": 1029962,
+      "status": "verified",
+      "recorded": "3479332981",
+      "fresh": [
+        "68479575"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 28,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Creating mechanised chinchompas:056ea093eb6f6ecc",
+      "page": "Money making guide/Creating mechanised chinchompas",
+      "version": null,
+      "variantKey": "056ea093eb6f6ecc",
+      "pageId": 1029135,
+      "status": "verified",
+      "recorded": "1555073309",
+      "fresh": [
+        "2715926849"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 28,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Cutting acadia logs:3a3b836017c1b167",
+      "page": "Money making guide/Cutting acadia logs",
+      "version": null,
+      "variantKey": "3a3b836017c1b167",
+      "pageId": 909177,
+      "status": "verified",
+      "recorded": "1144856609",
+      "fresh": [
+        "1873991110"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 28,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Cutting acadia logs:56bafd9eac8ca3d5",
+      "page": "Money making guide/Cutting acadia logs",
+      "version": null,
+      "variantKey": "56bafd9eac8ca3d5",
+      "pageId": 909177,
+      "status": "verified",
+      "recorded": "1144856609",
+      "fresh": [
+        "1873991110"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 28,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Cutting elder logs:with wood spirits",
+      "page": "Money making guide/Cutting elder logs",
+      "version": "with wood spirits",
+      "pageId": 510754,
+      "status": "verified",
+      "recorded": "813031173",
+      "fresh": [
+        "2652110855"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 28,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Cutting elder logs:without wood spirits",
+      "page": "Money making guide/Cutting elder logs",
+      "version": "without wood spirits",
+      "pageId": 510754,
+      "status": "verified",
+      "recorded": "813031173",
+      "fresh": [
+        "2652110855"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 29,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Defeating the Ghrazi Blood Knights:100 enrage",
+      "page": "Money making guide/Defeating the Ghrazi Blood Knights",
+      "version": "100 enrage",
+      "pageId": 1160613,
+      "status": "outdated",
+      "recorded": "548855144",
+      "fresh": [
+        "1966633851"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 29,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Defeating the Ghrazi Blood Knights:500 enrage",
+      "page": "Money making guide/Defeating the Ghrazi Blood Knights",
+      "version": "500 enrage",
+      "pageId": 1160613,
+      "status": "outdated",
+      "recorded": "548855144",
+      "fresh": [
+        "1966633851"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 29,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Excavating Tsutsaroth remains:f0185cb062f0b23e",
+      "page": "Money making guide/Excavating Tsutsaroth remains",
+      "version": null,
+      "variantKey": "f0185cb062f0b23e",
+      "pageId": 927550,
+      "status": "verified",
+      "recorded": "4124587881",
+      "fresh": [
+        "3231493484"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 30,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Excavating Xolo remains:c57d61487a9593c7",
+      "page": "Money making guide/Excavating Xolo remains",
+      "version": null,
+      "variantKey": "c57d61487a9593c7",
+      "pageId": 932719,
+      "status": "verified",
+      "recorded": "1605880622",
+      "fresh": [
+        "1999610636"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 30,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Excavating material cache (Blood of Orcus):ab930cc69a5fd03d",
+      "page": "Money making guide/Excavating material cache (Blood of Orcus)",
+      "version": null,
+      "variantKey": "ab930cc69a5fd03d",
+      "pageId": 804376,
+      "status": "verified",
+      "recorded": "3670541908",
+      "fresh": [
+        "424472821"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 30,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Excavating saurthen debris and disassembling artefacts:ab25b3900573b453",
+      "page": "Money making guide/Excavating saurthen debris and disassembling artefacts",
+      "version": null,
+      "variantKey": "ab25b3900573b453",
+      "pageId": 1142362,
+      "status": "verified",
+      "recorded": "3277556778",
+      "fresh": [
+        "2527613438"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 32,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/High level private Grenwall hunting:8af6215dde38f154",
+      "page": "Money making guide/High level private Grenwall hunting",
+      "version": null,
+      "variantKey": "8af6215dde38f154",
+      "pageId": 682691,
+      "status": "outdated",
+      "recorded": "4210792538",
+      "fresh": [
+        "1691033012"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/K'ril Tsutsaroth Alt Guide:High-level",
+      "page": "Money making guide/K'ril Tsutsaroth Alt Guide",
+      "version": "High-level",
+      "pageId": 928352,
+      "status": "verified",
+      "recorded": "3245123392",
+      "fresh": [
+        "955029607"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/K'ril Tsutsaroth Alt Guide:Low-level",
+      "page": "Money making guide/K'ril Tsutsaroth Alt Guide",
+      "version": "Low-level",
+      "pageId": 928352,
+      "status": "verified",
+      "recorded": "3245123392",
+      "fresh": [
+        "955029607"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/K'ril Tsutsaroth Alt Guide:Mid-level",
+      "page": "Money making guide/K'ril Tsutsaroth Alt Guide",
+      "version": "Mid-level",
+      "pageId": 928352,
+      "status": "verified",
+      "recorded": "3245123392",
+      "fresh": [
+        "955029607"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:100 Enrage",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "version": "100 Enrage",
+      "pageId": 1076646,
+      "status": "verified",
+      "recorded": "4208711660",
+      "fresh": [
+        "2364601983"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:1000 Enrage",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "version": "1000 Enrage",
+      "pageId": 1076646,
+      "status": "verified",
+      "recorded": "4208711660",
+      "fresh": [
+        "2364601983"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:2000 Enrage",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "version": "2000 Enrage",
+      "pageId": 1076646,
+      "status": "verified",
+      "recorded": "4208711660",
+      "fresh": [
+        "2364601983"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:500 Enrage",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "version": "500 Enrage",
+      "pageId": 1076646,
+      "status": "verified",
+      "recorded": "4208711660",
+      "fresh": [
+        "2364601983"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:750 Enrage",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "version": "750 Enrage",
+      "pageId": 1076646,
+      "status": "verified",
+      "recorded": "4208711660",
+      "fresh": [
+        "2364601983"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Amascut, the Devourer:Normal Mode",
+      "page": "Money making guide/Killing Amascut, the Devourer",
+      "version": "Normal Mode",
+      "pageId": 1076646,
+      "status": "verified",
+      "recorded": "4208711660",
+      "fresh": [
+        "2364601983"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Araxxi:a8f60955e20d555a",
+      "page": "Money making guide/Killing Araxxi",
+      "version": null,
+      "variantKey": "a8f60955e20d555a",
+      "pageId": 539615,
+      "status": "verified",
+      "recorded": "1183881935",
+      "fresh": [
+        "540847271"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Beastmaster Durzag:937678d5c5321b1a",
+      "page": "Money making guide/Killing Beastmaster Durzag",
+      "version": null,
+      "variantKey": "937678d5c5321b1a",
+      "pageId": 718315,
+      "status": "verified",
+      "recorded": "1646062853",
+      "fresh": [
+        "2809623177"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode):with Inquisitor staff",
+      "page": "Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode)",
+      "version": "with Inquisitor staff",
+      "pageId": 827456,
+      "status": "verified",
+      "recorded": "1207890442",
+      "fresh": [
+        "3965797138"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode):without Inquisitor staff",
+      "page": "Money making guide/Killing Crystal Shapeshifters (Classic Combat Mode)",
+      "version": "without Inquisitor staff",
+      "pageId": 827456,
+      "status": "verified",
+      "recorded": "1207890442",
+      "fresh": [
+        "3965797138"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Dagannoth Kings:High Level",
+      "page": "Money making guide/Killing Dagannoth Kings",
+      "version": "High Level",
+      "pageId": 767266,
+      "status": "verified",
+      "recorded": "3730136899",
+      "fresh": [
+        "3730656848"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Dagannoth Kings:Mid Level",
+      "page": "Money making guide/Killing Dagannoth Kings",
+      "version": "Mid Level",
+      "pageId": 767266,
+      "status": "verified",
+      "recorded": "3730136899",
+      "fresh": [
+        "3730656848"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing General Graardor:0a2858ae459ad726",
+      "page": "Money making guide/Killing General Graardor",
+      "version": null,
+      "variantKey": "0a2858ae459ad726",
+      "pageId": 488727,
+      "status": "verified",
+      "recorded": "4169508607",
+      "fresh": [
+        "1073424192"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Gregorovic:High Level",
+      "page": "Money making guide/Killing Gregorovic",
+      "version": "High Level",
+      "pageId": 699452,
+      "status": "verified",
+      "recorded": "3019253844",
+      "fresh": [
+        "3315872668"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Gregorovic:Mid Level",
+      "page": "Money making guide/Killing Gregorovic",
+      "version": "Mid Level",
+      "pageId": 699452,
+      "status": "verified",
+      "recorded": "3019253844",
+      "fresh": [
+        "3315872668"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Helwyr:High Level",
+      "page": "Money making guide/Killing Helwyr",
+      "version": "High Level",
+      "pageId": 631523,
+      "status": "verified",
+      "recorded": "550815564",
+      "fresh": [
+        "3365517715"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Helwyr:Mid Level",
+      "page": "Money making guide/Killing Helwyr",
+      "version": "Mid Level",
+      "pageId": 631523,
+      "status": "verified",
+      "recorded": "550815564",
+      "fresh": [
+        "3365517715"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 33,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing K'ril Tsutsaroth:AFK Necromancy",
+      "page": "Money making guide/Killing K'ril Tsutsaroth",
+      "version": "AFK Necromancy",
+      "pageId": 498381,
+      "status": "verified",
+      "recorded": "1881919554",
+      "fresh": [
+        "1934977013"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing K'ril Tsutsaroth:High-Level",
+      "page": "Money making guide/Killing K'ril Tsutsaroth",
+      "version": "High-Level",
+      "pageId": 498381,
+      "status": "verified",
+      "recorded": "1881919554",
+      "fresh": [
+        "1934977013"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing K'ril Tsutsaroth:Low-Level",
+      "page": "Money making guide/Killing K'ril Tsutsaroth",
+      "version": "Low-Level",
+      "pageId": 498381,
+      "status": "verified",
+      "recorded": "1881919554",
+      "fresh": [
+        "1934977013"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy):92389687f0a2fa79",
+      "page": "Money making guide/Killing Kerapac, the bound (Solo normal mode using Necromancy)",
+      "version": null,
+      "variantKey": "92389687f0a2fa79",
+      "pageId": 937146,
+      "status": "verified",
+      "recorded": "757663109",
+      "fresh": [
+        "3951836376"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Kree'arra:6e66bf29bb75a4f2",
+      "page": "Money making guide/Killing Kree'arra",
+      "version": null,
+      "variantKey": "6e66bf29bb75a4f2",
+      "pageId": 620540,
+      "status": "verified",
+      "recorded": "1045850996",
+      "fresh": [
+        "3328519095"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Nex:0cc96bf14a26e3bf",
+      "page": "Money making guide/Killing Nex",
+      "version": null,
+      "variantKey": "0cc96bf14a26e3bf",
+      "pageId": 714400,
+      "status": "verified",
+      "recorded": "1124792920",
+      "fresh": [
+        "4091946719"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:4-player",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "version": "4-player",
+      "pageId": 714475,
+      "status": "verified",
+      "recorded": "3622800760",
+      "fresh": [
+        "274360898"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:7-player",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "version": "7-player",
+      "pageId": 714475,
+      "status": "verified",
+      "recorded": "3622800760",
+      "fresh": [
+        "274360898"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:Duo",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "version": "Duo",
+      "pageId": 714475,
+      "status": "verified",
+      "recorded": "3622800760",
+      "fresh": [
+        "274360898"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Nex, Angel of Death:Solo",
+      "page": "Money making guide/Killing Nex, Angel of Death",
+      "version": "Solo",
+      "pageId": 714475,
+      "status": "verified",
+      "recorded": "3622800760",
+      "fresh": [
+        "274360898"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Osseous:3520ffff348730a5",
+      "page": "Money making guide/Killing Osseous",
+      "version": null,
+      "variantKey": "3520ffff348730a5",
+      "pageId": 1016369,
+      "status": "verified",
+      "recorded": "2075093420",
+      "fresh": [
+        "2517949834"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Raksha:5220be72c482406e",
+      "page": "Money making guide/Killing Raksha",
+      "version": null,
+      "variantKey": "5220be72c482406e",
+      "pageId": 814942,
+      "status": "verified",
+      "recorded": "3228578429",
+      "fresh": [
+        "652094574"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Rasial, the First Necromancer:8b24b2f85f9f1968",
+      "page": "Money making guide/Killing Rasial, the First Necromancer",
+      "version": null,
+      "variantKey": "8b24b2f85f9f1968",
+      "pageId": 920900,
+      "status": "verified",
+      "recorded": "3655044581",
+      "fresh": [
+        "2774521635"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Rex Matriarchs:Orikalka",
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "version": "Orikalka",
+      "pageId": 877920,
+      "status": "verified",
+      "recorded": "976755072",
+      "fresh": [
+        "2814935051"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Rex Matriarchs:Pthentraken",
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "version": "Pthentraken",
+      "pageId": 877920,
+      "status": "verified",
+      "recorded": "976755072",
+      "fresh": [
+        "2814935051"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Rex Matriarchs:Rathis",
+      "page": "Money making guide/Killing Rex Matriarchs",
+      "version": "Rathis",
+      "pageId": 877920,
+      "status": "verified",
+      "recorded": "976755072",
+      "fresh": [
+        "2814935051"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Solak:58dd20388ab0b492",
+      "page": "Money making guide/Killing Solak",
+      "version": null,
+      "variantKey": "58dd20388ab0b492",
+      "pageId": 770394,
+      "status": "verified",
+      "recorded": "3514032162",
+      "fresh": [
+        "536369388"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:100 Enrage Claims",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "version": "100 Enrage Claims",
+      "pageId": 717406,
+      "status": "verified",
+      "recorded": "3066971346",
+      "fresh": [
+        "413971725"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:200 Killstreak",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "version": "200 Killstreak",
+      "pageId": 717406,
+      "status": "verified",
+      "recorded": "3066971346",
+      "fresh": [
+        "413971725"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:2449 Enrage Claims",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "version": "2449 Enrage Claims",
+      "pageId": 717406,
+      "status": "verified",
+      "recorded": "3066971346",
+      "fresh": [
+        "413971725"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Telos, the Warden:999 Enrage Claims",
+      "page": "Money making guide/Killing Telos, the Warden",
+      "version": "999 Enrage Claims",
+      "pageId": 717406,
+      "status": "verified",
+      "recorded": "3066971346",
+      "fresh": [
+        "413971725"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing TzekHaar-Jad:4f4e0badf00bb8af",
+      "page": "Money making guide/Killing TzekHaar-Jad",
+      "version": null,
+      "variantKey": "4f4e0badf00bb8af",
+      "pageId": 850653,
+      "status": "outdated",
+      "recorded": "4113098529",
+      "fresh": [
+        "1621228096"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vindicta:High Level",
+      "page": "Money making guide/Killing Vindicta",
+      "version": "High Level",
+      "pageId": 699449,
+      "status": "verified",
+      "recorded": "61515916",
+      "fresh": [
+        "2054552823"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vindicta:Low Level",
+      "page": "Money making guide/Killing Vindicta",
+      "version": "Low Level",
+      "pageId": 699449,
+      "status": "verified",
+      "recorded": "61515916",
+      "fresh": [
+        "2054552823"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vindicta:Mid Level",
+      "page": "Money making guide/Killing Vindicta",
+      "version": "Mid Level",
+      "pageId": 699449,
+      "status": "verified",
+      "recorded": "61515916",
+      "fresh": [
+        "2054552823"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vorago:Duo",
+      "page": "Money making guide/Killing Vorago",
+      "version": "Duo",
+      "pageId": 709348,
+      "status": "verified",
+      "recorded": "3936786247",
+      "fresh": [
+        "3554329969"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vorago:Solo",
+      "page": "Money making guide/Killing Vorago",
+      "version": "Solo",
+      "pageId": 709348,
+      "status": "verified",
+      "recorded": "3936786247",
+      "fresh": [
+        "3554329969"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Vorago:Trio",
+      "page": "Money making guide/Killing Vorago",
+      "version": "Trio",
+      "pageId": 709348,
+      "status": "verified",
+      "recorded": "3936786247",
+      "fresh": [
+        "3554329969"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:100 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "version": "100 enrage",
+      "pageId": 882050,
+      "status": "verified",
+      "recorded": "3496562480",
+      "fresh": [
+        "4049722214"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 34,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:1000 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "version": "1000 enrage",
+      "pageId": 882050,
+      "status": "verified",
+      "recorded": "3496562480",
+      "fresh": [
+        "4049722214"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:2000 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "version": "2000 enrage",
+      "pageId": 882050,
+      "status": "verified",
+      "recorded": "3496562480",
+      "fresh": [
+        "4049722214"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:300 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "version": "300 enrage",
+      "pageId": 882050,
+      "status": "verified",
+      "recorded": "3496562480",
+      "fresh": [
+        "4049722214"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:50 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "version": "50 enrage",
+      "pageId": 882050,
+      "status": "verified",
+      "recorded": "3496562480",
+      "fresh": [
+        "4049722214"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zamorak, Lord of Chaos:500 enrage",
+      "page": "Money making guide/Killing Zamorak, Lord of Chaos",
+      "version": "500 enrage",
+      "pageId": 882050,
+      "status": "verified",
+      "recorded": "3496562480",
+      "fresh": [
+        "4049722214"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Hard Mode w/ Flight Skip",
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "version": "Hard Mode w/ Flight Skip",
+      "pageId": 935472,
+      "status": "verified",
+      "recorded": "1643485442",
+      "fresh": [
+        "2582235387"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Hard Mode, Magic",
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "version": "Hard Mode, Magic",
+      "pageId": 935472,
+      "status": "verified",
+      "recorded": "1643485442",
+      "fresh": [
+        "2582235387"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Hard Mode, Necromancy",
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "version": "Hard Mode, Necromancy",
+      "pageId": 935472,
+      "status": "verified",
+      "recorded": "1643485442",
+      "fresh": [
+        "2582235387"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing Zemouregal & Vorkath:Normal Mode",
+      "page": "Money making guide/Killing Zemouregal & Vorkath",
+      "version": "Normal Mode",
+      "pageId": 935472,
+      "status": "verified",
+      "recorded": "1643485442",
+      "fresh": [
+        "2582235387"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing aberrant spectres:201e6699eb1081ee",
+      "page": "Money making guide/Killing aberrant spectres",
+      "version": null,
+      "variantKey": "201e6699eb1081ee",
+      "pageId": 830433,
+      "status": "verified",
+      "recorded": "4054167399",
+      "fresh": [
+        "35360138"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Low requirements",
+      "page": "Money making guide/Killing abyssal beasts",
+      "version": "Low requirements",
+      "pageId": 864576,
+      "status": "verified",
+      "recorded": "863153695",
+      "fresh": [
+        "3200803140"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Magic",
+      "page": "Money making guide/Killing abyssal beasts",
+      "version": "Magic",
+      "pageId": 864576,
+      "status": "verified",
+      "recorded": "863153695",
+      "fresh": [
+        "3200803140"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Melee",
+      "page": "Money making guide/Killing abyssal beasts",
+      "version": "Melee",
+      "pageId": 864576,
+      "status": "verified",
+      "recorded": "863153695",
+      "fresh": [
+        "3200803140"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing abyssal beasts:Necromancy",
+      "page": "Money making guide/Killing abyssal beasts",
+      "version": "Necromancy",
+      "pageId": 864576,
+      "status": "verified",
+      "recorded": "863153695",
+      "fresh": [
+        "3200803140"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Magic",
+      "page": "Money making guide/Killing abyssal demons",
+      "version": "Magic",
+      "pageId": 631901,
+      "status": "verified",
+      "recorded": "3769095978",
+      "fresh": [
+        "4037260076"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Melee",
+      "page": "Money making guide/Killing abyssal demons",
+      "version": "Melee",
+      "pageId": 631901,
+      "status": "verified",
+      "recorded": "3769095978",
+      "fresh": [
+        "4037260076"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Melee with Death Note Relic",
+      "page": "Money making guide/Killing abyssal demons",
+      "version": "Melee with Death Note Relic",
+      "pageId": 631901,
+      "status": "verified",
+      "recorded": "3769095978",
+      "fresh": [
+        "4037260076"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing abyssal demons:Necromancy",
+      "page": "Money making guide/Killing abyssal demons",
+      "version": "Necromancy",
+      "pageId": 631901,
+      "status": "verified",
+      "recorded": "3769095978",
+      "fresh": [
+        "4037260076"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing abyssal lords:42fed3a4871bc817",
+      "page": "Money making guide/Killing abyssal lords",
+      "version": null,
+      "variantKey": "42fed3a4871bc817",
+      "pageId": 863855,
+      "status": "verified",
+      "recorded": "3641502139",
+      "fresh": [
+        "4114783751"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing abyssal savages:f670319dea59a3f8",
+      "page": "Money making guide/Killing abyssal savages",
+      "version": null,
+      "variantKey": "f670319dea59a3f8",
+      "pageId": 1114978,
+      "status": "verified",
+      "recorded": "25123963",
+      "fresh": [
+        "2880505666"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing acheron mammoths:c7b51c052ec5fabe",
+      "page": "Money making guide/Killing acheron mammoths",
+      "version": null,
+      "variantKey": "c7b51c052ec5fabe",
+      "pageId": 717018,
+      "status": "verified",
+      "recorded": "2107185449",
+      "fresh": [
+        "1674100256"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing adamant dragons:2490647948ddb7d2",
+      "page": "Money making guide/Killing adamant dragons",
+      "version": null,
+      "variantKey": "2490647948ddb7d2",
+      "pageId": 720570,
+      "status": "verified",
+      "recorded": "2010733634",
+      "fresh": [
+        "3058698111"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing airut:b3f88d5bb0a8b5e4",
+      "page": "Money making guide/Killing airut",
+      "version": null,
+      "variantKey": "b3f88d5bb0a8b5e4",
+      "pageId": 717225,
+      "status": "verified",
+      "recorded": "3779581257",
+      "fresh": [
+        "3902551922"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing arhats:f6ee4c2e9205313a",
+      "page": "Money making guide/Killing arhats",
+      "version": null,
+      "variantKey": "f6ee4c2e9205313a",
+      "pageId": 721603,
+      "status": "verified",
+      "recorded": "2178506949",
+      "fresh": [
+        "4281807753"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing automaton guardians:6c0c1cd2160760d0",
+      "page": "Money making guide/Killing automaton guardians",
+      "version": null,
+      "variantKey": "6c0c1cd2160760d0",
+      "pageId": 467393,
+      "status": "verified",
+      "recorded": "1635394996",
+      "fresh": [
+        "1334116052"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing basilisks:d31d7aee9aa16aa5",
+      "page": "Money making guide/Killing basilisks",
+      "version": null,
+      "variantKey": "d31d7aee9aa16aa5",
+      "pageId": 886685,
+      "status": "verified",
+      "recorded": "1117978027",
+      "fresh": [
+        "391229069"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing blood reavers:89b4ab6723da5c33",
+      "page": "Money making guide/Killing blood reavers",
+      "version": null,
+      "variantKey": "89b4ab6723da5c33",
+      "pageId": 898969,
+      "status": "verified",
+      "recorded": "3611905415",
+      "fresh": [
+        "1207075477"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing blue dragons:9b30fe6a3913b2c7",
+      "page": "Money making guide/Killing blue dragons",
+      "version": null,
+      "variantKey": "9b30fe6a3913b2c7",
+      "pageId": 365398,
+      "status": "verified",
+      "recorded": "1406288446",
+      "fresh": [
+        "3517013963"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing bulbous crawlers:bc1c84ae56c115ff",
+      "page": "Money making guide/Killing bulbous crawlers",
+      "version": null,
+      "variantKey": "bc1c84ae56c115ff",
+      "pageId": 717764,
+      "status": "outdated",
+      "recorded": "2675697479",
+      "fresh": [
+        "3849957772"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 35,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing camel warriors:2b8eb5e55b50cb32",
+      "page": "Money making guide/Killing camel warriors",
+      "version": null,
+      "variantKey": "2b8eb5e55b50cb32",
+      "pageId": 717412,
+      "status": "outdated",
+      "recorded": "1673853555",
+      "fresh": [
+        "3624529175"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing capsarii:c887b7947a8013ca",
+      "page": "Money making guide/Killing capsarii",
+      "version": null,
+      "variantKey": "c887b7947a8013ca",
+      "pageId": 734456,
+      "status": "verified",
+      "recorded": "1410106931",
+      "fresh": [
+        "4216057230"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing corrupted scarabs:6b43952643ff9f2a",
+      "page": "Money making guide/Killing corrupted scarabs",
+      "version": null,
+      "variantKey": "6b43952643ff9f2a",
+      "pageId": 809859,
+      "status": "verified",
+      "recorded": "1650494589",
+      "fresh": [
+        "1074544292"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing crystal shapeshifters:9d5b93af5a7b647b",
+      "page": "Money making guide/Killing crystal shapeshifters",
+      "version": null,
+      "variantKey": "9d5b93af5a7b647b",
+      "pageId": 722363,
+      "status": "verified",
+      "recorded": "164890438",
+      "fresh": [
+        "3301552642"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing dark beasts:a2d8e302b095bbea",
+      "page": "Money making guide/Killing dark beasts",
+      "version": null,
+      "variantKey": "a2d8e302b095bbea",
+      "pageId": 714457,
+      "status": "verified",
+      "recorded": "451812886",
+      "fresh": [
+        "339699840"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing edimmu:Ranged",
+      "page": "Money making guide/Killing edimmu",
+      "version": "Ranged",
+      "pageId": 734780,
+      "status": "verified",
+      "recorded": "1938221656",
+      "fresh": [
+        "627136281"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing ganodermic beasts:b7dd1e9a4ae0a250",
+      "page": "Money making guide/Killing ganodermic beasts",
+      "version": null,
+      "variantKey": "b7dd1e9a4ae0a250",
+      "pageId": 461291,
+      "status": "verified",
+      "recorded": "454876327",
+      "fresh": [
+        "2231844217"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing glacors:7b7b1cab162e7f8a",
+      "page": "Money making guide/Killing glacors",
+      "version": null,
+      "variantKey": "7b7b1cab162e7f8a",
+      "pageId": 457832,
+      "status": "outdated",
+      "recorded": "1889338239",
+      "fresh": [
+        "2800397503"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing lava strykewyrms:50cda2bc922d9ff1",
+      "page": "Money making guide/Killing lava strykewyrms",
+      "version": null,
+      "variantKey": "50cda2bc922d9ff1",
+      "pageId": 715830,
+      "status": "verified",
+      "recorded": "1094751900",
+      "fresh": [
+        "575702839"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing legiones to make ascension crossbows:3468036d6b6350bb",
+      "page": "Money making guide/Killing legiones to make ascension crossbows",
+      "version": null,
+      "variantKey": "3468036d6b6350bb",
+      "pageId": 714523,
+      "status": "outdated",
+      "recorded": "2922133125",
+      "fresh": [
+        "4284272598"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing liverworts:067c0003af5ee3e3",
+      "page": "Money making guide/Killing liverworts",
+      "version": null,
+      "variantKey": "067c0003af5ee3e3",
+      "pageId": 907873,
+      "status": "verified",
+      "recorded": "2685376487",
+      "fresh": [
+        "544426050"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 36,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing luminous snagglers:f6eb969288de3b83",
+      "page": "Money making guide/Killing luminous snagglers",
+      "version": null,
+      "variantKey": "f6eb969288de3b83",
+      "pageId": 751879,
+      "status": "verified",
+      "recorded": "1037247782",
+      "fresh": [
+        "3371141735"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing moss golems:67e6f13e913e3ea9",
+      "page": "Money making guide/Killing moss golems",
+      "version": null,
+      "variantKey": "67e6f13e913e3ea9",
+      "pageId": 717765,
+      "status": "verified",
+      "recorded": "910473394",
+      "fresh": [
+        "2233579378"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing moss golems (On Task):f8bb70c58c96555c",
+      "page": "Money making guide/Killing moss golems (On Task)",
+      "version": null,
+      "variantKey": "f8bb70c58c96555c",
+      "pageId": 1014099,
+      "status": "verified",
+      "recorded": "463385119",
+      "fresh": [
+        "1057534970"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing nightmares:fa25ddb2a2d8e5a1",
+      "page": "Money making guide/Killing nightmares",
+      "version": null,
+      "variantKey": "fa25ddb2a2d8e5a1",
+      "pageId": 717223,
+      "status": "verified",
+      "recorded": "4033466180",
+      "fresh": [
+        "3014273085"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing pyrefiends:7982c316622b4dd6",
+      "page": "Money making guide/Killing pyrefiends",
+      "version": null,
+      "variantKey": "7982c316622b4dd6",
+      "pageId": 832622,
+      "status": "verified",
+      "recorded": "4098114076",
+      "fresh": [
+        "1674126716"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing ravenous strigoi (on task):Ranged",
+      "page": "Money making guide/Killing ravenous strigoi (on task)",
+      "version": "Ranged",
+      "pageId": 1158696,
+      "status": "verified",
+      "recorded": "1718869004",
+      "fresh": [
+        "2621685136"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing revenants:7fa20b167bc3f461",
+      "page": "Money making guide/Killing revenants",
+      "version": null,
+      "variantKey": "7fa20b167bc3f461",
+      "pageId": 863289,
+      "status": "verified",
+      "recorded": "3165383344",
+      "fresh": [
+        "2997410060"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing rorarii:65fe27a2ff8ef42c",
+      "page": "Money making guide/Killing rorarii",
+      "version": null,
+      "variantKey": "65fe27a2ff8ef42c",
+      "pageId": 466953,
+      "status": "verified",
+      "recorded": "1287748092",
+      "fresh": [
+        "3027974508"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing rune dragons:82586a02a253c863",
+      "page": "Money making guide/Killing rune dragons",
+      "version": null,
+      "variantKey": "82586a02a253c863",
+      "pageId": 714465,
+      "status": "verified",
+      "recorded": "3038827960",
+      "fresh": [
+        "1112430066"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing salawa akhs:8cb3c54d40262070",
+      "page": "Money making guide/Killing salawa akhs",
+      "version": null,
+      "variantKey": "8cb3c54d40262070",
+      "pageId": 714485,
+      "status": "outdated",
+      "recorded": "589007537",
+      "fresh": [
+        "3665230936"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing sanguine werewolves in a player-owned Slayer dungeon:Melee",
+      "page": "Money making guide/Killing sanguine werewolves in a player-owned Slayer dungeon",
+      "version": "Melee",
+      "pageId": 1158184,
+      "status": "verified",
+      "recorded": "2635325723",
+      "fresh": [
+        "2578166668"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing seekers:b06c01928b396a8d",
+      "page": "Money making guide/Killing seekers",
+      "version": null,
+      "variantKey": "b06c01928b396a8d",
+      "pageId": 864399,
+      "status": "outdated",
+      "recorded": "346533944",
+      "fresh": [
+        "1396560931"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing skeletal wyverns:cbb12e6eb4ea33d4",
+      "page": "Money making guide/Killing skeletal wyverns",
+      "version": null,
+      "variantKey": "cbb12e6eb4ea33d4",
+      "pageId": 746320,
+      "status": "verified",
+      "recorded": "1169494693",
+      "fresh": [
+        "500640011"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing smoke nihils:d72290671ed97dd1",
+      "page": "Money making guide/Killing smoke nihils",
+      "version": null,
+      "variantKey": "d72290671ed97dd1",
+      "pageId": 715930,
+      "status": "outdated",
+      "recorded": "3725864075",
+      "fresh": [
+        "716779525"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing soulgazers:534c48514e17e1dc",
+      "page": "Money making guide/Killing soulgazers",
+      "version": null,
+      "variantKey": "534c48514e17e1dc",
+      "pageId": 816698,
+      "status": "verified",
+      "recorded": "2322664833",
+      "fresh": [
+        "1473078659"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing spiritual warriors:f268bdcb210a4184",
+      "page": "Money making guide/Killing spiritual warriors",
+      "version": null,
+      "variantKey": "f268bdcb210a4184",
+      "pageId": 717415,
+      "status": "outdated",
+      "recorded": "3673563141",
+      "fresh": [
+        "1371714355"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Abomination:05145425ec774fe1",
+      "page": "Money making guide/Killing the Abomination",
+      "version": null,
+      "variantKey": "05145425ec774fe1",
+      "pageId": 719371,
+      "status": "outdated",
+      "recorded": "2711800278",
+      "fresh": [
+        "2004591190"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Corporeal Beast:AFK Necromancy",
+      "page": "Money making guide/Killing the Corporeal Beast",
+      "version": "AFK Necromancy",
+      "pageId": 714585,
+      "status": "verified",
+      "recorded": "274168454",
+      "fresh": [
+        "4165059614"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Corporeal Beast:Melee",
+      "page": "Money making guide/Killing the Corporeal Beast",
+      "version": "Melee",
+      "pageId": 714585,
+      "status": "verified",
+      "recorded": "274168454",
+      "fresh": [
+        "4165059614"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Giant Mimic:Beginner",
+      "page": "Money making guide/Killing the Giant Mimic",
+      "version": "Beginner",
+      "pageId": 721897,
+      "status": "verified",
+      "recorded": "1784498562",
+      "fresh": [
+        "2958650912"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Giant Mimic:Elite",
+      "page": "Money making guide/Killing the Giant Mimic",
+      "version": "Elite",
+      "pageId": 721897,
+      "status": "verified",
+      "recorded": "1784498562",
+      "fresh": [
+        "2958650912"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Giant Mimic:Hard",
+      "page": "Money making guide/Killing the Giant Mimic",
+      "version": "Hard",
+      "pageId": 721897,
+      "status": "verified",
+      "recorded": "1784498562",
+      "fresh": [
+        "2958650912"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 37,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Giant Mimic:Medium",
+      "page": "Money making guide/Killing the Giant Mimic",
+      "version": "Medium",
+      "pageId": 721897,
+      "status": "verified",
+      "recorded": "1784498562",
+      "fresh": [
+        "2958650912"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 38,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Kalphite King:Duo",
+      "page": "Money making guide/Killing the Kalphite King",
+      "version": "Duo",
+      "pageId": 717270,
+      "status": "verified",
+      "recorded": "1923694810",
+      "fresh": [
+        "52363415"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 38,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Kalphite King:Solo",
+      "page": "Money making guide/Killing the Kalphite King",
+      "version": "Solo",
+      "pageId": 717270,
+      "status": "verified",
+      "recorded": "1923694810",
+      "fresh": [
+        "52363415"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 38,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Queen Black Dragon:7e5b014796b8a369",
+      "page": "Money making guide/Killing the Queen Black Dragon",
+      "version": null,
+      "variantKey": "7e5b014796b8a369",
+      "pageId": 461457,
+      "status": "verified",
+      "recorded": "3252689893",
+      "fresh": [
+        "3550056725"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 38,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Twin Furies:High Level",
+      "page": "Money making guide/Killing the Twin Furies",
+      "version": "High Level",
+      "pageId": 699612,
+      "status": "verified",
+      "recorded": "153780050",
+      "fresh": [
+        "3276969209"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 38,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing the Twin Furies:Mid Level",
+      "page": "Money making guide/Killing the Twin Furies",
+      "version": "Mid Level",
+      "pageId": 699612,
+      "status": "verified",
+      "recorded": "153780050",
+      "fresh": [
+        "3276969209"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 38,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing tormented demons:9559986df005d6a6",
+      "page": "Money making guide/Killing tormented demons",
+      "version": null,
+      "variantKey": "9559986df005d6a6",
+      "pageId": 478310,
+      "status": "verified",
+      "recorded": "291353267",
+      "fresh": [
+        "2919259362"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 38,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing unspeakable horrors:ac5b2f3eeb8f3bb0",
+      "page": "Money making guide/Killing unspeakable horrors",
+      "version": null,
+      "variantKey": "ac5b2f3eeb8f3bb0",
+      "pageId": 718258,
+      "status": "verified",
+      "recorded": "3089603166",
+      "fresh": [
+        "2119587368"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 38,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing vinecrawlers:34cca1010a95b5e9",
+      "page": "Money making guide/Killing vinecrawlers",
+      "version": null,
+      "variantKey": "34cca1010a95b5e9",
+      "pageId": 717274,
+      "status": "verified",
+      "recorded": "2666636834",
+      "fresh": [
+        "2725902261"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 38,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Killing wyverns:1e0fed75aaf87851",
+      "page": "Money making guide/Killing wyverns",
+      "version": null,
+      "variantKey": "1e0fed75aaf87851",
+      "pageId": 717267,
+      "status": "verified",
+      "recorded": "3656162875",
+      "fresh": [
+        "2582300040"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 39,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Making large historic component crates:61e3d75c2297509a",
+      "page": "Money making guide/Making large historic component crates",
+      "version": null,
+      "variantKey": "61e3d75c2297509a",
+      "pageId": 882364,
+      "status": "verified",
+      "recorded": "391068708",
+      "fresh": [
+        "3066841952"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 42,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Mining animica:Dark animica",
+      "page": "Money making guide/Mining animica",
+      "version": "Dark animica",
+      "pageId": 722365,
+      "status": "verified",
+      "recorded": "1311839890",
+      "fresh": [
+        "709897894"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 42,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Mining animica:During Trahaearn Voice of Seren",
+      "page": "Money making guide/Mining animica",
+      "version": "During Trahaearn Voice of Seren",
+      "pageId": 722365,
+      "status": "verified",
+      "recorded": "1311839890",
+      "fresh": [
+        "709897894"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 42,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Mining animica:Light animica",
+      "page": "Money making guide/Mining animica",
+      "version": "Light animica",
+      "pageId": 722365,
+      "status": "verified",
+      "recorded": "1311839890",
+      "fresh": [
+        "709897894"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 42,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Mining banite:f140cc37e23161ea",
+      "page": "Money making guide/Mining banite",
+      "version": null,
+      "variantKey": "f140cc37e23161ea",
+      "pageId": 848542,
+      "status": "verified",
+      "recorded": "1434222630",
+      "fresh": [
+        "2762395306"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 42,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Mining concentrated coal rocks:0d7296475ce88ad7",
+      "page": "Money making guide/Mining concentrated coal rocks",
+      "version": null,
+      "variantKey": "0d7296475ce88ad7",
+      "pageId": 867886,
+      "status": "verified",
+      "recorded": "1492006257",
+      "fresh": [
+        "3763543847"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 42,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Mining concentrated gold rocks:1b76396f8567afac",
+      "page": "Money making guide/Mining concentrated gold rocks",
+      "version": null,
+      "variantKey": "1b76396f8567afac",
+      "pageId": 457571,
+      "status": "verified",
+      "recorded": "2592885186",
+      "fresh": [
+        "4275828121"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 42,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Mining granite:9ac3505c6826187c",
+      "page": "Money making guide/Mining granite",
+      "version": null,
+      "variantKey": "9ac3505c6826187c",
+      "pageId": 534886,
+      "status": "verified",
+      "recorded": "2340762836",
+      "fresh": [
+        "595310577"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 44,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Picking bananas:9bcd84a10689a389",
+      "page": "Money making guide/Picking bananas",
+      "version": null,
+      "variantKey": "9bcd84a10689a389",
+      "pageId": 461378,
+      "status": "outdated",
+      "recorded": "2823767681",
+      "fresh": [
+        "118676182"
+      ],
+      "rowCount": 1
+    },
+    {
+      "batch": 44,
+      "kind": "method",
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Vyrewatch tither:a7bfbe2b6ac31222",
+      "page": "Money making guide/Pickpocketing Vyrewatch tither",
+      "version": null,
+      "variantKey": "a7bfbe2b6ac31222",
+      "pageId": 1096281,
+      "status": "verified",
+      "recorded": "853191570",
+      "fresh": [
+        "3926929480"
+      ],
+      "rowCount": 1
+    }
+  ],
+  "unmatched": [
+    {
+      "batch": 21,
+      "identityKey": "method:rs3:Money making guide/Buying items from farm shops:8309c260174d25ea",
+      "kind": "method",
+      "page": "Money making guide/Buying items from farm shops",
+      "version": null,
+      "variantKey": "8309c260174d25ea"
+    },
+    {
+      "batch": 22,
+      "identityKey": "method:rs3:Money making guide/Buying supplies from the Stonemason:49d7dd0f935535f2",
+      "kind": "method",
+      "page": "Money making guide/Buying supplies from the Stonemason",
+      "version": null,
+      "variantKey": "49d7dd0f935535f2"
+    },
+    {
+      "batch": 26,
+      "identityKey": "method:rs3:Money making guide/Crafting decorated urns (no rune):bbe9dfc8c80c8fd3",
+      "kind": "method",
+      "page": "Money making guide/Crafting decorated urns (no rune)",
+      "version": null,
+      "variantKey": "bbe9dfc8c80c8fd3"
+    }
+  ],
+  "nullFingerprint": [],
+  "lapsedCount": 173,
+  "unmatchedCount": 3,
+  "nullFingerprintCount": 0,
+  "batchesWithFindings": [
+    {
+      "batch": 21,
+      "file": "batch-021.json",
+      "entries": 30,
+      "lapsed": 0,
+      "unmatched": 1,
+      "matched": 29
+    },
+    {
+      "batch": 22,
+      "file": "batch-022.json",
+      "entries": 30,
+      "lapsed": 2,
+      "unmatched": 1,
+      "matched": 29
+    },
+    {
+      "batch": 24,
+      "file": "batch-024.json",
+      "entries": 30,
+      "lapsed": 11,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 26,
+      "file": "batch-026.json",
+      "entries": 30,
+      "lapsed": 5,
+      "unmatched": 1,
+      "matched": 29
+    },
+    {
+      "batch": 27,
+      "file": "batch-027.json",
+      "entries": 30,
+      "lapsed": 7,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 28,
+      "file": "batch-028.json",
+      "entries": 30,
+      "lapsed": 10,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 29,
+      "file": "batch-029.json",
+      "entries": 30,
+      "lapsed": 3,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 30,
+      "file": "batch-030.json",
+      "entries": 30,
+      "lapsed": 3,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 32,
+      "file": "batch-032.json",
+      "entries": 32,
+      "lapsed": 1,
+      "unmatched": 0,
+      "matched": 32
+    },
+    {
+      "batch": 33,
+      "file": "batch-033.json",
+      "entries": 30,
+      "lapsed": 21,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 34,
+      "file": "batch-034.json",
+      "entries": 30,
+      "lapsed": 29,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 35,
+      "file": "batch-035.json",
+      "entries": 33,
+      "lapsed": 29,
+      "unmatched": 0,
+      "matched": 33
+    },
+    {
+      "batch": 36,
+      "file": "batch-036.json",
+      "entries": 30,
+      "lapsed": 11,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 37,
+      "file": "batch-037.json",
+      "entries": 30,
+      "lapsed": 22,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 38,
+      "file": "batch-038.json",
+      "entries": 29,
+      "lapsed": 9,
+      "unmatched": 0,
+      "matched": 29
+    },
+    {
+      "batch": 39,
+      "file": "batch-039.json",
+      "entries": 31,
+      "lapsed": 1,
+      "unmatched": 0,
+      "matched": 31
+    },
+    {
+      "batch": 42,
+      "file": "batch-042.json",
+      "entries": 30,
+      "lapsed": 7,
+      "unmatched": 0,
+      "matched": 30
+    },
+    {
+      "batch": 44,
+      "file": "batch-044.json",
+      "entries": 30,
+      "lapsed": 2,
+      "unmatched": 0,
+      "matched": 30
+    }
+  ]
+}
