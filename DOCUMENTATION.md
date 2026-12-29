@@ -1432,7 +1432,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   patch (exact fraction beside the number); profit per patch-run =
   expected yield × crop price − seed amount × seed price − protection cost, and profit per
   hour = that × `60 / cycle_length` (cycle_length in minutes; back-to-back replanting with no
-  planting or digging time is stated as an assumption). An unknown price never folds to 0:
+  planting or digging time is stated as an assumption). The two profits age by the stalest
+  instant among the priced inputs that entered them — `fetched_at`/`age_seconds` null when a
+  profit has no figure or a priced input carries no instant, never the catalogue's
+  unconditionally. An unknown price never folds to 0:
   the affected figures are null with `prices_known: false`, and the coverage names the price
   (`seed "…"`, `crop "…"`, `protection "…"`). A predetermined-yield crop (no lives low/high
   pair) is answered as not covered with the reason and, when the store has one, the
@@ -1459,7 +1462,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   value counts as one roll (labelled). A line that cannot contribute exactly (a
   non-fraction rarity, an item not in the catalogue, an unknown price, an unknown
   quantity) is still listed with its reason and is never folded in as 0; the answer
-  carries its coverage counts. `kills_per_hour` is the player's own assumption and adds a
+  carries its coverage counts. The live-computed totals age by the stalest instant among
+  the priced lines that entered them (`value_per_kill` and its labelled `value_per_hour`):
+  `fetched_at`/`age_seconds` null when nothing could be priced or an included line's price
+  carries no instant, never the catalogue's unconditionally. `kills_per_hour` is the player's own assumption and adds a
   labelled value per hour. The wiki's per-line `Drop Value` rides along as a `wiki-stated`
   cross-check sum with its own coverage: `lines` (every drop line considered), `included`
   (the lines that entered the sum), `excluded` and `excluded_by_reason` (no Drop Value,

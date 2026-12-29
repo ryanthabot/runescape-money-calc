@@ -93,6 +93,14 @@ const priceMeta = (figure) => ({
   age_seconds: figure.age_seconds
 });
 
+// The meta answers the suites below assert: the catalogue's instant, the
+// feed's, a feed instant older than the catalogue, and the honest unknowns
+// (null on both fields).
+const CATALOGUE_META = { fetched_at: CATALOGUE_INSTANT, age_seconds: CATALOGUE_AGE_SECONDS };
+const FEED_META = { fetched_at: FEED_INSTANT, age_seconds: FEED_AGE_SECONDS };
+const OLD_FEED_META = { fetched_at: OLD_FEED_INSTANT, age_seconds: OLD_FEED_AGE_SECONDS };
+const NO_INSTANT = { fetched_at: null, age_seconds: null };
+
 // The three routes that read /latest: each answer yields a latest-priced
 // figure, a catalogue ('dump') one and an unknown one.
 const LATEST_ROUTES = [
@@ -294,10 +302,6 @@ describe('GET /api/calculators/archaeology total ages', () => {
       .expect(200);
     return res.body.collections[0];
   };
-  const CATALOGUE_META = { fetched_at: CATALOGUE_INSTANT, age_seconds: CATALOGUE_AGE_SECONDS };
-  const FEED_META = { fetched_at: FEED_INSTANT, age_seconds: FEED_AGE_SECONDS };
-  const OLD_FEED_META = { fetched_at: OLD_FEED_INSTANT, age_seconds: OLD_FEED_AGE_SECONDS };
-  const NO_INSTANT = { fetched_at: null, age_seconds: null };
 
   it('ages each total by the stalest instant among the priced inputs that entered it', async () => {
     seedTotalsCollection();
@@ -391,6 +395,182 @@ describe('GET /api/calculators/archaeology total ages', () => {
     expect(priceMeta(row.profit_per_xp)).toEqual(NO_INSTANT);
     // The total that does have a figure keeps its input's instant.
     expect(priceMeta(row.chronotes_value)).toEqual(FEED_META);
+  });
+});
+
+// --- Drops and farming totals ----------------------------------------------
+//
+// The route's other two live-computed totals obey the same stalest-instant
+// rule the archaeology totals pin above: a drops value per kill (and its
+// per-hour figure) sums the included drop lines' priced views, a farming
+// profit nets the run's priced inputs (seed, crop, protections), and each
+// total is as fresh as the stalest instant among the priced inputs that
+// entered it - honest unknowns when the total has no figure or a
+// contributing view carries no readable instant.
+
+function seedDropsTotals(lines = [['bones', 'Bones', 526], ['feather', 'Feather', 314]]) {
+  const db = getDatabase();
+  db.exec('DELETE FROM monsters; DELETE FROM monster_drops;');
+  db.prepare(
+    `INSERT INTO monsters (page_name, version_anchor, name, combat_level, life_points, is_members_only)
+     VALUES ('Chicken', 'Brown', 'Chicken', 1, 250, 0)`
+  ).run();
+  const insert = db.prepare(
+    `INSERT INTO monster_drops
+       (page_name, dropped_from, line_key, item_name, item_id, quantity_low,
+        quantity_high, rolls, rarity_raw, rarity_fraction, rare_drop_table,
+        needs_exact_rarity)
+     VALUES (?, 'Chicken', ?, ?, ?, 1, 1, 1, 'Always', 1, 0, NULL)`
+  );
+  // Bones prices from /latest (the suite's stub below), Feather from the
+  // catalogue: the two instants are far apart, so a stalest-input answer is
+  // unmistakable.
+  for (const [lineKey, name, id] of lines) insert.run('Chicken', lineKey, name, id);
+}
+
+describe('GET /api/calculators/drops total ages', () => {
+  const getBody = async (query) => {
+    const res = await request(app).get('/api/calculators/drops').query(query).expect(200);
+    return res.body;
+  };
+
+  it('ages value_per_kill and value_per_hour by the stalest instant among the included lines', async () => {
+    seedDropsTotals();
+    stubLatest({ 526: 20 }); // Bones from /latest with its instant; Feather stays dump-priced
+    const body = await getBody({ monster: 'Chicken', kills_per_hour: 120 });
+
+    expect(body.value_per_kill).toMatchObject({ value: 20 + 4, kind: 'live-computed' });
+    // The stalest included input is the catalogue-priced Feather: the
+    // catalogue's instant describes the total, never the feed's.
+    expect(priceMeta(body.value_per_kill)).toEqual(CATALOGUE_META);
+    expect(body.value_per_hour).toMatchObject({ value: (20 + 4) * 120 });
+    expect(priceMeta(body.value_per_hour)).toEqual(CATALOGUE_META);
+  });
+
+  it('ages the totals by a feed instant older than the catalogue, not by the catalogue', async () => {
+    seedDropsTotals();
+    stubLatest({ 526: 20 }, { 526: OLD_FEED_INSTANT });
+    const body = await getBody({ monster: 'Chicken', kills_per_hour: 120 });
+
+    // The stalest included input is now the latest-priced Bones: its older
+    // instant describes both totals - never the catalogue's.
+    expect(priceMeta(body.value_per_kill)).toEqual(OLD_FEED_META);
+    expect(priceMeta(body.value_per_hour)).toEqual(OLD_FEED_META);
+  });
+
+  it("answers no instant when an included line's price carries none", async () => {
+    seedDropsTotals();
+    stubLatest({ 526: 20 }, { 526: null }); // Bones priced, no feed instant
+    const body = await getBody({ monster: 'Chicken', kills_per_hour: 120 });
+
+    const bones = body.drops.find((drop) => drop.item_name === 'Bones');
+    expect(bones.price).toMatchObject({ value: 20, kind: 'latest', fetched_at: null, age_seconds: null });
+    // A priced input with no instant stands outside the stalest comparison:
+    // the totals it entered cannot claim any age.
+    expect(priceMeta(body.value_per_kill)).toEqual(NO_INSTANT);
+    expect(priceMeta(body.value_per_hour)).toEqual(NO_INSTANT);
+  });
+
+  it('answers no instant on a total that has no figure', async () => {
+    // Nothing prices (the relic is unknown), so no line enters the sum; the
+    // per-hour figure is absent with it.
+    seedDropsTotals([['relic', 'Unpriced relic', 901]]);
+    stubLatest({});
+    const body = await getBody({ monster: 'Chicken', kills_per_hour: 120 });
+
+    expect(body.value_per_kill.value).toBeNull();
+    expect(body.value_per_hour.value).toBeNull();
+    expect(priceMeta(body.value_per_kill)).toEqual(NO_INSTANT);
+    expect(priceMeta(body.value_per_hour)).toEqual(NO_INSTANT);
+  });
+});
+
+// One potato run whose inputs are stubbed per test: the seed and its payment
+// ride /latest (with the suite's instants), the crop stays dump-priced, and
+// the cycle length gives six runs an hour.
+function seedFarmingTotals(protectionsJson = '[{"type":"payment","name":"Compost","amount":2}]', cycleMinutes = 10) {
+  const db = getDatabase();
+  db.exec('DELETE FROM farming_seeds;');
+  db.prepare(
+    `INSERT INTO farming_seeds
+       (page_name, seed_name, level, patches_json, seed_amount, growth_cycles,
+        cycle_minutes, crop_names_json, crop_item_ids_json, protections_json)
+     VALUES ('Potato seed', 'Potato seed', 1, '["Allotment patch"]', 1, 4, ?,
+             '["Raw potato"]', '[1942]', ?)`
+  ).run(cycleMinutes, protectionsJson);
+}
+
+describe('GET /api/calculators/farming total ages', () => {
+  const getBody = async () => {
+    const res = await request(app)
+      .get('/api/calculators/farming')
+      .query({ seed: 'Potato seed' })
+      .expect(200);
+    return res.body;
+  };
+  const round = (value) => Math.round(value * 100) / 100;
+
+  it('ages profit_per_run and profit_per_hour by the stalest instant among the run\'s priced inputs', async () => {
+    seedFarmingTotals();
+    stubLatest({ 5309: 300, 6032: 25 }); // seed and payment from /latest with instants; crop stays dump-priced
+    const body = await getBody();
+
+    // Profit = crop value - seed cost - payment cost, off the response's own
+    // yield figure; the hour is six runs of it (a 10-minute cycle).
+    const profit = body.yield.expected * 1000 - 1 * 300 - 2 * 25;
+    expect(body.profit_per_run).toMatchObject({ value: round(profit), kind: 'live-computed' });
+    // The stalest input is the dump-priced crop: the catalogue's instant,
+    // never the feed's.
+    expect(priceMeta(body.profit_per_run)).toEqual(CATALOGUE_META);
+    expect(body.profit_per_hour).toMatchObject({ value: round(profit * 6), runs_per_hour: 6 });
+    expect(priceMeta(body.profit_per_hour)).toEqual(CATALOGUE_META);
+  });
+
+  it('ages the profits by a feed instant older than the catalogue, not by the catalogue', async () => {
+    seedFarmingTotals();
+    stubLatest({ 5309: 300, 6032: 25 }, { 5309: OLD_FEED_INSTANT, 6032: OLD_FEED_INSTANT });
+    const body = await getBody();
+
+    // The stalest inputs are now the latest-priced seed and payment: their
+    // older instant describes both profits - never the catalogue's.
+    expect(priceMeta(body.profit_per_run)).toEqual(OLD_FEED_META);
+    expect(priceMeta(body.profit_per_hour)).toEqual(OLD_FEED_META);
+  });
+
+  it('answers no instant when a priced input carries none', async () => {
+    seedFarmingTotals();
+    stubLatest({ 5309: 300, 6032: 25 }, { 5309: null, 6032: null });
+    const body = await getBody();
+
+    expect(body.prices.seed).toMatchObject({ price: 300, kind: 'latest', fetched_at: null, age_seconds: null });
+    // A priced input with no instant stands outside the stalest comparison:
+    // the profits it entered cannot claim any age.
+    expect(priceMeta(body.profit_per_run)).toEqual(NO_INSTANT);
+    expect(priceMeta(body.profit_per_hour)).toEqual(NO_INSTANT);
+  });
+
+  it('answers no instant on a profit that has no figure (an input priced nowhere)', async () => {
+    // 'Ghost ink' is priced nowhere: the payment's cost is unknown, so no
+    // profit figure stands for the run or the hour.
+    seedFarmingTotals('[{"type":"payment","name":"Ghost ink","amount":1}]');
+    stubLatest({ 5309: 300 });
+    const body = await getBody();
+
+    expect(body.profit_per_run.value).toBeNull();
+    expect(body.profit_per_hour.value).toBeNull();
+    expect(priceMeta(body.profit_per_run)).toEqual(NO_INSTANT);
+    expect(priceMeta(body.profit_per_hour)).toEqual(NO_INSTANT);
+  });
+
+  it('answers no instant on profit_per_hour when no cycle length gives it a figure', async () => {
+    seedFarmingTotals(undefined, null);
+    stubLatest({ 5309: 300, 6032: 25 });
+    const body = await getBody();
+
+    expect(body.profit_per_run.value).not.toBeNull();
+    expect(body.profit_per_hour.value).toBeNull();
+    expect(priceMeta(body.profit_per_run)).toEqual(CATALOGUE_META);
+    expect(priceMeta(body.profit_per_hour)).toEqual(NO_INSTANT);
   });
 });
 

@@ -320,7 +320,12 @@ describe('drop harvest store rules', () => {
     expect(res.body.value_per_hour).toEqual({
       value: 1795 * 60,
       kills_per_hour: 60,
-      kind: 'user-entered assumption'
+      kind: 'user-entered assumption',
+      // As fresh as the stalest priced line that entered the sum: every line
+      // is catalogue-priced, so the catalogue snapshot's instant (this suite
+      // runs the real clock, so the age is only pinned as a number).
+      fetched_at: '2026-12-18T00:00:00.000Z',
+      age_seconds: expect.any(Number)
     });
     expect(res.body.value_per_kill.coverage).toEqual({
       lines: KBD_ROWS.length,

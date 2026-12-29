@@ -552,6 +552,7 @@ router.get('/drops', async (req, res, next) => {
 
     const assumptions = new Set([PRICE_AGE_NOTE]);
     const excludedByReason = {};
+    const includedPriceViews = [];
     let valuePerKill = 0;
     let included = 0;
     let wikiStatedTotal = 0;
@@ -586,6 +587,9 @@ router.get('/drops', async (req, res, next) => {
       if (excludedReason === null) {
         valuePerKill += expectedValue;
         included++;
+        // The line's price view is one of the inputs the totals below age
+        // by, kept beside the running sum.
+        includedPriceViews.push(price);
       } else {
         excludedByReason[excludedReason] = (excludedByReason[excludedReason] || 0) + 1;
       }
@@ -665,6 +669,13 @@ router.get('/drops', async (req, res, next) => {
 
     if (killsPerHour.value !== undefined) assumptions.add(KILLS_ASSUMED);
 
+    // The per-hour figure is the per-kill value times the player's own
+    // assumption; it is null exactly when the per-kill total is.
+    const valuePerHour =
+      included === 0 || killsPerHour.value === undefined
+        ? null
+        : valuePerKill * killsPerHour.value;
+
     const body = {
       monster: {
         page_name: pageName,
@@ -678,6 +689,10 @@ router.get('/drops', async (req, res, next) => {
         // coverage below says why. A real 0 from stated prices stays 0.
         value: included === 0 ? null : round2(valuePerKill),
         kind: 'live-computed',
+        // As fresh as the stalest priced line that entered the sum - honest
+        // unknowns when nothing was priced or an included line's price
+        // carries no instant (the archaeology totals' rule).
+        ...totalAgeMeta(included === 0 ? null : valuePerKill, includedPriceViews),
         coverage: {
           lines: lines.length,
           included,
@@ -686,12 +701,10 @@ router.get('/drops', async (req, res, next) => {
         }
       },
       value_per_hour: {
-        value:
-          included === 0 || killsPerHour.value === undefined
-            ? null
-            : round2(valuePerKill * killsPerHour.value),
+        value: valuePerHour === null ? null : round2(valuePerHour),
         kills_per_hour: killsPerHour.value === undefined ? null : killsPerHour.value,
-        kind: 'user-entered assumption'
+        kind: 'user-entered assumption',
+        ...totalAgeMeta(valuePerHour, includedPriceViews)
       },
       wiki_stated_value_per_kill:
         wikiStatedIncluded === 0
@@ -1026,6 +1039,12 @@ router.get('/farming', async (req, res, next) => {
     const runsPerHour = cycleMinutes === null ? null : 60 / cycleMinutes;
     const profitPerHour = profitPerRun === null || runsPerHour === null ? null : profitPerRun * runsPerHour;
 
+    // The priced inputs that entered the profits: the run's seed, crop and
+    // payment views. Each profit is as fresh as the stalest instant among
+    // them (the archaeology totals' rule), honest unknowns when a profit has
+    // no figure or a priced input carries no readable instant.
+    const profitInputs = [seedPrice, cropPrice, ...protectionViews];
+
     const notCovered = [];
     if (!covered) {
       notCovered.push(
@@ -1092,10 +1111,15 @@ router.get('/farming', async (req, res, next) => {
         protection: round2(protectionCost),
         total: seedCost === null || protectionCost === null ? null : round2(seedCost + protectionCost)
       },
-      profit_per_run: { value: round2(profitPerRun), kind: 'live-computed' },
+      profit_per_run: {
+        value: round2(profitPerRun),
+        kind: 'live-computed',
+        ...totalAgeMeta(profitPerRun, profitInputs)
+      },
       profit_per_hour: {
         value: round2(profitPerHour),
         kind: 'live-computed (assumed runs per hour)',
+        ...totalAgeMeta(profitPerHour, profitInputs),
         runs_per_hour: round2(runsPerHour)
       },
       prices_known: pricesKnown,
