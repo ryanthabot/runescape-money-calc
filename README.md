@@ -869,7 +869,12 @@ validates exactly like a hand-written one, and rows belonging to in-flight
 batch pull requests are excluded by name. `review-sweep.js check` is the
 acceptance re-run: over the combined ledger, every `verified` entry must sit
 on a page with no maintenance flag, no `Exclude` block, no unexplained
-obsolete-category listing, and the page must still exist. The hand procedure
+obsolete-category listing, and the page must still exist. One exception,
+by design: a status a hand batch wrote outranks the scanner (issue #1449) —
+the census still runs over the entry's page, but a mechanical disagreement
+with a hand-written review is named in the check report's
+`handReviewStanding` list, never a violation and never a flip; the hand
+review stands until a hand review changes it. The hand procedure
 below is the same audit one batch at a time; the scanner is how the whole
 remaining list goes in one pass. One pass:
 

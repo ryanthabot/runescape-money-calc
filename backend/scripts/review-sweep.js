@@ -64,6 +64,13 @@
 //     live page census. It fails -- exit 1, each violation named -- when a
 //     verified row's page now carries a maintenance flag, an Exclude block,
 //     or an unexplained obsolete-category listing, or when the page is gone.
+//     A status a hand batch wrote outranks the scanner: the census still
+//     runs over the entry's page, but a mechanical disagreement with a
+//     hand-written review is reported in the check report's
+//     `handReviewStanding` list, never a violation and never a flip -- the
+//     hand review stands until a hand review changes it. Only a status the
+//     sweep itself wrote (its history note opens with "sweep verdict") is
+//     re-judged mechanically.
 //     The scan's --cache file is reused when given, so the re-run costs no
 //     second read of the pages the scan just swept.
 //
@@ -76,7 +83,7 @@
 //
 // The pure parts (normalizeTemplateName, censusWikitext, pageVerdict,
 // rowIdentity, buildEntry, buildReason, buildHistoryNote, renderBatchFile,
-// parseArgs, chainStart, nextChunk) are exported for
+// parseArgs, chainStart, nextChunk, sweepWroteStatus) are exported for
 // backend/test/reviewSweep.test.js; requiring this file runs nothing.
 
 const fs = require('fs');
@@ -130,8 +137,10 @@ the cache/report files; check writes nothing.
   check    Re-run the sweep over the combined shipped ledger: every verified
            entry must sit on a page with no maintenance flag, no Exclude
            block and no unexplained obsolete-category listing, and the page
-           must still exist. Exit 0 clean, 1 with violations named, 2 on a
-           usage error.`;
+           must still exist. A status a hand batch wrote stands over the
+           scanner: a mechanical disagreement with one is named in the
+           report's handReviewStanding list, never a violation. Exit 0
+           clean, 1 with violations named, 2 on a usage error.`;
 
 // --- Argument parsing (pure) -------------------------------------------------
 
@@ -1022,6 +1031,25 @@ function buildReviewNote(batch, pages, { reviewer, today, excludeSource, categor
 
 // --- Runtime: the check ------------------------------------------------------
 
+// The prefix every history note the sweep itself wrote opens with.
+const SWEEP_NOTE_PREFIX = 'sweep verdict (backend/scripts/review-sweep.js';
+
+/**
+ * Whether the entry's standing status was written by the sweep (its latest
+ * history note is the sweep's own verdict) rather than by a hand batch.
+ * A hand-written review outranks the scanner: the check reports a mechanical
+ * disagreement with one as standing, never a violation -- the hand review
+ * stands until a hand review changes it.
+ *
+ * @param {{ history?: Array<{ note?: string }> }} entry
+ * @returns {boolean}
+ */
+function sweepWroteStatus(entry) {
+  const history = Array.isArray(entry && entry.history) ? entry.history : [];
+  const last = history[history.length - 1];
+  return Boolean(last && typeof last.note === 'string' && last.note.startsWith(SWEEP_NOTE_PREFIX));
+}
+
 function readCache(cacheFile) {
   try {
     const raw = JSON.parse(fs.readFileSync(path.resolve(cacheFile), 'utf8'));
@@ -1066,6 +1094,10 @@ async function runCheck(options) {
   const pages = (cached && cached.pages) || {};
   let fetchedPages = 0;
   const violations = [];
+  // Mechanical disagreements with hand-written reviews: named, never
+  // violations, never flips (the hand review stands until a hand review
+  // changes it).
+  const handReviewStanding = [];
 
   // The live category membership: cached when the sweep recorded it.
   let memberSet = new Set();
@@ -1112,37 +1144,37 @@ async function runCheck(options) {
     const page = states.get(entry.identity && entry.identity.page);
     const key = reviewLedger.identityKey(entry);
     if (!page) continue;
+    // A hand-written review outranks the scanner (a mechanical verdict never
+    // flips it): its records land in handReviewStanding, never violations.
+    const handReview = !sweepWroteStatus(entry);
+    const record = (rule, evidence) => ({ identityKey: key, page: entry.identity.page, rule, evidence });
+    const report = (rule, evidence) => {
+      const item = record(rule, evidence);
+      if (handReview) handReviewStanding.push(item);
+      else violations.push(item);
+    };
     if (page.missing) {
-      violations.push({ identityKey: key, page: entry.identity.page, rule: 'page-missing', evidence: 'the wiki answers the page as missing' });
+      report('page-missing', 'the wiki answers the page as missing');
       continue;
     }
     if (page.unreadable) {
-      violations.push({ identityKey: key, page: entry.identity.page, rule: 'page-unreadable', evidence: page.error || 'the wiki client could not read the page' });
+      report('page-unreadable', page.error || 'the wiki client could not read the page');
       continue;
     }
     const verdict = pageVerdict(page.census, { listed: Boolean(page.listed), renderedProfits: page.renderedProfits });
     if (verdict === 'flagged') {
       const flag = page.census.flags[0];
-      violations.push({
-        identityKey: key,
-        page: entry.identity.page,
-        rule: 'maintenance-flag',
-        evidence: flag ? quoteInvocation(flag.invocation) : `flag word in a template opening (${page.census.flagByteHits.join(', ')})`
-      });
+      report(
+        'maintenance-flag',
+        flag ? quoteInvocation(flag.invocation) : `flag word in a template opening (${page.census.flagByteHits.join(', ')})`
+      );
     } else if (verdict === 'exclude') {
-      violations.push({
-        identityKey: key,
-        page: entry.identity.page,
-        rule: 'exclude-block',
-        evidence: quoteInvocation(page.census.excludeBlocks[0])
-      });
+      report('exclude-block', quoteInvocation(page.census.excludeBlocks[0]));
     } else if (verdict === 'listed-unexplained') {
-      violations.push({
-        identityKey: key,
-        page: entry.identity.page,
-        rule: 'unexplained-listing',
-        evidence: `listed in ${OBSOLETE_CATEGORY} with no Exclude block and a stated profit above zero on every one of the ${(page.renderedProfits || []).length} rendered tables (${(page.renderedProfits || []).join(', ')} gp/hour)`
-      });
+      report(
+        'unexplained-listing',
+        `listed in ${OBSOLETE_CATEGORY} with no Exclude block and a stated profit above zero on every one of the ${(page.renderedProfits || []).length} rendered tables (${(page.renderedProfits || []).join(', ')} gp/hour)`
+      );
     }
   }
 
@@ -1152,6 +1184,8 @@ async function runCheck(options) {
     ledgerProblems: problems,
     entriesTotal: ledger.entries.length,
     verifiedChecked: verified.length,
+    handReviewedChecked: verified.filter((entry) => !sweepWroteStatus(entry)).length,
+    handReviewStanding,
     pagesChecked: pageTitles.length,
     pagesFromCache: pageTitles.length - fetchedPages,
     pagesFetched: fetchedPages,
@@ -1212,6 +1246,7 @@ module.exports = {
   renderBatchFile,
   chainStart,
   nextChunk,
+  sweepWroteStatus,
   allWikiRows,
   readRenderedProfits,
   runScan,

@@ -41,6 +41,9 @@ const REDIRECT_PAGE = 'Money making guide/Old guide name';
 const REDIRECT_TARGET = 'Money making guide/Redirection target';
 const MISSING_PAGE = 'Money making guide/Gone forever';
 const RECIPE_PAGE = 'Steel bar';
+// The frost-dragon shape: the flag word sits behind braces the census's
+// balanced walk cannot reach, so only the byte-level backstop surfaces it.
+const BYTE_FLAG_PAGE = 'Money making guide/Tabbered equipment guide';
 // The unreadable page is a recipe page whose name sorts after every other
 // fixture row, so the scan emits everything else and hard-stops on it last.
 const UNREADABLE_PAGE = 'Thorium bar';
@@ -60,6 +63,8 @@ const WIKITEXTS = {
   [REDIRECT_PAGE]: '{{Mmgtable\n|Activity = Redirection target\n}}',
   [MISSING_PAGE]: '',
   [RECIPE_PAGE]: 'A smithing recipe page. {{Recipe|Steel bar}} No flags here.',
+  [BYTE_FLAG_PAGE]:
+    "{{Mmgtable\n|Activity = Tabbered equipment guide\n}}\n{{{{ broken\n{{incomplete|It doesn't work when you actually use it.}}",
   [UNREADABLE_PAGE]: '' // fetchRawPage throws for this one; the text never lands
 };
 
@@ -86,7 +91,8 @@ const RESOLVED = {
   [REDIRECT_TARGET]: { title: REDIRECT_TARGET, page_id: 530, pageId: 530, missing: false, url: null },
   [MISSING_PAGE]: { title: null, page_id: null, pageId: null, missing: true, url: null },
   [RECIPE_PAGE]: { title: RECIPE_PAGE, page_id: 901, pageId: 901, missing: false, url: null },
-  [UNREADABLE_PAGE]: { title: UNREADABLE_PAGE, page_id: 599, pageId: 599, missing: false, url: null }
+  [UNREADABLE_PAGE]: { title: UNREADABLE_PAGE, page_id: 599, pageId: 599, missing: false, url: null },
+  [BYTE_FLAG_PAGE]: { title: BYTE_FLAG_PAGE, page_id: 560, pageId: 560, missing: false, url: null }
 };
 
 function stubWiki({ withUnreadablePage = true } = {}) {
@@ -824,6 +830,38 @@ describe('runScan', () => {
 
 // --- The check re-run ----------------------------------------------------------------
 
+describe('sweepWroteStatus', () => {
+  const cleanCensus = { invocations: 1, flags: [], flagByteHits: [], mmgBlocks: [], excludeBlocks: [], mmgWarnings: [] };
+
+  it('answers true for a status whose latest history note is the sweep own verdict', () => {
+    const entry = {
+      status: 'verified',
+      history: [
+        { status: 'verified', at: '2026-12-28', by: 'factory-audit', note: 'page re-read live by hand' },
+        {
+          status: 'verified',
+          at: '2026-12-29',
+          by: 'factory-audit',
+          note: sweep.buildHistoryNote('clean', { census: cleanCensus })
+        }
+      ]
+    };
+    expect(sweep.sweepWroteStatus(entry)).toBe(true);
+  });
+
+  it('answers false for a hand-written note, an empty history and no history', () => {
+    expect(
+      sweep.sweepWroteStatus({
+        status: 'verified',
+        history: [{ status: 'verified', at: '2026-12-28', by: 'factory-audit', note: 'page re-read live (runescape.wiki): ...' }]
+      })
+    ).toBe(false);
+    expect(sweep.sweepWroteStatus({ status: 'verified', history: [] })).toBe(false);
+    expect(sweep.sweepWroteStatus({ status: 'verified' })).toBe(false);
+    expect(sweep.sweepWroteStatus(null)).toBe(false);
+  });
+});
+
 describe('runCheck', () => {
   it('accepts the combined ledger the scan just wrote, reading the sweep cache', async () => {
     stubWiki();
@@ -836,6 +874,10 @@ describe('runCheck', () => {
     expect(result.report.ledgerProblems).toEqual([]);
     expect(result.report.violations).toEqual([]);
     expect(result.report.verifiedChecked).toBe(6);
+    // Every verified status there is the sweep's own verdict: nothing is
+    // hand-reviewed, so nothing stands over the scanner.
+    expect(result.report.handReviewedChecked).toBe(0);
+    expect(result.report.handReviewStanding).toEqual([]);
     // The cache covered every verified page: no page fetch, no category fetch.
     expect(wiki.fetchRawPage).not.toHaveBeenCalled();
     expect(wiki.apiGet).not.toHaveBeenCalled();
@@ -848,8 +890,87 @@ describe('runCheck', () => {
     expect(result.report.entriesTotal).toBe(14); // 2 shipped + 12 swept
   });
 
+  it('leaves a hand-reviewed verified entry alone: the disagreement is standing, never a violation', async () => {
+    // The frost-dragon case (issue #1449): a hand batch weighed the flag's
+    // placement and ruled the row verified; the byte-level backstop still
+    // finds the flag word today. The hand review stands -- the mechanical
+    // disagreements are named in handReviewStanding, the check stays green,
+    // and nothing is flipped.
+    const handEntry = (overrides) => ({
+      kind: 'method',
+      identity: { game: 'rs3', page: BYTE_FLAG_PAGE, version: null },
+      status: 'verified',
+      reviewer: 'factory-audit',
+      reviewedAt: '2026-12-28',
+      wikiRevisionId: 42,
+      reason: null,
+      duplicateOf: null,
+      history: [
+        {
+          status: 'verified',
+          at: '2026-12-28',
+          by: 'factory-audit',
+          note: 'page re-read live (runescape.wiki): the flag word sits inside the recommended-equipment tabber, a note on the equipment list, not over the method the row mirrors, so the row stays verified with the caution quoted'
+        }
+      ],
+      ...overrides
+    });
+    const handBatch = {
+      batch: 11,
+      reviewer: 'factory-audit',
+      reviewedAt: '2026-12-28',
+      _review: 'Fixture hand-reviewed batch (issue #1449).',
+      entries: [
+        handEntry({ kind: 'guide', identity: { game: 'rs3', page: BYTE_FLAG_PAGE, version: null, pageId: 560 } }),
+        handEntry({ identity: { game: 'rs3', page: FLAG_PAGE, version: null, variantKey: 'hand-flag-hash', pageId: 511 } }),
+        handEntry({ identity: { game: 'rs3', page: EXCLUDE_PAGE, version: null, variantKey: 'hand-exclude-hash', pageId: 510 } }),
+        handEntry({ identity: { game: 'rs3', page: MISSING_PAGE, version: null, variantKey: 'hand-missing-hash', pageId: null } }),
+        handEntry({ identity: { game: 'rs3', page: CLEAN_PAGE, version: null, variantKey: 'hand-clean-hash', pageId: 501 } })
+      ]
+    };
+    const handFile = path.join(BATCH_FOLDER, 'batch-011.json');
+    fs.writeFileSync(
+      handFile,
+      `{\n  "batch": 11,\n  "entries": [\n    ${handBatch.entries.map((entry) => JSON.stringify(entry)).join(',\n    ')}\n  ]\n}\n`,
+      'utf8'
+    );
+    try {
+      stubWiki();
+      const result = await sweep.runCheck({ cache: path.join(dataDir, 'hand-review-cache.json') });
+      expect(result.code).toBe(0);
+      expect(result.report.ok).toBe(true);
+      expect(result.report.violations).toEqual([]);
+      expect(result.report.handReviewedChecked).toBe(5);
+      // Four mechanical disagreements named, the clean page absent.
+      const standing = result.report.handReviewStanding;
+      expect(standing.map((item) => item.rule).sort()).toEqual([
+        'exclude-block',
+        'maintenance-flag',
+        'maintenance-flag',
+        'page-missing'
+      ]);
+      const byteFlag = standing.find((item) => item.rule === 'maintenance-flag' && item.page === BYTE_FLAG_PAGE);
+      expect(byteFlag.evidence).toContain('incomplete');
+      const braceFlag = standing.find((item) => item.rule === 'maintenance-flag' && item.page === FLAG_PAGE);
+      expect(braceFlag.evidence).toContain('Cleanup');
+      for (const item of standing) {
+        expect(typeof item.identityKey).toBe('string');
+        expect(item.identityKey.length).toBeGreaterThan(0);
+      }
+      expect(standing.find((item) => item.page === CLEAN_PAGE)).toBeUndefined();
+    } finally {
+      fs.unlinkSync(handFile);
+    }
+  });
+
   it('fails on a verified entry whose page carries a flag, an unexplained listing, an Exclude block or a gone page', async () => {
     // A shipped batch with verified entries that today's pages contradict.
+    // The statuses are the sweep's own verdicts (their history notes open
+    // with the sweep verdict prefix): a sweep-written status is re-judged
+    // mechanically, so each disagreement is a violation.
+    const sweepVerifiedNote = sweep.buildHistoryNote('clean', {
+      census: { invocations: 1, flags: [], flagByteHits: [], mmgBlocks: [], excludeBlocks: [], mmgWarnings: [] }
+    });
     const violating = {
       batch: 9,
       reviewer: 'factory-audit',
@@ -865,7 +986,7 @@ describe('runCheck', () => {
           wikiRevisionId: 1,
           reason: null,
           duplicateOf: null,
-          history: [{ status: 'verified', at: '2026-12-01', by: 'factory-audit', note: 'was clean once' }]
+          history: [{ status: 'verified', at: '2026-12-01', by: 'factory-audit', note: sweepVerifiedNote }]
         },
         {
           kind: 'method',
@@ -876,7 +997,7 @@ describe('runCheck', () => {
           wikiRevisionId: 2,
           reason: null,
           duplicateOf: null,
-          history: [{ status: 'verified', at: '2026-12-01', by: 'factory-audit', note: 'was clean once' }]
+          history: [{ status: 'verified', at: '2026-12-01', by: 'factory-audit', note: sweepVerifiedNote }]
         },
         {
           kind: 'guide',
@@ -887,7 +1008,7 @@ describe('runCheck', () => {
           wikiRevisionId: 4,
           reason: null,
           duplicateOf: null,
-          history: [{ status: 'verified', at: '2026-12-01', by: 'factory-audit', note: 'before the Exclude landed' }]
+          history: [{ status: 'verified', at: '2026-12-01', by: 'factory-audit', note: sweepVerifiedNote }]
         },
         {
           kind: 'guide',
@@ -898,7 +1019,7 @@ describe('runCheck', () => {
           wikiRevisionId: 3,
           reason: null,
           duplicateOf: null,
-          history: [{ status: 'verified', at: '2026-12-01', by: 'factory-audit', note: 'was there once' }]
+          history: [{ status: 'verified', at: '2026-12-01', by: 'factory-audit', note: sweepVerifiedNote }]
         }
       ]
     };
@@ -912,6 +1033,7 @@ describe('runCheck', () => {
     const result = await sweep.runCheck({ cache: path.join(dataDir, 'check-cache.json') });
     expect(result.code).toBe(1);
     expect(result.report.ok).toBe(false);
+    expect(result.report.handReviewStanding).toEqual([]);
     const rules = result.report.violations.map((violation) => violation.rule).sort();
     expect(rules).toEqual(['exclude-block', 'maintenance-flag', 'page-missing', 'unexplained-listing']);
     // The flag violation names the template invocation.
