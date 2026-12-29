@@ -2,8 +2,8 @@
 
 A self-contained **RS3 money-making calculator** for your desktop: live Grand Exchange
 prices, ranked skilling methods, wiki money-making guides, a market screener, a
-high-alch calculator, an Invention alchemiser calculator, and your own custom methods
-with one-click share links.
+high-alch calculator, Invention machine, drop, skill XP, disassembly, Farming and
+Archaeology calculators, and your own custom methods with one-click share links.
 
 The app is its own server: open the `.exe`, everything runs locally. Close the window
 and it minimizes to the **system tray**, where it keeps collecting market data hourly.
@@ -163,7 +163,10 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Calculators** — Invention machine calculators at live prices: the alchemiser
   (`GET /api/calculators/alchemiser`) plus plank maker, automatic hide tanner and
   partial potion producer (`GET /api/calculators/machines/:machine`), each pricing
-  every conversion, ranked by profit per hour. The machine-charge cost is an editable
+  every conversion, ranked by profit per hour. The Calculators page ships both: pick
+  an item for the alchemiser, pick a machine and adjust its charge cost, and the
+  conversions rank below with every figure's kind and age. The machine-charge cost is
+  an editable
   assumption (defaulting to the wiki's estimate), profit is after the 2% Grand Exchange
   sale tax, and every figure carries its kind and age. When a price a conversion needs
   is unknown (its input, its secondary input or its output), the profit and every cost
@@ -209,14 +212,19 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   annotates each monster version with what a stored character can fight — its Slayer
   level — with a members-only monster reported as one the profile cannot check
   (membership is not stored), never filtered; `&can_do=1` keeps only the versions the
-  character can fight. No screen yet.
+  character can fight. The Calculators page ships this as its PvM drop screen: name a
+  monster, add your own kills per hour, and the priced drop lines rank under the
+  per-kill and per-hour figures with their kinds and ages.
 - **Farming money-maker** — `GET /api/calculators/farming?seed=&level=&compost=&seeds_planted=&secateurs=&amulet=&ring_of_whispers=&outfit=`
   prices one seed from the harvested `farming_seeds` store through the wiki's harvest-lives
   yield formulation: expected yield per patch, profit per patch-run and profit per hour. Seed,
   crop and every protection payment carry their price kind and age; an unknown price makes the
   affected figures null with `prices_known: false` and names the price. Predetermined-yield
   crops are answered as not covered with the reason and the store's wiki-stated yield. It
-  complements Methods and never duplicates a Methods row. `?profile=<name>` checks the
+  complements Methods and never duplicates a Methods row. The Calculators page ships
+  this as its Farming screen: name a seed, set the level, compost, seeds planted,
+  outfit and the boost toggles, and the patch's figures and priced inputs render with
+  their kinds and ages. `?profile=<name>` checks the
   seed's stored Farming level against a stored character (`&can_do=1` answers 404 for a
   seed the character cannot grow yet) and defaults the yield input to the character's
   own level, an explicit `?level=` still winning over it. Data from the RuneScape Wiki.
@@ -236,7 +244,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   Methods row duplicates it, the Grand Exchange tax and the donation bin's 40% are not
   subtracted, only the outfit's flat XP buff). `?profile=<name>` checks each
   collection's stored Archaeology level against a stored character and `&can_do=1`
-  keeps only what it can make. No screen yet. Data from the RuneScape Wiki.
+  keeps only what it can make. The Calculators page ships this as its Archaeology
+  screen: every stored collection ranked by profit per XP, with the collection filter
+  to narrow it. Data from the RuneScape Wiki.
 - **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
   reaching a level range in one skill costs and how long it takes. It takes a skill and
   a level range, converts it to XP with the shared XP curve, and ranks that skill's
@@ -247,7 +257,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   profit and XP per hour as a cross-check. A method whose prices or XP rate are unknown
   is excluded with its reason and never folded in as 0. It states what it does not
   cover (boosts and bonus XP, wastage, Grand Exchange tax, requirements) and leaves each
-  method's own assumptions on that method. No screen yet.
+  method's own assumptions on that method. The Calculators page ships this as its
+  Skill XP screen: pick a skill and a level range, and the skill's methods rank
+  cheapest cost per XP first, with the wiki's stated profit beside the live one.
 - **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
   across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
   windows it takes, the last window's size and the estimated cost at the current guide
@@ -706,6 +718,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   unknown price leaves the figures null (never 0), and an unknown component or an out-of-range level
   is a 400. It covers neither disassembly XP, augmented item levels beyond the ×4 rule, machine
   specials, nor a special's materials per hour beyond the wiki module's 3000 disassemblies an hour.
+  The Calculators page ships this as its Disassembly screen: name a component, set your
+  Invention level, and the items giving it rank cheapest cost per material first with
+  their chances and their price's kind and age.
   Data from the RuneScape Wiki.
 - Farming seed data fills `farming_seeds` from the wiki's `infobox_seed` bucket: each seed
   page's level, patch list, seed amount, growth cycles and their length, the wiki-stated

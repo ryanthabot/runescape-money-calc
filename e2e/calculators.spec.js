@@ -81,7 +81,11 @@ test('the alchemiser calculator prices an item and follows the charge assumption
     'https://runescape.wiki/w/Alchemiser'
   );
   await expect(page.getByText('Data from the RuneScape Wiki')).toBeVisible();
-  await expect(page.getByText('What this does not cover')).toBeVisible();
+  // The alchemiser's own limits: the page carries one such list per section.
+  const alchemiserSection = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Invention alchemiser' })
+  });
+  await expect(alchemiserSection.getByText('What this does not cover')).toBeVisible();
 
   // Accessible: no serious or critical axe violations on the screen.
   const violations = await scan(page, '.calculators-page', { threshold: 'all' });

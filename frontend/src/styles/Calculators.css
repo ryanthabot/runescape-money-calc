@@ -260,6 +260,30 @@
   color: var(--text-muted);
 }
 
+/* ---- The route-only sections' pieces ---- */
+
+/* A quiet second line inside a cell: a price's kind and age, a row's note. */
+.calc-cell-note {
+  display: block;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--text-secondary);
+}
+
+/* The drop lines' sprite beside its name. */
+.calc-drop-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A section's boost toggles: the shared checkboxes on one wrapping row. */
+.calc-boost-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
 /* ---- Screen-reader-only text ---- */
 
 .calc-sr-only {
