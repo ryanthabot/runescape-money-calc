@@ -36,7 +36,40 @@ const SMITHING_RESULT = {
     }
   ],
   ranked_by: 'profit_per_xp',
-  not_covered: ['Smelting from ore is not covered.'],
+  not_covered: ['Per-hour rates are not covered.'],
+  from_scratch: {
+    bar_name: 'Bronze bar',
+    bar_price: 100,
+    ranked_by: 'profit_per_xp',
+    count: 1,
+    assumptions: [
+      'Smelting at a furnace never fails: one set of ores always yields one bar.'
+    ],
+    rows: [
+      {
+        method_id: 7,
+        name: 'Bronze bar',
+        bar: 'Bronze bar',
+        skill: 'Smithing',
+        level: 1,
+        xp: 7.5,
+        members: false,
+        inputs: [
+          { name: 'Copper ore', quantity: 1, unit_price: 20, cost: 20 },
+          { name: 'Tin ore', quantity: 1, unit_price: 30, cost: 30 }
+        ],
+        ore_cost: 50,
+        bar_price: 100,
+        profit_per_bar: 50,
+        profit_per_xp: 6.67,
+        prices_known: true,
+        unpriced_reason: null,
+        profit_kind: 'live-computed',
+        wiki_page: 'Bronze bar',
+        wiki_url: 'https://runescape.wiki/w/Bronze_bar'
+      }
+    ]
+  },
   wiki: {
     page: 'Module:Smithing profit calculator',
     url: 'https://runescape.wiki/w/Module:Smithing%20profit%20calculator',
@@ -86,7 +119,34 @@ describe('Calculators (smithing)', () => {
     const select = screen.getByRole('combobox', { name: /metal/i });
     await userEvent.selectOptions(select, 'bronze');
     await screen.findByText('Bronze sword');
-    expect(screen.getByText(/Smelting from ore/)).toBeInTheDocument();
+    expect(screen.getByText(/Per-hour rates are not covered/)).toBeInTheDocument();
+  });
+
+  it('serves the from-scratch view beside the buy-bars table', async () => {
+    renderPage();
+    const select = screen.getByRole('combobox', { name: /metal/i });
+    await userEvent.selectOptions(select, 'bronze');
+    await screen.findByText('Bronze sword');
+
+    // The second table names its order the same way the buy-bars one does.
+    const smelting = screen.getByRole('table', { name: 'Smelting from ore ranked by profit per XP' });
+    const row = within(smelting).getByRole('row', { name: /Bronze bar/ });
+    // The recipe's ore inputs state their quantities: 1 × Copper ore, 1 × Tin ore.
+    expect(within(row).getByText(/1 × Copper ore, 1 × Tin ore/)).toBeInTheDocument();
+
+    // The furnace assumption the route states rides beside the table.
+    expect(screen.getByText(/never fails/i)).toBeInTheDocument();
+  });
+
+  it('teaches the next action when no smelting recipe is recorded yet', async () => {
+    api.getSmithingCalc.mockResolvedValue({
+      data: { ...SMITHING_RESULT, from_scratch: { ranked_by: 'profit_per_xp', count: 0, assumptions: [], rows: [] } }
+    });
+    renderPage();
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: /metal/i }), 'bronze');
+    await screen.findByText('Bronze sword');
+    expect(screen.getByText('No smelting recipes yet')).toBeInTheDocument();
+    expect(screen.getByText(/Harvest the wiki's recipes/)).toBeInTheDocument();
   });
 
   it('labels its figures with their kind and age', async () => {
@@ -114,7 +174,11 @@ describe('Calculators (smithing)', () => {
     expect(
       screen.getByRole('table', { name: 'Smithing profit ranked by profit per hour' })
     ).toBeInTheDocument();
-    expect(screen.queryByRole('table', { name: /profit per XP/ })).not.toBeInTheDocument();
+    // The buy-bars table no longer claims profit per XP (the smelting table
+    // answers for itself, from the same answer's from_scratch.ranked_by).
+    expect(
+      screen.queryByRole('table', { name: 'Smithing profit ranked by profit per XP' })
+    ).not.toBeInTheDocument();
   });
 
   it('makes no ranking claim when the answer carries no ranked_by', async () => {
@@ -122,7 +186,7 @@ describe('Calculators (smithing)', () => {
     renderPage();
     await screen.findByText('Bronze sword');
     expect(screen.getByRole('table', { name: 'Smithing profit' })).toBeInTheDocument();
-    expect(screen.queryByRole('table', { name: /ranked/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Smithing profit ranked' })).not.toBeInTheDocument();
   });
 
   it('holds the section with the stat skeleton while the metal’s answer is out', async () => {

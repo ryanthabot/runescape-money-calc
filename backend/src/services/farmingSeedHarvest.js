@@ -276,8 +276,47 @@ function getFarmingSeedHarvestStatus() {
   return harvestStatus.readHarvestStatus(getDatabase(), STATUS, currentRun !== null);
 }
 
+// The farming calculator's rows for the structural checks
+// (test/calculatorsNoMethodDuplicates.test.js): one per stored seed page — the
+// calculator serves this store read-only — with the page it cites, its one
+// skill and the crops the seed grows, ids aligned to the stored names.
+function listRows() {
+  const rows = getDatabase()
+    .prepare(
+      'SELECT page_name, crop_names_json, crop_item_ids_json FROM farming_seeds ORDER BY page_name'
+    )
+    .all();
+  return rows.map((row) => {
+    const names = parseJsonArrayText(row.crop_names_json);
+    const ids = parseJsonArrayText(row.crop_item_ids_json);
+    return {
+      calculator: 'farming',
+      label: row.page_name,
+      wiki_page: row.page_name,
+      skill: 'Farming',
+      outputs: names.map((name, index) => {
+        const id = ids[index];
+        return Number.isFinite(id) ? { name, id } : { name };
+      })
+    };
+  });
+}
+
+// A stored JSON column's array, or [] when it is absent or unreadable: a
+// broken row shows up as a row with no outputs, never a failed check.
+function parseJsonArrayText(text) {
+  if (!text) return [];
+  try {
+    const parsed = JSON.parse(text);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 module.exports = {
   runFarmingSeedHarvest,
   isRunning,
-  getFarmingSeedHarvestStatus
+  getFarmingSeedHarvestStatus,
+  listRows
 };

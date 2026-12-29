@@ -29,6 +29,33 @@ const xpCurve = require('../../../shared/xpCurve');
 // the GE price cap) come from backend/src/data/invention-machines.json,
 // attributed to the RuneScape Wiki's Alchemiser page.
 
+// The machines family's limits, served like every calculator route's
+// not_covered (Goal 7): what each answer does not cover, beside its
+// assumptions. The Calculators page renders the served list.
+const MACHINES_NOT_COVERED = [
+  'The list prices nothing: it serves each machine\'s name and Invention level only, and a machine\'s own economics live on its separate answer.',
+  'Only the mk. I machines transcribed from the wiki are listed; the mk. II variants are not covered.',
+  'Charge-drain variance is not covered: the wiki documents an hourly charge budget, not an exact per-item drain.',
+  'Perk, gizmo and boost effects on machine output are not covered.'
+];
+
+const MACHINE_NOT_COVERED = [
+  'Only the mk. I machine is priced; the wiki\'s mk. II variants are not covered.',
+  'Charge-drain variance is not covered: the wiki documents an hourly charge budget, not an exact per-item drain.',
+  'Perk, gizmo and boost effects on machine output are not covered.',
+  'The charge cost is the player\'s assumption; the wiki\'s own per-item figure is shown beside it as a cross-check.'
+];
+
+// The alchemiser's limits — the page's own statement of them, now served so
+// the page renders the route's list rather than its own copy.
+const ALCHEMISER_NOT_COVERED = [
+  'Alchemiser mk. II (108 Invention, no fire runes, a different charge cost).',
+  'Boosts, perks or Invention level requirements.',
+  'Junk chance or any other item-quality variation.',
+  'Charge-drain variance: the wiki documents an hourly budget, not exact per-item drain.',
+  'Rune or charge costs beyond the ones shown; the charge cost is your assumption.'
+];
+
 // Rune item ids are fixed by the Grand Exchange, like the alch table's.
 const NATURE_RUNE_ID = 562;
 const FIRE_RUNE_ID = 554;
@@ -314,6 +341,7 @@ router.get('/alchemiser', async (req, res, next) => {
       profit_kind: 'live-computed',
       machine_usable: machineUsable,
       warnings,
+      not_covered: ALCHEMISER_NOT_COVERED,
       assumptions: {
         items_per_hour: machine.itemsPerHour,
         machine_charges_per_hour: machine.machineChargesPerHour,
@@ -2179,6 +2207,21 @@ router.get('/smithing', async (req, res, next) => {
     const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()));
     if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
 
+    // The from-scratch view: the recipe bucket's ore → bar rows as stored by
+    // the wiki harvest (read-only), priced at the same live catalogue prices.
+    // ensureSeeded first, like the /xp route: it adds the runtime identity
+    // columns (wiki_page) a database from before them still lacks.
+    await ensureSeeded();
+    const recipeRows = getAll(
+      `SELECT id, name, skill, members, requirements, inputs, outputs, base_xp, wiki_page, wiki_url
+         FROM methods WHERE source = 'wiki-recipe'`
+    );
+    const fromScratch = smithingProfit.computeFromScratch(
+      metal,
+      recipeRows,
+      (name) => byName.get(String(name).toLowerCase())
+    );
+
     const body = {
       metal: result.metal,
       bar_name: result.bar_name,
@@ -2188,9 +2231,10 @@ router.get('/smithing', async (req, res, next) => {
       high_alch_multiplier: result.high_alch_multiplier,
       rows: result.rows,
       ranked_by: 'profit_per_xp',
+      from_scratch: fromScratch,
       not_covered: result.not_covered,
       wiki: {
-        page: 'Module:Smithing profit calculator',
+        page: smithingProfit.WIKI_PAGE,
         // The canonical pageUrl form of the recorded title: the checker pins
         // every rendered wiki anchor to it (e2e/link-check.js).
         url: 'https://runescape.wiki/w/Module:Smithing%20profit%20calculator',
@@ -2199,12 +2243,21 @@ router.get('/smithing', async (req, res, next) => {
       }
     };
     // Each row's verdict reads its own stored Smithing level; can_do=1 keeps
-    // only what the character can smith, best-first order preserved.
+    // only what the character can smith, best-first order preserved. The
+    // from-scratch rows are verdicted from the recipe's own stored level the
+    // same way.
     if (profileState.profile) {
       body.rows = profileVerdicts(body.rows, profileState.profile, (row) =>
         skillRequirements('Smithing', row.level)
       );
       if (profileState.canDo) body.rows = body.rows.filter((row) => row.can_do);
+      body.from_scratch.rows = profileVerdicts(body.from_scratch.rows, profileState.profile, (row) =>
+        skillRequirements('Smithing', row.level)
+      );
+      if (profileState.canDo) {
+        body.from_scratch.rows = body.from_scratch.rows.filter((row) => row.can_do);
+        body.from_scratch.count = body.from_scratch.rows.length;
+      }
       body.profile = { name: profileState.profile.name };
     }
     res.json(body);
@@ -2234,7 +2287,7 @@ router.get('/machines', (req, res, next) => {
       return view;
     });
     if (profileState.canDo) rows = rows.filter((row) => row.requirements.met);
-    const body = { machines: rows, count: rows.length };
+    const body = { machines: rows, count: rows.length, not_covered: MACHINES_NOT_COVERED };
     if (profileState.profile) body.profile = { name: profileState.profile.name };
     res.json(body);
   } catch (error) {
@@ -2391,6 +2444,7 @@ router.get('/machines/:machine', async (req, res, next) => {
       prices_known: allPricesKnown,
       charge_cost: chargeCost,
       warnings: [],
+      not_covered: MACHINE_NOT_COVERED,
       assumptions: {
         items_per_hour: machine.itemsPerHour,
         machine_charges_per_hour: machine.machineChargesPerHour,

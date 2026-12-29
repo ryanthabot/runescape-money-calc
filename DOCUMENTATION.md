@@ -765,7 +765,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   the poller now records the outcome of its last tick — `liveArchive.getStatus()` and
   `marketStore.getLastSnapshot()`,
   which also replaced `/summary`'s inline query), so a read never starts a refresh however
-  cold or expired the caches are. The shell reads it once, every five minutes, when the
+  cold or expired the caches are. It also answers `archive` (issue #1475), the
+  live-price archive's coverage — `{ rows, items, first_captured_at, last_captured_at,
+  span_days }` from `liveArchive.getCoverage()`, four reads each answered from a covering
+  index of `live_price_archive` (the counts walk the indexes, never the table; MIN and MAX
+  are two statements so each is a single index search — the plans are pinned in
+  `liveArchive.test.js`), with nulls and `rows: 0` for an empty archive — so Goal 9's
+  "the archive covers at least the wiki's window after a month of use" can be read off
+  the app. The shell reads it once, every five minutes, when the
   window becomes visible and when a page reports fresh figures (`MarketStatusProvider` in
   `components/DataStatus.js`), and shows the chip in the footer above Settings: "Live ·
   updated 12:04", "Stale · 3 days" from 48 hours, "Refresh failed · 2 hr old", "No data
@@ -775,10 +782,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   The footer stacks a second chip for the live-price archive capture once it has an outcome:
   the same grammar and states, aged by `last_archive_capture` and warning when
   `archive_capture_failed_at` is newer than the last success (the failure's moment is the
-  age when there never was one). The archive is deliberately not folded into the price
-  chip's moment, which keeps meaning how fresh the prices are; before the first capture
-  (the outcome is this process's memory) and against an older backend that sends no
-  archive fields, the chip is absent. A page
+  age when there never was one), with the coverage in words as its tooltip ("Archive
+  covers 12 days · 3,410 items", or "Archive is empty"). The archive is deliberately not
+  folded into the price chip's moment, which keeps meaning how fresh the prices are;
+  before the first capture (the outcome is this process's memory) and against an older
+  backend that sends no archive fields, the chip is absent. The Settings page's Your data
+  section carries the same words as a quiet line (`describeArchiveCoverage` in
+  `DataStatus.js`, shown only once the status has been read), and says nothing — never
+  "empty" — when the coverage object is missing. A page
   whose own figures are older than the shell's shows the same chip in its header with a label
   naming them. The shared figures are `Change` (a sign and a percent, in the mono face, in
   the colour of its sign; a part that rounds to zero is flat and has neither),
@@ -1394,9 +1405,13 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   returns the focus to the field. An entry the backend would refuse (negative or over its 1b
   cap), or one the control cannot read, is answered in the control's message line in place of
   the hint, and the calculation pauses, keeping the last answer with a note. It links the
-  Alchemiser page, attributes the wiki, and states what it does not cover (mk II, boosts,
-  junk chance, charge-drain variance). `GET /api/calculators/machines` lists the family,
-  and every machine endpoint takes the profile filter described in the player-profile
+  Alchemiser page, attributes the wiki, and serves what it does not cover (mk II, boosts,
+  junk chance, charge-drain variance, the charge-cost assumption) in the response's
+  `not_covered`, which the page renders. `GET /api/calculators/machines` lists the family
+  and serves its own `not_covered` (the list prices nothing; mk. I machines only;
+  charge-drain variance; perks and boosts), as does `GET /api/calculators/machines/:machine`,
+  so the machines carry the same limits field as every calculator route; and every machine
+  endpoint takes the profile filter described in the player-profile
   section.
 - **Calculators: Invention disassembly** (`backend/src/routes/calculators.js`, arithmetic in
   the pure `services/disassemblyCost.js`): `GET /api/calculators/disassembly?component=&invention_level=`
@@ -1574,13 +1589,28 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   answers no figure with the `cannot be alchemised` kind. Only when the mapping
   states none does it fall back to the derived `floor(value × 0.6)`, labelled
   `derived floor(value × 0.6)`; `high_alch_profit` is live-computed from that
-  figure and the item's price, or null when there is no figure. A missing, blank
+  figure and the item's price, or null when there is no figure. The answer
+  also carries `from_scratch`, the ore → bar smelting step priced beside
+  buying bars: one row per recipe-bucket smelting row the wiki harvest stores
+  for the metal's bar (`source='wiki-recipe'`, matched by output), each with the
+  recipe's ore inputs and quantities, the ore cost at the same live catalogue
+  prices (never the harvest-time snapshot), the bar price, and the profit — the
+  bar's proceeds less the ore cost, per bar and per XP (`ranked_by: profit_per_xp`,
+  priced rows before unpriced with the same `prices_known`/`unpriced_reason` honesty).
+  Smelting at a furnace never fails, so one ore set always yields the one bar the
+  row prices — the block's `assumptions` state it. The recipe's wiki-stated Smithing
+  level and XP ride beside the live profit as a cross-check; the recipe bucket
+  states no profit, so every profit figure is `live-computed`. The view reads the
+  stored rows only (a GET starts no harvest) and stores nothing itself; a metal
+  whose bar the harvest holds no recipe for answers an empty `rows`. A missing, blank
   or unknown `metal` is a 400. It states what
-  it does not cover (smelting from ore, per-hour rates, boosts, blast-furnace
+  it does not cover (per-hour rates, boosts, blast-furnace
   variants, the elder rune and primal metals) and carries the response's `wiki` block —
   the wiki attribution line's source (page, module and access date). The
   Calculators page's Smithing screen shows it: pick a metal to see the bar's
-  price, the ranked rows and the not-covered list. With `?profile=` every row gains
+  price, the ranked rows, the from-scratch smelting table with its furnace
+  assumption, and the not-covered list. With `?profile=` every row — bought bars
+  and from scratch alike — gains
   its verdict from its stored Smithing level (the shared requirement matcher's
   `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
   the rows the character can smith (best-first order preserved), and an unknown
@@ -1601,6 +1631,21 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   400. It states what it does not cover (boosts and bonus XP, wastage, Grand Exchange tax,
   requirements) and leaves each method's own assumptions on that method. The visual
   calculator page waits for the design lead.
+- **Calculators: no duplicate of Methods, checked structurally**
+  (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
+  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
+  and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
+  services for their stored rows), each row naming the calculator, its label, the wiki page
+  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  and the seed + `wiki-mmg` methods the recorded harvest fixtures
+  (`backend/test/fixtures/`) produce through the app's own services, and fails when a
+  calculator row and a method share a wiki page (compared by the canonical title — the
+  harvest writes it on its rows, a seed's is decoded from its stored wiki_url — with the
+  numeric page id resolved beside it at harvest time) or an output item + skill pair —
+  naming both sides in its failure. The same item under a different skill is two
+  money-makers (the machine's Invention-driven conversion versus the player's hands), not a
+  duplicate. This is the structural guarantee behind "no money-maker duplicates a method
+  shown in Methods".
 - **Buy planner** (`backend/src/routes/buyPlan.js`):
   `GET /api/buy_plan?itemId=&quantity=` splits one target purchase across the item's
   4-hour Grand Exchange buy-limit windows from the catalogue alone (no upstream work

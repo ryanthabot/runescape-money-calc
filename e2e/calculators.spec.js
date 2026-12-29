@@ -1,5 +1,20 @@
 const { test, expect } = require('./fixtures');
 const { settle, scan } = require('./axe');
+const path = require('path');
+const { dataDir } = require('./data-dir');
+
+// The from-scratch smithing view reads the harvested recipes out of the
+// methods table; this spec seeds one row through the app's own database layer
+// (the guides specs' pattern) in this run's throwaway directory only, and
+// deletes it after itself — the shared database must not leak it into the
+// methods specs that follow.
+if (!path.basename(dataDir).startsWith('rscalc-e2e-')) {
+  throw new Error(
+    `Refusing to seed a recipe row: E2E_DATA_DIR is not the e2e scratch directory (${dataDir})`
+  );
+}
+process.env.RS_CALC_DATA_DIR = dataDir;
+const { run } = require('../backend/src/models/database');
 
 function blockingViolations(violations) {
   return violations.filter(
@@ -115,25 +130,73 @@ test('a failed recalculation offers a retry and keeps the last answer', async ({
 
 // The Smithing screen: a metal is chosen from the combobox, the bar heading
 // names it, the ranked rows render and the route's not-covered list follows.
-test('the Smithing calculator ranks a metal and lists what it does not cover', async ({ page }) => {
-  await page.goto('/calculators');
+// The from-scratch view reads the harvested ore → bar recipes out of the
+// methods table, and no harvest runs in the mocked e2e backend — so this test
+// seeds one recorded recipe row through the app's own database layer (the
+// guides specs' pattern) and deletes it after, in this run's throwaway
+// directory only. The run's catalogue fixture prices no steel items, so the
+// row renders the honest unpriced shape: its ores and stated XP in place, an
+// em dash for every figure the catalogue cannot price — the wiring is what
+// the screen pins here; the arithmetic is Jest's (smithingFromScratch.test.js).
+const testSlug = 'wr-e2e-steel-bar';
+function seedSteelRecipe() {
+  run(
+    `INSERT INTO methods (slug, name, skill, category, members, requirements, inputs, outputs,
+       base_xp, wiki_url, source, wiki_page, wiki_page_id, variant_key)
+     VALUES (?, 'Steel bar', 'Smithing', 'production', 0, ?, ?, ?, 17.5,
+       'https://runescape.wiki/w/Steel_bar', 'wiki-recipe', 'Steel bar', NULL, 'e2e-steel')`,
+    [
+      testSlug,
+      JSON.stringify([{ type: 'skill', label: 'Smithing 30' }]),
+      JSON.stringify([
+        { id: 440, name: 'Iron ore', quantity: 1 },
+        { id: 453, name: 'Coal', quantity: 2 }
+      ]),
+      JSON.stringify([{ id: 2353, name: 'Steel bar', quantity: 1 }])
+    ]
+  );
+}
 
-  // The screen opens on bronze, the first metal.
-  await expect(page.getByRole('heading', { name: /Bronze bar/ })).toBeVisible();
+function deleteSeededSteelRecipe() {
+  run('DELETE FROM methods WHERE slug = ?', [testSlug]);
+}
 
-  // Choosing another metal fetches its own answer and renames the heading.
-  await page.getByRole('combobox', { name: 'Metal' }).selectOption('iron');
-  await expect(page.getByRole('heading', { name: /Iron bar/ })).toBeVisible();
+test('the Smithing calculator ranks a metal, serves the smelting step and lists what it does not cover', async ({ page }) => {
+  seedSteelRecipe();
+  try {
+    await page.goto('/calculators');
 
-  // The rows are the shared table, in the backend's best-first order.
-  const ranked = page.getByRole('table', { name: 'Smithing profit ranked by profit per XP' });
-  await expect(ranked.getByRole('row', { name: /Iron full helm/ }).first()).toBeVisible();
+    // The screen opens on bronze, the first metal.
+    await expect(page.getByRole('heading', { name: /Bronze bar/ })).toBeVisible();
 
-  // What the calculator does not cover is listed under its own heading.
-  await expect(
-    page.getByRole('heading', { name: 'What the Smithing calculator does not cover' })
-  ).toBeVisible();
-  await expect(page.getByText(/Smelting from ore is not covered/)).toBeVisible();
+    // Choosing another metal fetches its own answer and renames the heading.
+    await page.getByRole('combobox', { name: 'Metal' }).selectOption('steel');
+    await expect(page.getByRole('heading', { name: /Steel bar/ })).toBeVisible();
+
+    // The rows are the shared table, in the backend's best-first order.
+    const ranked = page.getByRole('table', { name: 'Smithing profit ranked by profit per XP' });
+    await expect(ranked.getByRole('row', { name: /Steel sword/ }).first()).toBeVisible();
+
+    // Beside buying bars, the from-scratch view prices the stored ore → bar
+    // recipe: the ores name their quantities even where this run's catalogue
+    // prices none of them.
+    const smelting = page.getByRole('table', { name: 'Smelting from ore ranked by profit per XP' });
+    const barRow = smelting.getByRole('row', { name: /Steel bar/ });
+    await expect(barRow).toBeVisible();
+    await expect(barRow.getByText('1 × Iron ore, 2 × Coal')).toBeVisible();
+
+    // The route states the furnace's failure-free assumption beside the table.
+    await expect(page.getByText(/never fails/i)).toBeVisible();
+
+    // What the calculator does not cover is listed under its own heading —
+    // smelting is priced now, so the list no longer declares it uncovered.
+    await expect(
+      page.getByRole('heading', { name: 'What the Smithing calculator does not cover' })
+    ).toBeVisible();
+    await expect(page.getByText(/Smelting from ore is not covered/)).toHaveCount(0);
+  } finally {
+    deleteSeededSteelRecipe();
+  }
 });
 
 test('the Calculators page is accessible in both themes and every layout', async ({ page }) => {

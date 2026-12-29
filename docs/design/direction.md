@@ -2435,6 +2435,14 @@ lives in. What follows records what the slice decided where the direction left a
   the layout are kept by the app window on the machine, not in the data folder, so a backup of
   the folder does not carry them. *Set aside*: saying which file to copy (`runescape_calc.db`)
   — SQLite's side files come and go with a connection, and the folder is the safe unit.
+- **The archive's coverage is a quiet line in Your data** (issue #1475): the same words the
+  footer's Archive chip carries as its tooltip — "Archive covers 12 days · 3,410 items", or
+  "Archive is empty" — read from the status route's `archive` object
+  (`describeArchiveCoverage` in `DataStatus.js`), shown only once the status has been read
+  and never on a failed read; an older backend that sends no coverage object says nothing
+  rather than "empty". *Set aside*: a fourth Prices tile — the coverage is not a freshness,
+  and that strip is the three kinds of price; and a region of its own — one line does not
+  make one.
 
 **Sources**
 

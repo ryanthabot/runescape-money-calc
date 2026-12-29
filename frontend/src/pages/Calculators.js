@@ -45,6 +45,17 @@ const CHARGE_COST_LIMITS = 'Enter a charge cost from 0 to 1b gp, like 20 or 19.5
 // Typing an assumption applies after a short pause, like the search box.
 const CHARGE_DEBOUNCE_MS = 300;
 
+// What the alchemiser does not cover, until the first answer carries the
+// route's own `not_covered` list — the same lines GET /api/calculators/
+// alchemiser serves — which replaces this pre-answer copy once a result is in.
+const ALCHEMISER_LIMITS = [
+  'Alchemiser mk. II (108 Invention, no fire runes, a different charge cost).',
+  'Boosts, perks or Invention level requirements.',
+  'Junk chance or any other item-quality variation.',
+  'Charge-drain variance: the wiki documents an hourly budget, not exact per-item drain.',
+  'Rune or charge costs beyond the ones shown; the charge cost is your assumption.'
+];
+
 // A price older than this is stale (the vision's 48 hours).
 const STALE_AFTER_SECONDS = 48 * 60 * 60;
 
@@ -261,6 +272,15 @@ function smithingTableCaption(data) {
   return `Smithing profit ranked by ${phrase}`;
 }
 
+// The from-scratch table's caption: the same ranked_by convention as the
+// buy-bars table above, in the smelting view's own words.
+function smeltingTableCaption(data) {
+  const rankedBy = data?.ranked_by;
+  if (!rankedBy) return 'Smelting from ore';
+  const phrase = RANKED_BY_PHRASES[rankedBy] ?? String(rankedBy).replace(/_/g, ' ');
+  return `Smelting from ore ranked by ${phrase}`;
+}
+
 const SMITHING_COLUMNS = [
   { key: 'name', label: 'Item', card: 'title' },
   { key: 'level', label: 'Level', numeric: true },
@@ -302,6 +322,48 @@ const SMITHING_COLUMNS = [
     label: 'HA kind',
     card: 'line',
     render: (row) => row.high_alch_kind || MISSING
+  }
+];
+
+// The from-scratch view: the ore → bar smelting step the route prices beside
+// buying bars. One row per recorded recipe, its profit the bar's price less
+// the ore cost; the ores themselves name the quantities the recipe states.
+const SMITHING_FROM_SCRATCH_COLUMNS = [
+  { key: 'name', label: 'Bar', card: 'title' },
+  {
+    key: 'inputs',
+    label: 'Ores',
+    card: 'line',
+    render: (row) =>
+      (row.inputs || []).map((input) => `${input.quantity} × ${input.name}`).join(', ') || MISSING
+  },
+  { key: 'level', label: 'Level', numeric: true },
+  { key: 'xp', label: 'XP', numeric: true, render: (row) => formatNumber(row.xp) },
+  {
+    key: 'ore_cost',
+    label: 'Ore cost (gp)',
+    numeric: true,
+    render: (row) => <Money compact showUnit={false} value={row.ore_cost} />
+  },
+  {
+    key: 'bar_price',
+    label: 'Bar price (gp)',
+    numeric: true,
+    render: (row) => <Money compact showUnit={false} value={row.bar_price} />
+  },
+  {
+    key: 'profit_per_bar',
+    label: 'Profit/bar (gp)',
+    numeric: true,
+    render: (row) => <Money signed compact showUnit={false} value={row.profit_per_bar} />,
+    className: (row) => trendClass(row.profit_per_bar)
+  },
+  {
+    key: 'profit_per_xp',
+    label: 'Profit/XP (gp)',
+    numeric: true,
+    render: (row) => <Money signed compact showUnit={false} value={row.profit_per_xp} />,
+    className: (row) => trendClass(row.profit_per_xp)
   }
 ];
 
@@ -737,11 +799,9 @@ function Calculators() {
             )}
             <h5 className="calc-subheading">What this does not cover</h5>
             <ul className="calc-exclusions">
-              <li>Alchemiser mk. II (108 Invention, no fire runes, a different charge cost).</li>
-              <li>Boosts, perks or Invention level requirements.</li>
-              <li>Junk chance or any other item-quality variation.</li>
-              <li>Charge-drain variance: the wiki documents an hourly budget, not exact per-item drain.</li>
-              <li>Rune or charge costs beyond the ones shown; the charge cost is your assumption.</li>
+              {(result?.not_covered ?? ALCHEMISER_LIMITS).map((note, index) => (
+                <li key={index}>{note}</li>
+              ))}
             </ul>
           </div>
         </div>
@@ -808,6 +868,33 @@ function Calculators() {
               caption={smithingTableCaption(smithingData)}
               empty={<EmptyState title="No rows" hint="This metal has no smithing rows." />}
             />
+
+            {/* The same answer's second view: the ore → bar smelting step, so
+                the player sees buying bars and smelting them from ore side by
+                side. A row's profit is the bar's price less its ore cost; the
+                route states the furnace's failure-free assumption beside the
+                table. */}
+            {smithingData.from_scratch && (
+              <>
+                <h4 className="calc-result-title">From scratch: smelt the bars yourself</h4>
+                <DataTable
+                  sortable={false}
+                  columns={SMITHING_FROM_SCRATCH_COLUMNS}
+                  rows={smithingData.from_scratch.rows}
+                  rowKey={(row) => row.method_id}
+                  caption={smeltingTableCaption(smithingData.from_scratch)}
+                  empty={
+                    <EmptyState
+                      title="No smelting recipes yet"
+                      hint="Harvest the wiki's recipes to price the ore → bar step."
+                    />
+                  }
+                />
+                {(smithingData.from_scratch.assumptions || []).length > 0 && (
+                  <p className="calc-caption">{smithingData.from_scratch.assumptions.join(' ')}</p>
+                )}
+              </>
+            )}
 
             <div className="calc-notes">
               <h4 className="calc-subheading">What the Smithing calculator does not cover</h4>

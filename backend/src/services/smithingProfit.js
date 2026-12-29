@@ -1,4 +1,5 @@
 const data = require('../data/smithing-profit.json');
+const { parseRequirements } = require('./requirementLevels');
 
 const SCROLL_MODIFIER = data.scrollModifier || 0.02;
 const HIGH_ALCH_MULTIPLIER = data.highAlchMultiplier || 0.6;
@@ -6,9 +7,20 @@ const HIGH_ALCH_MULTIPLIER = data.highAlchMultiplier || 0.6;
 // item's store value when the catalogue states no highalch of its own.
 const DERIVED_HIGH_ALCH_KIND = `derived floor(value × ${HIGH_ALCH_MULTIPLIER})`;
 
+// The from-scratch view's own stated assumptions: what its figures take for
+// granted beyond the shared not_covered list.
+const FROM_SCRATCH_ASSUMPTIONS = [
+  'Smelting at a furnace never fails: one set of ores always yields one bar.',
+  'The ores are bought at their current catalogue prices; mining them yourself is not priced.'
+];
+
 function metals() {
   return Object.keys(data.metals || {});
 }
+
+// The page the calculator cites for its rows: the wiki module the data file
+// transcribes, as routes/calculators.js states it in its wiki block.
+const WIKI_PAGE = 'Module:Smithing profit calculator';
 
 function getRows(metal) {
   if (!metal || !data.metals || !data.metals[metal]) return null;
@@ -30,7 +42,6 @@ function knownPrice(value) {
 
 
 const NOT_COVERED = [
-  'Smelting from ore is not covered (no verified source; the recipe bucket smelting rows are a separate later piece).',
   'Per-hour rates are not covered (no actions-per-hour assumption is applied).',
   'Boosts and other XP modifiers are not covered.',
   'Blast-furnace variants are not covered.',
@@ -147,14 +158,162 @@ function computeRows(metal, getItem) {
   };
 }
 
+// Every transcribed row for the structural checks
+// (test/calculatorsNoMethodDuplicates.test.js): the item the row makes, the
+// one skill it trains and the module page the calculator cites for it.
+function listRows() {
+  const rows = [];
+  for (const metal of metals()) {
+    for (const r of getRows(metal)) {
+      rows.push({
+        calculator: 'smithing',
+        label: r.name,
+        wiki_page: WIKI_PAGE,
+        skill: 'Smithing',
+        outputs: [{ name: r.name }]
+      });
+    }
+  }
+  return rows;
+}
+
+// --- From scratch: the ore → bar smelting step --------------------------------
+
+// The recipe bucket's ore → bar rows, as the wiki harvest stores them:
+// methods rows of source 'wiki-recipe' whose outputs name a bar. The harvest
+// already resolved every entry onto the catalogue and its quantities, so the
+// from-scratch view reads the stored identity and prices it live — never the
+// harvest-time price snapshot.
+
+// The wiki-stated Smithing level of a recipe row, read from its stored
+// requirements ({type:'skill', label:'Smithing 30'} — the shared stored
+// shape requirementLevels parses). Null when the recipe states no level.
+function recipeLevel(requirements) {
+  let stored;
+  try {
+    stored = JSON.parse(requirements);
+  } catch {
+    return null;
+  }
+  const smithing = parseRequirements(Array.isArray(stored) ? stored : []).find(
+    (r) => r.type === 'skill' && typeof r.skill === 'string' && r.skill.toLowerCase() === 'smithing'
+  );
+  return smithing && Number.isFinite(smithing.level) ? smithing.level : null;
+}
+
+function parseStoredJson(text) {
+  try {
+    const parsed = JSON.parse(text);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+// One metal's from-scratch view: for each recipe-bucket row producing the
+// metal's bar, the ore inputs priced at current catalogue prices through the
+// same getItem lookup the buy-bars rows use. The row's profit is the bar's
+// proceeds less the ore cost (smelting itself never fails at a furnace, so
+// one ore set always yields the one bar the row prices). Computed live on
+// every request, never stored; the recipe's wiki-stated level and XP ride
+// beside the live profit as a cross-check.
+function computeFromScratch(metal, methodRows, getItem) {
+  if (!metal || !data.metals || !data.metals[metal]) return null;
+  const barName = ucfirst(metal) + ' bar';
+  const lookup = typeof getItem === 'function' ? getItem : () => null;
+  const barItem = lookup(barName);
+  const barPrice = knownPrice(barItem && barItem.price);
+
+  const rows = (Array.isArray(methodRows) ? methodRows : [])
+    // Only rows whose outputs name this metal's bar: another metal's recipe,
+    // or a recipe that consumes the bar, is not a smelting row for it.
+    .filter((row) =>
+      parseStoredJson(row.outputs).some(
+        (output) =>
+          output &&
+          typeof output.name === 'string' &&
+          output.name.trim().toLowerCase() === barName.toLowerCase()
+      )
+    )
+    .map((row) => {
+      const inputs = parseStoredJson(row.inputs)
+        .filter((entry) => entry && typeof entry.name === 'string')
+        .map((entry) => {
+          const quantity = Number.isFinite(entry.quantity) ? entry.quantity : null;
+          const item = lookup(entry.name);
+          const unitPrice = knownPrice(item && item.price);
+          const cost = unitPrice !== null && quantity !== null ? unitPrice * quantity : null;
+          return { name: entry.name, quantity, unit_price: unitPrice, cost };
+        });
+
+      let unpricedReason = null;
+      if (inputs.some((input) => input.unit_price === null)) unpricedReason = 'ore price unknown';
+      else if (barPrice === null) unpricedReason = 'bar price unknown';
+      const pricesKnown = unpricedReason === null;
+
+      const oreCost = pricesKnown
+        ? inputs.reduce((sum, input) => sum + input.cost, 0)
+        : null;
+      const profitPerBar = pricesKnown ? barPrice - oreCost : null;
+      // XP is wiki-stated from the recipe (0 is the harvest's "not stated"
+      // default, never a free bar of experience).
+      const xp = Number.isFinite(row.base_xp) && row.base_xp > 0 ? row.base_xp : null;
+      const profitPerXp = pricesKnown && xp ? profitPerBar / xp : null;
+
+      return {
+        method_id: row.id,
+        name: row.name,
+        bar: barName,
+        skill: typeof row.skill === 'string' && row.skill.trim() !== '' ? row.skill : null,
+        level: recipeLevel(row.requirements),
+        xp,
+        members: row.members ? true : false,
+        inputs,
+        ore_cost: oreCost,
+        bar_price: barPrice,
+        profit_per_bar: profitPerBar,
+        profit_per_xp: profitPerXp,
+        prices_known: pricesKnown,
+        unpriced_reason: unpricedReason,
+        profit_kind: 'live-computed',
+        wiki_page: row.wiki_page || null,
+        wiki_url: row.wiki_url || null
+      };
+    });
+
+  // Rank best-first by profit per XP (the buy-bars view's convention),
+  // priced rows before unpriced and a priced row without XP last of the
+  // priced ones.
+  rows.sort((a, b) => {
+    if (a.prices_known !== b.prices_known) return a.prices_known ? -1 : 1;
+    if (!a.prices_known) return 0;
+    const aKey = a.profit_per_xp === null ? -Infinity : a.profit_per_xp;
+    const bKey = b.profit_per_xp === null ? -Infinity : b.profit_per_xp;
+    return bKey - aKey;
+  });
+
+  return {
+    bar_name: barName,
+    bar_price: barPrice,
+    ranked_by: 'profit_per_xp',
+    count: rows.length,
+    assumptions: FROM_SCRATCH_ASSUMPTIONS,
+    rows
+  };
+}
+
 module.exports = {
   data,
   metals,
   getRows,
   ucfirst,
   computeRows,
+  listRows,
+  computeFromScratch,
   NOT_COVERED,
+  FROM_SCRATCH_ASSUMPTIONS,
   SCROLL_MODIFIER,
-  HIGH_ALCH_MULTIPLIER
+  HIGH_ALCH_MULTIPLIER,
+  WIKI_PAGE
 };
 
