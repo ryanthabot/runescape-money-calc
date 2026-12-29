@@ -338,7 +338,7 @@ test('the Invention machines price every conversion beside the alchemiser', asyn
   await expect(page.getByText('Best profit per hour', { exact: true })).toBeVisible();
   await expect(page.getByText(/Prices: guide price \(daily\)/).first()).toBeVisible();
   await expect(page.getByText('What this does not cover').first()).toBeVisible();
-  await expect(page.getByText(/The mk\. II machines/)).toBeVisible();
+  await expect(page.getByText(/upgraded versions/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'The machine on the RuneScape Wiki' })).toHaveAttribute(
     'href',
     'https://runescape.wiki/w/Plank%20maker%20(machine)'

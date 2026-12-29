@@ -481,10 +481,10 @@ const MACHINES = [
 ];
 
 const MACHINES_NOT_COVERED = [
-  'The mk. II machines (their Invention levels, charge costs and price caps differ).',
+  'The machines\u2019 upgraded versions — the high capacity plank maker, the optimised hide tanner and the partial potion producer DX (their Invention levels and charge costs differ).',
   'Invention level requirements: the level is stated beside the machine, not checked here.',
   'Charge-drain variance: the wiki documents an hourly budget, not exact per-item drain.',
-  'Machine build cost, upkeep and decay are not priced.'
+  'Machine build cost and upkeep are not priced.'
 ];
 
 const MACHINE_COLUMNS = [

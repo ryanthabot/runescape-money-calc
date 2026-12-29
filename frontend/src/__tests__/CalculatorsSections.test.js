@@ -510,7 +510,7 @@ describe('Calculators (Invention machines)', () => {
     expect(within(section).getByText(/Prices: guide price \(daily\) · just now/)).toBeInTheDocument();
     expect(within(section).getByText(/Profit is after the Grand Exchange sale tax/)).toBeInTheDocument();
     expect(within(section).getByText('What this does not cover')).toBeInTheDocument();
-    expect(within(section).getByText(/The mk\. II machines/)).toBeInTheDocument();
+    expect(within(section).getByText(/The machines\u2019 upgraded versions/)).toBeInTheDocument();
     expect(api.getMachineCalc).toHaveBeenCalledWith('plank-maker', {});
   });
 
