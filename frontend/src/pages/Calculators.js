@@ -482,8 +482,8 @@ function CellNote({ children }) {
 // The machine is a Select (as the Smithing screen's metal is), the charge-cost
 // field is the alchemiser's assumption reused (the route takes the same
 // parameter), and the conversions are the shared table, best profit per hour
-// first. The route answers no not_covered of its own, so the section states
-// its limits the way the alchemiser's does.
+// first. The route serves the section's limits (`not_covered`, Goal 7); the
+// list below is the pre-answer fallback, as the alchemiser's is.
 
 const MACHINES = [
   { value: 'plank-maker', label: 'Plank maker' },
@@ -697,7 +697,8 @@ function MachinesSection() {
               {data.assumptions?.tax && <p className="calc-note">{data.assumptions.tax}</p>}
             </div>
           </div>
-          <CalcNotes notCovered={MACHINES_NOT_COVERED} />
+          {/* The route serves the limits; the static list is the fallback. */}
+          <CalcNotes notCovered={data.not_covered ?? MACHINES_NOT_COVERED} />
         </div>
       )}
     </Section>

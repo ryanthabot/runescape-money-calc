@@ -115,6 +115,12 @@ const MACHINES_RESULT = {
     charge_cost_gp: 20,
     tax: 'Profit is after the Grand Exchange sale tax (2% of each sale, rounded down per item; under 50 gp and bonds exempt).'
   },
+  not_covered: [
+    'Only the mk. I machine is priced; the wiki\u2019s upgraded variants (the alchemiser mk. II, the high capacity plank maker, the optimised hide tanner and the partial potion producer DX) are not covered.',
+    'Charge-drain variance is not covered: the wiki documents an hourly charge budget, not an exact per-item drain.',
+    'Perk, gizmo and boost effects on machine output are not covered.',
+    'The charge cost is the player\u2019s assumption; the wiki\u2019s own per-item figure is shown beside it as a cross-check.'
+  ],
   wiki: {
     page: 'Plank maker (machine)',
     url: 'https://runescape.wiki/w/Plank%20maker%20(machine)',
@@ -510,7 +516,10 @@ describe('Calculators (Invention machines)', () => {
     expect(within(section).getByText(/Prices: guide price \(daily\) · just now/)).toBeInTheDocument();
     expect(within(section).getByText(/Profit is after the Grand Exchange sale tax/)).toBeInTheDocument();
     expect(within(section).getByText('What this does not cover')).toBeInTheDocument();
-    expect(within(section).getByText(/The machines\u2019 upgraded versions/)).toBeInTheDocument();
+    // The route serves the limits; the section renders the served list, which
+    // names the machines' upgraded versions as the wiki does.
+    expect(within(section).getByText(/upgraded variants/)).toBeInTheDocument();
+    expect(within(section).getByText(/Perk, gizmo and boost effects/)).toBeInTheDocument();
     expect(api.getMachineCalc).toHaveBeenCalledWith('plank-maker', {});
   });
 
