@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, waitFor, act } from '@testing-library/react';
+import { render, screen, within, waitFor, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MyMethods from '../pages/MyMethods';
 import { getMethods, createMethod, updateMethod, deleteMethod, searchItems, getApiErrorMessage } from '../api';
@@ -388,6 +388,12 @@ function servePages(methods) {
 // page read only `methods` from one first page of 200 — a player with more
 // custom methods than that saw the best 200 and nothing else, and a method
 // created below the shown pages was on no page the app ever fetched.
+//
+// The three chase tests wait through the save's refresh and a second 200-row
+// page mount, and under machine load those flows pass Vitest's default 5 s
+// timeout (#1249), so they carry an explicit one. The name goes in through
+// one change instead of a keystroke each, which also keeps the flow faster:
+// every keystroke re-renders the whole 200-row list behind the dialog.
 describe('MyMethods list pagination', () => {
   let consoleError;
 
@@ -446,7 +452,7 @@ describe('MyMethods list pagination', () => {
     expect(screen.getByText('Showing 200 of 250 methods')).toBeInTheDocument();
   });
 
-  it('a method created below the loaded pages is on screen after the save', async () => {
+  it('a method created below the loaded pages is on screen after the save', { timeout: 15_000 }, async () => {
     // 210 methods; the one about to be created will rank last of 211, on the
     // second page.
     const serverMethods = serverWithCount(210);
@@ -463,7 +469,7 @@ describe('MyMethods list pagination', () => {
     const newButtons = await screen.findAllByRole('button', { name: 'New Method' });
     await userEvent.click(newButtons[0]);
     await screen.findByRole('dialog', { name: 'New Method' });
-    await userEvent.type(within(dialog()).getByLabelText(/^Name/), 'Deep rank method');
+    fireEvent.change(within(dialog()).getByLabelText(/^Name/), { target: { value: 'Deep rank method' } });
     await userEvent.click(within(dialog()).getByRole('button', { name: 'Create Method' }));
 
     await screen.findByText('Created "Deep rank method".');
@@ -509,7 +515,7 @@ describe('MyMethods list pagination', () => {
     expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
   });
 
-  it('a method edited below its old rank is chased onto the screen after the save', async () => {
+  it('a method edited below its old rank is chased onto the screen after the save', { timeout: 15_000 }, async () => {
     const serverMethods = serverWithCount(210);
     // The method about to be edited stands above them all (an id of its own:
     // the generated rows keep 1..210).
@@ -530,7 +536,7 @@ describe('MyMethods list pagination', () => {
 
     await userEvent.click(within(topRow).getByRole('button', { name: 'Edit' }));
     await screen.findByRole('dialog', { name: 'Edit: Top method' });
-    await userEvent.type(within(dialog()).getByLabelText(/^Name/), ' v2');
+    fireEvent.change(within(dialog()).getByLabelText(/^Name/), { target: { value: 'Top method v2' } });
     await userEvent.click(within(dialog()).getByRole('button', { name: 'Save Changes' }));
 
     await screen.findByText('Saved changes to "Top method v2".');
@@ -541,7 +547,7 @@ describe('MyMethods list pagination', () => {
     );
   });
 
-  it('an imported method ranked past the loaded pages is chased onto the screen', async () => {
+  it('an imported method ranked past the loaded pages is chased onto the screen', { timeout: 15_000 }, async () => {
     const serverMethods = serverWithCount(210);
     getMethods.mockImplementation(servePages(serverMethods));
     createMethod.mockImplementation(async (payload) => {
