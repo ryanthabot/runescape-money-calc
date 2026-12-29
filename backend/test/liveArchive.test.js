@@ -485,3 +485,84 @@ describe('liveArchive.getSeriesPerDay', () => {
     expect(liveArchive.getSeriesPerDay(getDatabase(), 1513)).toEqual([]);
   });
 });
+
+// The coverage readout GET /api/market/status answers (issue #1475): how far
+// back the archive reaches and how much it holds.
+describe('liveArchive.getCoverage — the archive’s coverage', () => {
+  test('an empty archive answers rows 0, items 0, null dates and a span of 0', () => {
+    expect(liveArchive.getCoverage(getDatabase())).toEqual({
+      rows: 0,
+      items: 0,
+      first_captured_at: null,
+      last_captured_at: null,
+      span_days: 0
+    });
+  });
+
+  test('a seeded 30-day archive answers a 30-day span with the right counts', () => {
+    // Three items, one row each on day 0 and day 30, plus two more rows on
+    // day 15 for one of them: the span is first to last capture, not the row
+    // count, and the item count is distinct ids.
+    const base = Date.parse('2026-05-01T10:00:00.000Z');
+    const at = (days) => new Date(base + days * 86400000).toISOString();
+    insertRow(4151, at(0), 1, null, 2, null);
+    insertRow(4151, at(15), 3, null, 4, null);
+    insertRow(4151, at(30), 5, null, 6, null);
+    insertRow(1513, at(0), 7, null, 8, null);
+    insertRow(1513, at(30), 9, null, 10, null);
+    insertRow(2227, at(0), 11, null, 12, null);
+    insertRow(2227, at(30), 13, null, 14, null);
+
+    expect(liveArchive.getCoverage(getDatabase())).toEqual({
+      rows: 7,
+      items: 3,
+      first_captured_at: at(0),
+      last_captured_at: at(30),
+      span_days: 30
+    });
+  });
+
+  test('a span that is not whole days floors, and a single moment spans 0', () => {
+    const base = Date.parse('2026-05-01T00:00:00.000Z');
+    insertRow(4151, new Date(base).toISOString(), 1, null, 2, null);
+    // Thirty and a half days of reach answers 30: the app never rounds a
+    // coverage up to a day it has not held.
+    insertRow(4151, new Date(base + (30.5 * 86400000)).toISOString(), 3, null, 4, null);
+    expect(liveArchive.getCoverage(getDatabase())).toMatchObject({ span_days: 30 });
+
+    // One capture only: first and last are the same row, the span is 0, and
+    // the counts still say what is held.
+    getDatabase().prepare('DELETE FROM live_price_archive').run();
+    insertRow(7936, new Date(base).toISOString(), 5, null, 6, null);
+    expect(liveArchive.getCoverage(getDatabase())).toEqual({
+      rows: 1,
+      items: 1,
+      first_captured_at: new Date(base).toISOString(),
+      last_captured_at: new Date(base).toISOString(),
+      span_days: 0
+    });
+  });
+
+  test('every coverage read is answered from an index, never the table', () => {
+    // The status route answers this per read (issue #1475: no scan on the
+    // request path). Pin the plans: the two counts must walk covering indexes
+    // and MIN/MAX must each be a single index search — the reason they are
+    // separate statements (one SELECT of both would scan the whole index for
+    // the pair). The plan rows name the table with the index used, so "USING
+    // COVERING INDEX" on every row is the whole pin: a table scan writes a
+    // bare `SCAN live_price_archive` with no USING clause.
+    const statements = [
+      'SELECT COUNT(*) AS n FROM live_price_archive',
+      'SELECT COUNT(DISTINCT item_id) AS n FROM live_price_archive',
+      'SELECT MIN(captured_at) AS t FROM live_price_archive',
+      'SELECT MAX(captured_at) AS t FROM live_price_archive'
+    ];
+    const db = getDatabase();
+    insertRow(4151, '2026-05-01T10:00:00.000Z', 1, null, 2, null);
+    for (const sql of statements) {
+      const plan = db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all();
+      expect(plan).toHaveLength(1);
+      expect(plan[0].detail).toMatch(/USING COVERING INDEX/);
+    }
+  });
+});

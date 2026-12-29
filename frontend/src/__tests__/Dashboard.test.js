@@ -146,6 +146,52 @@ describe('the footer data-status chip', () => {
     vi.useRealTimers();
   });
 
+  it('carries the archive’s coverage in words as the archive chip’s tooltip', async () => {
+    vi.useFakeTimers({ now: NOON, shouldAdvanceTime: true });
+    api.getMarketStatus.mockResolvedValue({
+      data: {
+        ...STATUS,
+        last_archive_capture: new Date(NOON - HOUR).toISOString(),
+        archive_capture_failed_at: null,
+        archive: {
+          rows: 1234,
+          items: 3410,
+          first_captured_at: new Date(NOON - 12 * DAY).toISOString(),
+          last_captured_at: new Date(NOON).toISOString(),
+          span_days: 12
+        }
+      }
+    });
+    renderDashboard();
+    await waitFor(() => expect(archiveChip()).toHaveAttribute('data-state', 'live'));
+    expect(archiveChip()).toHaveAttribute('title', 'Archive covers 12 days · 3,410 items');
+    // The words live on the tooltip; the chip's own text stays the age.
+    expect(archiveChip()).toHaveTextContent(/^ArchiveLive · updated/);
+    vi.useRealTimers();
+  });
+
+  it('reads an empty archive in the tooltip, not a made-up span', async () => {
+    api.getMarketStatus.mockResolvedValue({
+      data: {
+        ...STATUS,
+        last_archive_capture: ago(HOUR),
+        archive_capture_failed_at: null,
+        archive: { rows: 0, items: 0, first_captured_at: null, last_captured_at: null, span_days: 0 }
+      }
+    });
+    renderDashboard();
+    await waitFor(() => expect(archiveChip()).toHaveAttribute('title', 'Archive is empty'));
+  });
+
+  it('gives the archive chip no tooltip when the status carries no coverage (an older backend)', async () => {
+    api.getMarketStatus.mockResolvedValue({
+      data: { ...STATUS, last_archive_capture: ago(HOUR), archive_capture_failed_at: null }
+    });
+    renderDashboard();
+    await waitFor(() => expect(archiveChip()).toHaveAttribute('data-state', 'live'));
+    expect(archiveChip()).not.toHaveAttribute('title');
+  });
+
   it('warns on the archive chip when its last failure is newer than its last success, leaving the price chip alone', async () => {
     vi.useFakeTimers({ now: NOON, shouldAdvanceTime: true });
     api.getMarketStatus.mockResolvedValue({

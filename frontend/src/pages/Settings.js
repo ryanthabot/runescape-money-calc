@@ -8,6 +8,7 @@ import Chip from '../components/Chip';
 import {
   DataStatus,
   DataStatusSkeleton,
+  describeArchiveCoverage,
   guidePricesUpdatedAt,
   statusUpdatedAt,
   useMarketStatus
@@ -22,7 +23,7 @@ import Section from '../components/Section';
 import Stat from '../components/Stat';
 import UnknownFigure from '../components/UnknownFigure';
 import WikiAttribution from '../components/WikiAttribution';
-import { CopyIcon, ExternalLinkIcon, FolderIcon } from '../components/icons';
+import { CopyIcon, ExternalLinkIcon, FolderIcon, BarsIcon } from '../components/icons';
 import { copyText } from '../clipboard';
 import '../styles/Settings.css';
 
@@ -31,7 +32,8 @@ import '../styles/Settings.css';
 // a Section in its layout's container — Appearance (the theme as two
 // press-chips, the layout as three choice cards with a preview each), Prices
 // (a strip of three Stats aging each kind of price the app reads), Your data
-// (the folder everything is kept in, with a Copy action and the backup note)
+// (the folder everything is kept in, with a Copy action, the archive's
+// coverage in words and the backup note)
 // and Sources (where the app's numbers come from). The page offers no refresh
 // and no interval: the backend exposes neither yet (section 6.21), and a
 // control that changes nothing would be a lie. An unknown figure is the em
@@ -156,9 +158,12 @@ function Settings() {
   const { layout, setLayout, layouts } = useLayout();
   const { theme, setTheme } = useTheme();
 
-  // The shell's data status: the header's chip and the Prices strip.
+  // The shell's data status: the header's chip and the Prices strip. The
+  // archive's coverage rides on the same answer (issue #1475); it is said in
+  // words only once it has been read, never before and never on a failed read.
   const { state, status } = useMarketStatus();
   const failed = state === 'ready' && Boolean(status?.last_refresh_failed);
+  const archiveCoverage = state === 'ready' ? describeArchiveCoverage(status?.archive) : null;
 
   // The data folder, read once on mount and again after a retry.
   const [attempt, setAttempt] = useState(0);
@@ -337,6 +342,12 @@ function Settings() {
 
         {folderNow.status === 'error' && (
           <ErrorState message={folderNow.error} onRetry={retryFolder} />
+        )}
+
+        {archiveCoverage && (
+          <Note className="settings-archive" icon={<BarsIcon size={16} />}>
+            {archiveCoverage}
+          </Note>
         )}
 
         <Note className="settings-backup" icon={<FolderIcon size={16} />}>
