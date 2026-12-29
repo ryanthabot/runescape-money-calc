@@ -1,0 +1,28 @@
+{
+  "ranAt": "2026-12-29T02:27:56.909Z",
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\466a5c37\\backend\\src\\data\\method-reviews.json",
+  "ledgerProblems": [],
+  "entriesTotal": 4857,
+  "verifiedChecked": 4453,
+  "handReviewedChecked": 1023,
+  "handReviewStanding": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing frost dragons:",
+      "page": "Money making guide/Killing frost dragons",
+      "rule": "maintenance-flag",
+      "evidence": "flag word in a template opening (incomplete)"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing frost dragons:6eb334991ab72c51",
+      "page": "Money making guide/Killing frost dragons",
+      "rule": "maintenance-flag",
+      "evidence": "flag word in a template opening (incomplete)"
+    }
+  ],
+  "pagesChecked": 3077,
+  "pagesFromCache": 3076,
+  "pagesFetched": 1,
+  "categoryMembers": 135,
+  "violations": [],
+  "ok": true
+}
