@@ -1,0 +1,25 @@
+    ΓêÜ an unreadable page is reported, not fatal (6 ms)
+    ΓêÜ a recipe entry is never requested (7 ms)
+    ΓêÜ a hand-verified entry is never requested (7 ms)
+    ΓêÜ a sweep-written outdated entry is never requested (compare reads only verified entries) (7 ms)
+    ΓêÜ an entry whose stored row is gone is unmatched and never requested (6 ms)
+    ΓêÜ makes one request per page under the limiter, entries sharing a page included (6 ms)
+    ΓêÜ never writes to the ledger folder or the ledger file (8 ms)
+    ΓêÜ --report writes the report file and --cache makes a re-run cost no second read (17 ms)
+  compare pure helpers
+    ΓêÜ storedNameBase strips one trailing parenthetical, the harvestΓÇÖs own suffix
+    ΓêÜ deriveMmgRowFields derives the compared fields through the harvestΓÇÖs own parsers
+    ΓêÜ deriveMmgRowFields returns null for a row the harvest would skip
+    ΓêÜ compareStoredRow reports nothing for a row whose variant still carries the same facts
+    ΓêÜ compareStoredRow tolerates a suffix the sibling set changed but reports a base rename (1 ms)
+    ΓêÜ compareStoredRow does not drift a name that is the page titleΓÇÖs own parenthetical tail
+  compare command parsing
+    ΓêÜ parseArgs accepts compare with its flags (1 ms)
+    ΓêÜ the usage text names compare
+    ΓêÜ an unknown command still names the three commands (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       24 passed, 24 total
+Snapshots:   0 total
+Time:        0.941 s, estimated 1 s
+Ran all test suites within paths "test/reviewSweepCompare.test.js".

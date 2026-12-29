@@ -1,0 +1,19 @@
+{
+  "ranAt": "2026-12-29T04:25:29.171Z",
+  "mode": "compare",
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\2a4c2e41\\backend\\src\\data\\method-reviews.json",
+  "dataDir": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\2a4c2e41\\dist\\compare-scratch",
+  "entriesTotal": 4857,
+  "entriesSelected": 73,
+  "entriesMatched": 73,
+  "entriesUnmatched": [],
+  "pagesSelected": 58,
+  "pagesRead": 58,
+  "pagesFromCache": 0,
+  "pagesMissing": 0,
+  "rowsCompared": 73,
+  "rowsUnchanged": 73,
+  "drifted": [],
+  "driftedCount": 0,
+  "clean": true
+}
