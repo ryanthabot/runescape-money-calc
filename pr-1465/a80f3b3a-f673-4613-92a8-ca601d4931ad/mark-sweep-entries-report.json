@@ -1,0 +1,19 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\a80f3b3a\\backend\\src\\data\\method-reviews.json",
+  "filesRead": 162,
+  "filesMarked": {},
+  "entriesMarked": 0,
+  "filesUntouched": 152,
+  "filesSkipped": {
+    "batch-001.json": "not byte-identical to the scanner renderer output; left untouched",
+    "batch-002.json": "not byte-identical to the scanner renderer output; left untouched",
+    "batch-003.json": "not byte-identical to the scanner renderer output; left untouched",
+    "batch-004.json": "not byte-identical to the scanner renderer output; left untouched",
+    "batch-006.json": "not byte-identical to the scanner renderer output; left untouched",
+    "batch-014.json": "not byte-identical to the scanner renderer output; left untouched",
+    "batch-015.json": "not byte-identical to the scanner renderer output; left untouched",
+    "batch-016.json": "not byte-identical to the scanner renderer output; left untouched",
+    "batch-034.json": "not byte-identical to the scanner renderer output; left untouched",
+    "batch-040.json": "not byte-identical to the scanner renderer output; left untouched"
+  }
+}
