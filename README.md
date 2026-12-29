@@ -725,6 +725,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   unknown price leaves the figures null (never 0), and an unknown component or an out-of-range level
   is a 400. It covers neither disassembly XP, augmented item levels beyond the ×4 rule, machine
   specials, nor a special's materials per hour beyond the wiki module's 3000 disassemblies an hour.
+  The Calculators page ships this as its Disassembly screen: name a component, set your
+  Invention level, and the items giving it rank cheapest cost per material first with
+  their chances and their price's kind and age.
   Data from the RuneScape Wiki.
 - Farming seed data fills `farming_seeds` from the wiki's `infobox_seed` bucket: each seed
   page's level, patch list, seed amount, growth cycles and their length, the wiki-stated

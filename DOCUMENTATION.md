@@ -906,7 +906,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
    null while the catalogue is cold or holds no such id), as the saved, frequent and
    collection lists do. `Trades.js` is clean under `react-hooks/set-state-in-effect`;
    `Trades.test.js` and `e2e/trades-page.spec.js` cover it.
-- **Archaeology collection costs** (backend only; the screen waits for the design lead):
+- **Archaeology collection costs** (with its Calculators page screen):
   `GET /api/calculators/archaeology` transcribes the wiki's `Module:Archaeology collection
   costs` (the cost table on the Chronotes page) over the harvested `archaeology_*` store
   (schema 017): per collection the materials cost, the total chronotes and its live value,
@@ -1407,7 +1407,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   same form read-only** (`MethodForm` with `readOnly`: every control disabled, the same tabs)
   with "Save to My Methods" as its one primary action and "Share onward" opening the same
   share dialog; a wiki address in the link that is not a runescape.wiki page is the Wiki URL
-  field's error. **The Calculators page** is one machine as one shared `Section`: the item
+  field's error. **The Calculators page** is the alchemiser and the Smithing screen as
+  shared `Section`s, and — since the route-calculators slice — six more `Section`s, one
+  per route-only calculator (the Invention machines beside the alchemiser, then PvM
+  drops, skill XP, disassembly, Farming and Archaeology), each a small form on the
+  shared controls, a strip of `Stat`s, the route's rows as the shared `DataTable`, and
+  the route's assumptions and "What this does not cover" last. The alchemiser's: the item
   picker and the assumptions at the left, a result strip of two `Stat`s at the right (profit
   per hour on the raised plate, profit per item beside it, each signed, coloured and named
   `live-computed`), the per-item working as the shared `DataTable` (line with its operator,
@@ -1577,8 +1582,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   also carry the wiki's own stated profit and XP per hour as a cross-check. Levels are
   whole numbers clamped to the curve's `1..MAX_LEVEL`; a malformed or reversed range is a
   400. It states what it does not cover (boosts and bonus XP, wastage, Grand Exchange tax,
-  requirements) and leaves each method's own assumptions on that method. The visual
-  calculator page waits for the design lead.
+  requirements) and leaves each method's own assumptions on that method. The
+  Calculators page's Skill XP screen shows it: pick a skill and a level range, and
+  the skill's methods rank cheapest cost per XP first, with the wiki's stated profit
+  beside the live one.
 - **Calculators: no duplicate of Methods, checked structurally**
   (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
   exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
