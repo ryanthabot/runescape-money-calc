@@ -1,0 +1,54 @@
+=== npm test --prefix backend (merged tree, tail) ===
+PASS test/upstreamPolite.test.js
+PASS test/positions.test.js
+PASS test/e2eNewsFeedFixture.test.js
+PASS test/wikiUrl.test.js
+PASS test/marketSignals.test.js
+PASS test/positionsUnsafeProduct.test.js
+PASS test/e2e-build-order.test.js
+
+Test Suites: 217 passed, 217 total
+Tests:       3431 passed, 3431 total
+Snapshots:   0 total
+Time:        48.328 s, estimated 73 s
+Ran all test suites.
+
+
+=== the two archaeology-disassembly suites (tail) ===
+
+
+Test Suites: 2 passed, 2 total
+Tests:       21 passed, 21 total
+Snapshots:   0 total
+Time:        2.822 s
+Ran all test suites matching /archaeologyDisassembly/i.
+
+
+=== npm run lint ===
+
+LINT_EXIT_0 
+
+
+=== npm test --prefix frontend -- --run (tail) ===
+ Test Files  106 passed (106)
+      Tests  1758 passed (1758)
+   Start at  04:41:18
+   Duration  68.93s (tests 46%, environment 38%, setup 8%, import 7%, transform 1%)
+
+Environment  jsdom was created 106 times · 124.31s total, 38% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+
+=== npm run build --prefix frontend (tail) ===
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.21s
+BUILD_EXIT_0 
+
+
+=== mutation check (dagger.base 35 -> 36, run by hand earlier this round, then restored) ===
+mutated: dagger.base 35 -> 36
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 13 passed, 17 total   <- red, as the acceptance requires
+restored: dagger.base = 35 (git status clean)
