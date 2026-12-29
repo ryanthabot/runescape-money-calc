@@ -34,24 +34,32 @@ const MAX_DESCRIPTION_CHARS = 5000;
 // Wiki guides label effort Low/Medium/High, but free text stays editable.
 const MAX_INTENSITY_CHARS = 50;
 const REQUIREMENT_LABEL_MAX = 300;
-// The fields PUT /:id recognises, in validateMethodPayload's order. An update
+// The fields PUT /:id can update, one row each: the body field, the methods
+// column it writes and how the write loop stores the value (`json` stringifies
+// the validated list, `boolean` encodes members to 1/0). The early no-field
+// guard, the 400 message, the write loop and the post-loop guard all derive
+// from this one table, so a field added here is guarded, named and written —
+// a drift between separate hand-kept lists cannot happen again (#1148,
+// #1186, #1261).
+const METHOD_COLUMNS = [
+  { field: 'name', column: 'name' },
+  { field: 'skill', column: 'skill' },
+  { field: 'category', column: 'category' },
+  { field: 'members', column: 'members', boolean: true },
+  { field: 'description', column: 'description' },
+  { field: 'wiki_url', column: 'wiki_url' },
+  { field: 'intensity', column: 'intensity' },
+  { field: 'requirements', column: 'requirements', json: true },
+  { field: 'inputs', column: 'inputs', json: true },
+  { field: 'outputs', column: 'outputs', json: true },
+  { field: 'base_xp', column: 'base_xp' },
+  { field: 'iterations_per_hour', column: 'iterations_per_hour' }
+];
+// Derived from the table above, in validateMethodPayload's order. An update
 // carrying none of them would write nothing, so it answers 400 naming these
 // instead of a success message that lies (#1148) — the same contract every
 // sibling update route keeps.
-const UPDATABLE_FIELDS = [
-  'name',
-  'skill',
-  'category',
-  'members',
-  'description',
-  'wiki_url',
-  'intensity',
-  'requirements',
-  'inputs',
-  'outputs',
-  'base_xp',
-  'iterations_per_hour'
-];
+const UPDATABLE_FIELDS = METHOD_COLUMNS.map((entry) => entry.field);
 // The no-op update answer, shared by the early answer and the post-loop
 // guard: 400 naming the fields the route accepts (#1148, #1186).
 function noFieldsError() {
@@ -527,31 +535,13 @@ router.put('/:id', async (req, res, next) => {
     }
     const updates = [];
     const params = [];
-    for (const [field, column] of [
-      ['name', 'name'],
-      ['skill', 'skill'],
-      ['category', 'category'],
-      ['members', 'members'],
-      ['description', 'description'],
-      ['wiki_url', 'wiki_url'],
-      ['intensity', 'intensity'],
-      ['base_xp', 'base_xp'],
-      ['iterations_per_hour', 'iterations_per_hour']
-    ]) {
-      if (validated.values[field] !== undefined) {
-        updates.push(`${column} = ?`);
-        params.push(field === 'members' ? (validated.values.members ? 1 : 0) : validated.values[field]);
-      }
-    }
-    for (const [field, column] of [
-      ['requirements', 'requirements'],
-      ['inputs', 'inputs'],
-      ['outputs', 'outputs']
-    ]) {
-      if (validated.values[field] !== undefined) {
-        updates.push(`${column} = ?`);
-        params.push(JSON.stringify(validated.values[field]));
-      }
+    for (const { field, column, json, boolean } of METHOD_COLUMNS) {
+      if (validated.values[field] === undefined) continue;
+      updates.push(`${column} = ?`);
+      let value = validated.values[field];
+      if (boolean) value = value ? 1 : 0;
+      if (json) value = JSON.stringify(value);
+      params.push(value);
     }
     // Derived from the loop itself rather than the validator's value set: if
     // the two field lists ever drift, this answers the no-field 400 instead

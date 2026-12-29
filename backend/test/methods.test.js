@@ -484,6 +484,43 @@ describe('PUT /api/methods/:id', () => {
     expect(weirdgloop.getItemMapping).not.toHaveBeenCalled();
   });
 
+  // The swept twelve, hand-kept here on purpose: it is the independent
+  // reference the route's one field table must equal. Shared with the two
+  // pins below (#1261).
+  const sweepCases = [
+    ['name', { name: 'Swept name' }, (m) => expect(m.name).toBe('Swept name')],
+    ['skill', { skill: 'Smithing' }, (m) => expect(m.skill).toBe('Smithing')],
+    ['category', { category: 'combat' }, (m) => expect(m.category).toBe('combat')],
+    ['members', { members: false }, (m) => expect(m.members).toBe(false)],
+    ['description', { description: 'Swept description' }, (m) => expect(m.description).toBe('Swept description')],
+    ['wiki_url', { wiki_url: 'https://runescape.wiki/w/Fletching' }, (m) => expect(m.wiki_url).toBe('https://runescape.wiki/w/Fletching')],
+    ['intensity', { intensity: 'High' }, (m) => expect(m.intensity).toBe('High')],
+    ['requirements', { requirements: [{ type: 'skill', label: 'Smithing 40' }] }, (m) => {
+      expect(m.requirements).toHaveLength(1);
+      expect(m.requirements[0].label).toBe('Smithing 40');
+    }],
+    ['inputs', { inputs: [{ id: 440, quantity: 2 }] }, (m) => {
+      expect(m.inputs).toHaveLength(1);
+      expect(m.inputs[0].id).toBe(440);
+      expect(m.inputs[0].quantity).toBe(2);
+    }],
+    ['outputs', { outputs: [{ id: 2353, quantity: 1 }] }, (m) => {
+      expect(m.outputs).toHaveLength(1);
+      expect(m.outputs[0].id).toBe(2353);
+      expect(m.outputs[0].quantity).toBe(1);
+    }],
+    ['base_xp', { base_xp: 100 }, (m) => expect(m.base_xp).toBe(100)],
+    ['iterations_per_hour', { iterations_per_hour: 700 }, (m) => expect(m.iterations_per_hour).toBe(700)]
+  ];
+
+  // The field list the no-field 400 advertises, parsed from the message
+  // itself so the pins watch the contract the route actually sends.
+  function messageFieldList(noFieldMessage) {
+    const marker = 'send at least one of: ';
+    const start = noFieldMessage.indexOf(marker) + marker.length;
+    return noFieldMessage.slice(start).split(', ').map((field) => field.trim());
+  }
+
   // The no-field 400 and the write loop must key off the same field set
   // (#1186): one PUT per accepted field proves each one the route names is
   // one the loop writes — a list drift answers 400 (or a silent success)
@@ -493,42 +530,56 @@ describe('PUT /api/methods/:id', () => {
     expect(created.status).toBe(201);
     const id = created.body.method.id;
 
-    const cases = [
-      ['name', { name: 'Swept name' }, (m) => expect(m.name).toBe('Swept name')],
-      ['skill', { skill: 'Smithing' }, (m) => expect(m.skill).toBe('Smithing')],
-      ['category', { category: 'combat' }, (m) => expect(m.category).toBe('combat')],
-      ['members', { members: false }, (m) => expect(m.members).toBe(false)],
-      ['description', { description: 'Swept description' }, (m) => expect(m.description).toBe('Swept description')],
-      ['wiki_url', { wiki_url: 'https://runescape.wiki/w/Fletching' }, (m) => expect(m.wiki_url).toBe('https://runescape.wiki/w/Fletching')],
-      ['intensity', { intensity: 'High' }, (m) => expect(m.intensity).toBe('High')],
-      ['requirements', { requirements: [{ type: 'skill', label: 'Smithing 40' }] }, (m) => {
-        expect(m.requirements).toHaveLength(1);
-        expect(m.requirements[0].label).toBe('Smithing 40');
-      }],
-      ['inputs', { inputs: [{ id: 440, quantity: 2 }] }, (m) => {
-        expect(m.inputs).toHaveLength(1);
-        expect(m.inputs[0].id).toBe(440);
-        expect(m.inputs[0].quantity).toBe(2);
-      }],
-      ['outputs', { outputs: [{ id: 2353, quantity: 1 }] }, (m) => {
-        expect(m.outputs).toHaveLength(1);
-        expect(m.outputs[0].id).toBe(2353);
-        expect(m.outputs[0].quantity).toBe(1);
-      }],
-      ['base_xp', { base_xp: 100 }, (m) => expect(m.base_xp).toBe(100)],
-      ['iterations_per_hour', { iterations_per_hour: 700 }, (m) => expect(m.iterations_per_hour).toBe(700)]
-    ];
-
     // The message names exactly the fields the route accepts: every field
     // the sweep below writes must be named here (#1186).
     const noFieldMessage = (await request(app).put(`/api/methods/${id}`).send({}))
       .body.error.message;
     expect(noFieldMessage).toMatch(/No fields to update/);
-    for (const [field] of cases) {
+    for (const [field] of sweepCases) {
       expect(noFieldMessage).toContain(field);
     }
 
-    for (const [, body, landed] of cases) {
+    for (const [, body, landed] of sweepCases) {
+      const res = await request(app).put(`/api/methods/${id}`).send(body);
+      expect(res.status).toBe(200);
+      landed(res.body.method);
+    }
+  });
+
+  // fu-c8ddf688-2's sweep pin, folded into #1261: after the one-table
+  // refactor the only drift partner left is the validator. The field list is
+  // parsed out of the 400 message itself and must equal the swept set
+  // exactly — a field the table gains or loses turns the contract message
+  // red here instead of advertising a write the route cannot do.
+  it('names exactly the swept field set in the no-field message', async () => {
+    const created = await request(app).post('/api/methods').send({ name: 'Contract method' });
+    expect(created.status).toBe(201);
+    const id = created.body.method.id;
+
+    const noFieldMessage = (await request(app).put(`/api/methods/${id}`).send({}))
+      .body.error.message;
+    expect(noFieldMessage).toMatch(/No fields to update/);
+    const named = messageFieldList(noFieldMessage);
+    const swept = sweepCases.map(([field]) => field);
+
+    expect(new Set(named)).toEqual(new Set(swept));
+    expect(named).toHaveLength(swept.length);
+  });
+
+  // The early no-field guard and the write loop must stay one set: a PUT
+  // carrying only a field the message names passes the guard and lands the
+  // write, so the route can never advertise a field it cannot update (#1261).
+  it('lands a write for a body carrying only each named field', async () => {
+    const created = await request(app).post('/api/methods').send({ name: 'Guard method' });
+    expect(created.status).toBe(201);
+    const id = created.body.method.id;
+
+    const noFieldMessage = (await request(app).put(`/api/methods/${id}`).send({}))
+      .body.error.message;
+    expect(noFieldMessage).toMatch(/No fields to update/);
+    for (const field of messageFieldList(noFieldMessage)) {
+      const [, body, landed] = sweepCases.find(([name]) => name === field) || [];
+      expect(body).toBeDefined();
       const res = await request(app).put(`/api/methods/${id}`).send(body);
       expect(res.status).toBe(200);
       landed(res.body.method);
