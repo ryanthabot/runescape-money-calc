@@ -369,7 +369,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   Exclude whose every rendered table states a profit above zero is an unexplained listing
   (outdated), and a page the wiki answers as missing is outdated — emitting the
   wrapper-shaped `batch-<n>.json` files that finish the audit, chained from the last
-  merged batch's boundary with the in-flight batches' identityKeys excluded.
+  merged batch's boundary with the in-flight batches' identityKeys excluded; every
+  emitted entry carries `reviewer: "review-sweep"` (issue #1456), the field the check
+  identifies the sweep's own verdicts by (the batches the scanner wrote before the
+  field existed, 045–162, were back-filled by `scripts/mark-sweep-entries.js`, a
+  rewrite through the scanner's own file renderer).
   `node backend/scripts/review-sweep.js check [--cache <file>]` is the acceptance re-run
   over the combined shipped ledger: it validates the ledger holds together and re-checks
   every `verified` entry against the page census under the same rules, exiting 1
@@ -384,8 +388,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   disagreement with a hand-written review — the scanner cannot weigh a flag's placement
   the way the hand review did — is named in the check report's `handReviewStanding`
   list, never a violation and never a flip; the hand review stands until a hand review
-  changes it, and only a status the sweep itself wrote (its history note opens with
-  "sweep verdict") is re-judged mechanically.
+  changes it, and only a status the sweep itself wrote is re-judged mechanically. The
+  sweep's entries are the ones whose entry-level `reviewer` field reads "review-sweep"
+  (issue #1456): `check` reads that field alone, never the history notes' text — a hand
+  note that opens the same way is still hand, a sweep entry whose note is edited is
+  still the sweep's, and a hand review that re-reviews a sweep-written entry writes its
+  own reviewer into the field, handing the row back to the standing rule.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,

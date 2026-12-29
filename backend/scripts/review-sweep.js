@@ -71,8 +71,12 @@
 //     review standing: the disagreement is reported in the check report's
 //     `handReviewStanding` list, never a violation and never a flip -- the
 //     hand review stands until a hand review changes it. Only a status the
-//     sweep itself wrote (its history note opens with "sweep verdict") is
-//     re-judged mechanically.
+//     hand review stands until a hand review changes it. Only a status the
+//     sweep itself wrote is re-judged mechanically: every entry the scan
+//     emits carries `reviewer: "review-sweep"` (SWEEP_REVIEWER below,
+//     issue #1456), and check identifies its own entries by that field
+//     alone -- never by the history notes' text, which is evidence and can
+//     be edited or echoed by a hand review.
 //     The scan's --cache file is reused when given, and the re-run is then
 //     offline: the recorded page states are the only evidence, and a
 //     verified entry whose page the cache does not hold is named in the
@@ -127,6 +131,19 @@ const FLAG_TEMPLATES = [
 const FLAG_BYTE_PATTERN =
   /\{\{\s*(?:Template:)?(obsolete|outdated|cleanup|under\s+construction|incomplete|rfd)\s*[\n|}]/i;
 
+// The explicit marker on every entry the scan emits: the entry-level
+// `reviewer` field's value meaning "the standing status was written by this
+// scanner" (issue #1456). `check` identifies the sweep's own entries by this
+// field alone, so the identification is a fact on the entry, not a
+// convention in its note text: a hand reviewer who writes a note that opens
+// the same way is still hand, and editing a sweep entry's note changes
+// nothing. A hand review that re-reviews a row the sweep owns writes its own
+// reviewer into the field, which is what hands the row back to the
+// hand-standing rule. The history record's `by` and the batch wrapper's
+// `reviewer` keep the run's own reviewer (--reviewer, default
+// "factory-audit"): they name who ran the sweep, as they do on a hand batch.
+const SWEEP_REVIEWER = 'review-sweep';
+
 const USAGE = `Usage:
   node backend/scripts/review-sweep.js scan [--out <dir>] [--size 30] [--from <n>]
         [--exclude <file>] [--cache <file>] [--report <file>] [--reviewer <name>]
@@ -148,11 +165,13 @@ the cache/report files; check writes nothing.
            violates whatever status wrote the entry, a hand review included.
            A status a hand batch wrote stands over the scanner on a page that
            still exists: a mechanical disagreement with one is named in the
-           report's handReviewStanding list, never a violation. Over --cache
-           the re-run is offline, and a verified entry whose page the cache
-           does not hold is named in the report's unchecked list. Exit 0
-           clean, 1 with violations or unchecked entries named, 2 on a usage
-           error.`;
+           report's handReviewStanding list, never a violation. The sweep's
+           own entries are the ones whose "reviewer" field reads
+           "review-sweep"; check reads that field alone, never note text.
+           Over --cache the re-run is offline, and a verified entry whose
+           page the cache does not hold is named in the report's unchecked
+           list. Exit 0 clean, 1 with violations or unchecked entries named,
+           2 on a usage error.`;
 
 // --- Argument parsing (pure) -------------------------------------------------
 
@@ -468,6 +487,10 @@ function buildHistoryNote(verdict, { census, listed = false, renderedProfits = [
  * live facts; `today` is the reviewedAt day. A row with no positive
  * fingerprint cannot be verified -- the caller filters those out first.
  *
+ * The entry-level `reviewer` is always SWEEP_REVIEWER -- the explicit marker
+ * check identifies the sweep by (issue #1456); the run's own reviewer goes
+ * on the history record's `by` and the batch wrapper, as on a hand batch.
+ *
  * @returns {{ kind: string, identity: object, status: string, reviewer: string,
  *   reviewedAt: string, wikiRevisionId: number, reason: string|null,
  *   duplicateOf: null, history: Array }}
@@ -479,7 +502,7 @@ function buildEntry(row, state, { reviewer, today }) {
     kind: row.kind,
     identity: rowIdentity(row, state.pageId),
     status,
-    reviewer,
+    reviewer: SWEEP_REVIEWER,
     reviewedAt: today,
     wikiRevisionId: row.wikiRevisionId,
     reason: status === 'outdated' ? buildReason(verdict, state) : null,
@@ -1072,23 +1095,22 @@ function buildReviewNote(batch, pages, { reviewer, today, excludeSource, categor
 
 // --- Runtime: the check ------------------------------------------------------
 
-// The prefix every history note the sweep itself wrote opens with.
-const SWEEP_NOTE_PREFIX = 'sweep verdict (backend/scripts/review-sweep.js';
-
 /**
- * Whether the entry's standing status was written by the sweep (its latest
- * history note is the sweep's own verdict) rather than by a hand batch.
+ * Whether the entry's standing status was written by the sweep: its
+ * entry-level `reviewer` field carries SWEEP_REVIEWER -- the explicit marker
+ * every entry the scan emits carries (issue #1456). Never the note text: a
+ * hand-written note that happens to open with the sweep's former prefix is a
+ * hand review, and a sweep entry whose note is edited is still the sweep's.
  * A hand-written review outranks the scanner: the check reports a mechanical
  * disagreement with one as standing, never a violation -- the hand review
- * stands until a hand review changes it.
+ * stands until a hand review changes it, and re-reviewing a sweep-owned row
+ * writes the hand reviewer into this field.
  *
- * @param {{ history?: Array<{ note?: string }> }} entry
+ * @param {{ reviewer?: string }} entry
  * @returns {boolean}
  */
 function sweepWroteStatus(entry) {
-  const history = Array.isArray(entry && entry.history) ? entry.history : [];
-  const last = history[history.length - 1];
-  return Boolean(last && typeof last.note === 'string' && last.note.startsWith(SWEEP_NOTE_PREFIX));
+  return Boolean(entry && entry.reviewer === SWEEP_REVIEWER);
 }
 
 function readCache(cacheFile) {
@@ -1365,6 +1387,7 @@ module.exports = {
   OBSOLETE_CATEGORY,
   FLAG_TEMPLATES,
   FLAG_BYTE_PATTERN,
+  SWEEP_REVIEWER,
   USAGE,
   parseArgs,
   normalizeTemplateName,

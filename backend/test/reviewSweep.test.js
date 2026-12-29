@@ -526,6 +526,11 @@ describe('buildEntry', () => {
     expect(entry.wikiRevisionId).toBe(5001);
     expect(entry.reason).toBeNull();
     expect(entry.history[entry.history.length - 1].status).toBe('verified');
+    // The entry-level reviewer is the explicit sweep marker check identifies
+    // the sweep by (issue #1456); the run's own reviewer stays on the
+    // history record's `by`, as on a hand batch.
+    expect(entry.reviewer).toBe(sweep.SWEEP_REVIEWER);
+    expect(entry.history[0].by).toBe('factory-audit');
     const problems = reviewLedger.validateLedger({ version: 1, entries: [entry] });
     expect(problems).toEqual([]);
   });
@@ -866,6 +871,19 @@ describe('runScan', () => {
     }
   });
 
+  it('marks every emitted entry with the sweep reviewer field; the wrapper keeps the run reviewer', () => {
+    // The explicit marker (issue #1456): check identifies the sweep's own
+    // entries by this field alone, never by note text.
+    for (const batch of report.batchesWritten) {
+      const data = JSON.parse(fs.readFileSync(path.join(BATCH_FOLDER, batch.file), 'utf8'));
+      expect(data.reviewer).toBe('factory-audit');
+      for (const entry of data.entries) {
+        expect(entry.reviewer).toBe(sweep.SWEEP_REVIEWER);
+        expect(entry.history[0].by).toBe('factory-audit');
+      }
+    }
+  });
+
   it('classifies the fixture pages by the audit rules', () => {
     const keys = [];
     for (const batch of report.batchesWritten) {
@@ -943,26 +961,47 @@ describe('runScan', () => {
 describe('sweepWroteStatus', () => {
   const cleanCensus = { invocations: 1, flags: [], flagByteHits: [], mmgBlocks: [], excludeBlocks: [], mmgWarnings: [] };
 
-  it('answers true for a status whose latest history note is the sweep own verdict', () => {
+  it('answers true for an entry carrying the sweep reviewer field, whatever its note says', () => {
+    // The field is the fact (issue #1456): a sweep entry whose history note
+    // was edited -- here to a wording that matches no prefix -- is still
+    // the sweep's standing status, and an older hand note below the sweep's
+    // record changes nothing either.
     const entry = {
       status: 'verified',
+      reviewer: sweep.SWEEP_REVIEWER,
       history: [
         { status: 'verified', at: '2026-12-28', by: 'factory-audit', note: 'page re-read live by hand' },
-        {
-          status: 'verified',
-          at: '2026-12-29',
-          by: 'factory-audit',
-          note: sweep.buildHistoryNote('clean', { census: cleanCensus })
-        }
+        { status: 'verified', at: '2026-12-29', by: 'factory-audit', note: 'note edited by hand; no longer the sweep wording' }
       ]
     };
     expect(sweep.sweepWroteStatus(entry)).toBe(true);
   });
 
-  it('answers false for a hand-written note, an empty history and no history', () => {
+  it('answers false for a hand review whose note begins with the sweep former note prefix', () => {
+    // The rule check applied until #1456 matched this prefix in the note's
+    // text. A hand reviewer who writes a note that opens the same way is
+    // still hand: only the field decides.
     expect(
       sweep.sweepWroteStatus({
         status: 'verified',
+        reviewer: 'factory-audit',
+        history: [
+          {
+            status: 'verified',
+            at: '2026-12-28',
+            by: 'factory-audit',
+            note: sweep.buildHistoryNote('clean', { census: cleanCensus })
+          }
+        ]
+      })
+    ).toBe(false);
+  });
+
+  it('answers false for a hand-written entry, an absent reviewer and no entry', () => {
+    expect(
+      sweep.sweepWroteStatus({
+        status: 'verified',
+        reviewer: 'factory-audit',
         history: [{ status: 'verified', at: '2026-12-28', by: 'factory-audit', note: 'page re-read live (runescape.wiki): ...' }]
       })
     ).toBe(false);
@@ -1074,11 +1113,77 @@ describe('runCheck', () => {
     }
   });
 
+  it('identifies sweep entries by the reviewer field alone: a hand note with the sweep prefix stands, an edited sweep note still violates', async () => {
+    // The #1456 acceptance pair: the note text is never identity. A hand
+    // review whose note happens to open with the sweep's former note prefix
+    // stands over the scanner (named, never a violation); a sweep entry
+    // whose note was edited is still the sweep's, and its disagreement is a
+    // violation.
+    const cleanCensus = { invocations: 1, flags: [], flagByteHits: [], mmgBlocks: [], excludeBlocks: [], mmgWarnings: [] };
+    const sweepNote = sweep.buildHistoryNote('clean', { census: cleanCensus });
+    const entry = (reviewer, note, identity, wikiRevisionId) => ({
+      kind: 'method',
+      identity,
+      status: 'verified',
+      reviewer,
+      reviewedAt: '2026-12-28',
+      wikiRevisionId,
+      reason: null,
+      duplicateOf: null,
+      history: [{ status: 'verified', at: '2026-12-28', by: 'factory-audit', note }]
+    });
+    const handPrefixFile = path.join(BATCH_FOLDER, 'batch-012.json');
+    fs.writeFileSync(
+      handPrefixFile,
+      `{\n  "batch": 12,\n  "entries": [\n    ${JSON.stringify(
+        entry(
+          'factory-audit',
+          sweepNote,
+          { game: 'rs3', page: BYTE_FLAG_PAGE, version: null, variantKey: 'hand-prefix-hash', pageId: 560 },
+          61
+        )
+      )}\n  ]\n}\n`,
+      'utf8'
+    );
+    const editedNoteFile = path.join(BATCH_FOLDER, 'batch-013.json');
+    fs.writeFileSync(
+      editedNoteFile,
+      `{\n  "batch": 13,\n  "entries": [\n    ${JSON.stringify(
+        entry(
+          sweep.SWEEP_REVIEWER,
+          'note edited by hand; no longer the sweep wording',
+          { game: 'rs3', page: FLAG_PAGE, version: null, variantKey: 'edited-note-hash', pageId: 511 },
+          62
+        )
+      )}\n  ]\n}\n`,
+      'utf8'
+    );
+    try {
+      stubWiki();
+      const result = await sweep.runCheck({ cache: path.join(dataDir, 'field-only-cache.json') });
+      expect(result.code).toBe(1);
+      // The hand-prefixed review stands: named in handReviewStanding, never
+      // a violation.
+      expect(result.report.handReviewStanding.map((item) => item.page)).toEqual([BYTE_FLAG_PAGE]);
+      expect(result.report.handReviewStanding[0].rule).toBe('maintenance-flag');
+      expect(result.report.handReviewStanding[0].evidence).toContain('incomplete');
+      // The edited-note sweep entry is re-judged mechanically: a violation.
+      expect(result.report.violations.map((item) => item.page)).toEqual([FLAG_PAGE]);
+      expect(result.report.violations[0].rule).toBe('maintenance-flag');
+      expect(result.report.violations[0].evidence).toContain('Cleanup');
+      expect(result.report.handReviewedChecked).toBe(1);
+    } finally {
+      fs.unlinkSync(handPrefixFile);
+      fs.unlinkSync(editedNoteFile);
+    }
+  });
+
   it('fails on a verified entry whose page carries a flag, an unexplained listing, an Exclude block or a gone page', async () => {
     // A shipped batch with verified entries that today's pages contradict.
-    // The statuses are the sweep's own verdicts (their history notes open
-    // with the sweep verdict prefix): a sweep-written status is re-judged
-    // mechanically, so each disagreement is a violation.
+    // The entries carry the sweep reviewer field -- the marker the scan
+    // writes (issue #1456) -- so each disagreement is a violation; the
+    // notes' wording is never read (one entry's note is hand-shaped here,
+    // one is the sweep's own, and both are re-judged alike).
     const sweepVerifiedNote = sweep.buildHistoryNote('clean', {
       census: { invocations: 1, flags: [], flagByteHits: [], mmgBlocks: [], excludeBlocks: [], mmgWarnings: [] }
     });
@@ -1092,7 +1197,7 @@ describe('runCheck', () => {
           kind: 'guide',
           identity: { game: 'rs3', page: FLAG_PAGE, version: null, pageId: 511 },
           status: 'verified',
-          reviewer: 'factory-audit',
+          reviewer: sweep.SWEEP_REVIEWER,
           reviewedAt: '2026-12-01',
           wikiRevisionId: 1,
           reason: null,
@@ -1103,18 +1208,18 @@ describe('runCheck', () => {
           kind: 'method',
           identity: { game: 'rs3', page: LISTED_UNEXPLAINED_PAGE, version: null, variantKey: 'overpriced-hash', pageId: 521 },
           status: 'verified',
-          reviewer: 'factory-audit',
+          reviewer: sweep.SWEEP_REVIEWER,
           reviewedAt: '2026-12-01',
           wikiRevisionId: 2,
           reason: null,
           duplicateOf: null,
-          history: [{ status: 'verified', at: '2026-12-01', by: 'factory-audit', note: sweepVerifiedNote }]
+          history: [{ status: 'verified', at: '2026-12-01', by: 'factory-audit', note: 'note edited by hand; no longer the sweep wording' }]
         },
         {
           kind: 'guide',
           identity: { game: 'rs3', page: EXCLUDE_PAGE, version: null, pageId: 510 },
           status: 'verified',
-          reviewer: 'factory-audit',
+          reviewer: sweep.SWEEP_REVIEWER,
           reviewedAt: '2026-12-01',
           wikiRevisionId: 4,
           reason: null,
@@ -1125,7 +1230,7 @@ describe('runCheck', () => {
           kind: 'guide',
           identity: { game: 'rs3', page: MISSING_PAGE, version: null, pageId: null },
           status: 'verified',
-          reviewer: 'factory-audit',
+          reviewer: sweep.SWEEP_REVIEWER,
           reviewedAt: '2026-12-01',
           wikiRevisionId: 3,
           reason: null,
@@ -1372,6 +1477,10 @@ describe('runCheck', () => {
       }),
       handEntry({
         identity: { game: 'rs3', page: FLAG_PAGE, version: null, variantKey: 'sweep-cache-flag', pageId: 511 },
+        // A sweep-written row (the entry-level reviewer marker, issue #1456):
+        // unchecked is identification-independent, but this entry is meant
+        // to be the sweep's, so it carries the marker a sweep entry has.
+        reviewer: sweep.SWEEP_REVIEWER,
         history: [
           {
             status: 'verified',

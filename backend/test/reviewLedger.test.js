@@ -307,6 +307,35 @@ describe('the shipped method review ledger', () => {
     const combined = reviewLedger.loadLedger(reviewLedger.SHIPPED_LEDGER, { reload: true });
     expect(reviewLedger.validateLedger(combined)).toEqual([]);
   });
+
+  it('marks exactly the sweep-written entries with the sweep reviewer field, so the check reads no note prefix (#1456)', () => {
+    // review-sweep.js check identifies the sweep's own entries by the
+    // entry-level `reviewer` field alone (issue #1456); until the field
+    // existed it matched the sweep's history-note prefix, and the #1456
+    // migration marked exactly that rule's set. Pin the bijection over the
+    // shipped ledger: the field and the former rule classify identically,
+    // so the check re-judges the same entries before and after the
+    // migration. The prefix here is the migration's recorded oracle, not
+    // check logic. The scripts are required here, not at the top of the
+    // file: this suite's wiki mock factory above names consts declared
+    // later, and an eager require would run it before they exist.
+    const sweep = require('../scripts/review-sweep');
+    const sweepMigration = require('../scripts/mark-sweep-entries');
+    const combined = reviewLedger.loadLedger(reviewLedger.SHIPPED_LEDGER, { reload: true });
+    let marked = 0;
+    for (const entry of combined.entries) {
+      const last =
+        Array.isArray(entry.history) && entry.history.length > 0 ? entry.history[entry.history.length - 1] : null;
+      const note = last && typeof last.note === 'string' ? last.note : '';
+      if (entry.reviewer === sweep.SWEEP_REVIEWER) {
+        marked += 1;
+        expect(note.startsWith(sweepMigration.MIGRATION_NOTE_PREFIX)).toBe(true);
+      } else {
+        expect(note.startsWith(sweepMigration.MIGRATION_NOTE_PREFIX)).toBe(false);
+      }
+    }
+    expect(marked).toBeGreaterThan(0);
+  });
 });
 
 // --- Validation -------------------------------------------------------------
