@@ -877,7 +877,19 @@ disagreement with a hand-written review is named in the check report's
 review stands until a hand review changes it — except when the entry's page
 is gone or unreadable (issue #1455): the hand review was of a page that no
 longer exists, so it no longer describes anything, and a vanished page
-violates a hand-verified entry like any other. The hand procedure
+violates a hand-verified entry like any other. How the check tells a hand
+review from the sweep's own verdict: every entry the scanner emits carries
+`reviewer: "review-sweep"` (issue #1456), and `check` reads that field
+alone — never the history notes, which stay evidence (the sweep's open with
+"sweep verdict (…)"), so a hand note that opens the same way is still hand
+and a sweep entry whose note is edited is still the sweep's. A hand review
+that re-reviews a row the sweep owns rewrites the entry: it puts its own
+reviewer in the field and appends its own history record, which is what
+hands the row to the standing rule. (The sweep batches 045–162 written
+before the field existed were marked by
+`backend/scripts/mark-sweep-entries.js`, a mechanical rewrite through the
+scanner's own file renderer — statuses, notes, histories and formatting
+unchanged.) The hand procedure
 below is the same audit one batch at a time; the scanner is how the whole
 remaining list goes in one pass. One pass:
 
@@ -909,7 +921,10 @@ remaining list goes in one pass. One pass:
    obsolete money-making guides. The Exclude check reads every balanced
    `{{Mmgtable}}...}}` block on the page, not only the first - a tabbed
    page's later block can carry the flag the first lacks (batch-008's
-   revision, issue #1415, is the precedent).
+   revision, issue #1415, is the precedent). A hand review that revises an
+   entry the sweep wrote puts its own reviewer in the entry's `reviewer`
+   field - the field `review-sweep.js check` reads to tell its verdicts
+   from hand ones - and appends its own history record.
 5. **Validate, then open the pull request.**
    `node backend/scripts/review-batch.js validate backend/src/data/method-reviews/batch-<n>.json --batch <n> --shipped`
    applies the shipped ledger — the main file plus every batch file in the
