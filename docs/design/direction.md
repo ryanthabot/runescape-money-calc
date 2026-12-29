@@ -105,6 +105,12 @@ section 3 is left.
 from the header to one logged trade, on the shared parts, with the browser-image seam the
 component tests mock and the e2e drives for real. Its decisions are in section 6.25.
 
+**Done in the route-calculators slice** (issue #1471): the Calculators page's six
+route-only calculators — the Invention machines beside the alchemiser, then PvM drops,
+Skill XP, Disassembly, Farming and Archaeology — composed on the shared parts, in all
+three layouts, with `CalculatorsSections.test.js` and `e2e/calculators-sections.spec.js`;
+the page's files stay clean under the lint rule. Their decisions join section 6.12.
+
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
 remaining non-text-contrast gaps, and anything a slice discovers.
 
@@ -1023,6 +1029,32 @@ these before it draws.
   warning `Badge` and a sentence; the page stylesheet lays them out and paints nothing.
 - **Only Ledger keeps an arrangement file** for this page: the result strip becomes one line,
   each figure beside its label with no plate. Cards and Panels are the base composition.
+
+**The route calculators** (issue #1471) follow what is above, and add:
+
+- **One route is one section, in the Smithing screen's shape**: a small form on the shared
+  controls, a strip of `Stat`s, the shared `DataTable` under it, then the route's
+  `assumptions` and its `not_covered` list ("What this does not cover"). One component per
+  route in the page file — the alchemiser's own working is still inline above them — so a
+  later scaffold extraction lifts each section whole.
+- **Typed names apply after the charge-cost field's short pause** (a monster, a component, a
+  seed, a collection filter); a count the page would not send (a junk kill rate, a level) is
+  refused at the field and pauses the requests, keeping the last answer, as the refused
+  charge cost does above.
+- **The machines are a `Select`, like the Smithing metal**, with the alchemiser's
+  charge-cost field reused (the route takes the same parameter, and the section's field is
+  named for itself — the alchemiser's group owns the generic "Assumptions" name). The route
+  answers no `not_covered` of its own, so the section states its limits the way the
+  alchemiser's does.
+- **The result strips are regions named for their answer** ("Machine answer", "Drop
+  answer", …), never the generic "Result" the alchemiser's region is — six sections cannot
+  share one region name.
+- **The wiki's own figures are labelled where they stand**: a "Wiki-stated …" column or stat,
+  and the routes' `assumptions` and `not_covered` lists word for word under their own
+  headings. A figure an answer does not carry is the em dash in the muted ink, never 0.
+- **No new arrangement file**: Cards and Panels are the base composition and Ledger's
+  one-line result strip already covers it; the page gained only layout-less pieces of its own
+  (a cell's quiet second line, the boosts row).
 
 ### 6.13 What slices 7 and 10 retired
 

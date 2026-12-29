@@ -15,7 +15,7 @@
   },
   "plank-maker": {
     "name": "Plank maker (machine)",
-    "wikiUrl": "https://runescape.wiki/w/Plank_maker_(machine)",
+    "wikiUrl": "https://runescape.wiki/w/Plank%20maker%20(machine)",
     "accessed": "2026-12-19",
     "inventionLevel": 99,
     "itemsPerHour": 13,
@@ -41,7 +41,7 @@
   },
   "hide-tanner": {
     "name": "Automatic hide tanner",
-    "wikiUrl": "https://runescape.wiki/w/Automatic_hide_tanner",
+    "wikiUrl": "https://runescape.wiki/w/Automatic%20hide%20tanner",
     "accessed": "2026-12-19",
     "inventionLevel": 93,
     "itemsPerHour": 45,
@@ -67,7 +67,7 @@
   },
   "partial-potion-producer": {
     "name": "Partial potion producer",
-    "wikiUrl": "https://runescape.wiki/w/Partial_potion_producer",
+    "wikiUrl": "https://runescape.wiki/w/Partial%20potion%20producer",
     "accessed": "2026-12-19",
     "inventionLevel": 90,
     "itemsPerHour": 13,
