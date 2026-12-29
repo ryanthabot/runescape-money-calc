@@ -20,13 +20,13 @@ afterEach(() => {
 
 const NAV_LINKS = [
   'Search', 'Saved', 'Watchlist', 'Alerts', 'Frequent', 'Collections', 'Trades',
-  'Methods', 'Guides', 'Screener', 'High Alch', 'Shop Deals', 'My Methods', 'Calculators',
+  'Methods', 'Guides', 'Screener', 'High Alch', 'Shop Deals', 'News & updates', 'My Methods', 'Calculators',
 ];
 
 // The navigation answers the vision's three questions, one group each
 // (docs/design/direction.md): what is it worth, how do I make money, how am I doing.
 const NAV_GROUPS = [
-  ['Market', ['Search', 'Screener', 'High Alch', 'Shop Deals']],
+  ['Market', ['Search', 'Screener', 'High Alch', 'Shop Deals', 'News & updates']],
   ['Money making', ['Methods', 'Guides', 'Calculators', 'My Methods']],
   ['Yours', ['Saved', 'Watchlist', 'Alerts', 'Frequent', 'Collections', 'Trades']],
 ];

@@ -123,6 +123,15 @@ export const getMarketTable = (id, offset = 0) =>
 // calls no upstream.
 export const getStorage = () => api.get('/api/storage');
 
+// News & updates (Goal 9): the Jagex feed, the held-item warnings, one
+// announcement's measured price impact and the seasonal calendar. All four
+// are reads over stored rows: none starts upstream work.
+export const getNews = (params) => api.get('/api/news', { params });
+export const getNewsHarvestStatus = () => api.get('/api/news/harvest-status');
+export const getNewsWarnings = () => api.get('/api/news/warnings');
+export const getNewsImpact = (id, params) => api.get(`/api/news/${id}/impact`, { params });
+export const getSeasonal = (params) => api.get('/api/market/seasonal', { params });
+
 // Invention machine calculators: the alchemiser's per-item and per-hour profit.
 // `charge_cost` (gp per machine charge) is optional; without it the backend
 // uses the wiki-stated default.

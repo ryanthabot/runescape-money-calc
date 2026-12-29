@@ -1,0 +1,74 @@
+/* News & updates: the page's own layout. The header is the shared page
+   header, the four tabs the shared Tabs, each tab's region the shared
+   Section, the tables the shared DataTable, the movers the shared ranked
+   list; the figures and badges are the shared ones. Built only on tokens.css. */
+
+.news-page {
+  /* Every list is short and page-shaped: it scrolls with the page. */
+  --data-table-max-height: none;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The tables here are prose-bearing (announcement titles, notes, the feed's
+   summaries), so the shared nowrap yields: a cell wraps rather than widening
+   the table. */
+.news-table .data-table-table td {
+  white-space: normal;
+}
+
+/* An item cell: sprite, then the name that opens the item's page (Warnings)
+   or the plain name with its wiki glyph beside it (Seasonal). */
+.news-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A lead line over its quiet second line (the announcement's age, the page
+   text's age, the window's countdown). */
+.news-stacked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.news-muted {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.news-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+/* The impact answer that cannot be measured yet: the badge, then the reason
+   the route gives, in the page's rhythm rather than the table's. */
+.news-impact-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.news-impact {
+  min-width: 0;
+}
+
+/* The calendar sits over the track record as one column in every layout: the
+   tab's regions keep the page's rhythm. */
+.news-seasonal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}

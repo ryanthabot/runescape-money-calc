@@ -77,7 +77,7 @@ describe('GET /api/market/seasonal', () => {
       'upcoming'
     ]);
     expect(res.body.attribution).toBe('Data from the RuneScape Wiki');
-    expect(res.body.source_url).toBe('https://runescape.wiki/w/Double_XP');
+    expect(res.body.source_url).toBe('https://runescape.wiki/w/Double%20XP');
     expect(res.body.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(res.body.as_of).toBe('2026-10-20T12:00:00.000Z');
 
@@ -86,7 +86,7 @@ describe('GET /api/market/seasonal', () => {
       start: '2026-10-12',
       end: '2026-11-02',
       status: 'current',
-      wiki_url: 'https://runescape.wiki/w/2026_Halloween_event'
+      wiki_url: 'https://runescape.wiki/w/2026%20Halloween%20event'
     });
     expect(current.ends_in_seconds).toBeGreaterThan(0);
 

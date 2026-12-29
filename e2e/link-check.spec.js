@@ -52,6 +52,7 @@ const LIST_VIEWS = [
   '/alch',
   '/calculators',
   '/shops',
+  '/news',
   '/my-methods',
   '/share',
   '/trades',
@@ -254,6 +255,27 @@ test('every view links only to canonical recorded wiki pages', async ({ page, ba
         page.getByRole('link', { name: 'The Smithing profit calculator on the RuneScape Wiki' })
       ).toBeVisible();
       await checkWikiLinks(page, view, { requireLink: true });
+      continue;
+    }
+    if (view === '/news') {
+      // The four tabs carry their links one tab at a time: each tab's answer
+      // has landed before its links are collected. The calendar is the tab
+      // that carries wiki links while a window is current or upcoming; when
+      // it has no rows at all the empty state must say so instead, so the
+      // walk never passes on a silently missing calendar.
+      for (const tab of ['Warnings', 'Feed', 'Updates', 'Seasonal']) {
+        await page.getByRole('tab', { name: tab }).click();
+        await expect(page.locator('.skeleton-list')).toHaveCount(0);
+        await expect(page.getByRole('status')).toHaveCount(0);
+        if (tab === 'Seasonal') {
+          const empty = page.getByText('No windows coming up');
+          const requireLink = (await empty.count()) === 0;
+          if (!requireLink) await expect(empty).toBeVisible();
+          await checkWikiLinks(page, `${view} (${tab})`, { requireLink });
+          continue;
+        }
+        await checkWikiLinks(page, `${view} (${tab})`);
+      }
       continue;
     }
     if (view === '/search') {

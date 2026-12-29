@@ -170,7 +170,7 @@ describe('POST /api/market/seasonal/refresh', () => {
       announcement: '2027-01-02',
       notes: 'Mocked 2027 Double XP weekend.',
       // The occurrence has no page of its own, so the type's link is used.
-      wiki_url: 'https://runescape.wiki/w/Double_XP'
+      wiki_url: 'https://runescape.wiki/w/Double%20XP'
     });
     expect(current.ends_in_seconds).toBeGreaterThan(0);
   });
@@ -385,7 +385,7 @@ describe('holiday year pages', () => {
         start: '2026-10-12',
         end: '2026-11-02',
         announcement: null,
-        wiki_url: 'https://runescape.wiki/w/2026_Halloween_event'
+        wiki_url: 'https://runescape.wiki/w/2026%20Halloween%20event'
       })
     ]);
     expect(rows().filter((row) => row.event_type_id === 'easter-event')).toEqual([
@@ -393,7 +393,7 @@ describe('holiday year pages', () => {
         start: '2026-03-30',
         end: '2026-04-20',
         announcement: null,
-        wiki_url: 'https://runescape.wiki/w/2026_Easter_event'
+        wiki_url: 'https://runescape.wiki/w/2026%20Easter%20event'
       })
     ]);
   });

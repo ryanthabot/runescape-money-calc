@@ -293,7 +293,18 @@ export const BellIcon = (props) => (
   </Svg>
 );
 
-// The offer reader: a crop frame over a line — the box the player draws
+// News: a folded newspaper - the sheet with its headline lines, for the
+// News & updates page (the Jagex feed, warnings, past updates, seasons).
+export const NewsIcon = (props) => (
+  <Svg {...props}>
+    <path d="M17 5.5A1.5 1.5 0 0 0 15.5 4h-10A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20h12a2.5 2.5 0 0 0 2.5-2.5V9h-3" />
+    <path d="M7 8h6" />
+    <path d="M7 12h6" />
+    <path d="M7 16h4" />
+  </Svg>
+);
+
+// The offer reader: a crop frame over a line - the box the player draws
 // around one Grand Exchange offer slot on the screenshot.
 export const ScanIcon = (props) => (
   <Svg {...props}>

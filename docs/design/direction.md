@@ -422,6 +422,12 @@ the shell's own components clean under the lint rule: `GlobalSearch.js` (3 sites
 |------|-------|--------------|
 | `/settings` | 11 — done | The shared page header with the app's own status chip; four regions as `Section`s: Appearance (the theme as two press-chips, the layout as three shared `ChoiceCard`s, each with a preview drawn from the tokens), Prices (a strip of three `Stat`s, one per kind of price, each aged by the shared chip), Your data (the data folder from `GET /api/storage` as a read-only field with a Copy action, the backup note) and Sources (the three providers, with the wiki attribution line where the wiki is named). No refresh and no interval: the backend exposes neither (section 6.21). Built in the second round; section 6.21. |
 
+### Family: market intelligence
+
+| Page | Slice | What it does |
+|------|-------|--------------|
+| `/news` | 15 — done | Goal 9's player-facing half (issue #1470): the page header with the wiki attribution, then four tabs — Warnings (the held and watched items a joined Update page names, the `match`/`candidate` label a badge, the announcement and the wiki page linked, each with its age), Feed (the Jagex RSS, the harvest's stamp as the tab's chip), Updates (one announcement's ranked movers over the app's own archive, or the honest too-soon / no-coverage state), Seasonal (the calendar with its wiki links, and one item's track record labelled Holding / Broken — broken never recommended). The movers are the shared `RankedList`, the tables the shared `DataTable`; no page-specific styling. **Done** (section 6.26). |
+
 ### Slice 12 — The lint gate — done
 
 `react-hooks/set-state-in-effect` is on at `error` for all of `frontend/src` in `eslint.config.js`,
@@ -2920,3 +2926,55 @@ light and dark, Cards, Ledger and Panels: the Trades header with the entry actio
 capture step, the crop step with its box, the reading skeleton, the confirm form, the
 could-not-read state — axe over the whole document, zero serious or critical violations
 on every one (the spec's own scans cover the crop and confirm dialogs).
+
+### 6.26 The News & updates page
+
+Goal 9's player-facing half (issue #1470): the Jagex feed, the held-item warnings, past
+updates' price moves and the seasonal calendar — the four routes the backends shipped, with
+no screen over them. The page joins the Market family and composes the parts that exist; what
+follows records what this slice decided where the direction left a choice.
+
+- **Four tabs, four reads.** The shared `Tabs` carries Warnings, Feed, Updates and Seasonal —
+  the issue's own order — and each tab is one `Section` whose answer is its own: a tab fetches
+  when it is first shown and refetches when it comes back, so a page open on the feed costs
+  one read, not four. Every tab's answer belongs to one attempt and is shown only under it;
+  the impact and track-record answers belong to their picked id besides, so a pick or a retry
+  reads as loading until its own answer lands.
+- **Warnings is the tab the page opens on** — the vision's done-when is a warning the player
+  can see. One `DataTable`, the route's own order (newest first, `sortable={false}`): the item
+  (sprite and the name that opens the item's page), its Held / Watched kinds as badges, the
+  `match`/`candidate` label as a badge — warning amber for a match, neutral for a candidate,
+  which is the strength of the claim and nothing else — the announcement as an external link
+  with its age under it, and the wiki Update page linked with the age of its cached text.
+  Unjoined announcements are one quiet `Note` ("N announcements in the window have no
+  matching wiki Update page yet"), the route's honesty carried whole.
+- **Feed** is the same table over `GET /api/news`: the title as an external link, the summary
+  under it, the category as a badge, the publication in the shared clock. The chip in the
+  section's head ages the feed by the harvest's last success (`GET /api/news/harvest-status`),
+  not by the newest row: the feed's freshness is the harvest's fact, not a row's.
+- **Updates** asks which announcement first: the shared `Select` (newest first, the newest
+  picked for the player), then the impact. An `ok` answer is the shared `RankedList` — the
+  post-window move leads, the run-up supports it, the tooltip carries the two prices and the
+  figures' kind — over a `Note` that names the measured window and the 5% threshold the route
+  ranks by. `impact_unavailable` and `insufficient_coverage` are the route's own reasons on
+  the page: a **Too soon** badge (amber — the state changes) or a **Not enough history**
+  badge (neutral) over the reason verbatim, never an empty table.
+- **Seasonal** is two `Section`s. The calendar is a table of current and upcoming windows —
+  the event with its wiki glyph, the Current (success) or Upcoming (neutral) badge, the
+  window in words with the countdown under it — and its chip ages the calendar by the harvest
+  day the route answers (`accessed`). The track record begins with the shared `ItemPicker`
+  inline: an item picked, one row per event type — the label badge (Holding success, Broken
+  error, Insufficient history neutral), a Verdict badge that says what the route's
+  `recommended` means (Recommended success / Not recommended neutral), the hold rate, the
+  windows held, and the three mean moves as `Change` figures, the during-window move leading
+  the card.
+- **Ages without a chip.** The warnings and the movers carry their own ages in words
+  (`formatAge` of the route's `age_seconds`): they are per-row facts, not a page's freshness,
+  and the shell's footer chip already says how fresh the app's prices are.
+- **No arrangement file of its own.** The page is a column of regions in every layout; the
+  tables take the layout's own arrangement (table or cards) through the shared switch, and
+  the wording and the behaviour never change between them.
+
+The page's files are clean under `react-hooks/set-state-in-effect`: each answer belongs to one
+attempt (and one picked id) and is shown only under it; a pick or a Retry re-runs the handler
+that made the request.
