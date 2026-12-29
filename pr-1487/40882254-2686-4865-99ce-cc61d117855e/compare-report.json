@@ -1,0 +1,19 @@
+{
+  "ranAt": "2026-12-29T06:35:06.676Z",
+  "mode": "compare",
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\40882254\\backend\\src\\data\\method-reviews.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1468\\data",
+  "entriesTotal": 4923,
+  "entriesSelected": 126,
+  "entriesMatched": 126,
+  "entriesUnmatched": [],
+  "pagesSelected": 86,
+  "pagesRead": 86,
+  "pagesFromCache": 0,
+  "pagesMissing": 0,
+  "rowsCompared": 126,
+  "rowsUnchanged": 126,
+  "drifted": [],
+  "driftedCount": 0,
+  "clean": true
+}

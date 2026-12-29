@@ -1,0 +1,39 @@
+{
+  "ranAt": "2026-12-29T06:33:22.927Z",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1468\\data",
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\40882254\\backend\\src\\data\\method-reviews.json",
+  "out": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1468\\emitted",
+  "rowsTotal": 4923,
+  "rowsNeedingReview": 65,
+  "pagesTotal": 3213,
+  "pagesFetched": 3213,
+  "pagesReusedFromCache": 3213,
+  "pagesMissing": 0,
+  "pagesUnreadable": [],
+  "skippedInvocations": [],
+  "categoryMembers": 135,
+  "startBatch": 21,
+  "afterIdentityKey": "method:rs3:Money making guide/Adding herbs to incense sticks:Torstol",
+  "batchesWritten": [
+    {
+      "file": "batch-021.json",
+      "batch": 21,
+      "entries": 62,
+      "verified": 53,
+      "outdated": 9,
+      "lastIdentityKey": "method:rs3:Money making guide/Raising rex dinosaurs:9d5285adb979fe3f"
+    }
+  ],
+  "totals": {
+    "entries": 62,
+    "verified": 53,
+    "outdated": 9
+  },
+  "excludedInFlight": 3,
+  "excludeSource": [
+    "none (issue #1468): these are not in-flight batch pull requests but the three source-changed method rows whose shipped entries stand - the emission emits only the identities that have no ledger entry, and a row whose entry exists is never re-emitted under a second one"
+  ],
+  "leftForBatchRevisions": {},
+  "leftAboveStop": 0,
+  "stoppedAt": null
+}
