@@ -540,8 +540,18 @@ function applyReviewLedger({ db = getDatabase(), ledger } = {}) {
     return { matched: count, unmatched: missing };
   })();
 
-  for (const key of unmatched) {
-    console.error(`[review-ledger] unmatched entry ${key}: no stored row`);
+  // One summary line per application, in the same channel, instead of one
+  // line per entry: on a database with no harvested rows every shipped entry
+  // is unmatched, and the per-entry logging alone (4,768 lines per
+  // application on the completed audit's ledger) was enough wall time in
+  // Jest's reporter to push the backend test suite past CI's 15-minute job
+  // timeout (#1449). The full list stays in the returned `unmatched` array.
+  if (unmatched.length > 0) {
+    const head = unmatched.slice(0, 5);
+    const rest = unmatched.length - head.length;
+    console.error(
+      `[review-ledger] ${unmatched.length} unmatched ledger ${unmatched.length === 1 ? 'entry' : 'entries'} (no stored row): ${head.join(', ')}${rest > 0 ? ` (+${rest} more)` : ''}`
+    );
   }
 
   return { applied: true, problems: [], entries: data.entries.length, matched, unmatched };

@@ -267,7 +267,12 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   has moved on, `duplicate` that another entry supersedes it), so there is no review of
   the current revision for a mismatch to invalidate. Matching trims the entry's page title
   the way `identityKey` does, and an entry that matches no stored row is named in the
-  result's `unmatched` list and logged, so a stale entry is visible instead of silently
+  result's `unmatched` list and logged once per application as one summary line — the
+  count plus the first five identity keys, never one log line per entry (issue #1449:
+  on a database with no harvested rows every shipped entry is unmatched, and the
+  per-entry logging alone — 4,768 lines per application on the completed audit's
+  ledger — spent enough reporter wall time to push the backend test suite past CI's
+  15-minute job timeout) — so a stale entry is visible instead of silently
   reported as applied. Methods and guides expose
   `review_status`, `reviewed_at`, `review_reason` and `duplicate_of`; a custom method or a
   guide copy answers null for all four. The recorded source state (`wiki_revision_id`) and
@@ -350,6 +355,32 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   pull request — one pull request per batch of about 30 entries, adding exactly one batch
   file and touching nothing else under `backend/`; batch `n` is cut only after batch
   `n-1` has merged, since a new batch begins where the last merged one ended.
+  The audit's **one-pass sweep** is `backend/scripts/review-sweep.js` (issue #1444): it
+  scans the same rows `review-batch.js list` prints — every wiki-sourced method, variant,
+  recipe and guide in the data directory, whatever its review state — against its live
+  wiki page through `services/wiki.js` under the shared politeness budget (one
+  resolveTitles pass in batches of 50, one raw-wikitext read per page, the live
+  Category:Obsolete money making guides membership, the rendered stated profit of the
+  listed pages) and applies the audit's own rules: a page tagged with a maintenance flag
+  ({{Obsolete}}, {{Outdated}}, {{Cleanup}}, {{Under construction}}, {{Incomplete}},
+  {{Rfd}}, plus a byte-level backstop over the same words) files its rows outdated with
+  the flag quoted, an {{Mmgtable}} block carrying `Exclude = Yes` files every row of its
+  page outdated (the batch-006 rule), a page listed in the obsolete category with no
+  Exclude whose every rendered table states a profit above zero is an unexplained listing
+  (outdated), and a page the wiki answers as missing is outdated — emitting the
+  wrapper-shaped `batch-<n>.json` files that finish the audit, chained from the last
+  merged batch's boundary with the in-flight batches' identityKeys excluded.
+  `node backend/scripts/review-sweep.js check [--cache <file>]` is the acceptance re-run
+  over the combined shipped ledger: it validates the ledger holds together and re-checks
+  every `verified` entry against the live page census under the same rules, exiting 1
+  with each violation named (the scan's own `--cache` file is reused when given, so the
+  re-run costs no second read of the pages). A status a hand batch wrote outranks the
+  scanner (issue #1449): the census still runs over the entry's page, but a mechanical
+  disagreement with a hand-written review — the scanner cannot weigh a flag's placement
+  the way the hand review did — is named in the check report's `handReviewStanding`
+  list, never a violation and never a flip; the hand review stands until a hand review
+  changes it, and only a status the sweep itself wrote (its history note opens with
+  "sweep verdict") is re-judged mechanically.
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,

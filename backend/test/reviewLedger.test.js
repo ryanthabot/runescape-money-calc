@@ -656,6 +656,48 @@ describe('applying the review ledger', () => {
     }
   });
 
+  it('logs one summary line per application for the unmatched entries, not one line per entry', () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const absent = (page) =>
+        validEntry({
+          identity: { game: 'rs3', page, version: null },
+          status: 'outdated',
+          reason: 'no such page',
+          history: [{ status: 'outdated', at: '2026-12-21', by: 'Reviewer' }]
+        });
+      const pages = [
+        'Money making guide/No such page a',
+        'Money making guide/No such page b',
+        'Money making guide/No such page c',
+        'Money making guide/No such page d',
+        'Money making guide/No such page e',
+        'Money making guide/No such page f',
+        'Money making guide/No such page g'
+      ];
+      const result = reviewLedger.applyReviewLedger({
+        ledger: { version: 1, entries: pages.map(absent) }
+      });
+
+      expect(result.applied).toBe(true);
+      expect(result.unmatched).toHaveLength(pages.length);
+      const lines = error.mock.calls
+        .map((call) => String(call[0]))
+        .filter((line) => line.includes('unmatched'));
+      // One summary line: the count and the first few identity keys, never
+      // one console.error per entry — on a database with no harvested rows
+      // every shipped entry is unmatched, and the per-entry logging alone
+      // pushed the backend test suite past CI's job timeout (#1449).
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toContain(`${pages.length} unmatched`);
+      for (const page of pages.slice(0, 5)) expect(lines[0]).toContain(page);
+      for (const page of pages.slice(5)) expect(lines[0]).not.toContain(page);
+    } finally {
+      error.mockRestore();
+      reviewLedger.applyReviewLedger({ ledger: FIXTURE_LEDGER });
+    }
+  });
+
   // --- Source-state (revision) guard --------------------------------------
 
   it('does not verify a wiki row whose recorded source state is null', () => {
