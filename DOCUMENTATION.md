@@ -1416,7 +1416,15 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   with a chip naming the kind in use (`wiki-stated`, or gold `user-entered` once the player's
   figure applies); the machine's constants are grouped as "Fixed by the wiki". Before an item
   is picked the result is an `EmptyState`; while the first answer is calculated
-  `SkeletonStats` holds the strip's shape; an answer stays on screen while it is recomputed.
+  `SkeletonStats` holds the strip's shape; an answer stays on screen while it is recomputed. The
+  picker, the assumption field, the result strip and the working's columns are the shared machine
+  scaffold, `frontend/src/components/MachineCalculator.js` (`MachineItemPicker`,
+  `MachineAssumptionField`, `MachineResult`, `MachineLedger` and the `useMachineCalc` state
+  machine: draft to debounced assumption, one request keyed by item and assumption with retry,
+  the last answer kept under a failure, the wiki's default and constants surviving it, stale at
+  48 hours); the page keeps the machine's own constants, ledger lines and assumption semantics,
+  so the next machine calculator (plank maker, hide tanner, partial potion producer) composes the
+  same scaffold with only its specifics.
   **FormControls** gained `TextArea` and `Fieldset`, and `Field` now ties its label to the
   control by id (it no longer wraps the control) with optional `id`, `action` and `meta`;
   `DataTable` gained `sortable={false}` and `rowActionLabel` / `rowActionHeader`; `Modal`
