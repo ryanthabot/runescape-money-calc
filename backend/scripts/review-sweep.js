@@ -63,16 +63,22 @@
 //     it holds together, and re-checks every `verified` entry against the
 //     live page census. It fails -- exit 1, each violation named -- when a
 //     verified row's page now carries a maintenance flag, an Exclude block,
-//     or an unexplained obsolete-category listing, or when the page is gone.
-//     A status a hand batch wrote outranks the scanner: the census still
-//     runs over the entry's page, but a mechanical disagreement with a
-//     hand-written review is reported in the check report's
+//     an unexplained obsolete-category listing, or is gone or unreadable --
+//     the last two whatever status wrote the entry, a hand review included:
+//     a hand review of a page that no longer exists (or cannot be read) no
+//     longer describes anything (issue #1455). A hand-verified entry whose
+//     page still exists but carries one of the content marks keeps the hand
+//     review standing: the disagreement is reported in the check report's
 //     `handReviewStanding` list, never a violation and never a flip -- the
 //     hand review stands until a hand review changes it. Only a status the
 //     sweep itself wrote (its history note opens with "sweep verdict") is
 //     re-judged mechanically.
-//     The scan's --cache file is reused when given, so the re-run costs no
-//     second read of the pages the scan just swept.
+//     The scan's --cache file is reused when given, and the re-run is then
+//     offline: the recorded page states are the only evidence, and a
+//     verified entry whose page the cache does not hold is named in the
+//     report's `unchecked` list with a non-zero exit -- never fetched live,
+//     never passed silently. A cache file that does not read leaves the live
+//     run, the same answer an unreadable cache gets in the scan.
 //
 // The scan writes no entry it cannot evidence: a verified entry carries the
 // row's fresh fingerprint (the harvest's own wiki_revision_id) and the page
@@ -137,10 +143,15 @@ the cache/report files; check writes nothing.
   check    Re-run the sweep over the combined shipped ledger: every verified
            entry must sit on a page with no maintenance flag, no Exclude
            block and no unexplained obsolete-category listing, and the page
-           must still exist. A status a hand batch wrote stands over the
-           scanner: a mechanical disagreement with one is named in the
-           report's handReviewStanding list, never a violation. Exit 0
-           clean, 1 with violations named, 2 on a usage error.`;
+           must still exist and be readable -- a gone or unreadable page
+           violates whatever status wrote the entry, a hand review included.
+           A status a hand batch wrote stands over the scanner on a page that
+           still exists: a mechanical disagreement with one is named in the
+           report's handReviewStanding list, never a violation. Over --cache
+           the re-run is offline, and a verified entry whose page the cache
+           does not hold is named in the report's unchecked list. Exit 0
+           clean, 1 with violations or unchecked entries named, 2 on a usage
+           error.`;
 
 // --- Argument parsing (pure) -------------------------------------------------
 
@@ -1073,7 +1084,10 @@ function writeCache(cacheFile, pages, categoryMembers) {
 /**
  * The acceptance re-run over the combined shipped ledger: every verified
  * entry must sit on a page with no maintenance flag, no Exclude block and no
- * unexplained obsolete-category listing, and the page must still exist.
+ * unexplained obsolete-category listing, and the page must still exist. A
+ * gone or unreadable page violates whatever status wrote it, a hand review
+ * included (issue #1455); over a readable cache the re-run is offline and a
+ * verified entry whose page the cache does not hold is reported unchecked.
  *
  * @param {{ cache?: string, dataDir?: string }} options
  * @returns {{ code: number, report?: object, error?: string }}
@@ -1091,19 +1105,32 @@ async function runCheck(options) {
   const verified = ledger.entries.filter((entry) => entry && entry.status === 'verified');
 
   const cached = cacheFile ? readCache(cacheFile) : null;
+  // Over a cache that reads, the re-run is offline: the scan's recorded page
+  // states are the only evidence, and a verified entry whose page the cache
+  // does not hold is reported unchecked -- named, and the run fails -- rather
+  // than fetched live or passed silently (issue #1455). A cache that does not
+  // read (a missing or malformed file) leaves the live run of today: there is
+  // nothing to reuse, the same answer an unreadable cache gets in the scan.
+  const offline = Boolean(cacheFile && cached);
   const pages = (cached && cached.pages) || {};
   let fetchedPages = 0;
   const violations = [];
-  // Mechanical disagreements with hand-written reviews: named, never
-  // violations, never flips (the hand review stands until a hand review
-  // changes it).
+  // Mechanical disagreements with hand-written reviews about a page that
+  // still exists: named, never violations, never flips (the hand review
+  // stands until a hand review changes it). A page that is gone or unreadable
+  // is not a disagreement -- it is reported below as a violation whatever the
+  // hand review said (issue #1455).
   const handReviewStanding = [];
+  // The verified entries this run could not check: offline over a cache that
+  // does not hold their page, or a resolve that could not run. Named, and the
+  // run fails -- never a silent pass (issue #1455).
+  const unchecked = [];
 
   // The live category membership: cached when the sweep recorded it.
   let memberSet = new Set();
   if (cached && Array.isArray(cached.category && cached.category.members)) {
     memberSet = new Set(cached.category.members);
-  } else {
+  } else if (!offline) {
     const members = await fetchObsoleteCategoryMembers();
     memberSet = new Set(members);
   }
@@ -1114,14 +1141,41 @@ async function runCheck(options) {
     .sort(compareCodeUnits);
   const states = new Map();
   for (const title of pageTitles) {
-    let state = pages[title] || null;
+    const cachedState = pages[title] || null;
+    if (offline) {
+      // The cache is the only evidence here: a usable recorded state (a
+      // census, or the recorded missing/unreadable fact) is taken as it
+      // stands, and a page the cache does not hold is never fetched -- the
+      // entries naming it land in `unchecked` below.
+      if (cachedState && (cachedState.census || cachedState.missing || cachedState.unreadable)) {
+        states.set(title, cachedState);
+      }
+      continue;
+    }
+    let state = cachedState;
     if (!state || !state.census) {
-      let info = { missing: true, pageId: null, title: null };
+      let info;
       try {
         const resolvedMap = await wiki.resolveTitles([title]);
-        info = resolvedMap.get(title) || info;
-      } catch {
-        info = { missing: true, pageId: null, title: null };
+        info = resolvedMap.get(title) || { missing: true, pageId: null, title: null };
+      } catch (error) {
+        // A resolve that could not run (a transport failure, a response the
+        // client rejects) is not a missing page: the entries naming this
+        // title are reported unchecked with the failure named, never judged
+        // on a faked answer.
+        state = {
+          pageId: null,
+          missing: false,
+          redirect: null,
+          census: null,
+          listed: memberSet.has(title),
+          renderedProfits: [],
+          resolveError: error.message
+        };
+        fetchedPages += 1;
+        pages[title] = state;
+        states.set(title, state);
+        continue;
       }
       state = { pageId: info.pageId ?? null, missing: Boolean(info.missing), redirect: info.title && info.title !== title ? info.title : null, census: null, listed: memberSet.has(title), renderedProfits: [] };
       if (!state.missing) {
@@ -1141,26 +1195,72 @@ async function runCheck(options) {
   }
 
   for (const entry of verified) {
-    const page = states.get(entry.identity && entry.identity.page);
+    const title = entry.identity && entry.identity.page;
+    const page = states.get(title);
     const key = reviewLedger.identityKey(entry);
-    if (!page) continue;
-    // A hand-written review outranks the scanner (a mechanical verdict never
-    // flips it): its records land in handReviewStanding, never violations.
+    if (!page) {
+      // Offline over a cache that does not hold this entry's page (or, live,
+      // an entry that names no page at all): unchecked -- named, and the run
+      // fails -- never a silent pass (issue #1455).
+      unchecked.push({
+        identityKey: key,
+        page: title || null,
+        rule: 'page-not-in-cache',
+        evidence: title
+          ? 'the check is running offline over its cache and the cache holds no state for this entry\'s page'
+          : 'the entry names no wiki page to check'
+      });
+      continue;
+    }
+    if (page.resolveError) {
+      unchecked.push({
+        identityKey: key,
+        page: title,
+        rule: 'page-unresolved',
+        evidence: page.resolveError || 'the wiki resolve could not run'
+      });
+      continue;
+    }
+    const record = (rule, evidence) => ({ identityKey: key, page: title, rule, evidence });
+    // A gone or unreadable page is a violation whatever the hand review said
+    // (issue #1455): the hand review was of a page that no longer exists or
+    // cannot be read, so its standing status no longer describes anything.
+    // Only a content disagreement about a page that still exists keeps the
+    // hand review standing (below).
+    if (page.missing) {
+      violations.push(record('page-missing', 'the wiki answers the page as missing'));
+      continue;
+    }
+    if (page.unreadable) {
+      violations.push(record('page-unreadable', page.error || 'the wiki client could not read the page'));
+      continue;
+    }
     const handReview = !sweepWroteStatus(entry);
-    const record = (rule, evidence) => ({ identityKey: key, page: entry.identity.page, rule, evidence });
+    // A hand-verified entry pins the page id it reviewed. A rename keeps the
+    // id (the canonical page is intact, only the title moved); a redirect to
+    // a DIFFERENT page means the reviewed page is gone and its old title now
+    // leads somewhere the hand review never read. A sweep-written entry keeps
+    // the scan's own redirect rule: the census runs over the canonical page.
+    if (
+      handReview &&
+      page.redirect &&
+      isPositiveInteger(page.pageId) &&
+      isPositiveInteger(entry.identity && entry.identity.pageId) &&
+      page.pageId !== entry.identity.pageId
+    ) {
+      violations.push(
+        record(
+          'page-redirected',
+          `the stored title redirects to ${JSON.stringify(page.redirect)} (page ${page.pageId}), not the page the entry reviewed (page ${entry.identity.pageId})`
+        )
+      );
+      continue;
+    }
     const report = (rule, evidence) => {
       const item = record(rule, evidence);
       if (handReview) handReviewStanding.push(item);
       else violations.push(item);
     };
-    if (page.missing) {
-      report('page-missing', 'the wiki answers the page as missing');
-      continue;
-    }
-    if (page.unreadable) {
-      report('page-unreadable', page.error || 'the wiki client could not read the page');
-      continue;
-    }
     const verdict = pageVerdict(page.census, { listed: Boolean(page.listed), renderedProfits: page.renderedProfits });
     if (verdict === 'flagged') {
       const flag = page.census.flags[0];
@@ -1181,17 +1281,19 @@ async function runCheck(options) {
   const checkReport = {
     ranAt: new Date().toISOString(),
     ledger: mainFile,
+    mode: offline ? 'cache' : 'live',
     ledgerProblems: problems,
     entriesTotal: ledger.entries.length,
     verifiedChecked: verified.length,
     handReviewedChecked: verified.filter((entry) => !sweepWroteStatus(entry)).length,
     handReviewStanding,
+    unchecked,
     pagesChecked: pageTitles.length,
-    pagesFromCache: pageTitles.length - fetchedPages,
+    pagesFromCache: states.size - fetchedPages,
     pagesFetched: fetchedPages,
     categoryMembers: memberSet.size,
     violations,
-    ok: problems.length === 0 && violations.length === 0
+    ok: problems.length === 0 && violations.length === 0 && unchecked.length === 0
   };
   if (cacheFile && fetchedPages > 0) writeCache(cacheFile, new Map(Object.entries(pages)), [...memberSet]);
   return { code: checkReport.ok ? 0 : 1, report: checkReport };
