@@ -325,8 +325,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   The list is a table (or cards) of your methods with the profit each makes an hour at live
   prices; the editor opens as a dialog, and a share link is copied from a dialog with one click.
   A list longer than one page (200 methods) loads the rest in chunks as you scroll, with a
-  line naming how many are on screen, and a method just created, imported or moved is fetched
-  onto the screen even when it ranks past the shown pages.
+  line naming how many are on screen, and a method just created, imported or moved is brought
+  into view — the list scrolls to it — even when it ranks past the pages already shown.
 
 ### Core calculator
 - **Search** — live RS3 item search with icons, alch values, buy limits, price history. Search
