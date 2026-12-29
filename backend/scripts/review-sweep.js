@@ -90,6 +90,31 @@
 //     never passed silently. A cache file that does not read leaves the live
 //     run, the same answer an unreadable cache gets in the scan.
 //
+//   node backend/scripts/review-sweep.js compare [--report <file>]
+//        [--cache <file>]
+//
+//     The field-by-field re-read the hand batches did against their
+//     worksheet rows and the sweep's one-pass verification narrowed away
+//     (issue #1458). For every sweep-verified METHOD entry in the combined
+//     shipped ledger -- a status the sweep itself wrote; recipes, guides and
+//     hand-written reviews are out of scope -- it finds the stored row in
+//     the data directory through the review ledger's own matching, re-reads
+//     the page live through the Bucket client the methods harvest itself
+//     reads (one request per page under the shared politeness budget, the
+//     identifying User-Agent, a previous run's rows reused from the --cache
+//     file), and compares the stored row against the page field by field:
+//     the page id (the row's own and the ledger identity's, a redirect's
+//     target named beside it), the name, the category, the members flag, the
+//     stated profit and the requirements -- the page side re-derived through
+//     the harvest's own pure parsers, so both sides of every comparison are
+//     the same derivation. A page that answers missing, a page read that
+//     fails, a stored row the data directory no longer holds, and every
+//     field disagreement land in the report as drift -- a queue for a hand
+//     review. Nothing is flipped and no ledger file is written: the only
+//     writes are the --report and --cache files, and a hand or sweep status
+//     is never changed by a comparison. Exit 0 when the run completed
+//     (drift is reported, not gated), 2 on a usage or load error.
+//
 // The scan writes no entry it cannot evidence: a verified entry carries the
 // row's fresh fingerprint (the harvest's own wiki_revision_id) and the page
 // census that justifies it; an outdated entry quotes the flag or the Exclude
@@ -99,15 +124,29 @@
 //
 // The pure parts (normalizeTemplateName, censusWikitext, pageVerdict,
 // rowIdentity, buildEntry, buildReason, buildHistoryNote, renderBatchFile,
-// buildReviewNote, parseArgs, chainStart, nextChunk, sweepWroteStatus) are
-// exported for backend/test/reviewSweep.test.js; requiring this file runs
-// nothing.
+// buildReviewNote, parseArgs, chainStart, nextChunk, sweepWroteStatus,
+// storedNameBase, deriveMmgRowFields, compareStoredRow) are exported for
+// backend/test/reviewSweep.test.js and backend/test/reviewSweepCompare.test.js;
+// requiring this file runs nothing.
 
 const fs = require('fs');
 const path = require('path');
 
 const reviewLedger = require('../src/services/reviewLedger');
 const wiki = require('../src/services/wiki');
+// compare re-reads each page through the Bucket client the methods harvest
+// itself reads -- the page side of its comparison must come from the same
+// source the stored row came from, not from a second parser.
+const wikiBucket = require('../src/services/wikiBucket');
+const {
+  MMG_SELECT,
+  parseJsonColumn,
+  toNumber,
+  toMembersFlag,
+  parseMmgRequirements,
+  mapCategory,
+  canonicalJson
+} = require('../src/services/wikiHarvest');
 const {
   DEFAULT_BATCH_SIZE,
   batchBoundary,
@@ -157,11 +196,13 @@ const USAGE = `Usage:
   node backend/scripts/review-sweep.js scan [--out <dir>] [--size 30] [--from <n>]
         [--exclude <file>] [--cache <file>] [--report <file>] [--reviewer <name>]
   node backend/scripts/review-sweep.js check [--cache <file>]
+  node backend/scripts/review-sweep.js compare [--report <file>] [--cache <file>]
 
 The data directory comes from RS_CALC_DATA_DIR (the same resolution the app
 uses); build it by hand first per README step 1 (a methods harvest and a
 guides sync on a scratch directory). The scan never writes outside --out and
-the cache/report files; check writes nothing.
+the cache/report files; check writes nothing; compare writes only its
+--report and --cache files.
 
   scan     Sweep every wiki-sourced row against its live wiki page and emit
            the wrapper-shaped batch files that finish the audit, chained from
@@ -180,7 +221,13 @@ the cache/report files; check writes nothing.
            Over --cache the re-run is offline, and a verified entry whose
            page the cache does not hold is named in the report's unchecked
            list. Exit 0 clean, 1 with violations or unchecked entries named,
-           2 on a usage error.`;
+           2 on a usage error.
+  compare  Re-read every sweep-verified method entry's page live and compare
+           the stored row against it field by field (page id, name, category,
+           members, stated profit, requirements; recipes and hand-written
+           reviews out of scope). Drifted rows are reported for a hand
+           review -- never flipped, no ledger file written. Exit 0 when the
+           run completed, 2 on a usage or load error.`;
 
 // --- Argument parsing (pure) -------------------------------------------------
 
@@ -217,8 +264,8 @@ function parseArgs(argv) {
     args.help = true;
     return args;
   }
-  if (first !== 'scan' && first !== 'check') {
-    args.errors.push(`unknown command ${JSON.stringify(first ?? '')}; expected scan or check`);
+  if (first !== 'scan' && first !== 'check' && first !== 'compare') {
+    args.errors.push(`unknown command ${JSON.stringify(first ?? '')}; expected scan, check or compare`);
     return args;
   }
   args.command = first;
@@ -1424,6 +1471,407 @@ async function runCheck(options) {
   return { code: checkReport.ok ? 0 : 1, report: checkReport };
 }
 
+// --- Runtime: the compare ----------------------------------------------------
+
+// The Bucket and columns the methods harvest reads: the page side of a
+// comparison must come from the same source and shape the stored row came
+// from. One page's rows fit one request (an mmg page holds a handful of
+// variant rows), so a compare is one request per page.
+const COMPARE_BUCKET = 'money_making_guide';
+
+// The harvest suffixes a variant's disambiguation as one trailing
+// parenthetical ("Kwuarm incense sticks (Kwuarm)"); the base is the page's
+// own title tail, the only name fact the page itself carries. A suffix that
+// changed because the sibling set changed is the harvest's own cosmetics,
+// not page drift, and is not reported. The strip is two-sided: a page whose
+// own title ends in a parenthetical ("Smithing rune bolts (unf)") stores
+// that tail verbatim, so both the stored name and the page tail lose one
+// trailing parenthetical before the fallback comparison -- only a base that
+// really changed (a rename) drifts.
+function storedNameBase(name) {
+  return String(name || '')
+    .replace(/\s*\([^()]*\)\s*$/, '')
+    .trim();
+}
+
+// One re-read Bucket row's compared fields, through the harvest's own pure
+// parsers -- the same derivation that wrote the stored row. Returns null for
+// a row the harvest would skip (marked obsolete in the Bucket, or json that
+// does not parse): it offers no variant a stored row could match.
+function deriveMmgRowFields(row) {
+  if (!row || row.obsolete) return null;
+  const data = parseJsonColumn(row.json);
+  if (!data) return null;
+  const statedRaw = toNumber(data.prices && data.prices.default_value);
+  return {
+    versionLabel:
+      typeof data.version === 'string' && data.version.trim() !== '' ? data.version.trim() : null,
+    name: String(row.page_name)
+      .split('/')
+      .pop()
+      .trim(),
+    category: mapCategory(data.category),
+    members: toMembersFlag(data.members),
+    statedProfit: statedRaw != null && statedRaw > 0 ? Math.round(statedRaw) : null,
+    requirements: parseMmgRequirements(data)
+  };
+}
+
+function safeParseJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+// The stored row's requirements as one comparable string; null when the
+// column does not parse (its drift item then carries the raw text).
+function storedRequirementsJson(row) {
+  const parsed = safeParseJson(row.requirements);
+  return parsed === null ? null : canonicalJson(parsed);
+}
+
+/**
+ * The drift items one stored row produces against a page's re-derived rows.
+ * Pure. The row is unchanged only when some re-derived variant of its page
+ * carries the same version label and the same category, members flag,
+ * stated profit and requirements -- the page still offers this row's
+ * variant with these facts -- and the row's name base, page id and the
+ * ledger identity's page id all still agree with the live resolution.
+ * Missing and unreadable pages are the caller's findings; this compares
+ * fields only.
+ *
+ * @param {object} row a stored methods row (matchingRows' shape)
+ * @param {Array<ReturnType<deriveMmgRowFields>>} derivedRows the page's
+ *   re-derived variants, harvest-skipped rows dropped
+ * @param {{ livePageId: number|null, identityPageId: number|null, redirect: string|null }} live
+ * @returns {Array<{field: string, stored: unknown, page: unknown, detail?: string}>}
+ */
+function compareStoredRow(row, derivedRows, { livePageId, identityPageId, redirect } = {}) {
+  const drifts = [];
+  const redirectDetail = redirect
+    ? `the stored title now redirects to ${JSON.stringify(redirect)}`
+    : null;
+  const withDetail = (item) => (redirectDetail ? { ...item, detail: redirectDetail } : item);
+
+  if (
+    row.wiki_page_id != null &&
+    livePageId != null &&
+    Number(row.wiki_page_id) !== Number(livePageId)
+  ) {
+    drifts.push(withDetail({ field: 'pageId', stored: row.wiki_page_id, page: livePageId }));
+  }
+  if (
+    identityPageId != null &&
+    livePageId != null &&
+    Number(identityPageId) !== Number(livePageId)
+  ) {
+    drifts.push(withDetail({ field: 'identityPageId', stored: identityPageId, page: livePageId }));
+  }
+
+  const storedVersion = row.version == null ? null : String(row.version);
+  const candidates = derivedRows.filter((d) =>
+    d.versionLabel == null ? storedVersion == null : d.versionLabel === storedVersion
+  );
+  if (candidates.length === 0) {
+    const offered = [...new Set(derivedRows.map((d) => (d.versionLabel == null ? '(no version label)' : d.versionLabel)))];
+    drifts.push({
+      field: 'variant',
+      stored: storedVersion == null ? 'the row\u2019s label-less variant' : storedVersion,
+      page: offered.length > 0 ? offered.join(', ') : 'no variant rows',
+      detail: 'no variant row with this row\u2019s version label remains on the page'
+    });
+    return drifts;
+  }
+
+  const storedCategory = row.category == null ? null : String(row.category);
+  const storedMembers = Boolean(row.members);
+  const storedProfit = row.stated_profit == null ? null : Number(row.stated_profit);
+  const storedRequirements = storedRequirementsJson(row);
+  const storedFacts = {
+    category: storedCategory,
+    members: storedMembers,
+    statedProfit: storedProfit,
+    requirements: storedRequirements
+  };
+  const factsOf = (d) => ({
+    category: d.category,
+    members: d.members,
+    statedProfit: d.statedProfit,
+    requirements: canonicalJson(d.requirements)
+  });
+  const matchesOf = (d) => {
+    const facts = factsOf(d);
+    let score = 0;
+    for (const key of Object.keys(storedFacts)) {
+      // A stored requirements column that does not parse matches nothing: it
+      // carries its own drift item below.
+      if (key === 'requirements' && storedFacts.requirements === null) continue;
+      if (facts[key] === storedFacts[key]) score += 1;
+    }
+    return score;
+  };
+  // The nearest candidate carries the page side of each mismatched field:
+  // the same-label variant with the most facts in common (first on a tie).
+  let best = null;
+  for (const d of candidates) {
+    if (!best || matchesOf(d) > matchesOf(best)) best = d;
+  }
+
+  if (
+    storedNameBase(row.name) !== best.name &&
+    storedNameBase(row.name) !== storedNameBase(best.name)
+  ) {
+    drifts.push(withDetail({ field: 'name', stored: row.name, page: best.name }));
+  }
+  if (storedCategory !== best.category) {
+    drifts.push({ field: 'category', stored: storedCategory, page: best.category });
+  }
+  if (storedMembers !== best.members) {
+    drifts.push({ field: 'members', stored: storedMembers, page: best.members });
+  }
+  if (storedProfit !== best.statedProfit) {
+    drifts.push({ field: 'statedProfit', stored: storedProfit, page: best.statedProfit });
+  }
+  if (storedRequirements === null) {
+    drifts.push({
+      field: 'requirements',
+      stored: String(row.requirements).slice(0, 200),
+      page: best.requirements,
+      detail: 'the stored requirements column is not valid JSON'
+    });
+  } else if (storedRequirements !== canonicalJson(best.requirements)) {
+    drifts.push({ field: 'requirements', stored: safeParseJson(row.requirements), page: best.requirements });
+  }
+  return drifts;
+}
+
+function readCompareCache(cacheFile) {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.resolve(cacheFile), 'utf8'));
+    if (raw && typeof raw === 'object' && raw.pages && typeof raw.pages === 'object') return raw;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCompareCache(cacheFile, rowsByTarget) {
+  const payload = { fetchedAt: new Date().toISOString(), bucket: COMPARE_BUCKET, pages: {} };
+  for (const [target, read] of rowsByTarget) {
+    if (Array.isArray(read.rows)) payload.pages[target] = { rows: read.rows };
+  }
+  fs.writeFileSync(path.resolve(cacheFile), JSON.stringify(payload) + '\n', 'utf8');
+}
+
+// The stored row as the report carries it: the compared fields' stored side.
+function storedRowSnapshot(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    category: row.category == null ? null : String(row.category),
+    members: Boolean(row.members),
+    statedProfit: row.stated_profit == null ? null : Number(row.stated_profit),
+    requirements: safeParseJson(row.requirements),
+    version: row.version == null ? null : String(row.version),
+    wikiPageId: row.wiki_page_id == null ? null : Number(row.wiki_page_id),
+    wikiRevisionId: row.wiki_revision_id == null ? null : Number(row.wiki_revision_id)
+  };
+}
+
+/**
+ * The field-by-field re-read over the combined shipped ledger (issue #1458).
+ * Reads only the sweep-verified METHOD entries; recipes, guides and
+ * hand-written reviews are never requested. One Bucket request per page
+ * under the shared politeness budget; the only writes are the --report and
+ * --cache files -- never a ledger file, never a status change.
+ *
+ * @param {{ dataDir: string, report?: string, cache?: string }} options
+ * @returns {{ code: number, report?: object, error?: string }}
+ */
+async function runCompare(options) {
+  const { report = null, cache = null, dataDir } = options;
+  const mainFile = path.resolve(reviewLedger.ledgerFile());
+  let ledger;
+  try {
+    ledger = reviewLedger.loadLedger(mainFile, { reload: true });
+  } catch (error) {
+    return { code: 2, error: error.message };
+  }
+  const problems = reviewLedger.validateLedger(ledger);
+  if (problems.length > 0) {
+    const first = problems[0];
+    return {
+      code: 2,
+      error: `the combined ledger does not validate (${problems.length} problem(s); first: ${first.path || '<ledger>'}: ${first.message})`
+    };
+  }
+
+  // The issue's scope: what the sweep itself verified, on methods only. A
+  // recipe entry, a guide entry, a sweep-written `outdated` and a
+  // hand-written review are all out -- none of their pages is ever read.
+  const selected = ledger.entries.filter(
+    (entry) =>
+      entry && entry.kind === 'method' && entry.status === 'verified' && sweepWroteStatus(entry)
+  );
+
+  let db;
+  try {
+    db = openDatabase(dataDir);
+  } catch (error) {
+    return { code: 2, error: error.message };
+  }
+
+  try {
+    // The stored row per entry, matched the review ledger's own way.
+    const entriesUnmatched = [];
+    const matched = [];
+    const pages = new Set();
+    for (const entry of selected) {
+      const rows = reviewLedger.matchingRows(db, entry);
+      if (rows.length === 0) {
+        entriesUnmatched.push(reviewLedger.identityKey(entry));
+        continue;
+      }
+      matched.push({ entry, rows });
+      pages.add(entry.identity.page);
+    }
+
+    // One batched resolve pass: live page ids, redirect targets, missing.
+    const titles = [...pages].sort(compareCodeUnits);
+    const resolved = new Map();
+    if (titles.length > 0) {
+      try {
+        const map = await wiki.resolveTitles(titles);
+        for (const [title, info] of map) {
+          resolved.set(title, info || { title: null, pageId: null, missing: true });
+        }
+      } catch (error) {
+        return { code: 2, error: `the wiki title resolve failed: ${error.message}` };
+      }
+    }
+
+    // The page actually read: a redirect target is the page the harvest
+    // would read today (the sweep's own rule -- a redirect is not itself a
+    // problem; the row is compared against where the page now lives).
+    const readTargets = new Map();
+    let pagesMissing = 0;
+    for (const title of titles) {
+      const info = resolved.get(title);
+      if (!info || info.missing) {
+        pagesMissing += 1;
+        continue;
+      }
+      readTargets.set(title, info.title && info.title !== title ? info.title : title);
+    }
+
+    // One Bucket request per page; the cache file carries a previous run's
+    // rows so a re-run costs no request. A failed read is recorded, not
+    // fatal: its rows land in the report as an unreadable page.
+    const compareCache = cache ? readCompareCache(cache) : null;
+    const cachedPages = (compareCache && compareCache.pages) || {};
+    const rowsByTarget = new Map();
+    let pagesRead = 0;
+    for (const target of [...new Set(readTargets.values())].sort(compareCodeUnits)) {
+      const cached = cachedPages[target];
+      if (cached && Array.isArray(cached.rows)) {
+        rowsByTarget.set(target, { rows: cached.rows, fromCache: true });
+        continue;
+      }
+      let rows = null;
+      let error = null;
+      try {
+        rows = await wikiBucket.fetchAllRows(COMPARE_BUCKET, MMG_SELECT, {
+          where: { column: 'page_name', value: target }
+        });
+        pagesRead += 1;
+      } catch (readError) {
+        error = readError.message;
+      }
+      rowsByTarget.set(target, { rows, error });
+    }
+
+    // The comparison, per stored row.
+    const drifted = [];
+    let rowsCompared = 0;
+    let rowsUnchanged = 0;
+    for (const { entry, rows: storedRows } of matched) {
+      const key = reviewLedger.identityKey(entry);
+      const page = entry.identity.page;
+      const info = resolved.get(page) || { title: null, pageId: null, missing: true };
+      const live = {
+        title: info.missing ? null : info.title || page,
+        redirect: !info.missing && info.title && info.title !== page ? info.title : null,
+        pageId: info.pageId != null ? Number(info.pageId) : null,
+        missing: Boolean(info.missing)
+      };
+      const target = readTargets.get(page);
+      const read = target ? rowsByTarget.get(target) : null;
+      for (const row of storedRows) {
+        rowsCompared += 1;
+        const base = { identityKey: key, page, row: storedRowSnapshot(row), live };
+        if (live.missing) {
+          drifted.push({
+            ...base,
+            drifts: [
+              { field: 'page', stored: page, page: 'missing', detail: 'the wiki answers the page as missing' }
+            ]
+          });
+          continue;
+        }
+        if (!read || !Array.isArray(read.rows)) {
+          drifted.push({
+            ...base,
+            drifts: [
+              {
+                field: 'page',
+                stored: page,
+                page: 'unreadable',
+                detail: (read && read.error) || 'the Bucket read failed'
+              }
+            ]
+          });
+          continue;
+        }
+        const derivedRows = read.rows.map(deriveMmgRowFields).filter(Boolean);
+        const drifts = compareStoredRow(row, derivedRows, {
+          livePageId: live.pageId,
+          identityPageId: entry.identity && entry.identity.pageId != null ? Number(entry.identity.pageId) : null,
+          redirect: live.redirect
+        });
+        if (drifts.length > 0) drifted.push({ ...base, drifts });
+        else rowsUnchanged += 1;
+      }
+    }
+
+    const compareReport = {
+      ranAt: new Date().toISOString(),
+      mode: 'compare',
+      ledger: mainFile,
+      dataDir: path.resolve(dataDir),
+      entriesTotal: ledger.entries.length,
+      entriesSelected: selected.length,
+      entriesMatched: matched.length,
+      entriesUnmatched,
+      pagesSelected: titles.length,
+      pagesRead,
+      pagesFromCache: [...rowsByTarget.values()].filter((r) => r.fromCache).length,
+      pagesMissing,
+      rowsCompared,
+      rowsUnchanged,
+      drifted,
+      driftedCount: drifted.length,
+      clean: drifted.length === 0 && entriesUnmatched.length === 0
+    };
+    if (cache) writeCompareCache(cache, rowsByTarget);
+    if (report) fs.writeFileSync(path.resolve(report), JSON.stringify(compareReport, null, 2) + '\n', 'utf8');
+    return { code: 0, report: compareReport };
+  } finally {
+    db.close();
+  }
+}
+
 // --- main --------------------------------------------------------------------
 
 async function main(argv) {
@@ -1437,6 +1885,17 @@ async function main(argv) {
   const dataDir = resolveDataDir();
   if (args.command === 'scan') {
     const { code, report, error } = await runScan({ ...args, dataDir });
+    if (error) {
+      console.error(`review-sweep: ${error}`);
+      process.exitCode = 2;
+      return;
+    }
+    if (!args.report) console.log(JSON.stringify(report, null, 2));
+    process.exitCode = code;
+    return;
+  }
+  if (args.command === 'compare') {
+    const { code, report, error } = await runCompare({ ...args, dataDir });
     if (error) {
       console.error(`review-sweep: ${error}`);
       process.exitCode = 2;
@@ -1481,6 +1940,11 @@ module.exports = {
   readRenderedProfits,
   runScan,
   runCheck,
+  runCompare,
+  COMPARE_BUCKET,
+  storedNameBase,
+  deriveMmgRowFields,
+  compareStoredRow,
   utcToday
 };
 

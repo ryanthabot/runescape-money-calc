@@ -1018,4 +1018,21 @@ function getMethodsHarvestStatus() {
   };
 }
 
-module.exports = { runMethodsHarvest, isRunning, getMethodsHarvestStatus, pageSourceRevisionId };
+// The pure field-derivers and the mmg select are exported beside the run
+// control: review-sweep.js's compare mode (issue #1458) re-derives a stored
+// method row's compared fields from a re-read Bucket row through these same
+// functions, so both sides of its comparison are the harvest's own
+// derivations rather than a second copy of them.
+module.exports = {
+  runMethodsHarvest,
+  isRunning,
+  getMethodsHarvestStatus,
+  pageSourceRevisionId,
+  MMG_SELECT,
+  parseJsonColumn,
+  toNumber,
+  toMembersFlag,
+  parseMmgRequirements,
+  mapCategory,
+  canonicalJson
+};

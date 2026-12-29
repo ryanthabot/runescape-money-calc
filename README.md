@@ -893,7 +893,14 @@ hands the row to the standing rule. (The sweep batches 045–162 written
 before the field existed were marked by
 `backend/scripts/mark-sweep-entries.js`, a mechanical rewrite through the
 scanner's own file renderer — statuses, notes, histories and formatting
-unchanged.) The hand procedure
+unchanged.) `review-sweep.js compare` is the field-by-field re-read the
+sweep's "page exists, no flag" check narrowed away: over the combined
+ledger it re-reads each sweep-verified **method** entry's page live through
+the harvest's own Bucket client (one request per page), compares the stored
+row against it field by field — page id, name, category, members flag,
+stated profit, requirements, with a redirect's target named — and reports
+drifted rows for a hand review, never flipping a status and writing no
+ledger file (issue #1458). The hand procedure
 below is the same audit one batch at a time; the scanner is how the whole
 remaining list goes in one pass. One pass:
 

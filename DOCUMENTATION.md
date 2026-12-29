@@ -397,6 +397,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   note that opens the same way is still hand, a sweep entry whose note is edited is
   still the sweep's, and a hand review that re-reviews a sweep-written entry writes its
   own reviewer into the field, handing the row back to the standing rule.
+  `node backend/scripts/review-sweep.js compare [--report <file>] [--cache <file>]` (issue
+  #1458) is the field-by-field re-read the sweep's page census narrowed away: for every
+  sweep-verified **method** entry in the combined ledger it matches the stored row through
+  the review ledger's own matching, re-reads the page through the Bucket client the
+  methods harvest itself reads (one request per page, a previous run's rows reused from
+  the `--cache` file), and compares page id, name, category, members flag, stated profit
+  and requirements — the page side re-derived through `services/wikiHarvest.js`'s own
+  pure parsers — reporting drifted rows (identity, field, stored vs page) for a hand
+  review; recipes, guides, hand-written reviews and sweep-written `outdated` entries are
+  never requested, no status is ever changed and no ledger file is written (exit 0 when
+  the run completed, 2 on a usage or load error).
 - **Startup wiki refresh** (`services/wikiRefresh.js`): after the market poller/backfill,
   every server start re-runs the methods harvest (`services/wikiHarvest.js`) and the guides
   sync in the background when their stored timestamps (`harvest_meta.methods_last_harvest`,
