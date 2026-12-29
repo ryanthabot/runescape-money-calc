@@ -1,6 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getAlchemiserCalc, getSmithingCalc, getApiErrorMessage } from '../api';
+import {
+  getAlchemiserCalc,
+  getSmithingCalc,
+  getDropsCalc,
+  getXpCalc,
+  getMachineCalc,
+  getDisassemblyCalc,
+  getFarmingCalc,
+  getArchaeologyCalc,
+  getApiErrorMessage
+} from '../api';
 import { formatNumber, MISSING } from '../money';
 import { trendClass } from '../trendClass';
 import formatTimeAgo from '../timeAgo';
@@ -17,7 +27,7 @@ import ErrorState from '../components/ErrorState';
 import SkeletonStats from '../components/SkeletonStats';
 import Stat from '../components/Stat';
 import Badge from '../components/Badge';
-import { Field, Fieldset, Select } from '../components/FormControls';
+import { Field, Fieldset, Select, TextInput, Checkbox } from '../components/FormControls';
 import { AlertIcon, CoinsIcon } from '../components/icons';
 import Money from '../components/Money';
 import '../styles/Calculators.css';
@@ -305,6 +315,1368 @@ const SMITHING_COLUMNS = [
   }
 ];
 
+// --- The route-only sections ------------------------------------------------
+//
+// The page's other calculators follow the Smithing screen's shape: a small
+// form on the shared controls, the answer as a strip of Stats and the shared
+// DataTable, the route's assumptions and its not_covered list last. One
+// component per route, composed from the same shared parts as the machines
+// above, so a later scaffold extraction can take each in whole.
+
+// The last answer a keyed section received: `key` is the request it answered,
+// so a key that no longer matches the form means a new answer is on its way
+// while this one stays on screen.
+const KEYED_IDLE = { key: null, status: 'idle', data: null, error: null };
+
+// Typing applies after a short pause, like the charge cost above.
+function useDebounced(value) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), CHARGE_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [value]);
+  return debounced;
+}
+
+// One keyed answer. `requestKey` names the request (null asks for nothing —
+// a form that is not ready yet waits, and the last answer stays on screen);
+// `load` is a useCallback over the same inputs the key carries, so the pair
+// changes together and the effect re-runs exactly when the request does. A
+// retry is a new attempt in the key.
+function useKeyedAnswer(requestKey, load) {
+  const [answer, setAnswer] = useState(KEYED_IDLE);
+  useEffect(() => {
+    if (requestKey === null) return undefined;
+    let cancelled = false;
+    load().then(
+      (data) => {
+        if (!cancelled) setAnswer({ key: requestKey, status: 'ready', data, error: null });
+      },
+      (err) => {
+        if (!cancelled) setAnswer({ key: requestKey, status: 'error', data: null, error: err });
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [requestKey, load]);
+  return answer;
+}
+
+// What a keyed answer puts on screen: the ready answer only while it still
+// belongs to this form (`owns` — a monster's answer never shows under another
+// monster's), then the flags the machines above derive: busy recomputes keep
+// the old answer, a paused form keeps it, a settled failure shows alone.
+function viewOf(answer, requestKey, owns) {
+  const settled = answer.key === requestKey;
+  const paused = requestKey === null;
+  const ready = answer.status === 'ready' && answer.data != null && owns(answer.data);
+  return {
+    data: ready ? answer.data : null,
+    failed: settled && answer.status === 'error',
+    errorMessage:
+      settled && answer.status === 'error'
+        ? getApiErrorMessage(answer.error, 'Unable to load this calculator.')
+        : null,
+    busy: !paused && !settled && ready,
+    loading: !paused && !settled && !ready,
+    paused
+  };
+}
+
+// A count the player types (a kill rate, a level): nothing means the route's
+// default; a valid positive number is the player's own; anything else is
+// invalid and is never sent. A count is not money: these go through the
+// routes' own positive-number parses, never through a money field, so the
+// money guard's home-grown gp-parse shape stays out of this page.
+const WHOLE_COUNT = /^\d+$/;
+const DECIMAL_COUNT = /^\d+(?:[.]\d+)?$/;
+
+function readCount(text, { decimals = false } = {}) {
+  const str = String(text ?? '').trim();
+  if (str === '') return { kind: 'default' };
+  if (!(decimals ? DECIMAL_COUNT : WHOLE_COUNT).test(str)) {
+    return { kind: 'invalid', reason: 'format' };
+  }
+  const value = Number(str);
+  if (value <= 0) return { kind: 'invalid', reason: 'bounds' };
+  return { kind: 'value', value };
+}
+
+// A figure past the vision's 48 hours is stale, as the machines above say.
+const isStaleAge = (age) => Number.isFinite(age) && age >= STALE_AFTER_SECONDS;
+
+// The tables' caption for an answer that names its own ranking, as the
+// Smithing table's does.
+function rankedCaption(prefix, rankedBy, fallback) {
+  if (!rankedBy) return fallback;
+  const phrase = RANKED_BY_PHRASES[rankedBy] ?? String(rankedBy).replace(/_/g, ' ');
+  return `${prefix} ranked by ${phrase}`;
+}
+
+// A chance fraction in the wiki calculator's own percent shape.
+function formatChance(fraction) {
+  if (!Number.isFinite(fraction)) return MISSING;
+  return `${Math.round(fraction * 1000) / 10}%`;
+}
+
+// A figure older than the snapshot's 48 hours says so, once, above the table.
+function StaleNotice({ figure }) {
+  if (!isStaleAge(figure?.age_seconds)) return null;
+  return (
+    <p className="calc-notice">
+      Prices are stale: the item catalogue was last fetched {ageOf(figure)}.
+    </p>
+  );
+}
+
+// The routes' shared last block: the assumptions an answer carries, then what
+// the calculator does not cover. Both are the route's own words.
+function CalcNotes({ assumptions, notCovered, notCoveredTitle = 'What this does not cover' }) {
+  return (
+    <div className="calc-notes">
+      {assumptions?.length > 0 && (
+        <div className="calc-notes-group">
+          <h4 className="calc-subheading">Assumptions</h4>
+          <ul className="calc-exclusions">
+            {assumptions.map((note, index) => (
+              <li key={index}>{note}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {notCovered?.length > 0 && (
+        <div className="calc-notes-group">
+          <h4 className="calc-subheading">{notCoveredTitle}</h4>
+          <ul className="calc-exclusions">
+            {notCovered.map((note, index) => (
+              <li key={index}>{note}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// A quiet second line inside a table cell (a price's kind, a row's note).
+function CellNote({ children }) {
+  if (children == null || children === '') return null;
+  return <span className="calc-cell-note">{children}</span>;
+}
+
+// --- Invention machines -----------------------------------------------------
+//
+// Plank maker, hide tanner and partial potion producer, beside the alchemiser.
+// The machine is a Select (as the Smithing screen's metal is), the charge-cost
+// field is the alchemiser's assumption reused (the route takes the same
+// parameter), and the conversions are the shared table, best profit per hour
+// first. The route answers no not_covered of its own, so the section states
+// its limits the way the alchemiser's does.
+
+const MACHINES = [
+  { value: 'plank-maker', label: 'Plank maker' },
+  { value: 'hide-tanner', label: 'Hide tanner' },
+  { value: 'partial-potion-producer', label: 'Partial potion producer' }
+];
+
+const MACHINES_NOT_COVERED = [
+  'The mk. II machines (their Invention levels, charge costs and price caps differ).',
+  'Invention level requirements: the level is stated beside the machine, not checked here.',
+  'Charge-drain variance: the wiki documents an hourly budget, not exact per-item drain.',
+  'Machine build cost, upkeep and decay are not priced.'
+];
+
+const MACHINE_COLUMNS = [
+  {
+    key: 'input',
+    label: 'Input',
+    card: 'title',
+    render: (row) => (
+      <span className="calc-line-name">
+        {row.input?.name ?? MISSING}
+        <CellNote>{row.input?.price != null && <Money compact value={row.input.price} />}</CellNote>
+      </span>
+    )
+  },
+  {
+    key: 'output',
+    label: 'Output',
+    render: (row) => (
+      <span className="calc-line-name">
+        {row.output?.name ?? MISSING}
+        <CellNote>{row.output?.price != null && <Money compact value={row.output.price} />}</CellNote>
+      </span>
+    )
+  },
+  {
+    key: 'charges',
+    label: 'Charges (gp)',
+    numeric: true,
+    render: (row) => <Money compact showUnit={false} value={row.costs?.charges} />
+  },
+  {
+    key: 'tax',
+    label: 'Tax (gp)',
+    numeric: true,
+    render: (row) => <Money compact showUnit={false} value={row.costs?.tax} />
+  },
+  {
+    key: 'profit_per_item',
+    label: 'Profit/item (gp)',
+    numeric: true,
+    render: (row) => <Money signed compact showUnit={false} value={row.profit_per_item} />,
+    className: (row) => trendClass(row.profit_per_item)
+  },
+  {
+    key: 'profit_per_hour',
+    label: 'Profit/hour (gp)',
+    numeric: true,
+    card: 'emphasis',
+    render: (row) => <Money signed compact showUnit={false} value={row.profit_per_hour} />,
+    className: (row) => trendClass(row.profit_per_hour)
+  }
+];
+
+function MachinesSection() {
+  const chargeInputRef = useRef(null);
+  const [machine, setMachine] = useState(MACHINES[0].value);
+  const [attempt, setAttempt] = useState(0);
+  const [chargeDraft, setChargeDraft] = useState(null);
+  const [fieldEpoch, setFieldEpoch] = useState(0);
+
+  useEffect(() => {
+    if (fieldEpoch > 0) chargeInputRef.current?.focus();
+  }, [fieldEpoch]);
+
+  const applied = readChargeCost(useDebounced(chargeDraft));
+  const chargeInvalid = applied.kind === 'invalid';
+  const chargeValue = applied.kind === 'value' ? applied.value : null;
+  // A refused entry pauses the requests: the key freezes at null, so the last
+  // answer stays on screen while the field's own message says why.
+  const requestKey = chargeInvalid ? null : `${machine}|${chargeValue ?? ''}|${attempt}`;
+  const load = useCallback(
+    () =>
+      getMachineCalc(machine, chargeValue === null ? {} : { charge_cost: chargeValue }).then(
+        (response) => response.data
+      ),
+    [machine, chargeValue]
+  );
+  const answer = useKeyedAnswer(requestKey, load);
+  const { data, failed, errorMessage, busy, loading, paused } = viewOf(answer, requestKey, (ready) => ready.machine === machine);
+
+  const retry = () => setAttempt((value) => value + 1);
+  const resetAssumption = () => {
+    setChargeDraft(null);
+    setFieldEpoch((epoch) => epoch + 1);
+  };
+
+  const chargeIsSet = readChargeCost(chargeDraft).kind === 'value';
+  const chargeIsDirty = chargeDraft !== null && chargeDraft.status !== 'empty';
+  const defaultCost = data?.default_charge_cost_gp ?? null;
+  const chargePlaceholder =
+    defaultCost == null ? 'wiki default' : `${formatNumber(defaultCost)} (wiki default)`;
+  const chargeKind = chargeValue !== null ? 'user-entered' : 'wiki-stated';
+
+  const conversions = data?.conversions ?? [];
+  const best = conversions.find((row) => row.profit_per_hour != null) || conversions[0] || null;
+  const priceMetaFigure = conversions.find((row) => row.input?.kind != null)?.input || null;
+
+  return (
+    <Section
+      title="Invention machines"
+      caption="Plank maker, hide tanner and partial potion producer — every conversion a machine performs, priced live."
+      className="calc-machine"
+      action={
+        data?.wiki?.url && (
+          <WikiLink className="ds-btn ds-btn--sm" href={data.wiki.url} label="The machine on the RuneScape Wiki" />
+        )
+      }
+    >
+      <div className="calc-machine-form">
+        <Field label="Machine">
+          <Select value={machine} onChange={(event) => setMachine(event.target.value)} options={MACHINES} />
+        </Field>
+
+        {/* The one assumption the player can change, named for itself: the
+            alchemiser's group above owns the generic "Assumptions" name. */}
+        <Field
+          id="machine-charge-cost"
+          label="Charge cost (gp per charge)"
+          meta={<Badge variant={chargeKind === 'user-entered' ? 'gold' : 'neutral'}>{chargeKind}</Badge>}
+          action={
+            chargeIsDirty && (
+              <button type="button" className="ds-btn" onClick={resetAssumption}>
+                Reset to wiki default
+              </button>
+            )
+          }
+        >
+            <MoneyInput
+              key={fieldEpoch}
+              ref={chargeInputRef}
+              id="machine-charge-cost"
+              className={`ds-input calc-charge-input${chargeIsSet ? ' calc-charge-input--set' : ''}`}
+              placeholder={chargePlaceholder}
+              allowDecimals
+              errorText={chargeInvalid && applied.reason === 'bounds' ? CHARGE_COST_LIMITS : null}
+              onValueChange={(gp, status) => setChargeDraft({ gp, status })}
+            />
+        </Field>
+      </div>
+
+      <section className="calc-result" aria-label="Machine answer" aria-busy={busy || undefined}>
+        {loading && <SkeletonStats label="Loading machine conversions" />}
+        {failed && <ErrorState message={errorMessage} onRetry={retry} />}
+
+        {data && (
+          <>
+            <div className="calc-stats" aria-live="polite">
+              <Stat
+                className="calc-stat-lead"
+                label="Best profit per hour"
+                value={<Money signed value={best?.profit_per_hour} />}
+                hint={
+                  best
+                    ? `${best.input?.name ?? MISSING} → ${best.output?.name ?? MISSING} · live-computed`
+                    : 'No priced conversion'
+                }
+              />
+              <Stat label="Invention level" value={formatNumber(data.invention_level)} hint="wiki-stated" />
+              <Stat label="Items per hour" value={formatNumber(data.items_per_hour)} hint="wiki-stated" />
+            </div>
+            {priceMetaFigure && <StaleNotice figure={priceMetaFigure} />}
+            {paused && (
+              <p className="calc-notice">
+                <AlertIcon size={18} className="calc-notice-icon" />
+                <span>
+                  These figures use {formatNumber(data.charge_cost)} gp per charge, from the last answer the
+                  page received.
+                </span>
+              </p>
+            )}
+          </>
+        )}
+      </section>
+
+      {data && (
+        <div className="calc-working">
+          <h4 className="calc-subheading">Conversions</h4>
+          <p className="calc-caption">
+            Prices: {priceMetaFigure ? priceMeta(priceMetaFigure) : MISSING}
+            {data.prices_known === false &&
+              ' — a conversion with an unknown price shows no profit figures, never 0'}
+          </p>
+          <DataTable
+            sortable={false}
+            columns={MACHINE_COLUMNS}
+            rows={conversions}
+            rowKey={(row) => `${row.input?.name ?? MISSING}->${row.output?.name ?? MISSING}`}
+            caption={`Every conversion the ${data.name} performs, best profit per hour first`}
+            empty={<EmptyState title="No conversions" hint="This machine prices no conversions yet." />}
+          />
+
+          <div className="calc-notes">
+            <div className="calc-notes-group">
+              <h4 className="calc-subheading">Sources</h4>
+              <p className="calc-note">
+                Items per hour, machine charges and the charge-cost default are the wiki&rsquo;s figures for
+                the {data.name}, read on {data.wiki?.accessed}.
+              </p>
+              {data.assumptions?.tax && <p className="calc-note">{data.assumptions.tax}</p>}
+            </div>
+          </div>
+          <CalcNotes notCovered={MACHINES_NOT_COVERED} />
+        </div>
+      )}
+    </Section>
+  );
+}
+
+// --- PvM drops --------------------------------------------------------------
+//
+// Value per kill from the harvested drop tables; per hour at the player's own
+// kill rate. A line the route cannot price exactly is listed with its reason
+// and never folded into the sum as 0; the wiki's own Drop Value rides along as
+// the wiki-stated cross-check.
+
+const DROPS_COLUMNS = [
+  {
+    key: 'item',
+    label: 'Item',
+    card: 'title',
+    render: (row) => (
+      <span className="calc-line-name calc-drop-item">
+        <ItemIcon src={row.icon} name={row.item_name} className="item-icon" />
+        <ItemName name={row.item_name} wikiUrl={row.wiki_url} />
+      </span>
+    )
+  },
+  { key: 'rarity', label: 'Rarity', render: (row) => row.rarity?.raw || MISSING },
+  {
+    key: 'quantity',
+    label: 'Quantity',
+    numeric: true,
+    render: (row) => formatNumber(row.quantity?.expected)
+  },
+  {
+    key: 'price',
+    label: 'Price (gp)',
+    numeric: true,
+    render: (row) => <Money compact showUnit={false} value={row.price?.value} />
+  },
+  {
+    key: 'price_kind',
+    label: 'Price kind · age',
+    card: 'line',
+    render: (row) => (row.price?.kind ? `${row.price.kind} · ${ageOf(row.price)}` : MISSING)
+  },
+  {
+    key: 'value',
+    label: 'Value/kill (gp)',
+    numeric: true,
+    card: 'emphasis',
+    render: (row) => <Money compact showUnit={false} value={row.expected_value} />
+  },
+  {
+    key: 'wiki_value',
+    label: 'Wiki-stated (gp)',
+    numeric: true,
+    render: (row) => <Money compact showUnit={false} value={row.wiki_stated_value} />
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    render: (row) => (row.included ? 'Priced' : `Excluded: ${row.excluded_reason}`)
+  }
+];
+
+function DropsSection() {
+  const [monsterText, setMonsterText] = useState('');
+  const [killsText, setKillsText] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const monster = useDebounced(monsterText).trim();
+  const kills = readCount(killsText, { decimals: true });
+  const killsValue = kills.kind === 'value' ? kills.value : null;
+  // No monster yet, or a kill rate the page would not send: nothing is asked,
+  // and the last answer stays on screen.
+  const requestKey =
+    monster === '' || kills.kind === 'invalid'
+      ? null
+      : `drops|${monster}|${killsValue ?? ''}|${attempt}`;
+  const load = useCallback(
+    () =>
+      getDropsCalc({
+        monster,
+        ...(killsValue === null ? {} : { kills_per_hour: killsValue })
+      }).then((response) => response.data),
+    [monster, killsValue]
+  );
+  const answer = useKeyedAnswer(requestKey, load);
+  const { data, failed, errorMessage, busy, loading } = viewOf(
+    answer,
+    requestKey,
+    (ready) => String(ready.monster?.page_name ?? '').toLowerCase() === monster.toLowerCase()
+  );
+
+  const retry = () => setAttempt((value) => value + 1);
+  const perKill = data?.value_per_kill;
+  const coverage = perKill?.coverage;
+  const versions = data?.monster?.versions ?? [];
+  const wikiStated = data?.wiki_stated_value_per_kill;
+  const membersOnly = versions.some((version) => version.members_only);
+
+  return (
+    <Section
+      title="PvM drop values"
+      caption="A monster's harvested drop table priced at live prices — value per kill, and per hour at your own kill rate."
+      action={
+        data?.monster?.wiki_url && (
+          <WikiLink className="ds-btn ds-btn--sm" href={data.monster.wiki_url} label="The monster on the RuneScape Wiki" />
+        )
+      }
+    >
+      <div className="calc-machine-form">
+        <Field label="Monster name" hint="A monster page's name, like Chicken or Abyssal demon.">
+          <TextInput
+            value={monsterText}
+            onChange={(event) => setMonsterText(event.target.value)}
+            placeholder="Chicken"
+          />
+        </Field>
+        <Field
+          label="Kills per hour"
+          meta={killsValue !== null ? <Badge variant="gold">user-entered</Badge> : undefined}
+          error={
+            kills.kind === 'invalid'
+              ? 'Enter a number of kills per hour, like 120'
+              : null
+          }
+        >
+          <TextInput
+            value={killsText}
+            onChange={(event) => setKillsText(event.target.value)}
+            inputMode="decimal"
+            placeholder="Optional — your own rate"
+          />
+        </Field>
+      </div>
+
+      <section className="calc-result" aria-label="Drop answer" aria-busy={busy || undefined}>
+        {!data && !failed && (
+          <EmptyState
+            icon={CoinsIcon}
+            title="Name a monster to price its drops"
+            hint="The drop table is the wiki's, priced live; a kill rate turns the per-kill value into a per-hour one."
+          />
+        )}
+        {loading && <SkeletonStats label="Pricing the drop table" />}
+        {failed && <ErrorState message={errorMessage} onRetry={retry} />}
+
+        {data && (
+          <>
+            <h4 className="calc-result-title">
+              {data.monster?.name ?? data.monster?.page_name}
+              {membersOnly && <Badge variant="neutral">Members</Badge>}
+            </h4>
+            <div className="calc-stats" aria-live="polite">
+              <Stat
+                className="calc-stat-lead"
+                label="Value per kill"
+                value={<Money value={perKill?.value} />}
+                hint={perKill ? `${perKill.kind} · ${ageOf(perKill)}` : undefined}
+              />
+              <Stat
+                label="Value per hour"
+                value={<Money value={data.value_per_hour?.value} />}
+                hint={
+                  data.value_per_hour?.value != null
+                    ? `${formatNumber(data.value_per_hour.kills_per_hour)} kills an hour · ${data.value_per_hour.kind}`
+                    : kills.kind === 'value'
+                      ? undefined
+                      : 'Enter your kills per hour'
+                }
+              />
+              {wikiStated && (
+                <Stat
+                  label="Wiki-stated value per kill"
+                  value={<Money value={wikiStated.value} />}
+                  hint={`${wikiStated.kind} · ${formatNumber(wikiStated.coverage?.included)} of ${formatNumber(
+                    wikiStated.coverage?.lines
+                  )} lines`}
+                />
+              )}
+            </div>
+            {versions.length > 0 && (
+              <p className="calc-caption">
+                {versions
+                  .map((version) =>
+                    [
+                      version.name || data.monster.page_name,
+                      version.combat_level != null ? `combat level ${version.combat_level}` : null,
+                      version.life_points != null ? `${formatNumber(version.life_points)} life points` : null,
+                      version.slayer_level != null ? `Slayer ${version.slayer_level}` : null,
+                      version.members_only ? 'members' : null
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  )
+                  .join(' | ')}
+              </p>
+            )}
+            {perKill && <StaleNotice figure={perKill} />}
+          </>
+        )}
+      </section>
+
+      {data && (
+        <div className="calc-working">
+          <h4 className="calc-subheading">Drop lines</h4>
+          <DataTable
+            sortable={false}
+            columns={DROPS_COLUMNS}
+            rows={data.drops ?? []}
+            rowKey={(row) =>
+              `${row.item_name}|${row.dropped_from ?? ''}|${row.rarity?.raw ?? ''}|${row.quantity?.low ?? ''}-${row.quantity?.high ?? ''}`
+            }
+            caption="Every drop line on the monster's page, priced where it can be"
+            summary={
+              coverage && (
+                <span>
+                  {formatNumber(coverage.included)} of {formatNumber(coverage.lines)} lines priced exactly
+                  {coverage.excluded > 0
+                    ? ` · ${formatNumber(coverage.excluded)} excluded with their reason`
+                    : ''}
+                </span>
+              )
+            }
+            empty={<EmptyState title="No drop lines" hint="The store has no drop lines for this monster." />}
+          />
+          <CalcNotes assumptions={data.assumptions} notCovered={data.not_covered} />
+        </div>
+      )}
+    </Section>
+  );
+}
+
+// --- Skill XP ----------------------------------------------------------------
+//
+// What a level range costs, ranked by cost per XP: a profitable method's cost
+// per XP is negative — it pays you to train. The wiki's own stated profit is
+// the cross-check column.
+
+const XP_SKILLS = [
+  'Smithing',
+  'Fletching',
+  'Herblore',
+  'Crafting',
+  'Summoning',
+  'Runecrafting',
+  'Cooking',
+  'Firemaking',
+  'Divination',
+  'Mining',
+  'Woodcutting'
+];
+
+const XP_COLUMNS = [
+  {
+    key: 'name',
+    label: 'Method',
+    card: 'title',
+    render: (row) => <ItemName name={row.name} wikiUrl={row.wiki_url} />
+  },
+  {
+    key: 'xp_per_hour',
+    label: 'XP/hour',
+    numeric: true,
+    render: (row) => formatNumber(row.xp_per_hour)
+  },
+  { key: 'xp_rate_kind', label: 'XP rate', card: 'line', render: (row) => row.xp_rate_kind || MISSING },
+  {
+    key: 'profit_per_hour',
+    label: 'Profit/hour (gp)',
+    numeric: true,
+    render: (row) => <Money signed compact showUnit={false} value={row.profit_per_hour} />,
+    className: (row) => trendClass(row.profit_per_hour)
+  },
+  {
+    key: 'cost_per_xp',
+    label: 'Cost per XP (gp)',
+    numeric: true,
+    card: 'emphasis',
+    render: (row) => <Money signed compact showUnit={false} value={row.cost_per_xp} />,
+    className: (row) => trendClass(row.cost_per_xp)
+  },
+  {
+    key: 'hours_to_target',
+    label: 'Hours to target',
+    numeric: true,
+    render: (row) => formatNumber(row.hours_to_target)
+  },
+  {
+    key: 'total_cost',
+    label: 'Total cost (gp)',
+    numeric: true,
+    render: (row) => <Money signed compact showUnit={false} value={row.estimated_total_cost} />
+  },
+  {
+    key: 'wiki_stated',
+    label: 'Wiki-stated profit (gp)',
+    numeric: true,
+    render: (row) => <Money signed compact showUnit={false} value={row.wiki_stated?.profit_per_hour} />
+  }
+];
+
+function XpSection() {
+  const [skill, setSkill] = useState('Smithing');
+  const [fromText, setFromText] = useState('1');
+  const [toText, setToText] = useState('99');
+  const [attempt, setAttempt] = useState(0);
+  const from = readCount(fromText);
+  const to = readCount(toText);
+  const levelsInvalid =
+    from.kind === 'invalid' || to.kind === 'invalid' || (from.kind === 'value' && to.kind === 'value' && to.value < from.value);
+  const fromValue = from.kind === 'value' ? from.value : null;
+  const toValue = to.kind === 'value' ? to.value : null;
+  const requestKey = levelsInvalid ? null : `xp|${skill}|${fromValue ?? ''}-${toValue ?? ''}|${attempt}`;
+  const load = useCallback(
+    () =>
+      getXpCalc({
+        skill,
+        ...(fromValue === null ? {} : { from: fromValue }),
+        ...(toValue === null ? {} : { to: toValue })
+      }).then((response) => response.data),
+    [skill, fromValue, toValue]
+  );
+  const answer = useKeyedAnswer(requestKey, load);
+  const { data, failed, errorMessage, busy, loading } = viewOf(answer, requestKey, (ready) => ready.skill === skill);
+
+  const retry = () => setAttempt((value) => value + 1);
+  const methods = data?.methods ?? [];
+  const best = methods.find((row) => row.cost_per_xp != null) || methods[0] || null;
+  const priceFigure = data?.price_age_seconds !== undefined ? { age_seconds: data.price_age_seconds } : null;
+
+  return (
+    <Section
+      title="Skill XP"
+      caption="What a level range costs, ranked by cost per XP — a negative cost per XP pays you to train."
+    >
+      <div className="calc-machine-form">
+        <Field label="Skill">
+          <Select
+            value={skill}
+            onChange={(event) => setSkill(event.target.value)}
+            options={XP_SKILLS.map((name) => ({ value: name, label: name }))}
+          />
+        </Field>
+        <Fieldset label="Level range">
+          <Field
+            label="From level"
+            error={from.kind === 'invalid' ? 'Enter a level as a number, like 1' : null}
+          >
+            <TextInput
+              value={fromText}
+              onChange={(event) => setFromText(event.target.value)}
+              inputMode="numeric"
+            />
+          </Field>
+          <Field
+            label="To level"
+            error={
+              to.kind === 'invalid'
+                ? 'Enter a level as a number, like 99'
+                : from.kind === 'value' && to.kind === 'value' && to.value < from.value
+                  ? 'The target level must be at least the start level'
+                  : null
+            }
+          >
+            <TextInput value={toText} onChange={(event) => setToText(event.target.value)} inputMode="numeric" />
+          </Field>
+        </Fieldset>
+      </div>
+
+      <section className="calc-result" aria-label="XP answer" aria-busy={busy || undefined}>
+        {loading && <SkeletonStats label="Ranking the skill's methods" />}
+        {failed && <ErrorState message={errorMessage} onRetry={retry} />}
+        {data && (
+          <div className="calc-stats" aria-live="polite">
+            <Stat
+              className="calc-stat-lead"
+              label="XP needed"
+              value={formatNumber(data.xp_needed)}
+              hint={`Levels ${formatNumber(data.from)} → ${formatNumber(data.to)} · ${data.xp_curve?.kind ?? ''}`}
+            />
+            <Stat
+              label="Cheapest cost per XP"
+              value={<Money signed value={best?.cost_per_xp} />}
+              hint={best ? `${best.name} · live-computed` : 'No rankable method'}
+            />
+          </div>
+        )}
+      </section>
+
+      {data && (
+        <div className="calc-working">
+          <h4 className="calc-subheading">Methods</h4>
+          <p className="calc-caption">
+            Prices: {data.price_kind ?? MISSING}
+            {data.price_age_seconds != null && ` · ${ageOf(priceFigure)}`}
+          </p>
+          {priceFigure && <StaleNotice figure={priceFigure} />}
+          <DataTable
+            sortable={false}
+            columns={XP_COLUMNS}
+            rows={methods}
+            rowKey={(row) => row.id ?? row.name}
+            caption={rankedCaption('The skill\u2019s methods', data.ranked_by, 'The skill\u2019s methods, cheapest cost per XP first')}
+            empty={
+              <EmptyState
+                title="No rankable method"
+                hint="The methods store has no method with prices and an XP rate for this skill yet."
+              />
+            }
+          />
+          {data.excluded?.length > 0 && (
+            <div className="calc-notes">
+              <div className="calc-notes-group">
+                <h4 className="calc-subheading">Not rankable</h4>
+                <ul className="calc-exclusions">
+                  {data.excluded.map((entry) => (
+                    <li key={entry.id ?? entry.name}>
+                      {entry.name} — {entry.message}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+          <CalcNotes notCovered={data.not_covered} />
+        </div>
+      )}
+    </Section>
+  );
+}
+
+// --- Disassembly -------------------------------------------------------------
+//
+// The cheapest item per Invention component, from the wiki's chances table and
+// the harvested disassembly store. The level field is the one assumption: the
+// route's base numbers are level 1, and a higher level applies the
+// junk-reduction research tiers.
+
+const DISASSEMBLY_COLUMNS = [
+  {
+    key: 'item',
+    label: 'Item',
+    card: 'title',
+    render: (row) => (
+      <span className="calc-line-name">
+        {row.item?.name ?? MISSING}
+        <CellNote>
+          {[
+            row.profile?.level != null ? `level ${row.profile.level}` : null,
+            row.profile?.augmented ? 'augmented' : null,
+            row.kind === 'special' ? 'special material' : null
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </CellNote>
+      </span>
+    )
+  },
+  {
+    key: 'chance',
+    label: 'Chance',
+    render: (row) =>
+      row.special_chance
+        ? `${row.special_chance.numerator ?? MISSING}/${row.special_chance.denominator ?? MISSING}`
+        : row.raw_chance != null
+          ? formatChance(row.raw_chance)
+          : MISSING
+  },
+  { key: 'junk', label: 'Junk', numeric: true, render: (row) => formatNumber(row.junk) },
+  { key: 'quantity', label: 'Qty', numeric: true, render: (row) => formatNumber(row.quantity) },
+  {
+    key: 'price',
+    label: 'Price (gp)',
+    numeric: true,
+    render: (row) => <Money compact showUnit={false} value={row.price?.value} />
+  },
+  {
+    key: 'expected',
+    label: 'Materials/disassembly',
+    numeric: true,
+    render: (row) => formatNumber(row.expected_materials_per_disassembly)
+  },
+  {
+    key: 'cost_per_material',
+    label: 'Cost/material (gp)',
+    numeric: true,
+    card: 'emphasis',
+    render: (row) => <Money compact showUnit={false} value={row.cost_per_material} />
+  },
+  {
+    key: 'materials_per_hour',
+    label: 'Materials/hour',
+    numeric: true,
+    render: (row) => formatNumber(row.materials_per_hour)
+  }
+];
+
+function DisassemblySection() {
+  const [componentText, setComponentText] = useState('');
+  const [levelText, setLevelText] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const component = useDebounced(componentText).trim();
+  const level = readCount(levelText);
+  const requestKey =
+    component === '' || level.kind === 'invalid'
+      ? null
+      : `disassembly|${component}|${level.kind === 'value' ? level.value : ''}|${attempt}`;
+  const levelValue = level.kind === 'value' ? level.value : null;
+  const load = useCallback(
+    () =>
+      getDisassemblyCalc({
+        component,
+        ...(levelValue === null ? {} : { invention_level: levelValue })
+      }).then((response) => response.data),
+    [component, levelValue]
+  );
+  const answer = useKeyedAnswer(requestKey, load);
+  const { data, failed, errorMessage, busy, loading } = viewOf(
+    answer,
+    requestKey,
+    (ready) => String(ready.component ?? '').toLowerCase() === component.toLowerCase()
+  );
+
+  const retry = () => setAttempt((value) => value + 1);
+  const results = data?.results ?? [];
+  const priceFigure = results.find((row) => row.price?.kind != null)?.price || null;
+
+  return (
+    <Section
+      title="Disassembly"
+      caption="The cheapest item per Invention component, from the wiki's chances table at live prices."
+    >
+      <div className="calc-machine-form">
+        <Field label="Component" hint="A component's name, like Simple components or Elegant parts.">
+          <TextInput
+            value={componentText}
+            onChange={(event) => setComponentText(event.target.value)}
+            placeholder="Simple components"
+          />
+        </Field>
+        <Field
+          label="Invention level"
+          meta={levelValue !== null ? <Badge variant="gold">user-entered</Badge> : undefined}
+          error={level.kind === 'invalid' ? 'Enter your Invention level as a number, like 90' : null}
+        >
+          <TextInput
+            value={levelText}
+            onChange={(event) => setLevelText(event.target.value)}
+            inputMode="numeric"
+            placeholder="1 (no research)"
+          />
+        </Field>
+      </div>
+
+      <section className="calc-result" aria-label="Disassembly answer" aria-busy={busy || undefined}>
+        {!data && !failed && (
+          <EmptyState
+            icon={CoinsIcon}
+            title="Name a component to price it"
+            hint="Every item that disassembles into the component is ranked by its cost per material."
+          />
+        )}
+        {loading && <SkeletonStats label="Ranking items by cost per material" />}
+        {failed && <ErrorState message={errorMessage} onRetry={retry} />}
+        {data && (
+          <div className="calc-stats" aria-live="polite">
+            <Stat
+              className="calc-stat-lead"
+              label="Cheapest cost per material"
+              value={
+                <Money compact value={results.find((row) => row.cost_per_material != null)?.cost_per_material} />
+              }
+              hint={results.find((row) => row.cost_per_material != null)?.item?.name ?? 'No priced item'}
+            />
+            <Stat
+              label="Invention level in use"
+              value={formatNumber(data.invention_level)}
+              hint={levelValue !== null ? 'user-entered' : 'the wiki calculator\u2019s base'}
+            />
+          </div>
+        )}
+      </section>
+
+      {data && (
+        <div className="calc-working">
+          <h4 className="calc-subheading">Items</h4>
+          <p className="calc-caption">
+            Prices: {priceFigure ? priceMeta(priceFigure) : MISSING}
+            {data.prices_known === false && ' — an unpriced item shows no cost figures, never 0'}
+          </p>
+          {priceFigure && <StaleNotice figure={priceFigure} />}
+          <DataTable
+            sortable={false}
+            columns={DISASSEMBLY_COLUMNS}
+            rows={results}
+            rowKey={(row) => `${row.item?.id ?? row.item?.name}|${row.kind}|${row.profile?.name ?? ''}`}
+            caption={rankedCaption(
+              'Items giving the component',
+              data.ranked_by,
+              'Items giving the component, cheapest cost per material first'
+            )}
+            empty={
+              <EmptyState title="No items" hint="No stored item disassembles into this component." />
+            }
+          />
+          <CalcNotes notCovered={data.not_covered} />
+        </div>
+      )}
+    </Section>
+  );
+}
+
+// --- Farming -----------------------------------------------------------------
+//
+// One seed through the wiki's harvest-lives yield formulation, priced live.
+// The route's boost toggles are the shared checkboxes; an unknown price names
+// itself and the figures that need it read as unknown.
+
+const FARMING_COMPOSTS = ['none', 'compost', 'supercompost', 'ultracompost'];
+const FARMING_SEED_COUNTS = [1, 2, 4, 7, 10];
+const FARMING_OUTFITS = [
+  { value: 'none', label: 'None' },
+  { value: 'crop', label: 'Crop farmer' },
+  { value: 'master', label: 'Master farmer' }
+];
+
+function FarmingSection() {
+  const [seedText, setSeedText] = useState('');
+  const [levelText, setLevelText] = useState('');
+  const [compost, setCompost] = useState('none');
+  const [seedsPlanted, setSeedsPlanted] = useState('1');
+  const [outfit, setOutfit] = useState('none');
+  const [secateurs, setSecateurs] = useState(false);
+  const [amulet, setAmulet] = useState(false);
+  const [ring, setRing] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const seed = useDebounced(seedText).trim();
+  const level = readCount(levelText);
+  const levelValue = level.kind === 'value' ? level.value : null;
+  const requestKey =
+    seed === '' || level.kind === 'invalid'
+      ? null
+      : `farming|${seed}|${levelValue ?? ''}|${compost}|${seedsPlanted}|${outfit}|${secateurs}|${amulet}|${ring}|${attempt}`;
+  const load = useCallback(
+    () =>
+      getFarmingCalc({
+        seed,
+        ...(levelValue === null ? {} : { level: levelValue }),
+        compost,
+        seeds_planted: Number(seedsPlanted),
+        outfit,
+        secateurs,
+        amulet,
+        ring_of_whispers: ring
+      }).then((response) => response.data),
+    [seed, levelValue, compost, seedsPlanted, outfit, secateurs, amulet, ring]
+  );
+  const answer = useKeyedAnswer(requestKey, load);
+  const { data, failed, errorMessage, busy, loading } = viewOf(
+    answer,
+    requestKey,
+    (ready) => String(ready.seed?.page_name ?? '').toLowerCase() === seed.toLowerCase()
+  );
+
+  const retry = () => setAttempt((value) => value + 1);
+  const prices = data?.prices;
+
+  return (
+    <Section
+      title="Farming"
+      caption="One seed through the wiki's own yield formula at live prices — per patch-run and per hour."
+      action={
+        data?.wiki?.url && (
+          <WikiLink className="ds-btn ds-btn--sm" href={data.wiki.url} label="Farming on the RuneScape Wiki" />
+        )
+      }
+    >
+      <div className="calc-machine-form">
+        <Fieldset label="Seed">
+          <Field label="Seed name" hint="A seed page's name, like Potato seed.">
+            <TextInput
+              value={seedText}
+              onChange={(event) => setSeedText(event.target.value)}
+              placeholder="Potato seed"
+            />
+          </Field>
+        </Fieldset>
+
+        <Fieldset label="Yield inputs">
+          <Field
+            label="Your Farming level"
+            meta={levelValue !== null ? <Badge variant="gold">user-entered</Badge> : undefined}
+            error={level.kind === 'invalid' ? 'Enter your level as a number, like 50' : null}
+          >
+            <TextInput
+              value={levelText}
+              onChange={(event) => setLevelText(event.target.value)}
+              inputMode="numeric"
+              placeholder="The seed's requirement"
+            />
+          </Field>
+          <Field label="Compost">
+            <Select
+              value={compost}
+              onChange={(event) => setCompost(event.target.value)}
+              options={FARMING_COMPOSTS.map((name) => ({ value: name, label: ucfirst(name) }))}
+            />
+          </Field>
+          <Field label="Seeds planted">
+            <Select
+              value={seedsPlanted}
+              onChange={(event) => setSeedsPlanted(event.target.value)}
+              options={FARMING_SEED_COUNTS.map((count) => ({ value: String(count), label: String(count) }))}
+            />
+          </Field>
+          <Field label="Outfit">
+            <Select value={outfit} onChange={(event) => setOutfit(event.target.value)} options={FARMING_OUTFITS} />
+          </Field>
+        </Fieldset>
+
+        <Fieldset label="Boosts">
+          <div className="calc-boost-row">
+            <Checkbox label="Magic secateurs" checked={secateurs} onChange={(event) => setSecateurs(event.target.checked)} />
+            <Checkbox label="Amulet of nature" checked={amulet} onChange={(event) => setAmulet(event.target.checked)} />
+            <Checkbox label="Ring of whispers" checked={ring} onChange={(event) => setRing(event.target.checked)} />
+          </div>
+        </Fieldset>
+      </div>
+
+      <section className="calc-result" aria-label="Farming answer" aria-busy={busy || undefined}>
+        {!data && !failed && (
+          <EmptyState
+            icon={CoinsIcon}
+            title="Name a seed to price a patch"
+            hint="The wiki's yield formula at live prices, for one patch — profit per run, and per hour at the crop's cycle length."
+          />
+        )}
+        {loading && <SkeletonStats label="Working the patch's yield" />}
+        {failed && <ErrorState message={errorMessage} onRetry={retry} />}
+        {data && (
+          <>
+            <h4 className="calc-result-title">{data.seed?.seed_name}</h4>
+            <p className="calc-caption">
+              Level {formatNumber(data.inputs?.level)} ({data.inputs?.level_kind}) ·{' '}
+              {formatNumber(data.seed?.seed_amount)} seeds planted ·{' '}
+              {formatNumber(data.seed?.growth_cycles)} growth cycles
+            </p>
+            <div className="calc-stats" aria-live="polite">
+              <Stat
+                className="calc-stat-lead"
+                label="Profit per run"
+                value={<Money signed value={data.profit_per_run?.value} />}
+                hint={
+                  data.profit_per_run?.value != null
+                    ? `${data.profit_per_run.kind} · ${ageOf(data.profit_per_run)}`
+                    : 'An input has no price'
+                }
+              />
+              <Stat
+                label="Profit per hour"
+                value={<Money signed value={data.profit_per_hour?.value} />}
+                hint={
+                  data.profit_per_hour?.value != null
+                    ? `${data.profit_per_hour.kind} · ${formatNumber(data.profit_per_hour.runs_per_hour)} runs an hour`
+                    : undefined
+                }
+              />
+              <Stat
+                label="Expected yield"
+                value={formatNumber(data.yield?.expected)}
+                hint={data.yield?.kind}
+              />
+            </div>
+            {data.prices_known === false && prices?.unknown?.length > 0 && (
+              <p className="calc-notice">
+                <AlertIcon size={18} className="calc-notice-icon" />
+                <span>No price for {prices.unknown.join(', ')} — the figures that need it read as unknown.</span>
+              </p>
+            )}
+            {data.wiki_stated_yield && (
+              <p className="calc-caption">
+                Wiki-stated yield per harvest: {String(data.wiki_stated_yield.raw)} (wiki-stated)
+              </p>
+            )}
+            {data.profit_per_run?.value != null && <StaleNotice figure={data.profit_per_run} />}
+          </>
+        )}
+      </section>
+
+      {data && prices && (
+        <div className="calc-working">
+          <h4 className="calc-subheading">Priced inputs</h4>
+          <dl className="calc-constants-list">
+            {[
+              { name: 'Seed price', figure: prices.seed },
+              { name: 'Crop price', figure: prices.crop },
+              ...(prices.protections ?? []).map((protection) => ({
+                name: `${protection.name} × ${formatNumber(protection.amount)}`,
+                figure: protection
+              }))
+            ].map((entry) => (
+              <div key={entry.name}>
+                <dt>{entry.name}</dt>
+                <dd>
+                  <Money value={entry.figure?.price} />
+                  <CellNote>
+                    {entry.figure?.kind ? `${entry.figure.kind} · ${ageOf(entry.figure)}` : null}
+                  </CellNote>
+                </dd>
+              </div>
+            ))}
+            <div>
+              <dt>Seed cost</dt>
+              <dd>
+                <Money value={data.costs?.seed} />
+              </dd>
+            </div>
+            <div>
+              <dt>Protection cost</dt>
+              <dd>
+                <Money value={data.costs?.protection} />
+              </dd>
+            </div>
+          </dl>
+          <CalcNotes assumptions={data.assumptions} notCovered={data.not_covered} />
+        </div>
+      )}
+    </Section>
+  );
+}
+
+// --- Archaeology -------------------------------------------------------------
+//
+// The wiki's own collection-cost table over the harvested store, ranked by
+// profit per XP. The collection filter is optional: without it every stored
+// collection is ranked.
+
+const ARCHAEOLOGY_COLUMNS = [
+  {
+    key: 'collection',
+    label: 'Collection',
+    card: 'title',
+    render: (row) => (
+      <span className="calc-line-name">
+        <ItemName name={row.collection?.name} wikiUrl={row.collection?.wiki_url} />
+        <CellNote>{row.collection?.collector && `Collector: ${row.collection.collector}`}</CellNote>
+        <CellNote>{row.xp_note}</CellNote>
+      </span>
+    )
+  },
+  { key: 'level', label: 'Level', numeric: true, render: (row) => formatNumber(row.collection?.level) },
+  {
+    key: 'materials_cost',
+    label: 'Materials (gp)',
+    numeric: true,
+    render: (row) => <Money compact showUnit={false} value={row.materials_cost?.value} />
+  },
+  {
+    key: 'total_chronotes',
+    label: 'Chronotes (wiki-stated)',
+    numeric: true,
+    card: 'line',
+    render: (row) => formatNumber(row.total_chronotes?.value)
+  },
+  {
+    key: 'chronotes_value',
+    label: 'Chronotes value (gp)',
+    numeric: true,
+    render: (row) => <Money compact showUnit={false} value={row.chronotes_value?.value} />
+  },
+  {
+    key: 'profit',
+    label: 'Profit (gp)',
+    numeric: true,
+    card: 'emphasis',
+    render: (row) => <Money signed compact showUnit={false} value={row.profit?.value} />,
+    className: (row) => trendClass(row.profit?.value)
+  },
+  { key: 'xp', label: 'XP w/ outfit', numeric: true, render: (row) => formatNumber(row.xp_with_outfit?.value) },
+  {
+    key: 'cost_per_xp',
+    label: 'Cost/XP (gp)',
+    numeric: true,
+    render: (row) => <Money compact showUnit={false} value={row.cost_per_xp?.value} />
+  },
+  {
+    key: 'profit_per_xp',
+    label: 'Profit/XP (gp)',
+    numeric: true,
+    render: (row) => <Money signed compact showUnit={false} value={row.profit_per_xp?.value} />,
+    className: (row) => trendClass(row.profit_per_xp?.value)
+  }
+];
+
+function ArchaeologySection() {
+  const [collectionText, setCollectionText] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const collection = useDebounced(collectionText).trim();
+  const requestKey = `archaeology|${collection}|${attempt}`;
+  const load = useCallback(
+    () =>
+      getArchaeologyCalc(collection === '' ? {} : { collection }).then((response) => response.data),
+    [collection]
+  );
+  const answer = useKeyedAnswer(requestKey, load);
+  const { data, failed, errorMessage, busy, loading } = viewOf(answer, requestKey, () => true);
+
+  const retry = () => setAttempt((value) => value + 1);
+  const collections = data?.collections ?? [];
+  const best = collections.find((row) => row.profit_per_xp?.value != null) || collections[0] || null;
+  const emptyStore = data != null && collections.length === 0;
+
+  return (
+    <Section
+      title="Archaeology"
+      caption="The wiki's collection-cost table at live prices — what a complete hand-in costs and returns."
+      action={
+        data?.wiki?.url && (
+          <WikiLink className="ds-btn ds-btn--sm" href={data.wiki.url} label="Chronotes on the RuneScape Wiki" />
+        )
+      }
+    >
+      <div className="calc-machine-form">
+        <Field label="Collection" hint="Optional — one collection's name, like Zarosian IV.">
+          <TextInput
+            value={collectionText}
+            onChange={(event) => setCollectionText(event.target.value)}
+            placeholder="Every collection"
+          />
+        </Field>
+      </div>
+
+      <section className="calc-result" aria-label="Archaeology answer" aria-busy={busy || undefined}>
+        {loading && <SkeletonStats label="Pricing the collections" />}
+        {failed && <ErrorState message={errorMessage} onRetry={retry} />}
+        {data && !emptyStore && (
+          <div className="calc-stats" aria-live="polite">
+            <Stat
+              className="calc-stat-lead"
+              label="Best profit per XP"
+              value={<Money signed compact value={best?.profit_per_xp?.value} />}
+              hint={
+                best
+                  ? `${best.collection?.name} · ${best.profit_per_xp?.kind ?? ''}${
+                      best.profit_per_xp?.age_seconds != null ? ` · ${ageOf(best.profit_per_xp)}` : ''
+                    }`
+                  : undefined
+              }
+            />
+            <Stat
+              label="Collections ranked"
+              value={formatNumber(data.count)}
+              hint={data.prices_known === false ? 'Some prices unknown' : 'Every price known'}
+            />
+          </div>
+        )}
+        {emptyStore && (
+          <EmptyState title="No collections stored" hint={data.note ?? 'Run the archaeology harvest first.'} />
+        )}
+        {data && data.prices_known === false && !emptyStore && (
+          <p className="calc-notice">
+            <AlertIcon size={18} className="calc-notice-icon" />
+            <span>Some materials have no price — the figures that need them read as unknown.</span>
+          </p>
+        )}
+      </section>
+
+      {data && !emptyStore && (
+        <div className="calc-working">
+          <h4 className="calc-subheading">Collections</h4>
+          <DataTable
+            sortable={false}
+            columns={ARCHAEOLOGY_COLUMNS}
+            rows={collections}
+            rowKey={(row) => row.collection?.page_name ?? row.collection?.name}
+            caption={rankedCaption('Collections', data.ranked_by, 'Archaeology collections')}
+            empty={
+              <EmptyState
+                title="No collections match"
+                hint="No stored collection carries this name — clear the filter to see every collection."
+              />
+            }
+          />
+          <CalcNotes assumptions={data.assumptions} notCovered={data.not_covered} />
+        </div>
+      )}
+    </Section>
+  );
+}
+
 function Calculators() {
   const chargeInputRef = useRef(null);
 
@@ -505,8 +1877,9 @@ function Calculators() {
         title="Calculators"
         subtitle={
           <>
-            What an item nets through an Invention machine, at live Grand Exchange prices.
-            Money-making methods live in <Link to="/methods">Methods</Link>.
+            What an item nets through an Invention machine, what a kill, a seed or a collection is
+            worth, and what a level costs — at live Grand Exchange prices. Money-making methods live
+            in <Link to="/methods">Methods</Link>.
           </>
         }
         attribution
@@ -747,6 +2120,9 @@ function Calculators() {
         </div>
       </Section>
 
+      {/* The other machines, beside the alchemiser. */}
+      <MachinesSection />
+
       <Section
         title="Smithing"
         className="calc-smithing"
@@ -820,6 +2196,14 @@ function Calculators() {
           </>
         )}
       </Section>
+
+      {/* The route-only calculators, each over its own route: drops, the XP
+          plans, disassembly, farming and the archaeology tables. */}
+      <DropsSection />
+      <XpSection />
+      <DisassemblySection />
+      <FarmingSection />
+      <ArchaeologySection />
     </div>
   );
 }

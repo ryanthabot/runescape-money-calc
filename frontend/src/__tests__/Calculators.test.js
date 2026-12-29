@@ -715,9 +715,14 @@ describe('Calculators (alchemiser)', () => {
     localStorage.setItem(LAYOUT_STORAGE_KEY, layout);
     const { container } = renderPage();
     expect(container.querySelector(selector)).not.toBeNull();
-    expect(within(container).getByRole('group', { name: 'Item' })).toBeInTheDocument();
-    expect(within(container).getByRole('group', { name: 'Assumptions' })).toBeInTheDocument();
-    expect(within(container).getByText('Sources and limits')).toBeInTheDocument();
+    // Scoped to the alchemiser: the page now carries an Assumptions group per
+    // calculator section.
+    const alchemiser = within(container)
+      .getByRole('heading', { name: 'Invention alchemiser' })
+      .closest(selector);
+    expect(within(alchemiser).getByRole('group', { name: 'Item' })).toBeInTheDocument();
+    expect(within(alchemiser).getByRole('group', { name: 'Assumptions' })).toBeInTheDocument();
+    expect(within(alchemiser).getByText('Sources and limits')).toBeInTheDocument();
 
     await searchAndPick();
     await screen.findAllByText('Profit per hour');
