@@ -1,0 +1,986 @@
+{
+  "ranAt": "2026-12-29T00:06:58.691Z",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs-sweep\\scratch-data",
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\236cf3bd\\backend\\src\\data\\method-reviews.json",
+  "out": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\236cf3bd\\backend\\src\\data\\method-reviews",
+  "rowsTotal": 4859,
+  "rowsNeedingReview": 3633,
+  "pagesTotal": 3213,
+  "pagesFetched": 3213,
+  "pagesReusedFromCache": 3213,
+  "pagesMissing": 0,
+  "pagesUnreadable": [],
+  "categoryMembers": 135,
+  "startBatch": 45,
+  "afterIdentityKey": "method:rs3:Money making guide/Pickpocketing Vyrewatch tither:a7bfbe2b6ac31222",
+  "batchesWritten": [
+    {
+      "file": "batch-045.json",
+      "batch": 45,
+      "entries": 30,
+      "verified": 27,
+      "outdated": 3,
+      "lastIdentityKey": "method:rs3:Money making guide/Smelting gold bars:Free-to-play"
+    },
+    {
+      "file": "batch-046.json",
+      "batch": 46,
+      "entries": 30,
+      "verified": 27,
+      "outdated": 3,
+      "lastIdentityKey": "method:rs3:Money making guide/Spinning wool:b58c5cad41b00b71"
+    },
+    {
+      "file": "batch-047.json",
+      "batch": 47,
+      "entries": 30,
+      "verified": 17,
+      "outdated": 13,
+      "lastIdentityKey": "method:rs3:Money making guide/Tipping bakriminel bolts:Jade"
+    },
+    {
+      "file": "batch-048.json",
+      "batch": 48,
+      "entries": 30,
+      "verified": 24,
+      "outdated": 6,
+      "lastIdentityKey": "recipe:rs3:Acadia shortbow:3b76bf14fd028c49"
+    },
+    {
+      "file": "batch-049.json",
+      "batch": 49,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Adamant bolts:bf9327a839cd78e7"
+    },
+    {
+      "file": "batch-050.json",
+      "batch": 50,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Adamant hatchet:4647c97f4355076d"
+    },
+    {
+      "file": "batch-051.json",
+      "batch": 51,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Adamant off hand mace + 2:a80e8cc05a2a5f0f"
+    },
+    {
+      "file": "batch-052.json",
+      "batch": 52,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Adamant square shield:d2727613bd250242"
+    },
+    {
+      "file": "batch-053.json",
+      "batch": 53,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Amulet of bountiful harvest:786e38b28db28c4c"
+    },
+    {
+      "file": "batch-054.json",
+      "batch": 54,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Antifire mix:573dddc0d0004af0"
+    },
+    {
+      "file": "batch-055.json",
+      "batch": 55,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Apex hide vambraces + 2:c00fb8e06afe770e"
+    },
+    {
+      "file": "batch-056.json",
+      "batch": 56,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Ascended essence:94e502b12b52a74b"
+    },
+    {
+      "file": "batch-057.json",
+      "batch": 57,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Banana:a09717c5e026fe87"
+    },
+    {
+      "file": "batch-058.json",
+      "batch": 58,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Bane full helm + 3:6ce1137e1eb6cfb4"
+    },
+    {
+      "file": "batch-059.json",
+      "batch": 59,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Bane platebody + 4:da5d89dc920c1e76"
+    },
+    {
+      "file": "batch-060.json",
+      "batch": 60,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Beer:a8f098d5fa120946"
+    },
+    {
+      "file": "batch-061.json",
+      "batch": 61,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Bloated Leech scroll (Blood Drain):7e7b2821fc34c4dd"
+    },
+    {
+      "file": "batch-062.json",
+      "batch": 62,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Bottom of the Last Guardian's bow:38a2c2a82ee08c39"
+    },
+    {
+      "file": "batch-063.json",
+      "batch": 63,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Bronze arrowheads:f6ef1f21dc97f0ea"
+    },
+    {
+      "file": "batch-064.json",
+      "batch": 64,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Bronze hatchet:397c528d280fa1dd"
+    },
+    {
+      "file": "batch-065.json",
+      "batch": 65,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Broodoo shield (blue):01791f5cbd5e3e69"
+    },
+    {
+      "file": "batch-066.json",
+      "batch": 66,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Bull Ant scroll (Unburden):71381319fbf30776"
+    },
+    {
+      "file": "batch-067.json",
+      "batch": 67,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Cape (orange):53a490872896ccfd"
+    },
+    {
+      "file": "batch-068.json",
+      "batch": 68,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Carapace helm:51281843b0f47e06"
+    },
+    {
+      "file": "batch-069.json",
+      "batch": 69,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Chopped tuna:c2f01c548f7e3433"
+    },
+    {
+      "file": "batch-070.json",
+      "batch": 70,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Coconut (open):aa6567e9970eb65b"
+    },
+    {
+      "file": "batch-071.json",
+      "batch": 71,
+      "entries": 30,
+      "verified": 8,
+      "outdated": 22,
+      "lastIdentityKey": "recipe:rs3:Compost:4ebe8b4c213fa1ad"
+    },
+    {
+      "file": "batch-072.json",
+      "batch": 72,
+      "entries": 30,
+      "verified": 0,
+      "outdated": 30,
+      "lastIdentityKey": "recipe:rs3:Compost:a962b214ab9a27d7"
+    },
+    {
+      "file": "batch-073.json",
+      "batch": 73,
+      "entries": 30,
+      "verified": 1,
+      "outdated": 29,
+      "lastIdentityKey": "recipe:rs3:Concentrated alloy bar:a88d7c502ded848f"
+    },
+    {
+      "file": "batch-074.json",
+      "batch": 74,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Crossbow string:b3bfc9d9b2ba6ceb"
+    },
+    {
+      "file": "batch-075.json",
+      "batch": 75,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Delver's anklet:919b54a804f63d05"
+    },
+    {
+      "file": "batch-076.json",
+      "batch": 76,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Divine bowstring:7bf0ebfb89e1fd86"
+    },
+    {
+      "file": "batch-077.json",
+      "batch": 77,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Dragon scale dust:94cc70ebcc50992d"
+    },
+    {
+      "file": "batch-078.json",
+      "batch": 78,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Dreadfowl scroll (Dreadfowl Strike):7939d5ebfd94b74d"
+    },
+    {
+      "file": "batch-079.json",
+      "batch": 79,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Elder headless shaft:f3571f18a8781c5b"
+    },
+    {
+      "file": "batch-080.json",
+      "batch": 80,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Elder rune bolts:98fe2c073e737a6f"
+    },
+    {
+      "file": "batch-081.json",
+      "batch": 81,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Elder rune ore box:6804b1be37ad171e"
+    },
+    {
+      "file": "batch-082.json",
+      "batch": 82,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Elder stock:7214fe2d4ee9df3b"
+    },
+    {
+      "file": "batch-083.json",
+      "batch": 83,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Emerald amulet (unstrung):e9c96885a0ee70f6"
+    },
+    {
+      "file": "batch-084.json",
+      "batch": 84,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Eternal drawers:5fcc731e1293300b"
+    },
+    {
+      "file": "batch-085.json",
+      "batch": 85,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Eternal magic orb (inert):925e08cdb238679e"
+    },
+    {
+      "file": "batch-086.json",
+      "batch": 86,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Eternal plank:4be3b11db9c9b58f"
+    },
+    {
+      "file": "batch-087.json",
+      "batch": 87,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Extra fine sand:ee256287e90bd5c1"
+    },
+    {
+      "file": "batch-088.json",
+      "batch": 88,
+      "entries": 30,
+      "verified": 29,
+      "outdated": 1,
+      "lastIdentityKey": "recipe:rs3:Fishbowl:12e345a98abdd430"
+    },
+    {
+      "file": "batch-089.json",
+      "batch": 89,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Fungal algae soup:65d1a24ccebd4824"
+    },
+    {
+      "file": "batch-090.json",
+      "batch": 90,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Gold bracelet:9cee5a97745bbaee"
+    },
+    {
+      "file": "batch-091.json",
+      "batch": 91,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Great gunkan:888fce0fefb1b795"
+    },
+    {
+      "file": "batch-092.json",
+      "batch": 92,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Ground mud runes:c6562f11b3c074f6"
+    },
+    {
+      "file": "batch-093.json",
+      "batch": 93,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Headless shaft:7fec506f4e5e4288"
+    },
+    {
+      "file": "batch-094.json",
+      "batch": 94,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Imp repellent:2584883e612c670e"
+    },
+    {
+      "file": "batch-095.json",
+      "batch": 95,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Impling jar:678f2a446208a496"
+    },
+    {
+      "file": "batch-096.json",
+      "batch": 96,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Iron arrow:d7323337ab42eb74"
+    },
+    {
+      "file": "batch-097.json",
+      "batch": 97,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Iron dart:b3c7a6ea7752287d"
+    },
+    {
+      "file": "batch-098.json",
+      "batch": 98,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Iron off hand mace + 1:dba73bd7c7f5e132"
+    },
+    {
+      "file": "batch-099.json",
+      "batch": 99,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Jackalope scroll (Dig for Soil):26dc71149cc7c2a0"
+    },
+    {
+      "file": "batch-100.json",
+      "batch": 100,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Kebbit bolts:0e065ed26e29b9f5"
+    },
+    {
+      "file": "batch-101.json",
+      "batch": 101,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Leather gloves:950a131ccf9d93f2"
+    },
+    {
+      "file": "batch-102.json",
+      "batch": 102,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Macaw scroll (Herbcall):aaa4185258b63174"
+    },
+    {
+      "file": "batch-103.json",
+      "batch": 103,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Magpie scroll (Thieving Fingers):a1b39f11b66382f5"
+    },
+    {
+      "file": "batch-104.json",
+      "batch": 104,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Mahogany large bed:d80b250845cadd8f"
+    },
+    {
+      "file": "batch-105.json",
+      "batch": 105,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Manuscript of Jas:a981c015090335c8"
+    },
+    {
+      "file": "batch-106.json",
+      "batch": 106,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Masterwork green cloth:6012e6af5ae79f31"
+    },
+    {
+      "file": "batch-107.json",
+      "batch": 107,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Mist rune:644d7d22bd5d02a0"
+    },
+    {
+      "file": "batch-108.json",
+      "batch": 108,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Mithril claws + 2:7f39e6d55d07e07a"
+    },
+    {
+      "file": "batch-109.json",
+      "batch": 109,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Mithril knife:6223d2a60900678b"
+    },
+    {
+      "file": "batch-110.json",
+      "batch": 110,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Mithril off hand scimitar:eb67269f06bf61d7"
+    },
+    {
+      "file": "batch-111.json",
+      "batch": 111,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Mithril sword:5f657e5b533d6e66"
+    },
+    {
+      "file": "batch-112.json",
+      "batch": 112,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Myre snelm (pointed):595d7344e7c85ac7"
+    },
+    {
+      "file": "batch-113.json",
+      "batch": 113,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Necronium bar:d4108836a9d995b9"
+    },
+    {
+      "file": "batch-114.json",
+      "batch": 114,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Necronium kiteshield + 4:40f17cf177ca2989"
+    },
+    {
+      "file": "batch-115.json",
+      "batch": 115,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:North-western anachronia teleport (item):8ab105c5a62795ef"
+    },
+    {
+      "file": "batch-116.json",
+      "batch": 116,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Oak plank:cfd084ef6bba0509"
+    },
+    {
+      "file": "batch-117.json",
+      "batch": 117,
+      "entries": 30,
+      "verified": 29,
+      "outdated": 1,
+      "lastIdentityKey": "recipe:rs3:Off-hand adamant knife:8f2e14397c998bac"
+    },
+    {
+      "file": "batch-118.json",
+      "batch": 118,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Off-hand mithril dart:2ab008458cac4df4"
+    },
+    {
+      "file": "batch-119.json",
+      "batch": 119,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Ogre arrow shaft:05e0ecbf65394901"
+    },
+    {
+      "file": "batch-120.json",
+      "batch": 120,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Opal machete:5849c8ed33985ad5"
+    },
+    {
+      "file": "batch-121.json",
+      "batch": 121,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Orikalkum crossbow (unstrung):4b2b63d3487b2fda"
+    },
+    {
+      "file": "batch-122.json",
+      "batch": 122,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Orikalkum platelegs + 1:0220831ca475d1c1"
+    },
+    {
+      "file": "batch-123.json",
+      "batch": 123,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Pastry dough:f1f3ee2f8d7506c8"
+    },
+    {
+      "file": "batch-124.json",
+      "batch": 124,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Pineapple ring:46ca0610c91e640a"
+    },
+    {
+      "file": "batch-125.json",
+      "batch": 125,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Port district teleport:78f6f8e97834df58"
+    },
+    {
+      "file": "batch-126.json",
+      "batch": 126,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Powder of item protection:5eb7f56f8efe3cb9"
+    },
+    {
+      "file": "batch-127.json",
+      "batch": 127,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Praesulic essence (melee):ed43ac777fb11cf2"
+    },
+    {
+      "file": "batch-128.json",
+      "batch": 128,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Primal bar:93855bc239f1c6e3"
+    },
+    {
+      "file": "batch-129.json",
+      "batch": 129,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Primal gauntlets + 2:3842d8e49063cc5e"
+    },
+    {
+      "file": "batch-130.json",
+      "batch": 130,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Primal platebody + 4:cc22b15c7e31f39f"
+    },
+    {
+      "file": "batch-131.json",
+      "batch": 131,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Raw calcified fungus soup:7bb40f2bb14f4d77"
+    },
+    {
+      "file": "batch-132.json",
+      "batch": 132,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Red dragonhide vambraces:4dbeccc45cdf8b9c"
+    },
+    {
+      "file": "batch-133.json",
+      "batch": 133,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Revenant bane longsword:f2951d9e73a9623a"
+    },
+    {
+      "file": "batch-134.json",
+      "batch": 134,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Roe:ce92916600abb50f"
+    },
+    {
+      "file": "batch-135.json",
+      "batch": 135,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Rune armoured boots + 2:3691955e48d09af8"
+    },
+    {
+      "file": "batch-136.json",
+      "batch": 136,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Rune dagger + 1:c24fb4eb38c1fa3a"
+    },
+    {
+      "file": "batch-137.json",
+      "batch": 137,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Rune longsword + 2:6481ff26c99153d7"
+    },
+    {
+      "file": "batch-138.json",
+      "batch": 138,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Rune off hand mace + 2:c11142970c2636f2"
+    },
+    {
+      "file": "batch-139.json",
+      "batch": 139,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Rune plateskirt + 3:1aa94d71b53726fe"
+    },
+    {
+      "file": "batch-140.json",
+      "batch": 140,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Sacred oil:6bb42600c0164859"
+    },
+    {
+      "file": "batch-141.json",
+      "batch": 141,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Senntisten teleport (item):163acbd6911c393a"
+    },
+    {
+      "file": "batch-142.json",
+      "batch": 142,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Silver bolts:109adfccc7716a04"
+    },
+    {
+      "file": "batch-143.json",
+      "batch": 143,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Sliced banana:a4313f6de1c3cfeb"
+    },
+    {
+      "file": "batch-144.json",
+      "batch": 144,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Soft porcelain clay:a2980f26ebf8a1d4"
+    },
+    {
+      "file": "batch-145.json",
+      "batch": 145,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Spirit Cockatrice scroll (Petrifying Gaze):bd099c7b01c69c80"
+    },
+    {
+      "file": "batch-146.json",
+      "batch": 146,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Starbloom boots:49114841c35bb053"
+    },
+    {
+      "file": "batch-147.json",
+      "batch": 147,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Steel 2h sword + 1:c54109db4f8598de"
+    },
+    {
+      "file": "batch-148.json",
+      "batch": 148,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Steel dart:0bc7d2eb1d708e35"
+    },
+    {
+      "file": "batch-149.json",
+      "batch": 149,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Steel off hand battleaxe:d324956828c2184d"
+    },
+    {
+      "file": "batch-150.json",
+      "batch": 150,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Steel sword + 1:afd6737bd4dd676e"
+    },
+    {
+      "file": "batch-151.json",
+      "batch": 151,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Summoning potion:92e0a942d83200bd"
+    },
+    {
+      "file": "batch-152.json",
+      "batch": 152,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Super ranging mix:83b82ae6611971e8"
+    },
+    {
+      "file": "batch-153.json",
+      "batch": 153,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Supercompost:8ab6905951c35941"
+    },
+    {
+      "file": "batch-154.json",
+      "batch": 154,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Tarromin tar:378006c034c82ab5"
+    },
+    {
+      "file": "batch-155.json",
+      "batch": 155,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Teak wardrobe:bb255bfbebf2cfc6"
+    },
+    {
+      "file": "batch-156.json",
+      "batch": 156,
+      "entries": 30,
+      "verified": 29,
+      "outdated": 1,
+      "lastIdentityKey": "recipe:rs3:Topaz necklace:06c79deaad7c6f5b"
+    },
+    {
+      "file": "batch-157.json",
+      "batch": 157,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Uncooked meat pie:12fae3830fb73dea"
+    },
+    {
+      "file": "batch-158.json",
+      "batch": 158,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Unstrung symbol:d2535c705949053e"
+    },
+    {
+      "file": "batch-159.json",
+      "batch": 159,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Waterskin:2e2e428ce75542e9"
+    },
+    {
+      "file": "batch-160.json",
+      "batch": 160,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Willow shortbow:b6eb023e078e8346"
+    },
+    {
+      "file": "batch-161.json",
+      "batch": 161,
+      "entries": 30,
+      "verified": 30,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Wooden round table:82e58ed36f721770"
+    },
+    {
+      "file": "batch-162.json",
+      "batch": 162,
+      "entries": 29,
+      "verified": 29,
+      "outdated": 0,
+      "lastIdentityKey": "recipe:rs3:Zamorak mix:3ac456284787051c"
+    }
+  ],
+  "totals": {
+    "entries": 3539,
+    "verified": 3430,
+    "outdated": 109
+  },
+  "excludedInFlight": 89,
+  "excludeSource": [
+    "batch-038: 30 entries",
+    "batch-041: 30 entries",
+    "batch-042: 30 entries"
+  ],
+  "leftForBatchRevisions": {
+    "35": [
+      "method:rs3:Money making guide/Killing abyssal beasts:Low requirements",
+      "method:rs3:Money making guide/Killing abyssal beasts:Magic",
+      "method:rs3:Money making guide/Killing abyssal beasts:Melee",
+      "method:rs3:Money making guide/Killing abyssal beasts:Necromancy"
+    ],
+    "39": [
+      "method:rs3:Money making guide/Making Sophanem Slayer Dungeon Teleports:bb1b6704d8ba5268"
+    ]
+  },
+  "leftAboveStop": 0,
+  "stoppedAt": null
+}
