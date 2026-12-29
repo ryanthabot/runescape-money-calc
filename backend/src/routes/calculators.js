@@ -27,6 +27,33 @@ const xpCurve = require('../../../shared/xpCurve');
 // the GE price cap) come from backend/src/data/invention-machines.json,
 // attributed to the RuneScape Wiki's Alchemiser page.
 
+// The machines family's limits, served like every calculator route's
+// not_covered (Goal 7): what each answer does not cover, beside its
+// assumptions. The Calculators page renders the served list.
+const MACHINES_NOT_COVERED = [
+  'The list prices nothing: it serves each machine\'s name and Invention level only, and a machine\'s own economics live on its separate answer.',
+  'Only the mk. I machines transcribed from the wiki are listed; the mk. II variants are not covered.',
+  'Charge-drain variance is not covered: the wiki documents an hourly charge budget, not an exact per-item drain.',
+  'Perk, gizmo and boost effects on machine output are not covered.'
+];
+
+const MACHINE_NOT_COVERED = [
+  'Only the mk. I machine is priced; the wiki\'s mk. II variants are not covered.',
+  'Charge-drain variance is not covered: the wiki documents an hourly charge budget, not an exact per-item drain.',
+  'Perk, gizmo and boost effects on machine output are not covered.',
+  'The charge cost is the player\'s assumption; the wiki\'s own per-item figure is shown beside it as a cross-check.'
+];
+
+// The alchemiser's limits — the page's own statement of them, now served so
+// the page renders the route's list rather than its own copy.
+const ALCHEMISER_NOT_COVERED = [
+  'Alchemiser mk. II (108 Invention, no fire runes, a different charge cost).',
+  'Boosts, perks or Invention level requirements.',
+  'Junk chance or any other item-quality variation.',
+  'Charge-drain variance: the wiki documents an hourly budget, not exact per-item drain.',
+  'Rune or charge costs beyond the ones shown; the charge cost is your assumption.'
+];
+
 // Rune item ids are fixed by the Grand Exchange, like the alch table's.
 const NATURE_RUNE_ID = 562;
 const FIRE_RUNE_ID = 554;
@@ -312,6 +339,7 @@ router.get('/alchemiser', async (req, res, next) => {
       profit_kind: 'live-computed',
       machine_usable: machineUsable,
       warnings,
+      not_covered: ALCHEMISER_NOT_COVERED,
       assumptions: {
         items_per_hour: machine.itemsPerHour,
         machine_charges_per_hour: machine.machineChargesPerHour,
@@ -1573,7 +1601,7 @@ router.get('/smithing', async (req, res, next) => {
       ranked_by: 'profit_per_xp',
       not_covered: result.not_covered,
       wiki: {
-        page: 'Module:Smithing profit calculator',
+        page: smithingProfit.WIKI_PAGE,
         // The canonical pageUrl form of the recorded title: the checker pins
         // every rendered wiki anchor to it (e2e/link-check.js).
         url: 'https://runescape.wiki/w/Module:Smithing%20profit%20calculator',
@@ -1617,7 +1645,7 @@ router.get('/machines', (req, res, next) => {
       return view;
     });
     if (profileState.canDo) rows = rows.filter((row) => row.requirements.met);
-    const body = { machines: rows, count: rows.length };
+    const body = { machines: rows, count: rows.length, not_covered: MACHINES_NOT_COVERED };
     if (profileState.profile) body.profile = { name: profileState.profile.name };
     res.json(body);
   } catch (error) {
@@ -1774,6 +1802,7 @@ router.get('/machines/:machine', async (req, res, next) => {
       prices_known: allPricesKnown,
       charge_cost: chargeCost,
       warnings: [],
+      not_covered: MACHINE_NOT_COVERED,
       assumptions: {
         items_per_hour: machine.itemsPerHour,
         machine_charges_per_hour: machine.machineChargesPerHour,

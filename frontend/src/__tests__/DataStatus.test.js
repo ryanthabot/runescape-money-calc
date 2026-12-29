@@ -9,6 +9,7 @@ import {
   MarketStatusProvider,
   PageDataStatus,
   archiveCaptureState,
+  describeArchiveCoverage,
   describeDataStatus,
   guidePricesUpdatedAt,
   statusUpdatedAt,
@@ -238,6 +239,42 @@ describe('archiveCaptureState', () => {
     };
     expect(statusUpdatedAt(status)).toBe(new Date(snapshot).getTime());
     expect(statusUpdatedAt({ ...status, last_archive_capture: ago(3 * DAY) })).toBe(new Date(snapshot).getTime());
+  });
+});
+
+describe('describeArchiveCoverage', () => {
+  it('says the empty archive in words at rows 0', () => {
+    expect(
+      describeArchiveCoverage({ rows: 0, items: 0, first_captured_at: null, last_captured_at: null, span_days: 0 })
+    ).toBe('Archive is empty');
+  });
+
+  it('reads the span and the item count in words, with the count in thousands separators', () => {
+    expect(
+      describeArchiveCoverage({
+        rows: 12345,
+        items: 3410,
+        first_captured_at: '2026-11-29T01:00:02.000Z',
+        last_captured_at: '2026-12-11T01:00:02.000Z',
+        span_days: 12
+      })
+    ).toBe('Archive covers 12 days · 3,410 items');
+  });
+
+  it('singularises a one-day, one-item archive', () => {
+    expect(
+      describeArchiveCoverage({ rows: 1, items: 1, first_captured_at: '2026-12-10T00:00:00.000Z', last_captured_at: '2026-12-11T00:00:00.000Z', span_days: 1 })
+    ).toBe('Archive covers 1 day · 1 item');
+  });
+
+  it('is null when there is no coverage object: an unknown reach never reads as empty', () => {
+    expect(describeArchiveCoverage(null)).toBeNull();
+    expect(describeArchiveCoverage(undefined)).toBeNull();
+    expect(describeArchiveCoverage('archive')).toBeNull();
+    // An older backend sends the capture stamps but no coverage object.
+    expect(describeArchiveCoverage({ last_archive_capture: ago(HOUR) })).toBeNull();
+    // A shaped object with an unusable field is no coverage either.
+    expect(describeArchiveCoverage({ rows: 5, items: 2, span_days: undefined })).toBeNull();
   });
 });
 

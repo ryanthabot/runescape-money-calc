@@ -481,6 +481,136 @@ describe('MyMethods list pagination', () => {
     );
   });
 
+  // #1245: membership in the loaded list was the chase's whole end — but the
+  // list renders in the shared frame's scroll container, and with a few
+  // hundred methods the chased row sits far below the visible rows. Nothing
+  // scrolled to it and nothing marked it, so "Created" still meant "somewhere
+  // down a list you cannot see". The chase must end with the row brought into
+  // view, not merely loaded.
+  it('the chase ends with the created row brought into view, not just loaded', async () => {
+    const serverMethods = serverWithCount(210);
+    getMethods.mockImplementation(servePages(serverMethods));
+    createMethod.mockImplementation(async (payload) => {
+      // The server stores it; its profit ranks below every shown row.
+      serverMethods.push(customMethodRow(9999, payload.name, -1));
+      return { data: { method: { id: 9999, name: payload.name, source: 'custom' } } };
+    });
+    // jsdom does not implement scrollIntoView (the guard in GlobalSearch);
+    // the stub records who was asked to scroll, and how.
+    const scrollCalls = [];
+    HTMLElement.prototype.scrollIntoView = function scrollIntoViewStub(options) {
+      scrollCalls.push({ element: this, options });
+    };
+    try {
+      renderPage();
+      await screen.findByRole('row', { name: /Method 200/ });
+
+      const newButtons = await screen.findAllByRole('button', { name: 'New Method' });
+      await userEvent.click(newButtons[0]);
+      await screen.findByRole('dialog', { name: 'New Method' });
+      const nameField = within(dialog()).getByLabelText(/^Name/);
+      // The name in one step (paste): per-key typing over a 200-row list is
+      // the known flake trap (fu-bdb88768-2).
+      await userEvent.click(nameField);
+      await userEvent.paste('Deep rank method');
+      await userEvent.click(within(dialog()).getByRole('button', { name: 'Create Method' }));
+
+      // The chase lands the row in the list; it must also reach the screen.
+      await screen.findByRole('row', { name: /Deep rank method/ });
+      const row = screen.getByRole('row', { name: /Deep rank method/ });
+      expect(scrollCalls.length).toBeGreaterThan(0);
+      expect(scrollCalls).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ element: row, options: { block: 'nearest' } })
+        ])
+      );
+    } finally {
+      delete HTMLElement.prototype.scrollIntoView;
+    }
+  });
+
+  it('a created method already in the first page does not chase, and only it is brought into view', async () => {
+    const serverMethods = serverWithCount(15);
+    getMethods.mockImplementation(servePages(serverMethods));
+    createMethod.mockImplementation(async (payload) => {
+      // It ranks above every shown row, so the save's own re-read carries it:
+      // the common case, where today nothing but the refresh happens.
+      serverMethods.unshift(customMethodRow(4242, payload.name, 999999));
+      return { data: { method: { id: 4242, name: payload.name, source: 'custom' } } };
+    });
+    const scrollCalls = [];
+    HTMLElement.prototype.scrollIntoView = function scrollIntoViewStub(options) {
+      scrollCalls.push({ element: this, options });
+    };
+    try {
+      renderPage();
+      await screen.findByRole('row', { name: /Method 015/ });
+
+      const newButtons = await screen.findAllByRole('button', { name: 'New Method' });
+      await userEvent.click(newButtons[0]);
+      await screen.findByRole('dialog', { name: 'New Method' });
+      const nameField = within(dialog()).getByLabelText(/^Name/);
+      await userEvent.click(nameField);
+      await userEvent.paste('Top rank method');
+      await userEvent.click(within(dialog()).getByRole('button', { name: 'Create Method' }));
+
+      await screen.findByRole('row', { name: /Top rank method/ });
+      // No chase: the save's own re-read from the first page is every call.
+      const offsets = getMethods.mock.calls.map((call) => call[0]?.offset ?? 0);
+      expect(offsets).toEqual([0, 0]);
+      // The one scroll goes to the row just created — no other row moves.
+      const row = screen.getByRole('row', { name: /Top rank method/ });
+      expect(scrollCalls).toEqual([
+        expect.objectContaining({ element: row, options: { block: 'nearest' } })
+      ]);
+    } finally {
+      delete HTMLElement.prototype.scrollIntoView;
+    }
+  });
+
+  it('the chase ends at a complete list that never contains the method', async () => {
+    // The server answers one full page and never returns the created row: the
+    // list is complete without it, and the chase must give up quietly — no
+    // paging forever, no scroll to a row that does not exist.
+    const serverMethods = serverWithCount(200);
+    getMethods.mockImplementation((params = {}) => {
+      const limit = params.limit ?? 50;
+      const from = params.offset ?? 0;
+      return Promise.resolve({
+        data: { total: 200, limit, offset: from, methods: serverMethods.slice(from, from + limit) }
+      });
+    });
+    createMethod.mockResolvedValue({
+      data: { method: { id: 9999, name: 'Lost method', source: 'custom' } }
+    });
+    const scrollCalls = [];
+    HTMLElement.prototype.scrollIntoView = function scrollIntoViewStub(options) {
+      scrollCalls.push({ element: this, options });
+    };
+    try {
+      renderPage();
+      await screen.findByRole('row', { name: /Method 200/ });
+
+      const newButtons = await screen.findAllByRole('button', { name: 'New Method' });
+      await userEvent.click(newButtons[0]);
+      await screen.findByRole('dialog', { name: 'New Method' });
+      const nameField = within(dialog()).getByLabelText(/^Name/);
+      await userEvent.click(nameField);
+      await userEvent.paste('Lost method');
+      await userEvent.click(within(dialog()).getByRole('button', { name: 'Create Method' }));
+
+      await screen.findByText('Created "Lost method".');
+      await waitFor(() => expect(getMethods).toHaveBeenCalledTimes(2));
+      await act(async () => {});
+      const offsets = getMethods.mock.calls.map((call) => call[0]?.offset ?? 0);
+      expect(offsets).toEqual([0, 0]);
+      expect(screen.queryByRole('row', { name: /Lost method/ })).not.toBeInTheDocument();
+      expect(scrollCalls).toHaveLength(0);
+    } finally {
+      delete HTMLElement.prototype.scrollIntoView;
+    }
+  });
+
   // The player's lists scroll with the page (direction.md 6.11); only a list
   // longer than one server page takes the shared frame, because the sentinel
   // must report the end only where a player can reach it.

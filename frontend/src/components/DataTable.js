@@ -51,6 +51,15 @@ import '../styles/DataTable.css';
 //   chunk failed instead — under the rows, which stay (the owner's
 //   `ErrorState` with a Retry for that chunk); the owner keeps the sentinel
 //   quiet while it shows
+// - scrollToRow: one request to bring one row into view, as `{ key }` — one
+//   scroll per request object: a new object asks again, the same object is
+//   already done. The row is found by its `data-row-key`, so the active sort
+//   is whatever it is, and `scrollIntoView({ block: 'nearest' })` moves only
+//   what hides it (the component's own frame, or the page for a list that
+//   scrolls with the page). A page that chases pages until a just-saved row
+//   is on the list hands the row over when it lands (MyMethods, #1173).
+//   jsdom (component tests) does not implement scrollIntoView; there the
+//   scroll is skipped.
 // - A long list is windowed with no prop: past a few hundred rows only the
 //   slice around the scroll viewport is mounted (both arrangements; the cards
 //   only when the component owns their scroll with onEndReached), and spacer
@@ -284,6 +293,7 @@ function DataTable({
   onEndReached,
   loadingMore = false,
   loadMoreError = null,
+  scrollToRow = null,
   summary = null,
   footer = null,
   maxSortKeys,
@@ -439,6 +449,55 @@ function DataTable({
   const visibleRows = range ? rows.slice(range.start, range.end) : rows;
   const firstIndex = range ? range.start : 0;
 
+  // --- Bring one row into view -------------------------------------------------
+  // scrollToRow is a request: when its identity changes, the row its `key`
+  // names is scrolled into view — the page that chased pages until a
+  // just-saved row was on the list hands the row over here (MyMethods'
+  // save-chase, #1173/#1245). The row is found by its `data-row-key`, so the
+  // active sort is whatever it is. The request is consumed once the row is
+  // located, so the list's later refreshes never yank the view back; a row
+  // the slice window has not mounted moves the frame near it, and the run
+  // that follows (the window moved) finishes the scroll. jsdom (component
+  // tests) does not implement scrollIntoView.
+  const rootRef = useRef(null);
+  const scrolledForRef = useRef(null);
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  const rowKeyRef = useRef(rowKey);
+  rowKeyRef.current = rowKey;
+  const windowingRef = useRef(windowing);
+  windowingRef.current = windowing;
+  const isCardsRef = useRef(isCards);
+  isCardsRef.current = isCards;
+  useEffect(() => {
+    if (!scrollToRow || scrollToRow === scrolledForRef.current) return;
+    const index = rowsRef.current.findIndex((row) => rowKeyRef.current(row) === scrollToRow.key);
+    if (index < 0) return; // not on the list (yet) — the owner keeps chasing
+    const root = rootRef.current;
+    if (!root) return;
+    const escaped =
+      typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+        ? CSS.escape(String(scrollToRow.key))
+        : String(scrollToRow.key);
+    const element = root.querySelector(`[data-row-key="${escaped}"]`);
+    if (!element && windowingRef.current) {
+      const scroll = scrollRef.current;
+      if (scroll) {
+        const height =
+          metricsRef.current.itemHeight ||
+          (isCardsRef.current ? FALLBACK_CARD_HEIGHT : FALLBACK_ROW_HEIGHT);
+        const columns = isCardsRef.current ? Math.max(1, metricsRef.current.perRow || 1) : 1;
+        scroll.scrollTop = Math.max(0, Math.floor(index / columns) * height - scroll.clientHeight / 2);
+      }
+      return;
+    }
+    scrolledForRef.current = scrollToRow;
+    // jsdom (component tests) does not implement scrollIntoView.
+    if (element && typeof element.scrollIntoView === 'function') {
+      element.scrollIntoView({ block: 'nearest' });
+    }
+  }, [scrollToRow, range]);
+
   const isOpen = (row) =>
     selectedKey !== undefined && selectedKey !== null && rowKey(row) === selectedKey;
 
@@ -553,6 +612,7 @@ function DataTable({
                 className={`data-table-row${open ? ' is-open' : ''}${clickable ? ' is-clickable' : ''}`}
                 aria-current={open ? 'true' : undefined}
                 aria-rowindex={range ? index + 2 : undefined}
+                data-row-key={key}
                 onClick={clickable ? () => onRowClick(row) : undefined}
               >
                 {columns.map((column) => (
@@ -613,6 +673,7 @@ function DataTable({
               className="data-table-card-item"
               aria-setsize={range ? rows.length : undefined}
               aria-posinset={range ? index + 1 : undefined}
+              data-row-key={key}
             >
               <article
                 className={`data-table-card${open ? ' is-open' : ''}${clickable ? ' is-clickable' : ''}`}
@@ -677,7 +738,10 @@ function DataTable({
     (sortable || switchable || summary != null);
 
   return (
-    <div className={`data-table data-table--${isCards ? 'cards' : 'table'} ${className}`.trim()}>
+    <div
+      ref={rootRef}
+      className={`data-table data-table--${isCards ? 'cards' : 'table'} ${className}`.trim()}
+    >
       {hasToolbar && (
         <div className="data-table-toolbar">
           {/* Without sort controls an empty start slot still takes the free

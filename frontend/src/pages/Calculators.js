@@ -55,6 +55,17 @@ const CHARGE_COST_LIMITS = 'Enter a charge cost from 0 to 1b gp, like 20 or 19.5
 // Typing an assumption applies after a short pause, like the search box.
 const CHARGE_DEBOUNCE_MS = 300;
 
+// What the alchemiser does not cover, until the first answer carries the
+// route's own `not_covered` list — the same lines GET /api/calculators/
+// alchemiser serves — which replaces this pre-answer copy once a result is in.
+const ALCHEMISER_LIMITS = [
+  'Alchemiser mk. II (108 Invention, no fire runes, a different charge cost).',
+  'Boosts, perks or Invention level requirements.',
+  'Junk chance or any other item-quality variation.',
+  'Charge-drain variance: the wiki documents an hourly budget, not exact per-item drain.',
+  'Rune or charge costs beyond the ones shown; the charge cost is your assumption.'
+];
+
 // A price older than this is stale (the vision's 48 hours).
 const STALE_AFTER_SECONDS = 48 * 60 * 60;
 
@@ -2110,11 +2121,9 @@ function Calculators() {
             )}
             <h5 className="calc-subheading">What this does not cover</h5>
             <ul className="calc-exclusions">
-              <li>Alchemiser mk. II (108 Invention, no fire runes, a different charge cost).</li>
-              <li>Boosts, perks or Invention level requirements.</li>
-              <li>Junk chance or any other item-quality variation.</li>
-              <li>Charge-drain variance: the wiki documents an hourly budget, not exact per-item drain.</li>
-              <li>Rune or charge costs beyond the ones shown; the charge cost is your assumption.</li>
+              {(result?.not_covered ?? ALCHEMISER_LIMITS).map((note, index) => (
+                <li key={index}>{note}</li>
+              ))}
             </ul>
           </div>
         </div>

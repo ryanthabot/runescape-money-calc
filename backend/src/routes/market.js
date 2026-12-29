@@ -1201,9 +1201,15 @@ router.get('/indexes', async (req, res, next) => {
 //                      next success;
 // - last_refresh_failed: the latest attempt of any of them failed and
 //                      nothing has succeeded since.
-// A read never starts a refresh (the vision: reads stay read-only): it goes
-// nowhere near getItemMapping, getSnapshot, refreshIndexes or the archive
-// capture, so it makes no upstream call however cold or stale the caches are.
+// Plus the archive's coverage (issue #1475): `archive` — { rows, items,
+// first_captured_at, last_captured_at, span_days } from
+// liveArchive.getCoverage, four indexed reads over live_price_archive — so
+// how far back the archive reaches can be read off the app (the footer
+// chip's tooltip and the Settings page's data section say it in words).
+// Every answer is a plain read of what is already recorded. A read never
+// starts a refresh (the vision: reads stay read-only): it goes nowhere near
+// getItemMapping, getSnapshot, refreshIndexes or the archive capture, so it
+// makes no upstream call however cold or stale the caches are.
 router.get('/status', (req, res, next) => {
   try {
     const live = livePrices.getStatus();
@@ -1218,6 +1224,7 @@ router.get('/status', (req, res, next) => {
       last_archive_capture_attempt: archive.lastAttemptAt,
       last_archive_capture: archive.lastSuccessAt,
       archive_capture_failed_at: archive.failedAt,
+      archive: liveArchive.getCoverage(getDatabase()),
       last_refresh_failed:
         live.failed.length > 0 ||
         catalogue.failed ||

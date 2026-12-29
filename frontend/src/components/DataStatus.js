@@ -62,6 +62,22 @@ export function archiveCaptureState(status) {
   };
 }
 
+// The archive's coverage in words (issue #1475), for the footer chip's
+// tooltip and the Settings page's data section: "Archive covers 12 days ·
+// 3,410 items", or "Archive is empty" when the store holds nothing. Null when
+// the status carries no coverage object — an older backend, or a status that
+// could not be read: an unknown reach shows nothing rather than reading as
+// empty, which only a store that answered rows: 0 is.
+export function describeArchiveCoverage(archive) {
+  if (!archive || typeof archive !== 'object') return null;
+  const { rows, items, span_days: spanDays } = archive;
+  if (!Number.isFinite(rows) || !Number.isFinite(items) || !Number.isFinite(spanDays)) return null;
+  if (rows === 0) return 'Archive is empty';
+  const days = spanDays === 1 ? 'day' : 'days';
+  const noun = items === 1 ? 'item' : 'items';
+  return `Archive covers ${spanDays} ${days} · ${items.toLocaleString('en-US')} ${noun}`;
+}
+
 // The moment a page ages when its figures are the catalogue's guide prices:
 // the last successful fetch of the catalogue, falling back to the last
 // snapshot (persisted, so it survives a restart) before this run fetched one.

@@ -10,6 +10,10 @@ function metals() {
   return Object.keys(data.metals || {});
 }
 
+// The page the calculator cites for its rows: the wiki module the data file
+// transcribes, as routes/calculators.js states it in its wiki block.
+const WIKI_PAGE = 'Module:Smithing profit calculator';
+
 function getRows(metal) {
   if (!metal || !data.metals || !data.metals[metal]) return null;
   return data.metals[metal];
@@ -147,14 +151,35 @@ function computeRows(metal, getItem) {
   };
 }
 
+// Every transcribed row for the structural checks
+// (test/calculatorsNoMethodDuplicates.test.js): the item the row makes, the
+// one skill it trains and the module page the calculator cites for it.
+function listRows() {
+  const rows = [];
+  for (const metal of metals()) {
+    for (const r of getRows(metal)) {
+      rows.push({
+        calculator: 'smithing',
+        label: r.name,
+        wiki_page: WIKI_PAGE,
+        skill: 'Smithing',
+        outputs: [{ name: r.name }]
+      });
+    }
+  }
+  return rows;
+}
+
 module.exports = {
   data,
   metals,
   getRows,
   ucfirst,
   computeRows,
+  listRows,
   NOT_COVERED,
   SCROLL_MODIFIER,
-  HIGH_ALCH_MULTIPLIER
+  HIGH_ALCH_MULTIPLIER,
+  WIKI_PAGE
 };
 

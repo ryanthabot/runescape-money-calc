@@ -271,8 +271,19 @@ test('the data folder is the one the app answers; Copy puts it on the clipboard 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(storage.data_dir);
   // The hint that says what the folder holds stays.
   await expect(page.locator('.settings-storage')).toContainText('Saved items, the watchlist, frequent items');
-  await expect(page.locator('.settings-storage .rs-note')).toContainText(
+  // The backup note, not the archive coverage line beside it.
+  await expect(page.locator('.settings-storage .rs-note.settings-backup')).toContainText(
     'close the app and copy this folder somewhere safe'
+  );
+  // The archive's coverage (issue #1475) rides on the status read, so the
+  // line reads this run's own archive — whose size depends on whether the
+  // boot poller's first capture has landed yet (startPoller at boot, first
+  // tick ten seconds in, the mocked live feed). The wording at each shape is
+  // the component suites' pin (Settings.test.js, Dashboard.test.js, through
+  // mockApi); here the line must exist and read the coverage's grammar,
+  // whichever shape this run's archive happens to be in.
+  await expect(page.locator('.settings-storage .rs-note.settings-archive')).toHaveText(
+    /^Archive (covers \d+ days? · [\d,]+ items|is empty)$/
   );
 });
 

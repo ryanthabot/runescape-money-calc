@@ -206,9 +206,39 @@ function hasRows(db, itemId) {
   );
 }
 
+// The archive's coverage (issue #1475): how far back it reaches and how much
+// it holds, for the read-only status route (GET /api/market/status), so Goal
+// 9's done-when — the archive covers at least the wiki's window after a month
+// of use — can be read off the app. Four reads, each answered from an index
+// and none touching the table's rows (the plans are pinned in test): the two
+// counts walk covering indexes, COUNT(DISTINCT item_id) riding the primary
+// key's item_id prefix which hands it the dedup for free, and MIN/MAX
+// captured_at each take their own statement so both are single index
+// searches — combined into one SELECT, SQLite would scan the whole index for
+// the pair. An empty archive answers rows 0, items 0, null dates and a
+// span of 0.
+function getCoverage(db) {
+  const rows = db.prepare('SELECT COUNT(*) AS n FROM live_price_archive').get().n;
+  const items = db.prepare('SELECT COUNT(DISTINCT item_id) AS n FROM live_price_archive').get().n;
+  const first = db.prepare('SELECT MIN(captured_at) AS t FROM live_price_archive').get().t;
+  const last = db.prepare('SELECT MAX(captured_at) AS t FROM live_price_archive').get().t;
+  const spanDays =
+    first !== null && last !== null
+      ? Math.max(0, Math.floor((Date.parse(last) - Date.parse(first)) / 86400000))
+      : 0;
+  return {
+    rows,
+    items,
+    first_captured_at: first,
+    last_captured_at: last,
+    span_days: spanDays
+  };
+}
+
 module.exports = {
   capture,
   getStatus,
+  getCoverage,
   getSeries,
   getSeriesPerDay,
   hasRows,

@@ -72,6 +72,13 @@ const RESULT = {
   profit_kind: 'live-computed',
   machine_usable: true,
   warnings: [],
+  not_covered: [
+    'Alchemiser mk. II (108 Invention, no fire runes, a different charge cost).',
+    'Boosts, perks or Invention level requirements.',
+    'Junk chance or any other item-quality variation.',
+    'Charge-drain variance: the wiki documents an hourly budget, not exact per-item drain.',
+    'Rune or charge costs beyond the ones shown; the charge cost is your assumption.'
+  ],
   assumptions: {
     items_per_hour: 8,
     machine_charges_per_hour: 65,
@@ -618,6 +625,20 @@ describe('Calculators (alchemiser)', () => {
 
     // It points at Methods instead of duplicating one.
     expect(screen.getByRole('link', { name: 'Methods' })).toHaveAttribute('href', '/methods');
+  });
+
+  it('renders the alchemiser route’s served not_covered over the pre-answer copy', async () => {
+    // The route states the machine's limits; the page renders the served
+    // list, not its own copy, once an answer is in.
+    api.getAlchemiserCalc.mockResolvedValue({
+      data: { ...RESULT, not_covered: ['Limit the machines route states'] }
+    });
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    expect(screen.getByText('Limit the machines route states')).toBeInTheDocument();
+    expect(screen.queryByText(/Alchemiser mk\. II/)).not.toBeInTheDocument();
   });
 
   it('teaches the next step before anything is picked, without pretending to have figures', async () => {
