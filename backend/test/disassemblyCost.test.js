@@ -157,6 +157,28 @@ describe('chanceForCategory', () => {
     expect(cost.chanceForCategory('dagger', 'base')).toBeCloseTo(0.35, 12);
   });
 
+  it('resolves a compound category through its base form (the bucket\'s "dagger 6")', () => {
+    // The bucket states compound categories for items whose material-roll
+    // count differs from their category's own (Archaeology artefacts among
+    // them); the wiki's own data module files each under its base category
+    // and shares the chances.
+    expect(cost.baseCategoryName('dagger 6')).toBe('dagger');
+    expect(cost.baseCategoryName('magic 24')).toBe('magic');
+    expect(cost.baseCategoryName('2h sword')).toBe('2h sword');
+    expect(cost.chanceForCategory('dagger 6', 'base')).toBeCloseTo(0.35, 12);
+    expect(cost.chanceForCategory('dagger 6', 'precise')).toBeCloseTo(0.03, 12);
+    // The base form of "magic 24" is no category in the table: null without
+    // a raw table, the profile's own weights with one.
+    expect(cost.chanceForCategory('magic 24', 'cover')).toBeNull();
+    expect(cost.chanceForCategory('magic 24', 'cover', {
+      'Cover parts': 35,
+      'Magic parts': 30
+    })).toBeCloseTo(35 / 65, 12);
+    // The base category's master modifier answers the same way.
+    expect(cost.masterModifierForCategory('dagger 6')).toBeCloseTo(94 / 95, 12);
+    expect(cost.masterModifierForCategory('magic 24', 0.99)).toBeCloseTo(0.99, 12);
+  });
+
   it('falls back to raw_json.materials by display name', () => {
     expect(cost.chanceForCategory('unlisted-category', 'crafted', {
       'Crafted parts': 13,

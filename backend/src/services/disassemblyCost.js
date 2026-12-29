@@ -200,6 +200,20 @@ function materialsPerHour(expected) {
   return 3000 * expected;
 }
 
+// The bucket states compound categories for items whose material-roll count
+// differs from their category's own ("dagger 6", "magic 24" — Archaeology
+// artefacts among them): the wiki's own data module (Module:Disassemble/data)
+// lists each as a member of its base category and shares the base category's
+// chances, only the roll count differing — and that is the row's own
+// normal_material_quantity. The stored name is tried first, then its base
+// form (a trailing roll count stripped) before the caller's raw fallback.
+function baseCategoryName(category) {
+  return String(category || '')
+    .trim()
+    .replace(/\s+\d+$/, '')
+    .trim();
+}
+
 // Resolve a category's chance fraction for a component, falling back to the
 // harvested raw_json materials table when the category is not in the
 // chances file. Both tables are keyed by the wiki's material names, so the
@@ -208,6 +222,11 @@ function materialsPerHour(expected) {
 function chanceForCategory(category, shortName, rawMaterials) {
   let c = chances.chanceFor ? chances.chanceFor(category, shortName) : null;
   if (c != null) return c;
+  const base = baseCategoryName(category);
+  if (base !== category) {
+    c = chances.chanceFor ? chances.chanceFor(base, shortName) : null;
+    if (c != null) return c;
+  }
   if (rawMaterials && typeof rawMaterials === 'object') {
     let weight;
     for (const [name, value] of Object.entries(rawMaterials)) {
@@ -225,6 +244,11 @@ function chanceForCategory(category, shortName, rawMaterials) {
 function masterModifierForCategory(category, rawMastermod) {
   const m = chances.masterModifierFor ? chances.masterModifierFor(category) : null;
   if (m != null) return m;
+  const base = baseCategoryName(category);
+  if (base !== category) {
+    const baseModifier = chances.masterModifierFor ? chances.masterModifierFor(base) : null;
+    if (baseModifier != null) return baseModifier;
+  }
   if (Number.isFinite(rawMastermod)) return rawMastermod;
   return 1;
 }
@@ -236,6 +260,7 @@ module.exports = {
   junkTier,
   junkAtLevel,
   stripComponentName,
+  baseCategoryName,
   isRareUncommonAncient,
   parseSpecialEntry,
   masterModifiedChance,

@@ -936,6 +936,58 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   The response's `wiki` block carries the wiki attribution line's source (page, module and
   access date); the licence line "Data from the RuneScape Wiki" renders on the screen when
   the design lead builds it.
+- **Archaeology disassembly money-maker** (backend only; the screen waits for the design
+  lead): `GET /api/calculators/archaeology/disassembly` composes the two harvested
+  stores into the wiki's Calculator:Archaeology/Disassembly profit — for each
+  collection the collection-cost route prices, every artefact excavated, restored and
+  disassembled. The guaranteed ancient components (Historic, Classic, Timeworn,
+  Vintage) are expected from the disassembly profile's stored `special` chances and
+  quantities and priced the way the wiki prices them, through their tradeable material
+  crates: per component family, selling small crates nets (crate price − 25 Padded
+  parts − 1 Protective components) per small-crate size and selling large crates
+  (crate price − 100 Padded parts − 2 Protective components) per large-crate size,
+  with the better of the two as the profit basis and the band's value rounded once at
+  the end (`floor(x + 0.5)`) — the module's own arithmetic, transcribed in
+  `services/archaeologyDisassembly.js` over
+  `backend/src/data/archaeology-crate-components.json`. The normal Invention
+  components are expected at the profile's per-category chances (the shipped
+  disassembly chance table, reached through the compound-category rule — the bucket's
+  "dagger 6" answers from the "dagger" row, "magic 24" from the profile's own stored
+  weights — in `services/disassemblyCost.js`) with the artefact's junk chance at
+  `?invention_level=` (default 1), the master modifier served beside each chance. The
+  restoration materials cost is the artefact's stored recipe at live prices, and
+  profit per artefact subtracts it; `?artefacts_per_hour=` multiplies the collection's
+  mean by the player's own assumption for profit per hour. The collections rank by
+  profit per artefact (nulls last, name tie-break). Prices ride the drops calculator's
+  path (/latest first, then the catalogue price, then an honest unknown with kind and
+  the age of the source that answered it — never a 0), and each live-computed total
+  ages by the stalest instant among the priced inputs that entered it. The wiki's own
+  figures ride beside the live ones: `wiki_basis_profit_per_artefact` (the
+  calculator's profit basis — ancient components at the better crate, materials cost
+  subtracted) and `wiki_stated_materials_cost` (the profile's stored recipe cost, the
+  bucket's `calcvalue`); `profit_per_xp` uses the calculator's own ceil-to-two-decimals
+  rounding over the artefact's restoration XP. An artefact with no disassembly profile
+  in the store, or a profile granting no ancient components (the wiki's own
+  exclusions), is listed with its reason and kept out of the mean; a collection whose
+  artefacts cannot all be priced answers a null mean with `prices_known: false`. A
+  read serves stored rows only and never starts either harvest. It states what it does
+  not cover: chronotes (the collection-cost calculator's figure; chronotes per hour
+  the wiki's separate Chronotes calculator), damaged artefacts, the wiki's curated
+  "Components value" column (RS:Material prices — the route prices components through
+  their crates only), excavation-speed mechanics (the artefacts-per-hour assumption
+  stands in for all of them), Invention disassembly XP, an unpriceable input (null,
+  never 0 — the wiki's own table prices one at 0), the Grand Exchange sale tax, and
+  Methods: it complements the ledger's verified guide and method "Money making
+  guide/Excavating saurthen debris and disassembling artefacts" (page id 1142362) —
+  the same activity — without duplicating its row, which prices one excavation spot at
+  the wiki's stated hourly rate while this route prices every harvested collection at
+  live prices with the player's own artefacts-per-hour assumption. The
+  recorded pins quote the calculator at revision 37207467 in
+  `backend/test/archaeologyDisassemblyCalculator.test.js` — component yield, the three
+  disassembly values, materials cost, profit and profit/XP per artefact — with the
+  normal-component pins red when a weight in the chance table's dagger row moves by one
+  point (the ancient-component pins depend on crate prices alone;
+  `backend/test/archaeologyDisassemblyChances.test.js` probes the file dependence).
 - **Methods and Guides in the design direction** (round 2, slice 6 of
   `docs/design/direction.md`; its section 6.16 holds every decision): both pages are composed
   from the shared parts and their stylesheets keep only layout; the Methods page's own copy of
@@ -2217,6 +2269,7 @@ from documented RuneScape Wiki sources
 | Smithing profit calculator | `https://runescape.wiki/w/Module:Smithing_profit_calculator` and `/Data` (read 2026-12-20): per-metal tables; stored in `backend/src/data/smithing-profit.json`, served by `GET /api/calculators/smithing?metal=` |
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
 | Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
+| Archaeology disassembly money-maker | `https://runescape.wiki/w/Calculator:Archaeology/Disassembly_profit` — `Module:Restoration profit` (read 2026-12-29): the material-crate valuation (crate price less the Padded parts and Protective components a made crate costs, per the crate's component count, better crate winning) and the band rounding transcribed in `services/archaeologyDisassembly.js`, the crate sizes and auxiliary-part quantities in `backend/src/data/archaeology-crate-components.json`; served by `GET /api/calculators/archaeology/disassembly` over the `archaeology_*` and `disassembly_items` stores; recorded pins at calculator revision 37207467 |
 | community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
