@@ -148,7 +148,10 @@ describe('GET /api/calculators/drops expected value', () => {
     expect(res.body.value_per_hour).toEqual({
       value: null,
       kills_per_hour: null,
-      kind: 'user-entered assumption'
+      kind: 'user-entered assumption',
+      // No figure stands (no kills per hour given), so no instant describes it.
+      fetched_at: null,
+      age_seconds: null
     });
   });
 
@@ -246,7 +249,11 @@ describe('GET /api/calculators/drops expected value', () => {
     expect(res.body.value_per_hour).toEqual({
       value: 6120,
       kills_per_hour: 120,
-      kind: 'user-entered assumption'
+      kind: 'user-entered assumption',
+      // As fresh as the stalest priced line that entered the sum: both are
+      // catalogue-priced, so the catalogue snapshot's instant and age.
+      fetched_at: '2026-12-18T00:00:00.000Z',
+      age_seconds: 300
     });
     expect(res.body.assumptions).toEqual(
       expect.arrayContaining([expect.stringContaining('Kills per hour')])

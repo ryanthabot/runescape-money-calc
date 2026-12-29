@@ -67,7 +67,16 @@ describe('GET /api/calculators/farming', () => {
     const expectedRun = expectedYield * 1000 - 3 * 200 - 2 * 50;
     expect(res.body.costs.seed).toBe(600);
     expect(res.body.costs.protection).toBe(100);
-    expect(res.body.profit_per_run).toEqual({ value: round2(expectedRun), kind: 'live-computed' });
+    // The profit is as fresh as the stalest priced input that entered it:
+    // seed, crop and payment are all catalogue-priced, so the catalogue
+    // snapshot's instant (this suite runs the real clock, so the age is only
+    // pinned as a number).
+    expect(res.body.profit_per_run).toEqual({
+      value: round2(expectedRun),
+      kind: 'live-computed',
+      fetched_at: '2026-12-18T00:00:00.000Z',
+      age_seconds: expect.any(Number)
+    });
 
     // cycle_length 10 minutes -> 6 runs per hour, the labelled assumption.
     expect(res.body.profit_per_hour.runs_per_hour).toBe(6);
