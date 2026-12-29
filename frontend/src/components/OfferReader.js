@@ -60,6 +60,20 @@ const BOX_STEP = 8;
 
 const COUNT_FROM = 3;
 
+// The capture's bound. The read and the save run through the shared axios
+// client, whose own 30 s timeout (frontend/src/api.js) settles them; the
+// bridge's ipcRenderer.invoke carries no timeout, and its handler's one
+// unguarded step — Electron's desktopCapturer.getSources — can hang forever
+// (a documented Windows failure mode). The capture races the same 30 s, and
+// a spent bound resolves the failure shape the page already reads
+// ({ ok: false, reason }): the reason stands as a Note and the dialog is
+// freed (issue #1447). A late answer after the bound is dropped — the race
+// has settled, nothing is listening, and no byte of it is kept.
+const CAPTURE_TIMEOUT_MS = 30000;
+const CAPTURE_TIMEOUT_NOTE = `The screen capture did not answer within ${
+  CAPTURE_TIMEOUT_MS / 1000
+} seconds. Choose a screenshot file below.`;
+
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 
 const normalizeRect = (a, b) => ({
@@ -275,7 +289,20 @@ function OfferReader({ onClose, onLogged }) {
     }
     setCapturing(true);
     try {
-      const answer = await bridge.captureOfferScreens();
+      // Whatever lands first: the bridge's answer, or the spent bound in the
+      // failure shape the page already reads. A hung getSources can no
+      // longer hold the dialog busy past the bound.
+      let bound;
+      const answer = await Promise.race([
+        bridge.captureOfferScreens(),
+        new Promise((resolve) => {
+          bound = setTimeout(
+            () => resolve({ ok: false, reason: CAPTURE_TIMEOUT_NOTE }),
+            CAPTURE_TIMEOUT_MS
+          );
+        })
+      ]);
+      clearTimeout(bound);
       // Closed while the capture ran: the answer carries bytes we never
       // asked to keep — drop it here, create no URL, set nothing.
       if (!aliveRef.current) return;

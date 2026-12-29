@@ -185,6 +185,72 @@ describe('OfferReader', () => {
       expect(window.rsDesktop.captureOfferScreens).toHaveBeenCalledTimes(1);
     });
 
+    it('a bridge that never answers gives up at the read/save bound and frees the dialog', async () => {
+      vi.useFakeTimers();
+      // desktopCapturer.getSources can hang forever (a documented Windows
+      // failure mode): the bridge call never settles, and ipcRenderer.invoke
+      // carries no timeout of its own.
+      window.rsDesktop = { captureOfferScreens: vi.fn(() => new Promise(() => {})) };
+      const onClose = vi.fn();
+      render(<OfferReader onClose={onClose} onLogged={vi.fn()} />);
+
+      fireEvent.click(screen.getByRole('button', { name: /Start capture/i }));
+      await runCountdown();
+      expect(window.rsDesktop.captureOfferScreens).toHaveBeenCalledTimes(1);
+
+      // While the call is out the dialog holds busy (6.25) — Cancel, Escape
+      // and the close button are all gated on it. That prevention is safe
+      // only while the call is bounded.
+      const dialog = screen.getByRole('dialog', { name: /Read an offer/i });
+      fireEvent.keyDown(dialog, { key: 'Escape' });
+      expect(onClose).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
+
+      // The capture gives up at the same 30 s the read and the save carry:
+      // the reason stands as a Note (the failure path the page already has)
+      // and every close path is live again.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000);
+      });
+      expect(screen.getByText(/did not answer/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+      fireEvent.keyDown(dialog, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('a bridge that answers inside the bound is never preempted by it', async () => {
+      vi.useFakeTimers();
+      let resolveCapture;
+      window.rsDesktop = {
+        captureOfferScreens: vi.fn(
+          () =>
+            new Promise((resolve) => {
+              resolveCapture = resolve;
+            })
+        )
+      };
+      render(<OfferReader onClose={vi.fn()} onLogged={vi.fn()} />);
+      fireEvent.click(screen.getByRole('button', { name: /Start capture/i }));
+      await runCountdown();
+
+      // The answer lands five seconds in — well inside the 30 s bound.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5_000);
+        resolveCapture(SCREENS);
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(screen.getByRole('group', { name: /draw the crop box/i })).toBeInTheDocument();
+
+      // Waiting out the rest of the bound changes nothing: the settled
+      // answer stands, no failure note.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000);
+      });
+      expect(screen.getByRole('group', { name: /draw the crop box/i })).toBeInTheDocument();
+      expect(screen.queryByText(/did not answer/)).toBeNull();
+    });
+
     it('a bridge payload of base64 or typed-array bytes both reach the crop stage', async () => {
       vi.useFakeTimers();
       window.rsDesktop = {

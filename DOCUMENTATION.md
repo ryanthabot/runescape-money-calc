@@ -1814,7 +1814,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
     bridge, **Start capture** runs a three-second countdown (`role="status"`,
     cancellable — **Cancel capture** captures nothing) so the player can bring the game
     forward, then calls `window.rsDesktop.captureOfferScreens()` exactly once and shows
-    one preview per display (a row of `Chip`s switches displays). Without the bridge,
+    one preview per display (a row of `Chip`s switches displays). The call is bounded at
+    the read and the save's own 30-second timeout (`frontend/src/api.js`): a bridge that
+    never answers — Electron's `desktopCapturer.getSources` can hang on Windows — gives
+    up into the same `{ ok: false }` path with its reason as the `Note`, and the dialog
+    is closable again (issue #1447). Without the bridge,
     or when it answers `{ ok: false }` (its reason stands as a `Note`) or throws, the
     screenshot **file** path is the flow: a PNG file input, always offered as the
     fallback.
