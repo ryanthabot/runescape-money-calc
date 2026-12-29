@@ -34,6 +34,7 @@ const farmingSeedHarvest = require('../src/services/farmingSeedHarvest');
 const dropHarvest = require('../src/services/dropHarvest');
 const archaeologyHarvest = require('../src/services/archaeologyHarvest');
 const disassemblyHarvest = require('../src/services/disassemblyHarvest');
+const archaeologyDisassembly = require('../src/services/archaeologyDisassembly');
 const wikiHarvest = require('../src/services/wikiHarvest');
 const methodsSeed = require('../src/services/methodsSeed');
 const { decodeWikiPageFromUrl } = methodsSeed;
@@ -168,7 +169,7 @@ function findItemSkillCollisions(calculatorRows, methodRows) {
   return collisions;
 }
 
-// The six money-maker calculators' rows, each through its own loader.
+// The money-maker calculators' rows, each through its own loader.
 function calculatorRows() {
   return [
     ...inventionMachines.listRows(),
@@ -176,7 +177,8 @@ function calculatorRows() {
     ...farmingSeedHarvest.listRows(),
     ...dropHarvest.listRows(),
     ...archaeologyHarvest.listRows(),
-    ...disassemblyHarvest.listRows()
+    ...disassemblyHarvest.listRows(),
+    ...archaeologyDisassembly.listRows()
   ];
 }
 
@@ -219,13 +221,15 @@ describe('the fixture set is really there', () => {
       expect(methodPageKey(row)).not.toBe('');
     }
 
-    // The farming and drops stores hold the recorded rows; the archaeology and
-    // disassembly stores have no recorded fixture yet, so their loaders answer
-    // empty — exercised, and honestly empty rather than skipped.
+    // The farming and drops stores hold the recorded rows; the archaeology,
+    // disassembly and archaeology-disassembly stores have no recorded fixture
+    // yet, so their loaders answer empty — exercised, and honestly empty
+    // rather than skipped.
     expect(farmingSeedHarvest.listRows().length).toBe(FARMING_ROWS.length);
     expect(dropHarvest.listRows()).toHaveLength(1);
     expect(Array.isArray(archaeologyHarvest.listRows())).toBe(true);
     expect(Array.isArray(disassemblyHarvest.listRows())).toBe(true);
+    expect(Array.isArray(archaeologyDisassembly.listRows())).toBe(true);
   });
 
   it('loads every calculator\'s rows in the shared shape', () => {

@@ -26,9 +26,11 @@
 // module's artDisVal does; the tests quote the wiki's rendered table at
 // revision 37207467 bit-for-bit.
 //
-// No I/O here beyond the one require of the crate table: prices arrive
-// through the caller's priceForName, so the route can feed catalogue prices
-// (the drops calculator's path) and the tests can feed recorded ones.
+// No I/O in the arithmetic beyond the one require of the crate table:
+// prices arrive through the caller's priceForName, so the route can feed
+// catalogue prices (the drops calculator's path) and the tests can feed
+// recorded ones. The one store read in the file is listRows()'s, the
+// structural checks' read-only loader over the collection store.
 //
 // Unknown PRICES follow the repository's convention: an input the catalogue
 // cannot price makes the figures that need it null (never a folded 0) and is
@@ -47,6 +49,7 @@
 const CRATE_DATA = require('../data/archaeology-crate-components.json');
 const disassemblyCost = require('./disassemblyCost');
 const { isOwnMaterial } = require('./archaeologyCost');
+const { getDatabase } = require('../models/database');
 
 // The wiki's band rounding: artDisVal[...][valtype] = math.floor(x + 0.5).
 function bandRound(value) {
@@ -296,11 +299,34 @@ function computeArtefactDisassembly({ profile, artefact, priceForName, invention
   };
 }
 
+// The archaeology disassembly calculator's rows for the structural checks
+// (test/calculatorsNoMethodDuplicates.test.js): one per stored collection
+// page — the route serves the store read-only — with the page it cites (the
+// collection's own), its one skill, and the ancient components the route
+// prices. The components trade only inside material crates, so no Methods
+// row prices one as an output item; the collection page is what the page
+// check compares.
+function listRows() {
+  const rows = getDatabase()
+    .prepare('SELECT page_name, name FROM archaeology_collections ORDER BY page_name')
+    .all();
+  return rows.map((row) => ({
+    calculator: 'archaeology disassembly',
+    label: row.name,
+    wiki_page: row.page_name,
+    skill: 'Archaeology',
+    outputs: Object.keys(CRATE_DATA.component_families).map((short) => ({
+      name: CRATE_DATA.component_families[short].components
+    }))
+  }));
+}
+
 module.exports = {
   CRATE_DATA,
   bandRound,
   familyFor,
   crateBases,
   specialEntries,
-  computeArtefactDisassembly
+  computeArtefactDisassembly,
+  listRows
 };
