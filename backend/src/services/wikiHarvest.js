@@ -1,8 +1,13 @@
 // Harvests the wiki's structured `recipe` and `money_making_guide` buckets
 // into the methods table as live-computed money-making methods. Wiki item
-// names join against the RS3 item catalogue; a row only imports when every input
-// and output resolves there — prices recompute live on every request, so the
-// wiki's cached numbers are never stored.
+// names join against the RS3 item catalogue; an entry the catalogue cannot
+// price and the wiki carries no usable value for is carried as price-unknown
+// (the whole variant still stores — #1448), while a structurally unusable
+// entry (no name, quantity ≤ 0) skips its row. Prices recompute live on
+// every request, so the wiki's cached numbers are never stored.
+//
+// The recipes path keeps its stricter rule: a recipe row whose entries are
+// not all catalogue-priced is skipped (see harvestRecipes below).
 //
 // Field shapes verified live against the Bucket API:
 // - production_json / json arrive as JSON STRINGS (parse before use);
@@ -138,6 +143,14 @@ function pseudoItemId(name) {
 // item isn't tradeable (not in the catalogue) still resolves when the wiki
 // carries a numeric per-unit `value` — priced as a fixed cost, which is
 // exactly how the wiki's own calculators price it.
+//
+// Returns { entries, unpricedNames }: `entries` is every entry resolved to a
+// catalogue item (or, since #1448, to a stable pseudo item when nothing can
+// price it), `unpricedNames` the names of those price-unknown entries.
+// Returns null only for a structurally unusable list — not an array, an
+// entry without a string name, a quantity that is missing or ≤ 0 — so the
+// caller can keep skipping genuine wiki-data defects while storing variants
+// whose only defect is a missing price.
 function resolveEntries(
   entries,
   byName,
@@ -145,12 +158,14 @@ function resolveEntries(
 ) {
   if (!Array.isArray(entries)) return null;
   const resolved = [];
+  const unpricedNames = [];
   for (const entry of entries) {
     if (!entry || typeof entry.name !== 'string') return null;
     const quantity = toNumber(entry[quantityKey]);
     if (quantity == null || quantity <= 0) return null;
     let item = byName.get(normalizeName(entry.name));
     let valuedFallbackUsed = false;
+    let unpriced = false;
     if (!item && valuedFallback) {
       const value = toNumber(entry.value);
       if (value != null && value > 0) {
@@ -158,16 +173,31 @@ function resolveEntries(
         valuedFallbackUsed = true;
       }
     }
-    if (!item) return null;
+    if (!item) {
+      // Price-unknown (#1448): the entry names a real thing — a value-0 or
+      // value-less untradeable like Sign of the porter V — that neither the
+      // catalogue nor a wiki value can price. Carried on the same stable
+      // pseudo id the valued fallback uses, with NO price of any kind (the
+      // wiki's 0 is its "no value" encoding, never stored as 0 gp), so the
+      // variant stores and decoration answers prices_known: false — instead
+      // of null, which used to drop the whole row.
+      unpriced = true;
+      unpricedNames.push(entry.name);
+      item = { id: pseudoItemId(entry.name), name: entry.name, price: null };
+    }
     const out = { item, quantity, isph: entry.isph === true };
     const wikiValue = toNumber(entry.value);
     const nonGemw = entry.pricetype && String(entry.pricetype).toLowerCase() !== 'gemw';
-    if (fixedCost && ((nonGemw && wikiValue != null && wikiValue >= 0) || valuedFallbackUsed)) {
+    if (
+      fixedCost &&
+      !unpriced &&
+      ((nonGemw && wikiValue != null && wikiValue >= 0) || valuedFallbackUsed)
+    ) {
       if (wikiValue != null && wikiValue >= 0) out.fixed_cost = wikiValue;
     }
     resolved.push(out);
   }
-  return resolved;
+  return { entries: resolved, unpricedNames };
 }
 
 function methodEntry(resolved) {
@@ -264,11 +294,22 @@ function harvestRecipes(rows, byName) {
     const production = parseJsonColumn(row.production_json);
     const outputs = production ? resolveEntries(production.outputs, byName) : null;
     const materials = production ? resolveEntries(production.materials, byName) : null;
-    if (!production || !outputs || !materials || outputs.length === 0) {
+    // The recipes path keeps its stricter rule (#1448): an entry the
+    // catalogue can't price (unpricedNames non-empty) still skips the row —
+    // checked explicitly, so resolveEntries carrying price-unknown entries
+    // for the mmg path cannot silently change what stores here.
+    if (
+      !production ||
+      !outputs ||
+      !materials ||
+      outputs.unpricedNames.length > 0 ||
+      materials.unpricedNames.length > 0 ||
+      outputs.entries.length === 0
+    ) {
       skipped++; // nothing sellable, or an item the catalogue can't price
       continue;
     }
-    const tuple = JSON.stringify([row.page_name, outputs, materials]);
+    const tuple = JSON.stringify([row.page_name, outputs.entries, materials.entries]);
     // Figures-only is correct here, unlike harvestMmg's tuple (#1419): a
     // recipe row's stored identity is variantKeyFromEntries — a hash of these
     // same figures — so two rows of one page with identical outputs and
@@ -282,8 +323,8 @@ function harvestRecipes(rows, byName) {
     seen.add(tuple);
 
     const skills = Array.isArray(production.skills) ? production.skills : [];
-    const inputEntries = materials.map(methodEntry);
-    const outputEntries = outputs.map(methodEntry);
+    const inputEntries = materials.entries.map(methodEntry);
+    const outputEntries = outputs.entries.map(methodEntry);
     methods.push({
       slug_base: `wr-${slugify(row.page_name)}`,
       name: String(row.page_name),
@@ -647,13 +688,19 @@ function harvestMmg(rows, byName, storedVariants = []) {
     const rawOutputs = data
       ? resolveEntries(data.outputs, byName, { quantityKey: 'qty', fixedCost: true, valuedFallback: true })
       : null;
-    if (!data || !rawInputs || !rawOutputs || rawOutputs.length === 0) {
+    // Only a structural defect skips the row (#1448): an entry nothing can
+    // price comes back in entries as price-unknown and the variant still
+    // stores — dropping a whole setup because one consumable (e.g. Sign of
+    // the porter V on the runite-ore low-intensity variant) has no price
+    // hid it from the app and the audit while its siblings showed. The skip
+    // counter keeps meaning genuine wiki-data defects.
+    if (!data || !rawInputs || !rawOutputs || rawOutputs.entries.length === 0) {
       skipped++;
       continue;
     }
     const kph = toNumber(data.prices && data.prices.default_kph);
-    const inputs = perIterationEntries(rawInputs, kph);
-    const outputs = perIterationEntries(rawOutputs, kph);
+    const inputs = perIterationEntries(rawInputs.entries, kph);
+    const outputs = perIterationEntries(rawOutputs.entries, kph);
     if (outputs.length === 0) {
       skipped++; // nothing interpretable per-iteration
       continue;
@@ -674,7 +721,7 @@ function harvestMmg(rows, byName, storedVariants = []) {
     }
     seen.add(tuple);
 
-    const entries = [...rawInputs, ...rawOutputs];
+    const entries = [...rawInputs.entries, ...rawOutputs.entries];
     // A method stated entirely in hourly quantities with no rate: one
     // "iteration" == one hour.
     const rate =

@@ -257,7 +257,9 @@ const MMG_FIXTURES = [
     skill: '',
     quest: 'None'
   }),
-  // Unresolvable output: skipped.
+  // Untradeable output with no price: stores with the entry carried
+  // price-unknown (#1448) — the row's economics answer null instead of the
+  // whole variant vanishing.
   mmgRow('Money making guide/Selling javelins', {
     activity: 'Selling javelins',
     inputs: [],
@@ -321,8 +323,8 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     setBuckets({ recipes: RECIPE_FIXTURES, mmg: MMG_FIXTURES });
     const body = await harvestAndWait();
     expect(body.last_success.imported_recipes).toBe(3); // steel + two Air rune variants
-    expect(body.last_success.imported_mmg).toBe(7);
-    expect(body.last_success.skipped).toBe(5); // exact dup, unresolvable x2, no outputs, obsolete
+    expect(body.last_success.imported_mmg).toBe(8); // #1448: the unpriced javelins output stores too
+    expect(body.last_success.skipped).toBe(4); // exact dup, untradeable recipe, no outputs, obsolete
     expect(body.stage).toBe('complete');
 
     const steel = await findBySlug('wr-steel-bar');
@@ -465,6 +467,23 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     // obsolete row never imported
     const obsolete = await findBySlug('mmg-money-making-guide-obsolete-method');
     expect(obsolete).toBeUndefined();
+
+    // #1448: the row whose only defect is an unpriceable output still
+    // stores, the entry carried price-unknown on its stable pseudo id —
+    // never a folded-in 0, and the economics answer null, not a guess.
+    const javelins = await findBySlug('mmg-money-making-guide-selling-javelins');
+    expect(javelins).toBeDefined();
+    expect(javelins.outputs).toHaveLength(1);
+    expect(javelins.outputs[0]).toMatchObject({
+      name: 'Silver pot (complete)',
+      price: null,
+      total: null,
+      wiki_url: null
+    });
+    expect(javelins.outputs[0].id).toBeGreaterThanOrEqual(100000000); // pseudo id, far above real ids
+    expect(javelins.prices_known).toBe(false);
+    expect(javelins.profitPerIteration).toBeNull();
+    expect(javelins.profitPerHour).toBeNull();
   });
 
   it('filters GET /api/methods by origin', async () => {
@@ -476,11 +495,11 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     expect(customOnly.body.total).toBe(0);
 
     const wikiOnly = await listMethods('?origin=wiki');
-    expect(wikiOnly.body.total).toBe(10); // 3 recipes + 7 guides
+    expect(wikiOnly.body.total).toBe(11); // 3 recipes + 8 guides (#1448 added the unpriced one)
     expect(wikiOnly.body.methods.every((m) => m.source.startsWith('wiki-'))).toBe(true);
 
     const all = await listMethods();
-    expect(all.body.total).toBe(SEED_COUNT + 10);
+    expect(all.body.total).toBe(SEED_COUNT + 11);
   });
 
   it('rejects PUT/DELETE on wiki methods but allows duplicating them', async () => {
@@ -572,10 +591,10 @@ describe('POST /api/methods/harvest (wiki import)', () => {
       if (Date.now() > deadline) throw new Error(`harvest did not finish: ${JSON.stringify(body)}`);
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
-    expect(body.last_success.imported_mmg).toBe(7);
+    expect(body.last_success.imported_mmg).toBe(8);
 
     const wikiOnly = await listMethods('?origin=wiki&limit=200');
-    expect(wikiOnly.body.total).toBe(10);
+    expect(wikiOnly.body.total).toBe(11);
   });
 
   // Issue #822: wiki_page_id is a page's identity, so every variant row of a
@@ -689,7 +708,7 @@ describe('POST /api/methods/harvest (wiki import)', () => {
       resolveSpy.mockRestore(); // a rejected harvest must not leak the mock (#940)
     }
     expect(body.last_success.imported_recipes).toBe(3); // the harvest still succeeded
-    expect(body.last_success.imported_mmg).toBe(7);
+    expect(body.last_success.imported_mmg).toBe(8); // #1448: the unpriced javelins output stores too
 
     // The stored ids survive the failed pass on every variant row; the page
     // that never resolved stays null (kept null, not folded into a value).

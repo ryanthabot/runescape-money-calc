@@ -183,9 +183,16 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   CRUD (422-validated), duplication (the copy's name through
   `services/copyName.js`, the one shared `'<name> (copy)'` builder that
   reserves the suffix and truncates on a code-point boundary so a surrogate
-  pair is never split, issue #1185). Wiki rows upsert by their stable identity — source, wiki
-  page and variant key (for a money-making guide the wiki's version label, else a hash of the
-  priced entries); when one page's rows repeat a version label, the first keeps the bare label and
+  pair is never split, issue #1185). An entry that neither the catalogue nor a wiki value can
+  price — a value-0 untradeable like Sign of the porter V — no longer drops its whole
+  money-making-guide variant (#1448): the variant stores with the entry carried price-unknown on
+  a stable pseudo id (no price of any kind is stored; the wiki's 0 is its "no value" encoding),
+  so decoration answers `prices_known: false` through the same rule, while a structurally
+  unusable entry (no name, quantity ≤ 0) still skips its row. The recipes path keeps its
+  stricter rule: a recipe row whose entries are not all catalogue-priced is skipped. Wiki rows
+  upsert by their stable identity — source, wiki page and variant key (for a money-making guide
+  the wiki's version label, else a hash of the entries, an unpriceable one entering the hash on
+  its pseudo id); when one page's rows repeat a version label, the first keeps the bare label and
   a repeat gets a deterministic ` #2`-style occurrence suffix (never stealing a key another row
   owns bare); on a later harvest a row whose label and figures (inputs/outputs) are unchanged
   keeps its stored key even when a sibling's relabel, removal or reorder would have moved the
