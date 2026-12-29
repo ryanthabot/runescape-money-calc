@@ -235,4 +235,12 @@ function seedMethods() {
   return seeds.length;
 }
 
-module.exports = { seedMethods, ensureSeeded, ensureMethodColumns, ensureIntensityColumn };
+module.exports = {
+  seedMethods,
+  ensureSeeded,
+  ensureMethodColumns,
+  ensureIntensityColumn,
+  // The one wiki-URL → canonical title decoder; the structural checks reuse it
+  // for the seed rows that store the URL alone.
+  decodeWikiPageFromUrl
+};

@@ -627,7 +627,7 @@ describe('Calculators (alchemiser)', () => {
     expect(screen.getByRole('link', { name: 'Methods' })).toHaveAttribute('href', '/methods');
   });
 
-  it('renders the machines route’s served not_covered over the pre-answer copy', async () => {
+  it('renders the alchemiser route’s served not_covered over the pre-answer copy', async () => {
     // The route states the machine's limits; the page renders the served
     // list, not its own copy, once an answer is in.
     api.getAlchemiserCalc.mockResolvedValue({

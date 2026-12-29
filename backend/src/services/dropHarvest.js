@@ -376,7 +376,11 @@ function getDropsHarvestStatus() {
 // store holds — the page the calculator cites — the items its drop lines name,
 // and its one skill: a stated Slayer level, the calculator's own requirement
 // gate, never a guess from the slayer categories. A page the monster store
-// holds no level for (King Black Dragon states none) pairs no skill.
+// holds no level for (King Black Dragon states none) pairs no skill. The
+// semantics are deliberate: on a real Slayer monster whose wiki "Killing X"
+// guide shares its drops, the guard will flag the shared items — the same
+// money-maker shown twice, which Goal 7 forbids. Treating a whole drop table
+// as exempt from that would be a recorded exception, not a fixture accident.
 function listRows() {
   const db = getDatabase();
   const slayerByPage = new Map();

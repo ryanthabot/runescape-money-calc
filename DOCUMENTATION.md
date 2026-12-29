@@ -1561,8 +1561,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   it cites, its one skill and the items it produces. The test loads all six calculators' rows
   and the seed + `wiki-mmg` methods the recorded harvest fixtures
   (`backend/test/fixtures/`) produce through the app's own services, and fails when a
-  calculator row and a method share a wiki page (compared by the canonical title both sides
-  store; the harvest resolves the numeric page id beside it) or an output item + skill pair —
+  calculator row and a method share a wiki page (compared by the canonical title — the
+  harvest writes it on its rows, a seed's is decoded from its stored wiki_url — with the
+  numeric page id resolved beside it at harvest time) or an output item + skill pair —
   naming both sides in its failure. The same item under a different skill is two
   money-makers (the machine's Invention-driven conversion versus the player's hands), not a
   duplicate. This is the structural guarantee behind "no money-maker duplicates a method

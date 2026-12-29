@@ -36,6 +36,7 @@ const archaeologyHarvest = require('../src/services/archaeologyHarvest');
 const disassemblyHarvest = require('../src/services/disassemblyHarvest');
 const wikiHarvest = require('../src/services/wikiHarvest');
 const methodsSeed = require('../src/services/methodsSeed');
+const { decodeWikiPageFromUrl } = methodsSeed;
 const wikiTitles = require('../src/services/wikiTitles');
 const { fetchAllRows } = require('../src/services/wikiBucket');
 
@@ -91,17 +92,32 @@ function parseJsonArray(text) {
   }
 }
 
-// A calculator row and a method citing the same wiki page: the page-id check,
-// compared by the canonical title both sides store.
+// A method's page key: the stored title when the harvest wrote one (its wiki
+// rows), else the title decoded from the seed's stored wiki_url — a seed
+// stores the URL alone and methods.wiki_page stays null for it. Underscores
+// fold to spaces, so both spellings of one title meet one key.
+function methodPageKey(method) {
+  const page = method.wiki_page || decodeWikiPageFromUrl(method.wiki_url);
+  return normalizeText(page).replace(/_/g, ' ');
+}
+
+// A calculator row's page key, folded the same way.
+function calculatorPageKey(row) {
+  return normalizeText(row.wiki_page).replace(/_/g, ' ');
+}
+
+// A calculator row and a method citing the same wiki page: the page-id check.
+// The method side's title is its stored wiki_page, or the one decoded from its
+// stored wiki_url when the column is unset (every seed row).
 function findPageCollisions(calculatorRows, methodRows) {
   const byPage = new Map();
   for (const method of methodRows) {
-    const page = normalizeText(method.wiki_page);
+    const page = methodPageKey(method);
     if (page) byPage.set(page, method);
   }
   const collisions = [];
   for (const row of calculatorRows) {
-    const page = normalizeText(row.wiki_page);
+    const page = calculatorPageKey(row);
     const method = page ? byPage.get(page) : null;
     if (!method) continue;
     collisions.push({
@@ -109,7 +125,7 @@ function findPageCollisions(calculatorRows, methodRows) {
       calculator: `${row.calculator} row "${row.label}"`,
       calculator_wiki_page: row.wiki_page,
       method: `${method.source} method "${method.name}" (slug ${method.slug}, skill ${method.skill || 'none'})`,
-      method_wiki_page: method.wiki_page
+      method_wiki_page: method.wiki_page || decodeWikiPageFromUrl(method.wiki_url)
     });
   }
   return collisions;
@@ -186,7 +202,7 @@ beforeAll(async () => {
 describe('the fixture set is really there', () => {
   it('produced seed and wiki-mmg methods and filled the recorded stores', () => {
     const methods = getAll(
-      "SELECT slug, name, skill, source, outputs, wiki_page FROM methods WHERE source IN ('seed', 'wiki-mmg')"
+      "SELECT slug, name, skill, source, outputs, wiki_page, wiki_url FROM methods WHERE source IN ('seed', 'wiki-mmg')"
     );
     const sources = new Map();
     for (const row of methods) {
@@ -194,6 +210,14 @@ describe('the fixture set is really there', () => {
     }
     expect(sources.get('seed')).toBe(25);
     expect(sources.get('wiki-mmg')).toBe(MMG_ROWS.length);
+
+    // The page check's input resolves for every method: the harvest writes
+    // wiki_page on its rows, and a seed stores the URL alone, so its title
+    // decodes from wiki_url — all 25 seeds included.
+    expect(methods.filter((row) => row.source === 'seed')).toHaveLength(25);
+    for (const row of methods) {
+      expect(methodPageKey(row)).not.toBe('');
+    }
 
     // The farming and drops stores hold the recorded rows; the archaeology and
     // disassembly stores have no recorded fixture yet, so their loaders answer
@@ -246,14 +270,14 @@ describe('the fixture set is really there', () => {
 describe('no money-maker calculator duplicates a Methods row', () => {
   it('shares no wiki page with any seed or wiki-mmg method', () => {
     const methods = getAll(
-      "SELECT slug, name, skill, source, outputs, wiki_page FROM methods WHERE source IN ('seed', 'wiki-mmg')"
+      "SELECT slug, name, skill, source, outputs, wiki_page, wiki_url FROM methods WHERE source IN ('seed', 'wiki-mmg')"
     );
     expect(findPageCollisions(calculatorRows(), methods)).toEqual([]);
   });
 
   it('shares no output item + skill pair with any seed or wiki-mmg method', () => {
     const methods = getAll(
-      "SELECT slug, name, skill, source, outputs, wiki_page FROM methods WHERE source IN ('seed', 'wiki-mmg')"
+      "SELECT slug, name, skill, source, outputs, wiki_page, wiki_url FROM methods WHERE source IN ('seed', 'wiki-mmg')"
     );
     expect(findItemSkillCollisions(calculatorRows(), methods)).toEqual([]);
   });
@@ -285,6 +309,30 @@ describe('the comparator bites', () => {
       check: 'wiki page',
       calculator: 'smithing row "Bronze full helm"',
       method: expect.stringContaining('mmg-smithing-profit-calculator')
+    });
+  });
+
+  it('flags a seed-shaped method citing a calculator page through its wiki_url', () => {
+    // Seed rows store the URL alone (methods.wiki_page stays null for them),
+    // so the comparator decodes the title from the URL: the recorded
+    // alchemiser row meets a seed citing the Alchemiser page.
+    const alchemiserRow = inventionMachines.listRows().find((row) => row.label === 'Alchemiser');
+    const seedOnThatPage = {
+      source: 'seed',
+      slug: 'seed-on-the-alchemiser-page',
+      name: 'A seed citing the machine page',
+      skill: 'Invention',
+      outputs: JSON.stringify([{ id: 1, name: 'Something', quantity: 1 }]),
+      wiki_page: null,
+      wiki_url: 'https://runescape.wiki/w/Alchemiser'
+    };
+    const collisions = findPageCollisions([alchemiserRow], [seedOnThatPage]);
+    expect(collisions).toHaveLength(1);
+    expect(collisions[0]).toMatchObject({
+      check: 'wiki page',
+      calculator: 'machines row "Alchemiser"',
+      calculator_wiki_page: 'Alchemiser',
+      method_wiki_page: 'Alchemiser'
     });
   });
 
