@@ -852,7 +852,26 @@ by one) moves no merged batch's rows. A batch cut before its predecessor
 merges would cut the same rows twice — cut batch `n` only after batch `n-1`
 has merged; batches still validate independently in any merge state. The
 tooling is `backend/scripts/review-batch.js`; the ledger itself is described
-under Methods above and in DOCUMENTATION.md Part A. One pass:
+under Methods above and in DOCUMENTATION.md Part A.
+
+The fast path is `backend/scripts/review-sweep.js`, the audit's scanner. After
+the step-1 harvest it sweeps every wiki-sourced row against its live wiki page
+through the app's own client and politeness budget — a census of every
+balanced template invocation for the six maintenance flags (`{{Obsolete}}`,
+`{{Outdated}}`, `{{Cleanup}}`, `{{Under construction}}`, `{{Incomplete}}`,
+`{{Rfd}}`), every balanced `{{Mmgtable}}` block for `Exclude = Yes` (all
+blocks read, the #1415 tabbed-page rule), the live
+`Category:Obsolete money making guides` membership with its price branch
+(the batch-018 precedent), and the pages the wiki answers as missing — and
+emits the wrapper-shaped batch files that finish the audit, chained from the
+previous merged batch's boundary and inventing nothing: every emitted file
+validates exactly like a hand-written one, and rows belonging to in-flight
+batch pull requests are excluded by name. `review-sweep.js check` is the
+acceptance re-run: over the combined ledger, every `verified` entry must sit
+on a page with no maintenance flag, no `Exclude` block, no unexplained
+obsolete-category listing, and the page must still exist. The hand procedure
+below is the same audit one batch at a time; the scanner is how the whole
+remaining list goes in one pass. One pass:
 
 1. **Harvest by hand.** Point `RS_CALC_DATA_DIR` at a scratch directory, start the
    backend once, and let the startup refresh run the methods harvest and the

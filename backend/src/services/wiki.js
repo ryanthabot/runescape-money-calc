@@ -655,5 +655,11 @@ module.exports = {
   resolveTitle,
   UnreadableGuideResponse,
   TITLE_BATCH_SIZE,
-  MAX_CONCURRENT
+  MAX_CONCURRENT,
+  // Balanced-wikitext helpers, shared with backend/scripts/review-sweep.js
+  // (the Goal 2 audit's scanner): the page census reads every balanced
+  // Mmgtable block, not only the first. The exports are additive; nothing
+  // existing changes shape.
+  findBalancedEnd,
+  splitTopLevel
 };

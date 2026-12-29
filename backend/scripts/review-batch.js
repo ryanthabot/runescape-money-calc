@@ -98,6 +98,10 @@
 // resolveDataDir, runValidate, shippedLedger and the constants
 // DEFAULT_BATCH_SIZE, CHANGED_REASON, USAGE) are exported for
 // backend/test/reviewBatch.test.js; requiring this file runs nothing.
+// fileBoundary, numberedBatchFiles and batchRangeBounds are exported too, so
+// backend/scripts/review-sweep.js (the Goal 2 audit's scanner) chains its own
+// emitted batches from the same merged boundaries instead of deriving a
+// second copy of the ownership rule.
 
 const fs = require('fs');
 const os = require('os');
@@ -943,6 +947,9 @@ module.exports = {
   sliceRange,
   parseBatchNumber,
   batchBoundary,
+  fileBoundary,
+  numberedBatchFiles,
+  batchRangeBounds,
   shippedLedger,
   runValidate
 };
