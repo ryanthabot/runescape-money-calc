@@ -260,10 +260,29 @@ function getDisassemblyHarvestStatus() {
   return harvestStatus.readHarvestStatus(getDatabase(), STATUS, currentRun !== null);
 }
 
+// The disassembly calculator's rows for the structural checks
+// (test/calculatorsNoMethodDuplicates.test.js): one per stored profile — the
+// item page the calculator serves — and its one skill. It states no output
+// items: disassembly yields untradeable invention components, nothing a
+// Methods row could share an output item with, so only the page check applies.
+function listRows() {
+  const rows = getDatabase()
+    .prepare('SELECT DISTINCT name FROM disassembly_items ORDER BY name')
+    .all();
+  return rows.map((row) => ({
+    calculator: 'disassembly',
+    label: row.name,
+    wiki_page: row.name,
+    skill: 'Invention',
+    outputs: []
+  }));
+}
+
 module.exports = {
   runDisassemblyHarvest,
   isRunning,
   getDisassemblyHarvestStatus,
+  listRows,
   // Parsing helper is pure; the tests pin it directly.
   disassemblyFromRow
 };

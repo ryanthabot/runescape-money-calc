@@ -371,10 +371,49 @@ function getDropsHarvestStatus() {
   return harvestStatus.readHarvestStatus(getDatabase(), STATUS, currentRun !== null);
 }
 
+// The PvM calculator's rows for the structural checks
+// (test/calculatorsNoMethodDuplicates.test.js): one per monster page the drop
+// store holds — the page the calculator cites — the items its drop lines name,
+// and its one skill: a stated Slayer level, the calculator's own requirement
+// gate, never a guess from the slayer categories. A page the monster store
+// holds no level for (King Black Dragon states none) pairs no skill.
+function listRows() {
+  const db = getDatabase();
+  const slayerByPage = new Map();
+  for (const row of db
+    .prepare('SELECT page_name, MAX(slayer_level) AS slayer_level FROM monsters GROUP BY page_name')
+    .all()) {
+    slayerByPage.set(row.page_name, row.slayer_level);
+  }
+  const linesByPage = new Map();
+  for (const row of db
+    .prepare(
+      'SELECT page_name, item_name, item_id FROM monster_drops ORDER BY page_name, item_name'
+    )
+    .all()) {
+    if (!linesByPage.has(row.page_name)) linesByPage.set(row.page_name, []);
+    const id = Number.isFinite(row.item_id) ? row.item_id : null;
+    linesByPage
+      .get(row.page_name)
+      .push(id !== null ? { name: row.item_name, id } : { name: row.item_name });
+  }
+  return [...linesByPage.keys()].map((pageName) => {
+    const slayerLevel = slayerByPage.get(pageName);
+    return {
+      calculator: 'drops',
+      label: pageName,
+      wiki_page: pageName,
+      skill: Number.isFinite(slayerLevel) && slayerLevel > 0 ? 'Slayer' : null,
+      outputs: linesByPage.get(pageName)
+    };
+  });
+}
+
 module.exports = {
   runDropHarvest,
   isRunning,
   getDropsHarvestStatus,
+  listRows,
   ensureDropValueColumn,
   // Parsing helper is pure; the tests pin it directly.
   parseRarityFraction

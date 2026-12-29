@@ -177,6 +177,44 @@ describe('GET /api/calculators/alchemiser', () => {
     expect(machine.wikiUrl).toBe('https://runescape.wiki/w/Alchemiser');
     expect(machine.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
+
+  it('states what it does not cover, like every calculator route', async () => {
+    const res = await request(app)
+      .get('/api/calculators/alchemiser')
+      .query({ itemId: 1342 })
+      .expect(200);
+    expect(Array.isArray(res.body.not_covered)).toBe(true);
+    expect(res.body.not_covered.length).toBeGreaterThan(0);
+    for (const note of res.body.not_covered) {
+      expect(typeof note).toBe('string');
+    }
+    // The page's own statement of the machine's limits, served from the route.
+    expect(res.body.not_covered).toContain(
+      'Alchemiser mk. II (108 Invention, no fire runes, a different charge cost).'
+    );
+  });
+});
+
+describe('GET /api/calculators/machines not_covered', () => {
+  it('carries the list\'s limits like the other calculator routes', async () => {
+    const res = await request(app).get('/api/calculators/machines').expect(200);
+    expect(Array.isArray(res.body.not_covered)).toBe(true);
+    expect(res.body.not_covered.length).toBeGreaterThan(0);
+    for (const note of res.body.not_covered) {
+      expect(typeof note).toBe('string');
+    }
+    // The list prices nothing: that is the first thing it does not cover.
+    expect(res.body.not_covered[0]).toContain('prices nothing');
+  });
+
+  it('carries the single machine answer\'s limits too', async () => {
+    const res = await request(app).get('/api/calculators/machines/plank-maker').expect(200);
+    expect(Array.isArray(res.body.not_covered)).toBe(true);
+    expect(res.body.not_covered.length).toBeGreaterThan(0);
+    for (const note of res.body.not_covered) {
+      expect(typeof note).toBe('string');
+    }
+  });
 });
 
 describe('GET /api/calculators/machines/:machine', () => {
