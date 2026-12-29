@@ -1,0 +1,49 @@
+=== npm test --prefix backend (tail) ===
+PASS test/release-publish-step.test.js
+PASS test/wikiBucketPaging.test.js
+PASS test/e2eNewsFeedFixture.test.js
+PASS test/geTax.test.js
+PASS test/positionsUnsafeProduct.test.js
+PASS test/offerReaderImage.test.js
+PASS test/xpCalculator.test.js
+
+Test Suites: 215 passed, 215 total
+Tests:       3401 passed, 3401 total
+Snapshots:   0 total
+Time:        52.476 s, estimated 54 s
+Ran all test suites.
+
+
+=== npm run lint ===
+> eslint backend/src backend/test frontend/src shared scripts e2e playwright.config.js --max-warnings=0
+
+LINT_EXIT_0 
+
+
+=== npm test --prefix frontend -- --run (tail) ===
+    at HTMLUnknownElementImpl._dispatch (C:\Users\ourde\.codeden\wt\runescape-calc\316b1e0b\frontend\node_modules\jsdom\lib\jsdom\living\events\EventTarget-impl.js:296:9)
+
+ Test Files  106 passed (106)
+      Tests  1743 passed (1743)
+   Start at  03:50:10
+   Duration  66.02s (tests 45%, environment 38%, setup 8%, import 7%, transform 2%)
+
+Environment  jsdom was created 106 times · 117.46s total, 38% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+
+=== npm run build --prefix frontend (tail) ===
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.71s
+BUILD_EXIT_0 
+
+
+=== mutation check (dagger.base 35 -> 36, run by hand, then restored) ===
+mutated: dagger.base 35 -> 36
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 13 passed, 17 total   <- red, as the acceptance requires
+restored: dagger.base = 35 (git status clean)
