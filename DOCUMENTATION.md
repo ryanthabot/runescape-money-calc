@@ -1537,13 +1537,28 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   answers no figure with the `cannot be alchemised` kind. Only when the mapping
   states none does it fall back to the derived `floor(value × 0.6)`, labelled
   `derived floor(value × 0.6)`; `high_alch_profit` is live-computed from that
-  figure and the item's price, or null when there is no figure. A missing, blank
+  figure and the item's price, or null when there is no figure. The answer
+  also carries `from_scratch`, the ore → bar smelting step priced beside
+  buying bars: one row per recipe-bucket smelting row the wiki harvest stores
+  for the metal's bar (`source='wiki-recipe'`, matched by output), each with the
+  recipe's ore inputs and quantities, the ore cost at the same live catalogue
+  prices (never the harvest-time snapshot), the bar price, and the profit — the
+  bar's proceeds less the ore cost, per bar and per XP (`ranked_by: profit_per_xp`,
+  priced rows before unpriced with the same `prices_known`/`unpriced_reason` honesty).
+  Smelting at a furnace never fails, so one ore set always yields the one bar the
+  row prices — the block's `assumptions` state it. The recipe's wiki-stated Smithing
+  level and XP ride beside the live profit as a cross-check; the recipe bucket
+  states no profit, so every profit figure is `live-computed`. The view reads the
+  stored rows only (a GET starts no harvest) and stores nothing itself; a metal
+  whose bar the harvest holds no recipe for answers an empty `rows`. A missing, blank
   or unknown `metal` is a 400. It states what
-  it does not cover (smelting from ore, per-hour rates, boosts, blast-furnace
+  it does not cover (per-hour rates, boosts, blast-furnace
   variants, the elder rune and primal metals) and carries the response's `wiki` block —
   the wiki attribution line's source (page, module and access date). The
   Calculators page's Smithing screen shows it: pick a metal to see the bar's
-  price, the ranked rows and the not-covered list. With `?profile=` every row gains
+  price, the ranked rows, the from-scratch smelting table with its furnace
+  assumption, and the not-covered list. With `?profile=` every row — bought bars
+  and from scratch alike — gains
   its verdict from its stored Smithing level (the shared requirement matcher's
   `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
   the rows the character can smith (best-first order preserved), and an unknown

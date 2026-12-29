@@ -188,11 +188,18 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   mapping states none does it fall back to the derived `floor(value × 0.6)`
   (`high_alch_kind` says so) — for a positive value, the same figure the High Alch
   table answers, so the two never disagree silently.
+  Beside buying bars, the answer carries a from-scratch view: the wiki recipe
+  bucket's ore → bar rows (harvested into Methods' stored recipes) priced at the
+  same live prices, so each bar's row shows its ores, their cost, and the profit
+  of smelting the bar yourself instead of buying it — smelting never fails at a
+  furnace, and the recipe's wiki-stated level and XP ride along as a cross-check.
   The table lives in `backend/src/data/smithing-profit.json` with the wiki link and
   access date. The Calculators page now ships a Smithing screen over this route:
   pick a metal, see the ranked rows with profit per item and per XP, the
-  high-alch cross-check, and the route's not_covered list. `?profile=<name>`
-  annotates every row with what a stored character can do and `&can_do=1` keeps
+  high-alch cross-check, the from-scratch smelting table with its furnace
+  assumption, and the route's not_covered list. `?profile=<name>`
+  annotates every row — bought bars and from scratch alike — with what a stored
+  character can do and `&can_do=1` keeps
   only the rows it can smith (see Player profile).
 - **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
   monster page's harvested drop table at live prices: expected value per kill over the

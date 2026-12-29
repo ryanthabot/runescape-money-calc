@@ -40,10 +40,12 @@ describe('GET /api/calculators/smithing', () => {
     expect(rows.length).toBe(42);
   });
 
-  it('states not_covered including smelting, per-hour, boosts and blast furnace', async () => {
+  it('states not_covered without the smelting line, still per-hour, boosts and blast furnace', async () => {
     const res = await request(app).get('/api/calculators/smithing').query({ metal: 'bronze' }).expect(200);
     const text = res.body.not_covered.join(' ').toLowerCase();
-    expect(text).toContain('smelt');
+    // Smelting from ore is priced by the route's from_scratch view now, so
+    // the list no longer declares it uncovered.
+    expect(text).not.toContain('smelt');
     expect(text).toContain('per-hour');
     expect(text).toContain('boost');
     expect(text).toContain('blast');
