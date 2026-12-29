@@ -1000,12 +1000,15 @@ describe('runCheck', () => {
     expect(result.report.entriesTotal).toBe(14); // 2 shipped + 12 swept
   });
 
-  it('leaves a hand-reviewed verified entry alone: the disagreement is standing, never a violation', async () => {
+  it('leaves a hand-reviewed verified entry alone on a live page: the disagreement is standing, never a violation', async () => {
     // The frost-dragon case (issue #1449): a hand batch weighed the flag's
     // placement and ruled the row verified; the byte-level backstop still
     // finds the flag word today. The hand review stands -- the mechanical
     // disagreements are named in handReviewStanding, the check stays green,
-    // and nothing is flipped.
+    // and nothing is flipped. Only disagreements about a page that still
+    // EXISTS stand: a gone or unreadable page is reported as a violation in
+    // the tests below (issue #1455) -- the hand review was of a page that no
+    // longer describes anything.
     const handEntry = (overrides) => ({
       kind: 'method',
       identity: { game: 'rs3', page: BYTE_FLAG_PAGE, version: null },
@@ -1034,7 +1037,6 @@ describe('runCheck', () => {
         handEntry({ kind: 'guide', identity: { game: 'rs3', page: BYTE_FLAG_PAGE, version: null, pageId: 560 } }),
         handEntry({ identity: { game: 'rs3', page: FLAG_PAGE, version: null, variantKey: 'hand-flag-hash', pageId: 511 } }),
         handEntry({ identity: { game: 'rs3', page: EXCLUDE_PAGE, version: null, variantKey: 'hand-exclude-hash', pageId: 510 } }),
-        handEntry({ identity: { game: 'rs3', page: MISSING_PAGE, version: null, variantKey: 'hand-missing-hash', pageId: null } }),
         handEntry({ identity: { game: 'rs3', page: CLEAN_PAGE, version: null, variantKey: 'hand-clean-hash', pageId: 501 } })
       ]
     };
@@ -1050,14 +1052,13 @@ describe('runCheck', () => {
       expect(result.code).toBe(0);
       expect(result.report.ok).toBe(true);
       expect(result.report.violations).toEqual([]);
-      expect(result.report.handReviewedChecked).toBe(5);
-      // Four mechanical disagreements named, the clean page absent.
+      expect(result.report.handReviewedChecked).toBe(4);
+      // Three mechanical disagreements named, the clean page absent.
       const standing = result.report.handReviewStanding;
       expect(standing.map((item) => item.rule).sort()).toEqual([
         'exclude-block',
         'maintenance-flag',
-        'maintenance-flag',
-        'page-missing'
+        'maintenance-flag'
       ]);
       const byteFlag = standing.find((item) => item.rule === 'maintenance-flag' && item.page === BYTE_FLAG_PAGE);
       expect(byteFlag.evidence).toContain('incomplete');
@@ -1165,8 +1166,277 @@ describe('runCheck', () => {
     expect(result.code).toBe(1);
     expect(result.report.ledgerProblems.length).toBeGreaterThan(0);
     expect(result.report.ledgerProblems[0].message).toContain('already used by');
-    // Clean the fixture folder up for any later reader.
+    // Clean the fixture folder up for any later reader: batch-009 stayed in
+    // place only for this test to read its shipped entries.
     fs.unlinkSync(path.join(BATCH_FOLDER, 'batch-010.json'));
+    fs.unlinkSync(path.join(BATCH_FOLDER, 'batch-009.json'));
+  });
+
+  // --- A hand review cannot stand over a page that is gone (issue #1455) ----
+  //
+  // The hand-standing rule (issue #1449) is for a mechanical disagreement
+  // about a page that still exists. A verified entry whose page fetch fails
+  // -- the wiki answers it missing, redirects it to a different page, or the
+  // read comes back empty -- describes nothing anymore, so the check names it
+  // as a violation whatever the hand batch wrote. Entries with other statuses
+  // stay untouched (a vanished page only weakens a `verified`), and a live,
+  // unflagged page stays silent, as before.
+
+  // A hand batch's entry, in the shape the audit's hand-written batches use:
+  // the latest history note is the hand review's own, not the sweep's
+  // verdict, so the entry counts as hand-reviewed.
+  const handEntry = (overrides) => ({
+    kind: 'method',
+    identity: { game: 'rs3', page: CLEAN_PAGE, version: null },
+    status: 'verified',
+    reviewer: 'factory-audit',
+    reviewedAt: '2026-12-28',
+    wikiRevisionId: 42,
+    reason: null,
+    duplicateOf: null,
+    history: [
+      {
+        status: 'verified',
+        at: '2026-12-28',
+        by: 'factory-audit',
+        note: 'page re-read live (runescape.wiki): the hand review read this page and ruled the row verified'
+      }
+    ],
+    ...overrides
+  });
+
+  function writeBatchFile(number, entries) {
+    const file = path.join(BATCH_FOLDER, `batch-${String(number).padStart(3, '0')}.json`);
+    fs.writeFileSync(
+      file,
+      `{\n  "batch": ${number},\n  "entries": [\n    ${entries.map((entry) => JSON.stringify(entry)).join(',\n    ')}\n  ]\n}\n`,
+      'utf8'
+    );
+    return file;
+  }
+
+  it('violates a hand-verified entry whose page fetch 404s and names it', async () => {
+    const gone = handEntry({
+      identity: { game: 'rs3', page: MISSING_PAGE, version: null, variantKey: 'hand-gone-hash', pageId: null }
+    });
+    const file = writeBatchFile(12, [gone]);
+    try {
+      stubWiki();
+      const result = await sweep.runCheck({});
+      expect(result.code).toBe(1);
+      expect(result.report.ok).toBe(false);
+      // The vanished page is a violation, never a standing record: the hand
+      // review was of a page that no longer exists.
+      expect(result.report.handReviewStanding).toEqual([]);
+      expect(result.report.violations).toEqual([
+        {
+          identityKey: 'method:rs3:Money making guide/Gone forever:hand-gone-hash',
+          page: MISSING_PAGE,
+          rule: 'page-missing',
+          evidence: 'the wiki answers the page as missing'
+        }
+      ]);
+    } finally {
+      fs.unlinkSync(file);
+    }
+  });
+
+  it('leaves a hand-verified entry whose page is live and unflagged silent, as today', async () => {
+    const live = handEntry({
+      identity: { game: 'rs3', page: CLEAN_PAGE, version: null, variantKey: 'hand-live-hash', pageId: 501 }
+    });
+    const file = writeBatchFile(17, [live]);
+    try {
+      stubWiki();
+      const result = await sweep.runCheck({});
+      expect(result.code).toBe(0);
+      expect(result.report.ok).toBe(true);
+      expect(result.report.violations).toEqual([]);
+      // Silent means no record anywhere: a clean live page is no disagreement,
+      // so the hand row lands in neither list.
+      expect(result.report.handReviewStanding).toEqual([]);
+      expect(result.report.unchecked).toEqual([]);
+    } finally {
+      fs.unlinkSync(file);
+    }
+  });
+
+  it('leaves a hand-written outdated entry whose page is gone untouched', async () => {
+    // A vanished page only weakens a `verified`: an `outdated` hand entry is
+    // not verified, and the check never re-judges one.
+    const gone = {
+      kind: 'method',
+      identity: { game: 'rs3', page: MISSING_PAGE, version: null, variantKey: 'hand-outdated-gone-hash', pageId: null },
+      status: 'outdated',
+      reviewer: 'factory-audit',
+      reviewedAt: '2026-12-28',
+      wikiRevisionId: 42,
+      reason: 'the hand review found the method already gone from the page',
+      duplicateOf: null,
+      history: [
+        {
+          status: 'outdated',
+          at: '2026-12-28',
+          by: 'factory-audit',
+          note: 'page re-read live (runescape.wiki): the hand review filed the row outdated'
+        }
+      ]
+    };
+    const file = writeBatchFile(14, [gone]);
+    try {
+      stubWiki();
+      const result = await sweep.runCheck({});
+      expect(result.code).toBe(0);
+      expect(result.report.ok).toBe(true);
+      expect(result.report.violations).toEqual([]);
+      expect(result.report.handReviewStanding).toEqual([]);
+      expect(result.report.unchecked).toEqual([]);
+    } finally {
+      fs.unlinkSync(file);
+    }
+  });
+
+  it('violates a hand-verified entry whose page the wiki cannot read', async () => {
+    // An empty read: the client's own failure is the evidence quoted.
+    const unreadable = handEntry({
+      kind: 'recipe',
+      identity: { game: 'rs3', page: UNREADABLE_PAGE, version: null, variantKey: 'hand-unreadable-hash', pageId: 599 }
+    });
+    const file = writeBatchFile(15, [unreadable]);
+    try {
+      stubWiki();
+      const result = await sweep.runCheck({});
+      expect(result.code).toBe(1);
+      expect(result.report.handReviewStanding).toEqual([]);
+      expect(result.report.violations).toEqual([
+        {
+          identityKey: 'recipe:rs3:Thorium bar:hand-unreadable-hash',
+          page: UNREADABLE_PAGE,
+          rule: 'page-unreadable',
+          evidence: 'Unexpected parse response shape (wiki parse): {}'
+        }
+      ]);
+    } finally {
+      fs.unlinkSync(file);
+    }
+  });
+
+  it('violates a hand-verified entry whose page now redirects to a different page', async () => {
+    // A rename keeps the page id and the review stands; a redirect to a
+    // DIFFERENT page means the reviewed page is gone and its title now leads
+    // somewhere the hand review never read. The entry pins page 999; the
+    // stored title resolves to page 530.
+    const redirected = handEntry({
+      identity: { game: 'rs3', page: REDIRECT_PAGE, version: null, variantKey: 'hand-redirected-hash', pageId: 999 }
+    });
+    const file = writeBatchFile(16, [redirected]);
+    try {
+      stubWiki();
+      const result = await sweep.runCheck({});
+      expect(result.code).toBe(1);
+      expect(result.report.handReviewStanding).toEqual([]);
+      expect(result.report.violations).toEqual([
+        {
+          identityKey: 'method:rs3:Money making guide/Old guide name:hand-redirected-hash',
+          page: REDIRECT_PAGE,
+          rule: 'page-redirected',
+          evidence:
+            'the stored title redirects to "Money making guide/Redirection target" (page 530), not the page the entry reviewed (page 999)'
+        }
+      ]);
+    } finally {
+      fs.unlinkSync(file);
+    }
+  });
+
+  it('reports a verified entry the cache does not cover as unchecked when running offline over --cache', async () => {
+    // With a cache the re-run is offline: no live read. A hand-verified row
+    // whose page the cache does not hold is named as unchecked with a
+    // non-zero exit -- never fetched live, never passed silently (issue
+    // #1455). A sweep-written row the cache does not hold is unchecked the
+    // same way.
+    const full = JSON.parse(fs.readFileSync(path.join(dataDir, 'sweep-cache.json'), 'utf8'));
+    const covered = new Set([CLEAN_PAGE, RECIPE_PAGE, LISTED_PRICE_PAGE, WARNING_PAGE, REDIRECT_PAGE]);
+    const partial = { fetchedAt: full.fetchedAt, category: full.category, pages: {} };
+    for (const [title, state] of Object.entries(full.pages)) {
+      if (covered.has(title)) partial.pages[title] = state;
+    }
+    const partialCache = path.join(dataDir, 'partial-cache.json');
+    fs.writeFileSync(partialCache, JSON.stringify(partial), 'utf8');
+    const entries = [
+      handEntry({
+        identity: { game: 'rs3', page: CLEAN_PAGE, version: null, variantKey: 'hand-cache-clean', pageId: 501 }
+      }),
+      handEntry({
+        identity: { game: 'rs3', page: MISSING_PAGE, version: null, variantKey: 'hand-cache-gone', pageId: null }
+      }),
+      handEntry({
+        identity: { game: 'rs3', page: FLAG_PAGE, version: null, variantKey: 'sweep-cache-flag', pageId: 511 },
+        history: [
+          {
+            status: 'verified',
+            at: '2026-12-28',
+            by: 'factory-audit',
+            note: sweep.buildHistoryNote('clean', {
+              census: { invocations: 1, flags: [], flagByteHits: [], mmgBlocks: [], excludeBlocks: [], mmgWarnings: [] }
+            })
+          }
+        ]
+      })
+    ];
+    const file = writeBatchFile(13, entries);
+    try {
+      stubWiki();
+      wiki.resolveTitles.mockClear();
+      wiki.fetchRawPage.mockClear();
+      wiki.apiGet.mockClear();
+      const result = await sweep.runCheck({ cache: partialCache });
+      expect(result.code).toBe(1);
+      expect(result.report.ok).toBe(false);
+      // Offline: no request left this process -- the cache is the only
+      // evidence, so an uncovered page cannot silently become a pass.
+      expect(wiki.resolveTitles).not.toHaveBeenCalled();
+      expect(wiki.fetchRawPage).not.toHaveBeenCalled();
+      expect(wiki.apiGet).not.toHaveBeenCalled();
+      expect(result.report.pagesFetched).toBe(0);
+      expect(result.report.violations).toEqual([]);
+      expect(result.report.unchecked.map((item) => item.identityKey).sort()).toEqual([
+        'method:rs3:Money making guide/Gone forever:hand-cache-gone',
+        'method:rs3:Money making guide/Tagged cleanup:sweep-cache-flag'
+      ]);
+      for (const item of result.report.unchecked) {
+        expect(item.rule).toBe('page-not-in-cache');
+        expect(item.evidence).toContain('cache');
+      }
+      // The covered hand row was checked from the cache and stays silent.
+      expect(result.report.handReviewStanding).toEqual([]);
+    } finally {
+      fs.unlinkSync(file);
+      fs.unlinkSync(partialCache);
+    }
+  });
+
+  it('reports a page whose resolve could not run as unchecked instead of faking a missing page', async () => {
+    // A resolve that throws (a transport failure) is not a missing page: the
+    // entry is named unchecked with the failure, and the run fails -- it is
+    // never judged on a faked answer, and a hand review cannot stand over it.
+    stubWiki();
+    wiki.resolveTitles.mockImplementationOnce(async () => {
+      throw new Error('socket hang up');
+    });
+    // The first verified page in the check's order is Fletching logs.
+    const result = await sweep.runCheck({});
+    expect(result.code).toBe(1);
+    expect(result.report.ok).toBe(false);
+    expect(result.report.violations).toEqual([]);
+    expect(result.report.unchecked).toEqual([
+      {
+        identityKey: 'guide:rs3:Money making guide/Fletching logs:',
+        page: CLEAN_PAGE,
+        rule: 'page-unresolved',
+        evidence: 'socket hang up'
+      }
+    ]);
   });
 });
 

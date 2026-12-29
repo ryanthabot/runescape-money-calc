@@ -372,9 +372,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   merged batch's boundary with the in-flight batches' identityKeys excluded.
   `node backend/scripts/review-sweep.js check [--cache <file>]` is the acceptance re-run
   over the combined shipped ledger: it validates the ledger holds together and re-checks
-  every `verified` entry against the live page census under the same rules, exiting 1
-  with each violation named (the scan's own `--cache` file is reused when given, so the
-  re-run costs no second read of the pages). A status a hand batch wrote outranks the
+  every `verified` entry against the page census under the same rules, exiting 1
+  with each violation named. A page that is gone or unreadable violates whatever status
+  wrote the entry, a hand review included (issue #1455) — the hand review was of a page
+  that no longer describes anything. Over a readable `--cache` file the re-run is
+  offline: the scan's recorded page states are the only evidence, so it costs no second
+  read of the pages, and a `verified` entry whose page the cache does not hold is named
+  in the report's `unchecked` list with the same non-zero exit — never fetched live,
+  never passed silently. A status a hand batch wrote outranks the
   scanner (issue #1449): the census still runs over the entry's page, but a mechanical
   disagreement with a hand-written review — the scanner cannot weigh a flag's placement
   the way the hand review did — is named in the check report's `handReviewStanding`
