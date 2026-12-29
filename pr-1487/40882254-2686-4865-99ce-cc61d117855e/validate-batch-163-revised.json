@@ -1,0 +1,32 @@
+{
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\40882254\\backend\\src\\data\\method-reviews.json + C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\40882254\\backend\\src\\data\\method-reviews (the named batch file is already in the folder)",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1468\\data",
+  "batch": 163,
+  "size": 30,
+  "afterIdentityKey": "recipe:rs3:Zamorak mix:3ac456284787051c",
+  "lastIdentityKey": "method:rs3:Money making guide/Raising rex dinosaurs:9d5285adb979fe3f",
+  "total": 65,
+  "count": 0,
+  "unreviewedRows": [],
+  "resolvedWithStatus": [],
+  "unmatchedEntries": [],
+  "changedSources": [
+    {
+      "identityKey": "method:rs3:Money making guide/Generating compost with a compost mound familiar:Normal account",
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "recorded": 1960053584
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Mining runite ore:Free to play",
+      "page": "Money making guide/Mining runite ore",
+      "recorded": 3829930561
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Mining runite ore:Members high intensity",
+      "page": "Money making guide/Mining runite ore",
+      "recorded": 3829930561
+    }
+  ],
+  "duplicateCount": 0,
+  "ok": true
+}

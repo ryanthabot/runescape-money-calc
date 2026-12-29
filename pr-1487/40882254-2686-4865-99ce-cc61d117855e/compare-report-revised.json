@@ -1,0 +1,3601 @@
+{
+  "ranAt": "2026-12-29T07:29:14.542Z",
+  "mode": "compare",
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\40882254\\backend\\src\\data\\method-reviews.json",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1468\\data",
+  "entriesTotal": 4920,
+  "entriesSelected": 125,
+  "entriesMatched": 125,
+  "entriesUnmatched": [],
+  "pagesSelected": 85,
+  "pagesRead": 85,
+  "pagesFromCache": 0,
+  "pagesMissing": 0,
+  "rowsCompared": 125,
+  "rowsUnchanged": 67,
+  "drifted": [
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Wizards' Tower master mages:16074ab92a6ce645",
+      "page": "Money making guide/Pickpocketing Wizards' Tower master mages",
+      "row": {
+        "id": 4287,
+        "name": "Pickpocketing Wizards' Tower master mages",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3141928,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 106"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 1096539,
+        "wikiRevisionId": 947887565
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Wizards' Tower master mages",
+        "redirect": null,
+        "pageId": 1096539,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3141928,
+          "page": 3240604
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing paladins:1058167904660df0",
+      "page": "Money making guide/Pickpocketing paladins",
+      "row": {
+        "id": 4096,
+        "name": "Pickpocketing paladins",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 1352107,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 70"
+          },
+          {
+            "type": "item",
+            "label": "Medium Ardougne achievements"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 898598,
+        "wikiRevisionId": 682422928
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing paladins",
+        "redirect": null,
+        "pageId": 898598,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1352107,
+          "page": 1358124
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing vyrelord and vyrelady consumers:aab4117ac6811c94",
+      "page": "Money making guide/Pickpocketing vyrelord and vyrelady consumers",
+      "row": {
+        "id": 4273,
+        "name": "Pickpocketing vyrelord and vyrelady consumers",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 4379398,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 118"
+          },
+          {
+            "type": "quest",
+            "label": "The Branches of Darkmeyer"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Luck of the Dwarves (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 1094783,
+        "wikiRevisionId": 2468829577
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing vyrelord and vyrelady consumers",
+        "redirect": null,
+        "pageId": 1094783,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 4379398,
+          "page": 4360860
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Running the Anachronia Agility Course for codex pages:5499c24b5814de50",
+      "page": "Money making guide/Running the Anachronia Agility Course for codex pages",
+      "row": {
+        "id": 3852,
+        "name": "Running the Anachronia Agility Course for codex pages",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 14713848,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Agility 85"
+          },
+          {
+            "type": "item",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "item",
+            "label": "Dive"
+          },
+          {
+            "type": "item",
+            "label": "Double Surge"
+          },
+          {
+            "type": "item",
+            "label": "Mobile"
+          },
+          {
+            "type": "item",
+            "label": "Luck"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 733523,
+        "wikiRevisionId": 1439503039
+      },
+      "live": {
+        "title": "Money making guide/Running the Anachronia Agility Course for codex pages",
+        "redirect": null,
+        "pageId": 733523,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 14713848,
+          "page": 14705887
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Scavenging:7c1c22eb3c71c986",
+      "page": "Money making guide/Scavenging",
+      "row": {
+        "id": 4305,
+        "name": "Scavenging",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 4821113,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Invention 85"
+          },
+          {
+            "type": "quest",
+            "label": "The Blood Pact"
+          },
+          {
+            "type": "skill",
+            "label": "Combat 80 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 92 (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 1113841,
+        "wikiRevisionId": 549339972
+      },
+      "live": {
+        "title": "Money making guide/Scavenging",
+        "redirect": null,
+        "pageId": 1113841,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 4821113,
+          "page": 4801816
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Smithing adamant dart tips:2d83e01ea4c94eba",
+      "page": "Money making guide/Smithing adamant dart tips",
+      "row": {
+        "id": 3955,
+        "name": "Smithing adamant dart tips",
+        "category": "processing",
+        "members": false,
+        "statedProfit": 860160,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Smithing 40"
+          },
+          {
+            "type": "quest",
+            "label": "The Tourist Trap"
+          },
+          {
+            "type": "item",
+            "label": "Members"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 809376,
+        "wikiRevisionId": 4081049365
+      },
+      "live": {
+        "title": "Money making guide/Smithing adamant dart tips",
+        "redirect": null,
+        "pageId": 809376,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 860160,
+          "page": 861000
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Smithing rune knives:b58bd733ee99c676",
+      "page": "Money making guide/Smithing rune knives",
+      "row": {
+        "id": 3957,
+        "name": "Smithing rune knives",
+        "category": "processing",
+        "members": false,
+        "statedProfit": null,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Smithing 50"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 809883,
+        "wikiRevisionId": 427405139
+      },
+      "live": {
+        "title": "Money making guide/Smithing rune knives",
+        "redirect": null,
+        "pageId": 809883,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": null,
+          "page": 29700
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Smithing steel nails:743fd9a4b5152a06",
+      "page": "Money making guide/Smithing steel nails",
+      "row": {
+        "id": 4001,
+        "name": "Smithing steel nails",
+        "category": "processing",
+        "members": false,
+        "statedProfit": 360240,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Smithing 20"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 852032,
+        "wikiRevisionId": 3818757994
+      },
+      "live": {
+        "title": "Money making guide/Smithing steel nails",
+        "redirect": null,
+        "pageId": 852032,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 360240,
+          "page": 438720
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Spinning wool:b58c5cad41b00b71",
+      "page": "Money making guide/Spinning wool",
+      "row": {
+        "id": 3442,
+        "name": "Spinning wool",
+        "category": "processing",
+        "members": false,
+        "statedProfit": 1657600,
+        "requirements": [],
+        "version": null,
+        "wikiPageId": 293801,
+        "wikiRevisionId": 3391042460
+      },
+      "live": {
+        "title": "Money making guide/Spinning wool",
+        "redirect": null,
+        "pageId": 293801,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1657600,
+          "page": 1734600
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Stringing magic shortbows:30b2e53713df1128",
+      "page": "Money making guide/Stringing magic shortbows",
+      "row": {
+        "id": 3789,
+        "name": "Stringing magic shortbows",
+        "category": "processing",
+        "members": true,
+        "statedProfit": 4880400,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Fletching 80"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 715904,
+        "wikiRevisionId": 1661256939
+      },
+      "live": {
+        "title": "Money making guide/Stringing magic shortbows",
+        "redirect": null,
+        "pageId": 715904,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 4880400,
+          "page": 4821600
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Stringing maple longbows:52edd8ae7714601d",
+      "page": "Money making guide/Stringing maple longbows",
+      "row": {
+        "id": 3786,
+        "name": "Stringing maple longbows",
+        "category": "processing",
+        "members": false,
+        "statedProfit": 3161200,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Fletching 45"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 715901,
+        "wikiRevisionId": 4020745840
+      },
+      "live": {
+        "title": "Money making guide/Stringing maple longbows",
+        "redirect": null,
+        "pageId": 715901,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3161200,
+          "page": 3066000
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Swarm fishing:fab1a84b915ea615",
+      "page": "Money making guide/Swarm fishing",
+      "row": {
+        "id": 4220,
+        "name": "Swarm fishing",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 2248534,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Fishing 92"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 74 (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 998458,
+        "wikiRevisionId": 2632887173
+      },
+      "live": {
+        "title": "Money making guide/Swarm fishing",
+        "redirect": null,
+        "pageId": 998458,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 2248534,
+          "page": 2263599
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Completing ED1 - Temple of Aminishi (Solo):71bf0062ad48194a",
+      "page": "Money making guide/Completing ED1 - Temple of Aminishi (Solo)",
+      "row": {
+        "id": 4100,
+        "name": "Completing ED1 - Temple of Aminishi (Solo)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 35499065,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "item",
+            "label": "A team of 1-3 other players"
+          },
+          {
+            "type": "item",
+            "label": "Elite dungeon chest upgrade for quick banking Daemonheim Rewards shop"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "Curse of the Black Stone (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 899939,
+        "wikiRevisionId": 2865268385
+      },
+      "live": {
+        "title": "Money making guide/Completing ED1 - Temple of Aminishi (Solo)",
+        "redirect": null,
+        "pageId": 899939,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 35499065,
+          "page": 33150283
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Defeating Croesus:4-person",
+      "page": "Money making guide/Defeating Croesus",
+      "row": {
+        "id": 3992,
+        "name": "Defeating Croesus (4-person)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 58492665,
+        "requirements": [
+          {
+            "type": "item",
+            "label": "Dive"
+          },
+          {
+            "type": "item",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "skill",
+            "label": "Construction 80 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Woodcutting 80 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Mining 80 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Fishing 80 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Hunter 80 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Double Surge codex (recommended)"
+          }
+        ],
+        "version": "4-person",
+        "wikiPageId": 848934,
+        "wikiRevisionId": 1665854440
+      },
+      "live": {
+        "title": "Money making guide/Defeating Croesus",
+        "redirect": null,
+        "pageId": 848934,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 58492665,
+          "page": 58816273
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Defeating Croesus:Duo",
+      "page": "Money making guide/Defeating Croesus",
+      "row": {
+        "id": 3993,
+        "name": "Defeating Croesus (Duo)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 74121716,
+        "requirements": [
+          {
+            "type": "item",
+            "label": "Dive"
+          },
+          {
+            "type": "item",
+            "label": "Bladed Dive"
+          },
+          {
+            "type": "skill",
+            "label": "Construction 80 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Woodcutting 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Mining 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Fishing 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Hunter 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Double Surge codex (recommended)"
+          }
+        ],
+        "version": "Duo",
+        "wikiPageId": 848934,
+        "wikiRevisionId": 1665854440
+      },
+      "live": {
+        "title": "Money making guide/Defeating Croesus",
+        "redirect": null,
+        "pageId": 848934,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 74121716,
+          "page": 74474810
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Iorwerth scouts:f7f1f45019e9173a",
+      "page": "Money making guide/Killing Iorwerth scouts",
+      "row": {
+        "id": 3806,
+        "name": "Killing Iorwerth scouts",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 3645568,
+        "requirements": [
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "skill",
+            "label": "Slayer 85 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Attack 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 97 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 83 (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 717232,
+        "wikiRevisionId": 2370087213
+      },
+      "live": {
+        "title": "Money making guide/Killing Iorwerth scouts",
+        "redirect": null,
+        "pageId": 717232,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3645568,
+          "page": 3614127
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound:Duo hard mode",
+      "page": "Money making guide/Killing Kerapac, the bound",
+      "row": {
+        "id": 3990,
+        "name": "Killing Kerapac, the bound (Duo hard mode)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 19707144,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89 (recommended)"
+          }
+        ],
+        "version": "Duo hard mode",
+        "wikiPageId": 848693,
+        "wikiRevisionId": 3958997559
+      },
+      "live": {
+        "title": "Money making guide/Killing Kerapac, the bound",
+        "redirect": null,
+        "pageId": 848693,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 19707144,
+          "page": 19616726
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound:Normal mode",
+      "page": "Money making guide/Killing Kerapac, the bound",
+      "row": {
+        "id": 3988,
+        "name": "Killing Kerapac, the bound (Normal mode)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 6721553,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89 (recommended)"
+          }
+        ],
+        "version": "Normal mode",
+        "wikiPageId": 848693,
+        "wikiRevisionId": 3958997559
+      },
+      "live": {
+        "title": "Money making guide/Killing Kerapac, the bound",
+        "redirect": null,
+        "pageId": 848693,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 6721553,
+          "page": 6695197
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound:Solo hard mode",
+      "page": "Money making guide/Killing Kerapac, the bound",
+      "row": {
+        "id": 3989,
+        "name": "Killing Kerapac, the bound (Solo hard mode)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 28802999,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89 (recommended)"
+          }
+        ],
+        "version": "Solo hard mode",
+        "wikiPageId": 848693,
+        "wikiRevisionId": 3958997559
+      },
+      "live": {
+        "title": "Money making guide/Killing Kerapac, the bound",
+        "redirect": null,
+        "pageId": 848693,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 28802999,
+          "page": 28700456
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing Kerapac, the bound:Trio hard mode",
+      "page": "Money making guide/Killing Kerapac, the bound",
+      "row": {
+        "id": 3991,
+        "name": "Killing Kerapac, the bound (Trio hard mode)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 15311207,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89 (recommended)"
+          }
+        ],
+        "version": "Trio hard mode",
+        "wikiPageId": 848693,
+        "wikiRevisionId": 3958997559
+      },
+      "live": {
+        "title": "Money making guide/Killing Kerapac, the bound",
+        "redirect": null,
+        "pageId": 848693,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 15311207,
+          "page": 15222655
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing TzKal-Zuk:Hard mode",
+      "page": "Money making guide/Killing TzKal-Zuk",
+      "row": {
+        "id": 4014,
+        "name": "Killing TzKal-Zuk (Hard mode)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 101142179,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 99"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106"
+          },
+          {
+            "type": "quest",
+            "label": "City of Senntisten"
+          },
+          {
+            "type": "quest",
+            "label": "Extinction"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 90 (recommended)"
+          }
+        ],
+        "version": "Hard mode",
+        "wikiPageId": 856546,
+        "wikiRevisionId": 1734056557
+      },
+      "live": {
+        "title": "Money making guide/Killing TzKal-Zuk",
+        "redirect": null,
+        "pageId": 856546,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 101142179,
+          "page": 101274382
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing TzKal-Zuk:Normal mode",
+      "page": "Money making guide/Killing TzKal-Zuk",
+      "row": {
+        "id": 4013,
+        "name": "Killing TzKal-Zuk (Normal mode)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 27320829,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 99"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106"
+          },
+          {
+            "type": "quest",
+            "label": "City of Senntisten"
+          },
+          {
+            "type": "quest",
+            "label": "Extinction"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 90 (recommended)"
+          }
+        ],
+        "version": "Normal mode",
+        "wikiPageId": 856546,
+        "wikiRevisionId": 1734056557
+      },
+      "live": {
+        "title": "Money making guide/Killing TzKal-Zuk",
+        "redirect": null,
+        "pageId": 856546,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 27320829,
+          "page": 27461388
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing corrupted scorpions:Off Slayer task",
+      "page": "Money making guide/Killing corrupted scorpions",
+      "row": {
+        "id": 3830,
+        "name": "Killing corrupted scorpions (Off Slayer task)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 1982532,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Slayer 88"
+          },
+          {
+            "type": "skill",
+            "label": "Melee 80"
+          },
+          {
+            "type": "quest",
+            "label": "Icthlarin's Little Helper"
+          }
+        ],
+        "version": "Off Slayer task",
+        "wikiPageId": 721575,
+        "wikiRevisionId": 1525034322
+      },
+      "live": {
+        "title": "Money making guide/Killing corrupted scorpions",
+        "redirect": null,
+        "pageId": 721575,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1982532,
+          "page": 2026107
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing corrupted scorpions:On Slayer task",
+      "page": "Money making guide/Killing corrupted scorpions",
+      "row": {
+        "id": 3831,
+        "name": "Killing corrupted scorpions (On Slayer task)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 6611574,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Slayer 88"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 80"
+          },
+          {
+            "type": "quest",
+            "label": "Icthlarin's Little Helper"
+          },
+          {
+            "type": "item",
+            "label": "Corrupted creature"
+          }
+        ],
+        "version": "On Slayer task",
+        "wikiPageId": 721575,
+        "wikiRevisionId": 1525034322
+      },
+      "live": {
+        "title": "Money making guide/Killing corrupted scorpions",
+        "redirect": null,
+        "pageId": 721575,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 6611574,
+          "page": 6656788
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing glacytes:718886e3ea629e36",
+      "page": "Money making guide/Killing glacytes",
+      "row": {
+        "id": 4033,
+        "name": "Killing glacytes",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 3394848,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "quest",
+            "label": "The World Wakes"
+          },
+          {
+            "type": "quest",
+            "label": "The Temple at Senntisten"
+          },
+          {
+            "type": "item",
+            "label": "Greater Chain"
+          },
+          {
+            "type": "item",
+            "label": "Magma Tempest"
+          },
+          {
+            "type": "item",
+            "label": "Corruption Blast"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 107 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 99 (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 862496,
+        "wikiRevisionId": 449971564
+      },
+      "live": {
+        "title": "Money making guide/Killing glacytes",
+        "redirect": null,
+        "pageId": 862496,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3394848,
+          "page": 3243136
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing hellhounds:9f2310f0bff89703",
+      "page": "Money making guide/Killing hellhounds",
+      "row": {
+        "id": 4219,
+        "name": "Killing hellhounds",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 22536950,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Summoning 45"
+          },
+          {
+            "type": "skill",
+            "label": "Slayer 45"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 92 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 70 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 55 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 99 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Temple at Senntisten (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 995211,
+        "wikiRevisionId": 3285840451
+      },
+      "live": {
+        "title": "Money making guide/Killing hellhounds",
+        "redirect": null,
+        "pageId": 995211,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 22536950,
+          "page": 21274829
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing kal'gerion demons:60fc7b6123dfc840",
+      "page": "Money making guide/Killing kal'gerion demons",
+      "row": {
+        "id": 3803,
+        "name": "Killing kal'gerion demons",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 7727321,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Dungeoneering 90"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 68"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 90"
+          },
+          {
+            "type": "skill",
+            "label": "Slayer 90"
+          },
+          {
+            "type": "quest",
+            "label": "Shadow of the Storm"
+          },
+          {
+            "type": "item",
+            "label": "Demon Slayer (perk)"
+          },
+          {
+            "type": "skill",
+            "label": "Melee 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 97 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "Dimension of Disaster (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 717190,
+        "wikiRevisionId": 1374563650
+      },
+      "live": {
+        "title": "Money making guide/Killing kal'gerion demons",
+        "redirect": null,
+        "pageId": 717190,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 7727321,
+          "page": 8090259
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing muspah:19e8be68a7697837",
+      "page": "Money making guide/Killing muspah",
+      "row": {
+        "id": 3610,
+        "name": "Killing muspah",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 7025567,
+        "requirements": [
+          {
+            "type": "quest",
+            "label": "Fate of the Gods"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 80 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 92 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 97 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "Desert Treasure (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 493580,
+        "wikiRevisionId": 4046081218
+      },
+      "live": {
+        "title": "Money making guide/Killing muspah",
+        "redirect": null,
+        "pageId": 493580,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 7025567,
+          "page": 7049285
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing ripper demons:0c69a658ba57dc17",
+      "page": "Money making guide/Killing ripper demons",
+      "row": {
+        "id": 3807,
+        "name": "Killing ripper demons",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 48043641,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Slayer 96"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95 (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 717265,
+        "wikiRevisionId": 3362747574
+      },
+      "live": {
+        "title": "Money making guide/Killing ripper demons",
+        "redirect": null,
+        "pageId": 717265,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 48043641,
+          "page": 47778824
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing spiritual mages:4ff23f844e09bc0e",
+      "page": "Money making guide/Killing spiritual mages",
+      "row": {
+        "id": 3636,
+        "name": "Killing spiritual mages",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 1939580,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Slayer 83"
+          },
+          {
+            "type": "skill",
+            "label": "Agility 70"
+          },
+          {
+            "type": "quest",
+            "label": "Troll Stronghold"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 80 (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 540025,
+        "wikiRevisionId": 3592289630
+      },
+      "live": {
+        "title": "Money making guide/Killing spiritual mages",
+        "redirect": null,
+        "pageId": 540025,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1939580,
+          "page": 1882912
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Arch-Glacor:Hard Mode 0 percent enrage claims",
+      "page": "Money making guide/Killing the Arch-Glacor",
+      "row": {
+        "id": 3983,
+        "name": "Killing the Arch-Glacor (Hard Mode 0 percent enrage claims)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 15620942,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "quest",
+            "label": "City of Senntisten"
+          },
+          {
+            "type": "skill",
+            "label": "Combat 138 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 1 (recommended)"
+          }
+        ],
+        "version": "Hard Mode 0 percent enrage claims",
+        "wikiPageId": 846830,
+        "wikiRevisionId": 2782760720
+      },
+      "live": {
+        "title": "Money making guide/Killing the Arch-Glacor",
+        "redirect": null,
+        "pageId": 846830,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 15620942,
+          "page": 15661902
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Arch-Glacor:Hard Mode 1000 percent enrage claims",
+      "page": "Money making guide/Killing the Arch-Glacor",
+      "row": {
+        "id": 3985,
+        "name": "Killing the Arch-Glacor (Hard Mode 1000 percent enrage claims)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 24177149,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "quest",
+            "label": "City of Senntisten"
+          },
+          {
+            "type": "skill",
+            "label": "Combat 138 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89 (recommended)"
+          }
+        ],
+        "version": "Hard Mode 1000 percent enrage claims",
+        "wikiPageId": 846830,
+        "wikiRevisionId": 2782760720
+      },
+      "live": {
+        "title": "Money making guide/Killing the Arch-Glacor",
+        "redirect": null,
+        "pageId": 846830,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 24177149,
+          "page": 24227953
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Arch-Glacor:Hard Mode 200 killstreak",
+      "page": "Money making guide/Killing the Arch-Glacor",
+      "row": {
+        "id": 3986,
+        "name": "Killing the Arch-Glacor (Hard Mode 200 killstreak)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 95506185,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "quest",
+            "label": "City of Senntisten"
+          },
+          {
+            "type": "skill",
+            "label": "Combat 138 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89 (recommended)"
+          }
+        ],
+        "version": "Hard Mode 200 killstreak",
+        "wikiPageId": 846830,
+        "wikiRevisionId": 2782760720
+      },
+      "live": {
+        "title": "Money making guide/Killing the Arch-Glacor",
+        "redirect": null,
+        "pageId": 846830,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 95506185,
+          "page": 95736593
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Arch-Glacor:Hard Mode streaking",
+      "page": "Money making guide/Killing the Arch-Glacor",
+      "row": {
+        "id": 3984,
+        "name": "Killing the Arch-Glacor (Hard Mode streaking)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 19924029,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Summoning 96"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95"
+          },
+          {
+            "type": "quest",
+            "label": "City of Senntisten"
+          },
+          {
+            "type": "skill",
+            "label": "Combat 138 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 106 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Invention 89 (recommended)"
+          }
+        ],
+        "version": "Hard Mode streaking",
+        "wikiPageId": 846830,
+        "wikiRevisionId": 2782760720
+      },
+      "live": {
+        "title": "Money making guide/Killing the Arch-Glacor",
+        "redirect": null,
+        "pageId": 846830,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 19924029,
+          "page": 19927379
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Arch-Glacor:Normal Mode, AFK with 1 mechanic",
+      "page": "Money making guide/Killing the Arch-Glacor",
+      "row": {
+        "id": 3982,
+        "name": "Killing the Arch-Glacor (Normal Mode, AFK with 1 mechanic)",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 1633653,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Summoning 68"
+          },
+          {
+            "type": "quest",
+            "label": "City of Senntisten"
+          },
+          {
+            "type": "skill",
+            "label": "Combat 100 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 70 (recommended)"
+          }
+        ],
+        "version": "Normal Mode, AFK with 1 mechanic",
+        "wikiPageId": 846830,
+        "wikiRevisionId": 2782760720
+      },
+      "live": {
+        "title": "Money making guide/Killing the Arch-Glacor",
+        "redirect": null,
+        "pageId": 846830,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1633653,
+          "page": 1634349
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing the Magister:44cc697550511766",
+      "page": "Money making guide/Killing the Magister",
+      "row": {
+        "id": 3702,
+        "name": "Killing the Magister",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 424705,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Slayer 95"
+          },
+          {
+            "type": "skill",
+            "label": "Attack 90"
+          },
+          {
+            "type": "skill",
+            "label": "Ranged 90"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90"
+          },
+          {
+            "type": "skill",
+            "label": "Necromancy 90"
+          },
+          {
+            "type": "quest",
+            "label": "Icthlarin's Little Helper"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Herblore 96 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 95 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Summoning 87 (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 626155,
+        "wikiRevisionId": 1469236814
+      },
+      "live": {
+        "title": "Money making guide/Killing the Magister",
+        "redirect": null,
+        "pageId": 626155,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 424705,
+          "page": 2809978
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing vyrelords and vyreladies:f9ed69de680768df",
+      "page": "Money making guide/Killing vyrelords and vyreladies",
+      "row": {
+        "id": 3726,
+        "name": "Killing vyrelords and vyreladies",
+        "category": "combat",
+        "members": true,
+        "statedProfit": 2847260,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Magic 78"
+          },
+          {
+            "type": "skill",
+            "label": "Defence 80"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 92"
+          },
+          {
+            "type": "quest",
+            "label": "River of Blood"
+          },
+          {
+            "type": "item",
+            "label": "Vyre_corpse#Columbarium_cremation"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 701059,
+        "wikiRevisionId": 2303663491
+      },
+      "live": {
+        "title": "Money making guide/Killing vyrelords and vyreladies",
+        "redirect": null,
+        "pageId": 701059,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 2847260,
+          "page": 2882991
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Archaeology Campus",
+      "page": "Money making guide/Pickpocketing Archaeology professors",
+      "row": {
+        "id": 4278,
+        "name": "Pickpocketing Archaeology professors (Archaeology Campus)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3006485,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Archaeology Campus",
+        "wikiPageId": 1096416,
+        "wikiRevisionId": 1229765015
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Archaeology professors",
+        "redirect": null,
+        "pageId": 1096416,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3006485,
+          "page": 3022169
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Daemonheim",
+      "page": "Money making guide/Pickpocketing Archaeology professors",
+      "row": {
+        "id": 4284,
+        "name": "Pickpocketing Archaeology professors (Daemonheim)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3120402,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 103"
+          },
+          {
+            "type": "skill",
+            "label": "Dungeoneering 95"
+          },
+          {
+            "type": "item",
+            "label": "On the Threshold of the Mind"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Daemonheim",
+        "wikiPageId": 1096416,
+        "wikiRevisionId": 1229765015
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Archaeology professors",
+        "redirect": null,
+        "pageId": 1096416,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3120402,
+          "page": 3096351
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Everlight",
+      "page": "Money making guide/Pickpocketing Archaeology professors",
+      "row": {
+        "id": 4281,
+        "name": "Pickpocketing Archaeology professors (Everlight)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3319473,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 42"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Everlight",
+        "wikiPageId": 1096416,
+        "wikiRevisionId": 1229765015
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Archaeology professors",
+        "redirect": null,
+        "pageId": 1096416,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3319473,
+          "page": 3359661
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Infernal Source",
+      "page": "Money making guide/Pickpocketing Archaeology professors",
+      "row": {
+        "id": 4280,
+        "name": "Pickpocketing Archaeology professors (Infernal Source)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3300634,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 29"
+          },
+          {
+            "type": "item",
+            "label": "Embrace the Chaos"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Infernal Source",
+        "wikiPageId": 1096416,
+        "wikiRevisionId": 1229765015
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Archaeology professors",
+        "redirect": null,
+        "pageId": 1096416,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3300634,
+          "page": 3310375
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Kharid-et",
+      "page": "Money making guide/Pickpocketing Archaeology professors",
+      "row": {
+        "id": 4279,
+        "name": "Pickpocketing Archaeology professors (Kharid-et)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3193982,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 58"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Kharid-et",
+        "wikiPageId": 1096416,
+        "wikiRevisionId": 1229765015
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Archaeology professors",
+        "redirect": null,
+        "pageId": 1096416,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3193982,
+          "page": 3200637
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Orthen",
+      "page": "Money making guide/Pickpocketing Archaeology professors",
+      "row": {
+        "id": 4286,
+        "name": "Pickpocketing Archaeology professors (Orthen)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3120402,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 90"
+          },
+          {
+            "type": "item",
+            "label": "Qualification - Associate"
+          },
+          {
+            "type": "item",
+            "label": "Know Thy Measure"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Orthen",
+        "wikiPageId": 1096416,
+        "wikiRevisionId": 1229765015
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Archaeology professors",
+        "redirect": null,
+        "pageId": 1096416,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3120402,
+          "page": 3096351
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Senntisten",
+      "page": "Money making guide/Pickpocketing Archaeology professors",
+      "row": {
+        "id": 4282,
+        "name": "Pickpocketing Archaeology professors (Senntisten)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3181944,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 67"
+          },
+          {
+            "type": "item",
+            "label": "Crossing that Bridge"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Senntisten",
+        "wikiPageId": 1096416,
+        "wikiRevisionId": 1229765015
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Archaeology professors",
+        "redirect": null,
+        "pageId": 1096416,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3181944,
+          "page": 3189524
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Stormguard Citadel",
+      "page": "Money making guide/Pickpocketing Archaeology professors",
+      "row": {
+        "id": 4283,
+        "name": "Pickpocketing Archaeology professors (Stormguard Citadel)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3297281,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 76"
+          },
+          {
+            "type": "skill",
+            "label": "Smithing 40"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Stormguard Citadel",
+        "wikiPageId": 1096416,
+        "wikiRevisionId": 1229765015
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Archaeology professors",
+        "redirect": null,
+        "pageId": 1096416,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3297281,
+          "page": 3316469
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Archaeology professors:Warforge",
+      "page": "Money making guide/Pickpocketing Archaeology professors",
+      "row": {
+        "id": 4285,
+        "name": "Pickpocketing Archaeology professors (Warforge)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3223983,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 108"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 83"
+          },
+          {
+            "type": "item",
+            "label": "Out of the Crucible"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Warforge",
+        "wikiPageId": 1096416,
+        "wikiRevisionId": 1229765015
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Archaeology professors",
+        "redirect": null,
+        "pageId": 1096416,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3223983,
+          "page": 3263447
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Goebie scavengers:44e95a943629877f",
+      "page": "Money making guide/Pickpocketing Goebie scavengers",
+      "row": {
+        "id": 4274,
+        "name": "Pickpocketing Goebie scavengers",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 4419334,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 102"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Reputation (Mazcab) (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 1095909,
+        "wikiRevisionId": 2463584292
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Goebie scavengers",
+        "redirect": null,
+        "pageId": 1095909,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 4419334,
+          "page": 4475802
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing Menaphos market guards:8f96f6b1b9353121",
+      "page": "Money making guide/Pickpocketing Menaphos market guards",
+      "row": {
+        "id": 4275,
+        "name": "Pickpocketing Menaphos market guards",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 2477506,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 104"
+          },
+          {
+            "type": "quest",
+            "label": "The Jack of Spades"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 1095925,
+        "wikiRevisionId": 2227626451
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing Menaphos market guards",
+        "redirect": null,
+        "pageId": 1095925,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 2477506,
+          "page": 2473152
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing TzHaar-Hur traders:21c51c6b99c95b91",
+      "page": "Money making guide/Pickpocketing TzHaar-Hur traders",
+      "row": {
+        "id": 4270,
+        "name": "Pickpocketing TzHaar-Hur traders",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 2629911,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 111"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Luck of the Dwarves (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 1092668,
+        "wikiRevisionId": 2989566385
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing TzHaar-Hur traders",
+        "redirect": null,
+        "pageId": 1092668,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 2629911,
+          "page": 2611710
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing elven workers:Amlodd",
+      "page": "Money making guide/Pickpocketing elven workers",
+      "row": {
+        "id": 3649,
+        "name": "Pickpocketing elven workers (Amlodd)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 1926939,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 94"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Totem of Crystal (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Amlodd",
+        "wikiPageId": 571065,
+        "wikiRevisionId": 2231204058
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing elven workers",
+        "redirect": null,
+        "pageId": 571065,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1926939,
+          "page": 1885902
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing elven workers:Cadarn",
+      "page": "Money making guide/Pickpocketing elven workers",
+      "row": {
+        "id": 3648,
+        "name": "Pickpocketing elven workers (Cadarn)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 1326669,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 93"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Totem of Crystal (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Cadarn",
+        "wikiPageId": 571065,
+        "wikiRevisionId": 2231204058
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing elven workers",
+        "redirect": null,
+        "pageId": 571065,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1326669,
+          "page": 1322396
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing elven workers:Crwys",
+      "page": "Money making guide/Pickpocketing elven workers",
+      "row": {
+        "id": 3652,
+        "name": "Pickpocketing elven workers (Crwys)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 1119574,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 97"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Totem of Crystal (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Crwys",
+        "wikiPageId": 571065,
+        "wikiRevisionId": 2231204058
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing elven workers",
+        "redirect": null,
+        "pageId": 571065,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1119574,
+          "page": 1099351
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing elven workers:Hefin",
+      "page": "Money making guide/Pickpocketing elven workers",
+      "row": {
+        "id": 3651,
+        "name": "Pickpocketing elven workers (Hefin)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 1273604,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 96"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Totem of Crystal (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Hefin",
+        "wikiPageId": 571065,
+        "wikiRevisionId": 2231204058
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing elven workers",
+        "redirect": null,
+        "pageId": 571065,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1273604,
+          "page": 1261707
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing elven workers:Iowerth",
+      "page": "Money making guide/Pickpocketing elven workers",
+      "row": {
+        "id": 3646,
+        "name": "Pickpocketing elven workers (Iowerth)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 1621337,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 91"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Totem of Crystal (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Iowerth",
+        "wikiPageId": 571065,
+        "wikiRevisionId": 2231204058
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing elven workers",
+        "redirect": null,
+        "pageId": 571065,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1621337,
+          "page": 1565754
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing elven workers:Ithell",
+      "page": "Money making guide/Pickpocketing elven workers",
+      "row": {
+        "id": 3647,
+        "name": "Pickpocketing elven workers (Ithell)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 1158250,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 92"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Totem of Crystal (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Ithell",
+        "wikiPageId": 571065,
+        "wikiRevisionId": 2231204058
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing elven workers",
+        "redirect": null,
+        "pageId": 571065,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 1158250,
+          "page": 1171099
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing elven workers:Meilyr",
+      "page": "Money making guide/Pickpocketing elven workers",
+      "row": {
+        "id": 3653,
+        "name": "Pickpocketing elven workers (Meilyr)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 967788,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 98"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Totem of Crystal (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Meilyr",
+        "wikiPageId": 571065,
+        "wikiRevisionId": 2231204058
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing elven workers",
+        "redirect": null,
+        "pageId": 571065,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 967788,
+          "page": 961597
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing elven workers:Trahaearn",
+      "page": "Money making guide/Pickpocketing elven workers",
+      "row": {
+        "id": 3650,
+        "name": "Pickpocketing elven workers (Trahaearn)",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 934447,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 95"
+          },
+          {
+            "type": "quest",
+            "label": "Plague's End"
+          },
+          {
+            "type": "skill",
+            "label": "Thieving 99 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Totem of Crystal (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": "Trahaearn",
+        "wikiPageId": 571065,
+        "wikiRevisionId": 2231204058
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing elven workers",
+        "redirect": null,
+        "pageId": 571065,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 934447,
+          "page": 933685
+        }
+      ]
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Pickpocketing fairy traders:424c8ea05295c8ad",
+      "page": "Money making guide/Pickpocketing fairy traders",
+      "row": {
+        "id": 4306,
+        "name": "Pickpocketing fairy traders",
+        "category": "gathering",
+        "members": true,
+        "statedProfit": 3394870,
+        "requirements": [
+          {
+            "type": "skill",
+            "label": "Thieving 113"
+          },
+          {
+            "type": "quest",
+            "label": "Lost City"
+          },
+          {
+            "type": "skill",
+            "label": "Archaeology 84 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Magic 90 (recommended)"
+          },
+          {
+            "type": "skill",
+            "label": "Prayer 80 (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "A Fairy Tale III - Battle at Ork's Rift (recommended)"
+          },
+          {
+            "type": "quest",
+            "label": "The Light Within (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Hard Ardougne achievements (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Five finger discount (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Crystal Mask (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Light Form (recommended)"
+          },
+          {
+            "type": "item",
+            "label": "Sticky Fingers (recommended)"
+          }
+        ],
+        "version": null,
+        "wikiPageId": 1113975,
+        "wikiRevisionId": 2360187786
+      },
+      "live": {
+        "title": "Money making guide/Pickpocketing fairy traders",
+        "redirect": null,
+        "pageId": 1113975,
+        "missing": false
+      },
+      "drifts": [
+        {
+          "field": "statedProfit",
+          "stored": 3394870,
+          "page": 3355119
+        }
+      ]
+    }
+  ],
+  "driftedCount": 58,
+  "clean": false
+}

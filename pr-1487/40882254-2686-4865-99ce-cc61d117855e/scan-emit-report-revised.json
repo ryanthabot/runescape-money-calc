@@ -1,0 +1,39 @@
+{
+  "ranAt": "2026-12-29T07:28:04.832Z",
+  "dataDir": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1468\\data",
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\40882254\\backend\\src\\data\\method-reviews.json",
+  "out": "C:\\Users\\ourde\\AppData\\Local\\Temp\\opencode\\rs1468\\emitted",
+  "rowsTotal": 4923,
+  "rowsNeedingReview": 65,
+  "pagesTotal": 3213,
+  "pagesFetched": 3213,
+  "pagesReusedFromCache": 3213,
+  "pagesMissing": 0,
+  "pagesUnreadable": [],
+  "skippedInvocations": [],
+  "categoryMembers": 136,
+  "startBatch": 21,
+  "afterIdentityKey": "method:rs3:Money making guide/Adding herbs to incense sticks:Torstol",
+  "batchesWritten": [
+    {
+      "file": "batch-021.json",
+      "batch": 21,
+      "entries": 59,
+      "verified": 52,
+      "outdated": 7,
+      "lastIdentityKey": "method:rs3:Money making guide/Raising rex dinosaurs:9d5285adb979fe3f"
+    }
+  ],
+  "totals": {
+    "entries": 59,
+    "verified": 52,
+    "outdated": 7
+  },
+  "excludedInFlight": 6,
+  "excludeSource": [
+    "none (issue #1468): three source-changed rows whose shipped entries stand - the emission emits only the identities that have no ledger entry, and a row whose entry exists is never re-emitted under a second one; and three identities the in-flight issue #1467 hand batches (batch-032.json and batch-043.json of pull request #1485) review with the same statuses and fingerprints, dropped from this emission so no identity is used twice across the audit's pull requests"
+  ],
+  "leftForBatchRevisions": {},
+  "leftAboveStop": 0,
+  "stoppedAt": null
+}

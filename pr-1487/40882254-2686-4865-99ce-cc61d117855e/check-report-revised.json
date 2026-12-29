@@ -1,0 +1,73 @@
+{
+  "ranAt": "2026-12-29T07:28:48.558Z",
+  "ledger": "C:\\Users\\ourde\\.codeden\\wt\\runescape-calc\\40882254\\backend\\src\\data\\method-reviews.json",
+  "mode": "cache",
+  "ledgerProblems": [],
+  "entriesTotal": 4920,
+  "verifiedChecked": 4516,
+  "handReviewedChecked": 1034,
+  "handReviewStanding": [
+    {
+      "identityKey": "guide:rs3:Money making guide/Killing frost dragons:",
+      "page": "Money making guide/Killing frost dragons",
+      "rule": "maintenance-flag",
+      "evidence": "flag word in a template opening (incomplete)"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting dust runes:Air altar",
+      "page": "Money making guide/Crafting dust runes",
+      "rule": "exclude-block",
+      "evidence": "{{Mmgtable |Activity = Crafting [[dust rune]]s |Version = Earth altar with Fort Forinthry Teleport |Image = [[File:Earth Altar inside.png|400px]] |Skill = * {{mmgreq|Runecrafting|10}} ({{mmgreq|Runecrafting|90|required=recommended}}) * {{mmgreq|Magic|82}} * {{mmgreq|Summoning|93|required=recommended}} * {{mmgreq|Archaeology|36|required=recommended}} * {{mmgreq|Agility|60|required=recommended}} * { …"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Crafting dust runes:Earth altar with hot air balloon",
+      "page": "Money making guide/Crafting dust runes",
+      "rule": "exclude-block",
+      "evidence": "{{Mmgtable |Activity = Crafting [[dust rune]]s |Version = Earth altar with Fort Forinthry Teleport |Image = [[File:Earth Altar inside.png|400px]] |Skill = * {{mmgreq|Runecrafting|10}} ({{mmgreq|Runecrafting|90|required=recommended}}) * {{mmgreq|Magic|82}} * {{mmgreq|Summoning|93|required=recommended}} * {{mmgreq|Archaeology|36|required=recommended}} * {{mmgreq|Agility|60|required=recommended}} * { …"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Enchanting bakriminel bolts:Diamond",
+      "page": "Money making guide/Enchanting bakriminel bolts",
+      "rule": "exclude-block",
+      "evidence": "{{Mmgtable |Activity = Enchanting [[Sapphire bakriminel bolts (e)]] |Version = Sapphire |Image = [[File:Bakriminel_bolts_5_detail.png|300px]] |Skill = * {{mmgreq|Fletching|90}} * {{mmgreq|Magic|90}} |Other = |Experience1 = Fletching |Experience1num = 115 |Experience2 = Magic |Experience2num = 120 |isperkill = y |kph name = Bolts per hour |kph = 8570 |Item = {{mmgreq|Elemental battlestaff}} |Input1 …"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Enchanting bakriminel bolts:Emerald",
+      "page": "Money making guide/Enchanting bakriminel bolts",
+      "rule": "exclude-block",
+      "evidence": "{{Mmgtable |Activity = Enchanting [[Sapphire bakriminel bolts (e)]] |Version = Sapphire |Image = [[File:Bakriminel_bolts_5_detail.png|300px]] |Skill = * {{mmgreq|Fletching|90}} * {{mmgreq|Magic|90}} |Other = |Experience1 = Fletching |Experience1num = 115 |Experience2 = Magic |Experience2num = 120 |isperkill = y |kph name = Bolts per hour |kph = 8570 |Item = {{mmgreq|Elemental battlestaff}} |Input1 …"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Enchanting bakriminel bolts:Opal",
+      "page": "Money making guide/Enchanting bakriminel bolts",
+      "rule": "exclude-block",
+      "evidence": "{{Mmgtable |Activity = Enchanting [[Sapphire bakriminel bolts (e)]] |Version = Sapphire |Image = [[File:Bakriminel_bolts_5_detail.png|300px]] |Skill = * {{mmgreq|Fletching|90}} * {{mmgreq|Magic|90}} |Other = |Experience1 = Fletching |Experience1num = 115 |Experience2 = Magic |Experience2num = 120 |isperkill = y |kph name = Bolts per hour |kph = 8570 |Item = {{mmgreq|Elemental battlestaff}} |Input1 …"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Enchanting bakriminel bolts:Ruby",
+      "page": "Money making guide/Enchanting bakriminel bolts",
+      "rule": "exclude-block",
+      "evidence": "{{Mmgtable |Activity = Enchanting [[Sapphire bakriminel bolts (e)]] |Version = Sapphire |Image = [[File:Bakriminel_bolts_5_detail.png|300px]] |Skill = * {{mmgreq|Fletching|90}} * {{mmgreq|Magic|90}} |Other = |Experience1 = Fletching |Experience1num = 115 |Experience2 = Magic |Experience2num = 120 |isperkill = y |kph name = Bolts per hour |kph = 8570 |Item = {{mmgreq|Elemental battlestaff}} |Input1 …"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Generating compost with a compost mound familiar:Normal account",
+      "page": "Money making guide/Generating compost with a compost mound familiar",
+      "rule": "exclude-block",
+      "evidence": "{{Mmgtable |Activity = Generating [[compost]] with a [[compost mound]] familiar |Version = Ironman |Image = [[File:Generate Compost.gif|294px]] |Skill = {{mmgreq|Summoning|28}} |Quest = {{mmgreq|Wolf Whistle}} |Other = Buckets All the Way Down upgrade from [[Sydekix's Shop of Balance]] |Input1 = Green charm |Input1num = 14 |Input1value = 0 |Input2 = Spirit shards |Input2num = 658 |Input2value = 25 …"
+    },
+    {
+      "identityKey": "method:rs3:Money making guide/Killing frost dragons:6eb334991ab72c51",
+      "page": "Money making guide/Killing frost dragons",
+      "rule": "maintenance-flag",
+      "evidence": "flag word in a template opening (incomplete)"
+    }
+  ],
+  "unchecked": [],
+  "pagesChecked": 3080,
+  "pagesFromCache": 3080,
+  "pagesFetched": 0,
+  "categoryMembers": 136,
+  "skippedInvocations": [],
+  "violations": [],
+  "ok": true
+}
