@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, act, cleanup } from '@testing-library/react';
+import { render, screen, within, act, cleanup, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { basename, join, relative, sep } from 'path';
@@ -818,5 +818,119 @@ describe('DataTable actions column', () => {
       <DataTable columns={ACTION_COLUMNS} rows={[]} rowKey={rowKey} caption="Sample" arrangement="cards" loading loadingLabel="Loading" sortable={false} />
     );
     expect(document.querySelectorAll('.data-table-skeleton-actions')).toHaveLength(6);
+  });
+});
+
+// #1245: a page that chases pages until a just-saved row is on the list hands
+// the row to `scrollToRow` as one request, and the table brings it into view.
+// The row is found by its `data-row-key`, so the active sort is whatever it
+// is; one request scrolls once, and later re-queries never yank the view
+// back. jsdom does not implement scrollIntoView, so the stub records who was
+// asked to scroll.
+describe('DataTable scroll to row', () => {
+  const scrollCalls = [];
+
+  function stubScrollIntoView() {
+    scrollCalls.length = 0;
+    HTMLElement.prototype.scrollIntoView = function scrollIntoViewStub(options) {
+      scrollCalls.push({ element: this, options });
+    };
+  }
+
+  afterEach(() => {
+    delete HTMLElement.prototype.scrollIntoView;
+    cleanup();
+  });
+
+  it('marks every rendered row and card with its data-row-key', () => {
+    renderTable();
+    expect(screen.getByRole('row', { name: /Coal/ })).toHaveAttribute('data-row-key', '3');
+    cleanup();
+    renderTable({ arrangement: 'cards' });
+    expect(screen.getByText('Coal').closest('li')).toHaveAttribute('data-row-key', '3');
+  });
+
+  it('brings the requested row into view once, then rests through re-queries', () => {
+    stubScrollIntoView();
+    const { rerender } = renderTable();
+    expect(scrollCalls).toHaveLength(0);
+
+    const request = { key: 3 };
+    rerender(<DataTable {...tableProps({ scrollToRow: request })} />);
+    const row = screen.getByRole('row', { name: /Coal/ });
+    expect(scrollCalls).toEqual([{ element: row, options: { block: 'nearest' } }]);
+
+    // The same request again — the list re-renders after a refresh — never
+    // asks for a second scroll.
+    rerender(
+      <DataTable
+        {...tableProps({
+          rows: [...ROWS, { id: 4, name: 'Iron ore', price: 5, volume: 1, profit: 1, notes: 'mine' }],
+          scrollToRow: request,
+        })}
+      />
+    );
+    expect(scrollCalls).toHaveLength(1);
+
+    // A new request asks again, even for the row it named before.
+    rerender(<DataTable {...tableProps({ scrollToRow: { key: 3 } })} />);
+    expect(scrollCalls).toHaveLength(2);
+    expect(scrollCalls[1].element).toBe(row);
+  });
+
+  it('finds the row wherever the page\u2019s own sort put it', () => {
+    stubScrollIntoView();
+    const { rerender } = renderTable();
+    // The page sorts in memory and hands the order back: the chased row is
+    // last here, where the default order had it first.
+    const reordered = [...ROWS].reverse();
+    rerender(<DataTable {...tableProps({ rows: reordered, scrollToRow: { key: 1 } })} />);
+    const row = screen.getByRole('row', { name: /Abyssal whip/ });
+    expect(scrollCalls).toEqual([{ element: row, options: { block: 'nearest' } }]);
+  });
+
+  it('brings the requested card into view', () => {
+    stubScrollIntoView();
+    const { rerender } = renderTable({ arrangement: 'cards' });
+    rerender(<DataTable {...tableProps({ arrangement: 'cards', scrollToRow: { key: 2 } })} />);
+    const card = screen.getByText('Rune platebody').closest('li');
+    expect(scrollCalls).toEqual([{ element: card, options: { block: 'nearest' } }]);
+  });
+
+  it('does nothing for a key that is not on the list, and never without the API', () => {
+    // No stub: jsdom's missing scrollIntoView is skipped, not thrown over.
+    renderTable({ scrollToRow: { key: 99 } });
+    expect(screen.getByRole('row', { name: /Coal/ })).toBeInTheDocument();
+    expect(HTMLElement.prototype.scrollIntoView).toBeUndefined();
+  });
+
+  it('moves the windowed frame so a slice beyond it mounts, then scrolls', () => {
+    stubScrollIntoView();
+    const rows = Array.from({ length: 500 }, (_, i) => ({
+      id: i + 1,
+      name: `Item ${i + 1}`,
+      price: 100 + i,
+      volume: 1,
+      profit: 1,
+      notes: 'bulk',
+    }));
+    const { rerender, container } = render(
+      <DataTable columns={COLUMNS} rows={rows} rowKey={rowKey} caption="Long list" />
+    );
+    const frame = container.querySelector('.data-table-scroll');
+    // The slice at the top is mounted; row 450 is not.
+    expect(container.querySelector('[data-row-key="450"]')).toBeNull();
+
+    rerender(
+      <DataTable columns={COLUMNS} rows={rows} rowKey={rowKey} caption="Long list" scrollToRow={{ key: 450 }} />
+    );
+    // The row's slice is not mounted yet, so the frame is moved near it — the
+    // browser's scroll event (jsdom: fired by hand) moves the window, and the
+    // run that follows scrolls the row the rest of the way into view.
+    expect(frame.scrollTop).toBeGreaterThan(0);
+    fireEvent.scroll(frame);
+    const row = container.querySelector('[data-row-key="450"]');
+    expect(row).not.toBeNull();
+    expect(scrollCalls).toEqual([{ element: row, options: { block: 'nearest' } }]);
   });
 });

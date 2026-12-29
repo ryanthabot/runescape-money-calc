@@ -1072,7 +1072,14 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   skeleton or empty state) and, when `onEndReached` is given, the scroll
   container and sentinel for infinite scroll: `loadingMore` is the status line
   while a chunk is out, and `loadMoreError` is the caller's node in the same
-  place, under the rows (which stay), when that chunk failed instead. A list
+  place, under the rows (which stay), when that chunk failed instead. It also
+  takes `scrollToRow`, one request (`{ key }`) to bring one row into view: the
+  row is found by its `data-row-key` under whatever sort is active and scrolled
+  to with `scrollIntoView` (block nearest), one scroll per request object, so
+  the list's later refreshes never yank the view back; a row the slice window
+  has not mounted moves the frame near it first, and the run that follows
+  finishes the scroll (MyMethods' save-chase hands the row it chased the pages
+  for over here, #1245). A list
   past 400 rows is windowed: the table mounts only the rows around its scroll
   viewport (8 rows of overscan) between two spacer rows that reserve the
   height of the rest, and the cards — only when the component owns their
@@ -1371,8 +1378,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   (direction.md 6.11) — with a quiet line naming the loaded count ("Showing 200 of 250
   methods") while pages remain — the server's page cap is never
   a silent ceiling (#1173). A save that creates, imports or moves a method chases the pages
-  until the saved method is on screen or the list is complete, so "Created" never lands on
-  a method the list hides. **The editor is a dialog** (`Modal
+  until the saved method is on the list or the list is complete, then hands the row to the
+  table as one request to bring it into view: membership in the loaded list alone never
+  meant on screen, for the frame's scroll container holds hundreds of rows below the fold
+  (#1245). **The editor is a dialog** (`Modal
   size="lg"`) whose fields are the shared form controls and whose three lists (Inputs, Outputs,
   Requirements) are tabs, each the shared `DataTable`; the item picker is the shared table
   (`ItemPicker`: search, then a row or its pick button picks, Enter searches and submits

@@ -105,3 +105,43 @@ test('a list longer than one page takes the frame, and the sentinel loads the re
   await expect(pageRoot(page)).toHaveClass(/my-methods-page--paged/);
   await expect(page.getByText(/^Showing /)).toHaveCount(0);
 });
+
+// #1245: the save-chase used to end at list membership, but the frame holds
+// hundreds of rows below its fold — the chased row must be brought into
+// view, not merely loaded. The created method sorts after every seeded name
+// (code-unit order ties of the all-null profits), so it lands on the second
+// page; the chase loads it and the row ends up inside the frame's viewport.
+test('a method created past the first page is chased and brought into view', async ({
+  page
+}) => {
+  await seedMethods(205);
+  await page.goto('/my-methods');
+  await expect(page.getByText(/^Showing 200 of \d+ methods$/)).toBeVisible();
+
+  await page.locator('.page-header').getByRole('button', { name: 'New Method' }).click();
+  const editor = page.getByRole('dialog', { name: 'New Method' });
+  await editor.getByLabel(/^Name/).fill(`${PREFIX} created`);
+  await editor.getByRole('button', { name: 'Create Method' }).click();
+  await expect(page.getByText(`Created "${PREFIX} created".`)).toBeVisible();
+
+  const createdName = `${PREFIX} created`;
+  await expect
+    .poll(() =>
+      page.evaluate((rowName) => {
+        const frame = document.querySelector('.data-table-scroll, .data-table-cards-wrap');
+        if (!frame) return null;
+        const row = [...frame.querySelectorAll('[data-row-key]')].find((el) =>
+          el.textContent.includes(rowName)
+        );
+        if (!row) return null;
+        const frameBox = frame.getBoundingClientRect();
+        const rowBox = row.getBoundingClientRect();
+        return {
+          scrolled: frame.scrollTop > 0,
+          rowInsideFrame:
+            rowBox.top >= frameBox.top - 1 && rowBox.bottom <= frameBox.bottom + 1
+        };
+      }, createdName)
+    )
+    .toEqual({ scrolled: true, rowInsideFrame: true });
+});

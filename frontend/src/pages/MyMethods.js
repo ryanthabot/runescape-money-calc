@@ -184,12 +184,16 @@ function MyMethods() {
   // A save that creates or moves a method can rank it beyond the pages
   // already loaded (the server orders by profit; the create answer carries
   // the row, not where it landed). Chase the pages until the saved method is
-  // on screen or the list is complete, so "Created" never means "somewhere
-  // down a list you cannot see" (#1173). The pending id clears during render
-  // once there is nothing left to wait for — after the save's own re-read
-  // has landed, not during it; the pages themselves come from the hook's own
-  // loadMore, one at a time.
+  // on the list or the list is complete — then hand the row to the table as
+  // one request to bring it into view (#1245): membership in the loaded list
+  // never meant "on screen", for the frame's scroll container holds hundreds
+  // of rows below the fold. The pending id clears during render once there is
+  // nothing left to wait for — after the save's own re-read has landed, not
+  // during it; the pages themselves come from the hook's own loadMore, one at
+  // a time. Each save makes a new request, so saving the same method again
+  // scrolls to it again.
   const [pendingId, setPendingId] = useState(null);
+  const [scrollTarget, setScrollTarget] = useState(null); // { key } — one request
   const pendingOnScreen =
     pendingId !== null &&
     current.status === 'ready' &&
@@ -199,6 +203,9 @@ function MyMethods() {
     pendingId !== null && current.status === 'ready' && !refreshing && !pendingOnScreen && !listComplete;
   if (pendingId !== null && current.status === 'ready' && !refreshing && !pendingChasing) {
     setPendingId(null);
+    // The row is on the list (or the list is complete without it — there is
+    // nothing to bring into view then, and the chase just ends).
+    if (pendingOnScreen) setScrollTarget({ key: pendingId });
   }
   useEffect(() => {
     if (!pendingChasing) return;
@@ -523,6 +530,7 @@ function MyMethods() {
           }
           onEndReached={paged ? loadMore : undefined}
           loadingMore={loadingMore}
+          scrollToRow={scrollTarget}
           empty={
             <EmptyState
               icon={EditIcon}
