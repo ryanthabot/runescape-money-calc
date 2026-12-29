@@ -1,0 +1,4 @@
+
+> runescape-money-calc@2.0.0-beta.3 lint
+> eslint backend/src backend/test frontend/src shared scripts e2e playwright.config.js --max-warnings=0
+

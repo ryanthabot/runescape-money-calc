@@ -1,0 +1,253 @@
+
+> runescape-money-calc@2.0.0-beta.3 test:e2e
+> node --test e2e/ports.check.js && playwright test
+
+Γ£ö honours E2E_BACKEND_PORT and E2E_FRONTEND_PORT (0.6931ms)
+Γ£ö rejects an invalid or shared override (70.0937ms)
+Γ£ö probes distinct, bindable ports that nothing else holds (152.2828ms)
+Γ£ö a pinned backend port is never reused for the probed frontend (71.8635ms)
+Γä╣ tests 4
+Γä╣ suites 0
+Γä╣ pass 4
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 369.511
+[WebServer] (node:25088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] vite v7.3.7 building client environment for production...
+[WebServer] transforming...
+[WebServer] Γ£ô 246 modules transformed.
+[WebServer] rendering chunks...
+[WebServer] computing gzip size...
+[WebServer] dist/index.html                            1.23 kB Γöé gzip:   0.63 kB
+[WebServer] dist/assets/shop-deals-kNrIhVc6.css        0.06 kB Γöé gzip:   0.08 kB
+[WebServer] dist/assets/shop-deals-CiftneW3.css        0.06 kB Γöé gzip:   0.08 kB
+[WebServer] dist/assets/ranked-list-DB7wJHc7.css       0.07 kB Γöé gzip:   0.09 kB
+[WebServer] dist/assets/screener-DXKPYdXt.css          0.12 kB Γöé gzip:   0.10 kB
+[WebServer] dist/assets/trades-CmCekVwh.css            0.12 kB Γöé gzip:   0.11 kB
+[WebServer] dist/assets/guides-GMg9pQ6f.css            0.16 kB Γöé gzip:   0.11 kB
+[WebServer] dist/assets/surfaces-DiIygRwc.css          0.19 kB Γöé gzip:   0.13 kB
+[WebServer] dist/assets/methods-TKy5Ul4s.css           0.20 kB Γöé gzip:   0.15 kB
+[WebServer] dist/assets/guides-CYwEbJCx.css            0.24 kB Γöé gzip:   0.16 kB
+[WebServer] dist/assets/data-table-CLagrvhm.css        0.24 kB Γöé gzip:   0.14 kB
+[WebServer] dist/assets/high-alch-GJlXRgLo.css         0.31 kB Γöé gzip:   0.18 kB
+[WebServer] dist/assets/methods-B4C325mu.css           0.32 kB Γöé gzip:   0.17 kB
+[WebServer] dist/assets/market-indexes-DNy5yNdA.css    0.33 kB Γöé gzip:   0.19 kB
+[WebServer] dist/assets/calculators-DShH2Ojh.css       0.37 kB Γöé gzip:   0.22 kB
+[WebServer] dist/assets/high-alch-bnvD_cCW.css         0.38 kB Γöé gzip:   0.21 kB
+[WebServer] dist/assets/trades-kduNw8_M.css            0.38 kB Γöé gzip:   0.20 kB
+[WebServer] dist/assets/item-sources-D_vtVFFF.css      0.52 kB Γöé gzip:   0.27 kB
+[WebServer] dist/assets/item-sources-RsdowBfZ.css      0.53 kB Γöé gzip:   0.24 kB
+[WebServer] dist/assets/yours-jT_rB_WE.css             0.58 kB Γöé gzip:   0.21 kB
+[WebServer] dist/assets/stat-strip-tVUIwROJ.css        0.58 kB Γöé gzip:   0.25 kB
+[WebServer] dist/assets/screener-CQK1h51y.css          0.69 kB Γöé gzip:   0.22 kB
+[WebServer] dist/assets/search-DPMi74LF.css            0.88 kB Γöé gzip:   0.31 kB
+[WebServer] dist/assets/settings-BNM8YQAK.css          0.94 kB Γöé gzip:   0.31 kB
+[WebServer] dist/assets/search-B5EFcnVt.css            1.09 kB Γöé gzip:   0.33 kB
+[WebServer] dist/assets/yours-B9gNcCwA.css             1.12 kB Γöé gzip:   0.35 kB
+[WebServer] dist/assets/settings-BoarfrLM.css          2.14 kB Γöé gzip:   0.54 kB
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] dist/assets/index-DdGK-x8c.css           114.10 kB Γöé gzip:  17.88 kB
+[WebServer] dist/assets/index-BQhUuLAI.js            547.04 kB Γöé gzip: 167.03 kB
+[WebServer] Γ£ô built in 7.59s
+[WebServer] [e2e] built frontend/dist in 8.0s
+[WebServer] Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-e2e-20276\runescape_calc.db
+[WebServer] [review-ledger] 4923 unmatched ledger entries (no stored row): guide:rs3:Money making guide/Adding herbs to incense sticks:, guide:rs3:Money making guide/Big Game Hunter:, guide:rs3:Money making guide/Blessing extra fine sand:, guide:rs3:Money making guide/Brewing greenman's ale:, guide:rs3:Money making guide/Buying bagged plants: (+4918 more)
+[WebServer] [wiki-refresh] methods harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] guides sync is stale or missing ΓÇö starting background sync
+[WebServer] [wiki-refresh] shop harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] drop harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] archaeology harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] equipment bonuses harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] disassembly harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] GE catalogue harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] update index harvest is stale or missing - starting background harvest
+[WebServer] [wiki-refresh] news harvest is stale or missing - starting background harvest
+[WebServer] [wiki-refresh] farming seed harvest is stale or missing ΓÇö starting background harvest
+[WebServer] [wiki-refresh] seasonal calendar harvest is stale or missing ΓÇö starting background harvest
+[WebServer] (node:19804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] Runescape Calc API server running on http://127.0.0.1:63005
+[WebServer] Database: C:\Users\ourde\AppData\Local\Temp\rscalc-e2e-20276\runescape_calc.db
+[WebServer] (node:11424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 152 tests using 1 worker
+
+(node:2284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [review-ledger] 4923 unmatched ledger entries (no stored row): guide:rs3:Money making guide/Adding herbs to incense sticks:, guide:rs3:Money making guide/Big Game Hunter:, guide:rs3:Money making guide/Blessing extra fine sand:, guide:rs3:Money making guide/Brewing greenman's ale:, guide:rs3:Money making guide/Buying bagged plants: (+4918 more)
+[WebServer] [review-ledger] 4923 unmatched ledger entries (no stored row): guide:rs3:Money making guide/Adding herbs to incense sticks:, guide:rs3:Money making guide/Big Game Hunter:, guide:rs3:Money making guide/Blessing extra fine sand:, guide:rs3:Money making guide/Brewing greenman's ale:, guide:rs3:Money making guide/Buying bagged plants: (+4918 more)
+[WebServer] [poller] market snapshot stored 10 items in 0.0s
+Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-e2e-20276\runescape_calc.db
+[WebServer] [poller] live-price archive stored 4 changed items
+  ok   1 [chromium] ΓÇ║ e2e\alerts.spec.js:176:1 ΓÇ║ above: the price rising past the target fires the alert, and re-arming waits again (1.0s)
+  ok   2 [chromium] ΓÇ║ e2e\alerts.spec.js:194:1 ΓÇ║ below: the price falling under the target fires the alert, and re-arming waits again (1.1s)
+  ok   3 [chromium] ΓÇ║ e2e\alerts.spec.js:210:1 ΓÇ║ percent move: a rise past the percent from the armed price fires, and re-arming re-bases (920ms)
+  ok   4 [chromium] ΓÇ║ e2e\alerts.spec.js:238:1 ΓÇ║ stops falling: a fall past the percent that ticks back up fires, and re-arming waits again (980ms)
+  ok   5 [chromium] ΓÇ║ e2e\alerts.spec.js:261:1 ΓÇ║ on a date: the day arriving fires the alert whatever the price, and re-arming waits again (937ms)
+  ok   6 [chromium] ΓÇ║ e2e\alerts.spec.js:287:1 ΓÇ║ the Alerts page reads cleanly in both themes, list and dialog (1.7s)
+  ok   7 [chromium] ΓÇ║ e2e\built-bundle-interop.spec.js:78:1 ΓÇ║ the built bundle renders wiki links on the market screener (252ms)
+[WebServer] [review-ledger] 4923 unmatched ledger entries (no stored row): guide:rs3:Money making guide/Adding herbs to incense sticks:, guide:rs3:Money making guide/Big Game Hunter:, guide:rs3:Money making guide/Blessing extra fine sand:, guide:rs3:Money making guide/Brewing greenman's ale:, guide:rs3:Money making guide/Buying bagged plants: (+4918 more)
+  ok   8 [chromium] ΓÇ║ e2e\built-bundle-interop.spec.js:102:1 ΓÇ║ the built bundle decodes and imports a pasted share link (874ms)
+  ok   9 [chromium] ΓÇ║ e2e\calculators.spec.js:24:1 ΓÇ║ the alchemiser calculator prices an item and follows the charge assumption (1.9s)
+[WebServer] [backfill] starting 90-day history for 4 items
+  ok  10 [chromium] ΓÇ║ e2e\calculators.spec.js:91:1 ΓÇ║ a failed recalculation offers a retry and keeps the last answer (1.4s)
+  ok  11 [chromium] ΓÇ║ e2e\calculators.spec.js:118:1 ΓÇ║ the Smithing calculator ranks a metal and lists what it does not cover (491ms)
+[WebServer] [backfill] 4/4 items
+[WebServer] [backfill] 3 items still sparse; retry 1/2
+[WebServer] [backfill] 3/3 items
+  ok  12 [chromium] ΓÇ║ e2e\calculators.spec.js:139:1 ΓÇ║ the Calculators page is accessible in both themes and every layout (11.1s)
+[WebServer] [backfill] 3 items still sparse; retry 2/2
+  ok  13 [chromium] ΓÇ║ e2e\collection-detail-prices.spec.js:36:1 ΓÇ║ collection detail prices every row once and names each figureΓÇÖs kind, with no row age of its own (1.8s)
+  ok  14 [chromium] ΓÇ║ e2e\collections.spec.js:46:1 ΓÇ║ a collection: create it, add items, edit one, reorder, remove, note it, rename it, delete it (3.2s)
+[WebServer] [backfill] 3/3 items
+[WebServer] [backfill] pass ended with 3 sparse items; retrying on the next snapshot
+  ok  15 [chromium] ΓÇ║ e2e\components-showcase.spec.js:33:1 ΓÇ║ the component showcase is accessible in both themes and all three layouts (5.4s)
+  ok  16 [chromium] ΓÇ║ e2e\components-showcase.spec.js:67:1 ΓÇ║ the dialogs open over the whole window, are accessible, and close on Escape (1.9s)
+  ok  17 [chromium] ΓÇ║ e2e\data-table-showcase.spec.js:24:1 ΓÇ║ the data-table showcase is accessible in both themes (3.1s)
+  ok  18 [chromium] ΓÇ║ e2e\data-table-window.spec.js:57:1 ΓÇ║ the windowed long list keeps the scroll position the player chose (1.7s)
+  ok  19 [chromium] ΓÇ║ e2e\data-table-window.spec.js:80:1 ΓÇ║ the windowed long list keeps the position through a jump to the end (815ms)
+  ok  20 [chromium] ΓÇ║ e2e\first-minute.spec.js:8:1 ΓÇ║ prices an item within three interactions from a fresh install (724ms)
+  ok  21 [chromium] ΓÇ║ e2e\first-minute.spec.js:39:1 ΓÇ║ reaches a profitable method within three interactions from a fresh install (794ms)
+  ok  22 [chromium] ΓÇ║ e2e\global-search.spec.js:37:1 ΓÇ║ Ctrl+K opens a seed method and an item from a fresh install (1.2s)
+  ok  23 [chromium] ΓÇ║ e2e\global-search.spec.js:64:1 ΓÇ║ Ctrl+K finds an item by its community nickname (1.1s)
+  ok  24 [chromium] ΓÇ║ e2e\global-search.spec.js:80:1 ΓÇ║ Ctrl+K finds an item by a nickname the player added (641ms)
+  ok  25 [chromium] ΓÇ║ e2e\global-search.spec.js:100:1 ΓÇ║ the open palette is accessible and renders in both themes (2.0s)
+  ok  26 [chromium] ΓÇ║ e2e\high-alch.spec.js:131:1 ΓÇ║ the table re-queries the server from the first chunk on every sort change (561ms)
+  ok  27 [chromium] ΓÇ║ e2e\high-alch.spec.js:148:1 ΓÇ║ the fire-rune stepper sends its count, and the strip follows it (474ms)
+  ok  28 [chromium] ΓÇ║ e2e\high-alch.spec.js:176:1 ΓÇ║ rows link the item to the wiki, and the link opens no drawer; an unknown price is a dash (457ms)
+  ok  29 [chromium] ΓÇ║ e2e\high-alch.spec.js:207:1 ΓÇ║ the details button opens the drawer, Escape closes it and focus comes back (595ms)
+  ok  30 [chromium] ΓÇ║ e2e\high-alch.spec.js:232:1 ΓÇ║ every layout opens on its own arrangement and the view switch flips it (925ms)
+  ok  31 [chromium] ΓÇ║ e2e\high-alch.spec.js:252:1 ΓÇ║ a failed load is an error with a Retry, never "no matches" (420ms)
+  ok  32 [chromium] ΓÇ║ e2e\high-alch.spec.js:276:1 ΓÇ║ a failed next chunk keeps the loaded rows and offers a Retry for that chunk (4.0s)
+  ok  33 [chromium] ΓÇ║ e2e\high-alch.spec.js:335:1 ΓÇ║ High Alch is accessible in both themes, in every layout and both arrangements (7.2s)
+  ok  34 [chromium] ΓÇ║ e2e\item-collection.spec.js:4:1 ΓÇ║ search an item, save it and add it to a collection (2.7s)
+  ok  35 [chromium] ΓÇ║ e2e\item-live-prices-panels.spec.js:58:1 ΓÇ║ panels: the no-data state spans the live-prices row (1.7s)
+  ok  36 [chromium] ΓÇ║ e2e\item-live-prices-panels.spec.js:97:1 ΓÇ║ panels: the loading skeleton fills the live-prices row (639ms)
+  ok  37 [chromium] ΓÇ║ e2e\item-live-prices-panels.spec.js:128:1 ΓÇ║ panels: the loaded path fills the live-prices row (657ms)
+  ok  38 [chromium] ΓÇ║ e2e\item-live-prices.spec.js:15:1 ΓÇ║ item page shows both sides of the live market (467ms)
+  ok  39 [chromium] ΓÇ║ e2e\item-live-prices.spec.js:40:1 ΓÇ║ item detail is accessible and renders in both themes (1.6s)
+  ok  40 [chromium] ΓÇ║ e2e\item-live-prices.spec.js:66:1 ΓÇ║ a stale snapshot says so and offers Refresh, in both themes (1.3s)
+  ok  41 [chromium] ΓÇ║ e2e\item-live-prices.spec.js:103:1 ΓÇ║ a Refresh keeps the figures on screen while it waits, asks once, and hands focus back to the panel (881ms)
+  ok  42 [chromium] ΓÇ║ e2e\item-page.spec.js:230:1 ΓÇ║ a result opens the itemΓÇÖs own page: both sides of the market, what to offer, the history, the facts, the sources and the calculator (577ms)
+  ok  43 [chromium] ΓÇ║ e2e\item-page.spec.js:289:1 ΓÇ║ each range chip fetches its own window and draws it (521ms)
+  ok  44 [chromium] ΓÇ║ e2e\item-page.spec.js:315:1 ΓÇ║ the calculator takes a quantity or a budget, and Save Item keeps the quantity (462ms)
+  ok  45 [chromium] ΓÇ║ e2e\item-page.spec.js:341:1 ΓÇ║ an item whose figures are unknown shows the em dash and the reason, never a 0 (359ms)
+  ok  46 [chromium] ΓÇ║ e2e\item-page.spec.js:375:1 ΓÇ║ a failed region is an error with its own Retry, and the rest of the page stands (426ms)
+  ok  47 [chromium] ΓÇ║ e2e\item-page.spec.js:390:1 ΓÇ║ the market home offers the curated tables as chips and JagexΓÇÖs categories as one select, and a table row opens its item (649ms)
+  ok  48 [chromium] ΓÇ║ e2e\item-page.spec.js:429:1 ΓÇ║ the item page and the market home are accessible in both themes and every layout (5.6s)
+  ok  49 [chromium] ΓÇ║ e2e\item-sources.spec.js:32:1 ΓÇ║ item page lists the method that makes it and deep-links into the method (774ms)
+  ok  50 [chromium] ΓÇ║ e2e\item-sources.spec.js:53:1 ΓÇ║ item the data does not mention shows the empty state (489ms)
+  ok  51 [chromium] ΓÇ║ e2e\item-sources.spec.js:65:1 ΓÇ║ panel is accessible and renders in both themes and every layout (5.4s)
+  ok  52 [chromium] ΓÇ║ e2e\item-sources.spec.js:102:1 ΓÇ║ loading and error states are accessible in both themes (1.7s)
+  ok  53 [chromium] ΓÇ║ e2e\keyboard-rows-axe.spec.js:182:1 ΓÇ║ changed pages are accessible in default layout: empty states and the converted row lists (3.5s)
+  ok  54 [chromium] ΓÇ║ e2e\link-check.spec.js:228:1 ΓÇ║ every view links only to canonical recorded wiki pages (15.5s)
+  ok  55 [chromium] ΓÇ║ e2e\link-check.spec.js:340:1 ΓÇ║ wiki links open outside the app (5.9s)
+  ok  56 [chromium] ΓÇ║ e2e\market-indexes.spec.js:39:1 ΓÇ║ the indexes strip is a strip of six stats with value, change, age and wiki links (511ms)
+  ok  57 [chromium] ΓÇ║ e2e\market-indexes.spec.js:86:1 ΓÇ║ the strip ages a stale day change as stale and a changeless series with no age (1.2s)
+  ok  58 [chromium] ΓÇ║ e2e\market-indexes.spec.js:162:1 ΓÇ║ the index assertions survive a slow /api/market/indexes response (6.3s)
+  ok  59 [chromium] ΓÇ║ e2e\market-indexes.spec.js:179:1 ΓÇ║ the indexes strip is accessible and renders in both themes (1.2s)
+  ok  60 [chromium] ΓÇ║ e2e\method-detail-links.spec.js:5:1 ΓÇ║ method detail names are wiki links (1.9s)
+  ok  61 [chromium] ΓÇ║ e2e\method-share.spec.js:5:1 ΓÇ║ share a method, preview the link and import it into My Methods (1.6s)
+  ok  62 [chromium] ΓÇ║ e2e\methods-guides.spec.js:99:1 ΓÇ║ Methods: the list ranks the methods, and the compare panel holds several without moving the list (1.3s)
+  ok  63 [chromium] ΓÇ║ e2e\methods-guides.spec.js:158:1 ΓÇ║ Guides: the address names the open guide, the editor is a dialog, and an address naming none says so (1.1s)
+  ok  64 [chromium] ΓÇ║ e2e\money-input.spec.js:5:1 ΓÇ║ the Screener max price accepts short money (523ms)
+  ok  65 [chromium] ΓÇ║ e2e\mymethods-create.spec.js:47:1 ΓÇ║ create a custom method through the item picker (1.9s)
+  ok  66 [chromium] ΓÇ║ e2e\mymethods-crud.spec.js:24:1 ΓÇ║ create, edit, duplicate and delete a custom method (3.7s)
+  ok  67 [chromium] ΓÇ║ e2e\mymethods-pagination.spec.js:74:1 ΓÇ║ a list within one page scrolls with the page, with no sentinel or count line (409ms)
+  ok  68 [chromium] ΓÇ║ e2e\mymethods-pagination.spec.js:85:1 ΓÇ║ a list longer than one page takes the frame, and the sentinel loads the rest on scroll (997ms)
+  ok  69 [chromium] ΓÇ║ e2e\mymethods-pagination.spec.js:114:1 ΓÇ║ a method created past the first page is chased and brought into view (2.0s)
+news-warnings: cleanup failed: DELETE http://127.0.0.1:63005/api/trades/2 answered 403
+news-warnings: cleanup failed: DELETE http://127.0.0.1:63005/api/trades/3 answered 403
+  ok  70 [chromium] ΓÇ║ e2e\news-warnings-cleanup.spec.js:37:1 ΓÇ║ the news-warnings scenario fails when its cleanup DELETE is refused (169ms)
+  ok  71 [chromium] ΓÇ║ e2e\news-warnings-clock.spec.js:24:1 ΓÇ║ the warnings contract still holds under a clock advanced past the warnings window (6.8s)
+  ok  72 [chromium] ΓÇ║ e2e\news-warnings.spec.js:13:1 ΓÇ║ a joined Update page warns about held items it mentions (140ms)
+  ok  73 [chromium] ΓÇ║ e2e\news.spec.js:12:1 ΓÇ║ the startup news harvest stores the mocked RSS feed (8ms)
+  ok  74 [chromium] ΓÇ║ e2e\offer-reader.spec.js:138:1 ΓÇ║ one press reads a fixture offer, the confirm logs exactly one trade (1.3s)
+  ok  75 [chromium] ΓÇ║ e2e\offer-reader.spec.js:164:1 ΓÇ║ repeating the same offer adds nothing: the dedupe answers duplicate (1.3s)
+  ok  76 [chromium] ΓÇ║ e2e\offer-reader.spec.js:183:1 ΓÇ║ a screenshot that is no offer answers the reason and records nothing (1.9s)
+  ok  77 [chromium] ΓÇ║ e2e\offer-reader.spec.js:217:5 ΓÇ║ the entry action under the three layouts ΓÇ║ cards: the header offers Read an offer (484ms)
+  ok  78 [chromium] ΓÇ║ e2e\offer-reader.spec.js:217:5 ΓÇ║ the entry action under the three layouts ΓÇ║ ledger: the header offers Read an offer (415ms)
+  ok  79 [chromium] ΓÇ║ e2e\offer-reader.spec.js:217:5 ΓÇ║ the entry action under the three layouts ΓÇ║ panels: the header offers Read an offer (448ms)
+  ok  80 [chromium] ΓÇ║ e2e\price-chart.spec.js:24:1 ΓÇ║ screener whip drawer shows chart overlays (1.1s)
+  ok  81 [chromium] ΓÇ║ e2e\price-chart.spec.js:41:1 ΓÇ║ chart renders in both themes with axe scan (3.9s)
+  ok  82 [chromium] ΓÇ║ e2e\price-chart.spec.js:63:1 ΓÇ║ the chart reads a day under the pointer and under the arrow keys (1.7s)
+  ok  83 [chromium] ΓÇ║ e2e\saved-items-prices.spec.js:68:1 ΓÇ║ saved items show guide prices, line totals and the filtered total (5.0s)
+  ok  84 [chromium] ΓÇ║ e2e\screener-signals.spec.js:130:1 ΓÇ║ the summary's movers and anomalies are panels of rows that open the item page (1.1s)
+  ok  85 [chromium] ΓÇ║ e2e\screener-signals.spec.js:181:1 ΓÇ║ every row carries its signals as badges, and the Signal chips ask the route for them (1.4s)
+  ok  86 [chromium] ΓÇ║ e2e\screener-signals.spec.js:254:1 ΓÇ║ the cards arrangement closes each card with its signals, and the chips are there too (936ms)
+  ok  87 [chromium] ΓÇ║ e2e\screener.spec.js:206:1 ΓÇ║ the page is composed from the shared parts, with the shared figures (660ms)
+  ok  88 [chromium] ΓÇ║ e2e\screener.spec.js:275:1 ΓÇ║ the 100 most traded render as ranked rows from the summary, each opening its item page (558ms)
+  ok  89 [chromium] ΓÇ║ e2e\screener.spec.js:315:1 ΓÇ║ the table re-queries the server from the first chunk on every sort change (786ms)
+  ok  90 [chromium] ΓÇ║ e2e\screener.spec.js:334:1 ΓÇ║ the filters reach the API as the server spells them, and Clear filters empties every field (1.3s)
+  ok  91 [chromium] ΓÇ║ e2e\screener.spec.js:369:1 ΓÇ║ loading is the shape of the table, and the rows replace it (2.0s)
+  ok  92 [chromium] ΓÇ║ e2e\screener.spec.js:384:1 ΓÇ║ a failed load is an error with a Retry, never "no matches" (669ms)
+  ok  93 [chromium] ΓÇ║ e2e\screener.spec.js:409:1 ΓÇ║ a failed next chunk keeps the loaded rows and offers a Retry for that chunk (2.8s)
+  ok  94 [chromium] ΓÇ║ e2e\screener.spec.js:465:1 ΓÇ║ an empty screen teaches the way out: with filters, one Clear filters; without, a Retry (1.0s)
+  ok  95 [chromium] ΓÇ║ e2e\screener.spec.js:490:1 ΓÇ║ the details button opens the drawer with the shared figures; Escape closes it and focus comes back (971ms)
+  ok  96 [chromium] ΓÇ║ e2e\screener.spec.js:523:1 ΓÇ║ every layout opens on its own arrangement and the view switch flips it (1.6s)
+  ok  97 [chromium] ΓÇ║ e2e\screener.spec.js:546:1 ΓÇ║ the Screener is accessible in both themes, in every layout and both arrangements (11.0s)
+  ok  98 [chromium] ΓÇ║ e2e\settings-arrangement-probe.spec.js:26:1 ΓÇ║ a broken arrangement no longer matches the pinned track list (1.1s)
+  ok  99 [chromium] ΓÇ║ e2e\settings.spec.js:127:1 ΓÇ║ the layout applies at once, loads on demand and persists across a reload (1.6s)
+  ok 100 [chromium] ΓÇ║ e2e\settings.spec.js:158:1 ΓÇ║ the theme is set from the page, persists across a reload, and the sidebarΓÇÖs switch does the same (1.3s)
+  ok 101 [chromium] ΓÇ║ e2e\settings.spec.js:182:1 ΓÇ║ the headerΓÇÖs chip and a tile for each kind of price age the appΓÇÖs prices in the chipΓÇÖs words (561ms)
+  ok 102 [chromium] ΓÇ║ e2e\settings.spec.js:211:1 ΓÇ║ a failed refresh is said once, in the header, and explained under the strip (449ms)
+  ok 103 [chromium] ΓÇ║ e2e\settings.spec.js:238:1 ΓÇ║ a kind the status cannot age is the em dash with its reason, never a 0 (448ms)
+  ok 104 [chromium] ΓÇ║ e2e\settings.spec.js:257:1 ΓÇ║ the data folder is the one the app answers; Copy puts it on the clipboard and says so (753ms)
+  ok 105 [chromium] ΓÇ║ e2e\settings.spec.js:279:1 ΓÇ║ a folder that could not be read is the red plate with Retry, and the Retry reads it again (679ms)
+  ok 106 [chromium] ΓÇ║ e2e\settings.spec.js:306:1 ΓÇ║ the sources open outside the app, and the wiki is credited once, where it is named (430ms)
+  ok 107 [chromium] ΓÇ║ e2e\settings.spec.js:326:1 ΓÇ║ the Settings page is accessible in every layout and both themes (5.1s)
+  ok 108 [chromium] ΓÇ║ e2e\settings.spec.js:344:1 ΓÇ║ the Settings page owns its arrangement in every layout, and no arrangement stylesheet of the layout changes it (3.1s)
+  ok 109 [chromium] ΓÇ║ e2e\share-link-wiki-url.spec.js:4:1 ΓÇ║ a share link whose wiki_url is not a runescape.wiki page imports the method and drops the address (1.5s)
+  ok 110 [chromium] ΓÇ║ e2e\shell-drawer.spec.js:19:1 ΓÇ║ the closed sidebar is not in the tab order (463ms)
+  ok 111 [chromium] ΓÇ║ e2e\shell-drawer.spec.js:33:1 ΓÇ║ the closed drawer leaves no serious or critical axe violation at tablet width (674ms)
+  ok 112 [chromium] ΓÇ║ e2e\shell-drawer.spec.js:38:1 ΓÇ║ at desktop width the sidebar is the permanent navigation: Tab reaches it and traps nothing (458ms)
+  ok 113 [chromium] ΓÇ║ e2e\shell-drawer.spec.js:68:1 ΓÇ║ the open drawer takes the focus, keeps Tab inside it and hands focus back on close (563ms)
+  ok 114 [chromium] ΓÇ║ e2e\shell-drawer.spec.js:82:1 ΓÇ║ Escape over the Quick find palette closes the palette, not the drawer behind it (517ms)
+  ok 115 [chromium] ΓÇ║ e2e\shell-drawer.spec.js:101:1 ΓÇ║ a nav link closes the drawer and the focus follows into the page (549ms)
+  ok 116 [chromium] ΓÇ║ e2e\shell-drawer.spec.js:113:1 ΓÇ║ Escape over a page modal closes the modal, not the drawer behind it (531ms)
+  ok 117 [chromium] ΓÇ║ e2e\shell-drawer.spec.js:140:1 ΓÇ║ a backdrop click and a toggle click close the drawer to the toggle (562ms)
+  ok 118 [chromium] ΓÇ║ e2e\shell.spec.js:18:1 ΓÇ║ the shell, navigation included, has no serious or critical axe violation in either theme (1.6s)
+  ok 119 [chromium] ΓÇ║ e2e\shell.spec.js:31:1 ΓÇ║ the first tab stop is a skip link that hands the focus to the page content (432ms)
+  ok 120 [chromium] ΓÇ║ e2e\shell.spec.js:134:1 ΓÇ║ the data-status chip renders in the footer, above Settings, in both themes (9.1s)
+  ok 121 [chromium] ΓÇ║ e2e\shop-deals.spec.js:147:1 ΓÇ║ the table re-queries the server from the first chunk on every sort change (802ms)
+  ok 122 [chromium] ΓÇ║ e2e\shop-deals.spec.js:235:1 ΓÇ║ served deals carry the after-tax contract figures (543ms)
+  ok 123 [chromium] ΓÇ║ e2e\shop-deals.spec.js:289:1 ΓÇ║ rows link the item and the shop to the wiki, and the links open no drawer (647ms)
+  ok 124 [chromium] ΓÇ║ e2e\shop-deals.spec.js:313:1 ΓÇ║ the details button opens the deal, Escape closes it and focus comes back (755ms)
+  ok 125 [chromium] ΓÇ║ e2e\shop-deals.spec.js:339:1 ΓÇ║ every layout opens on its own arrangement and the view switch flips it (1.3s)
+  ok 126 [chromium] ΓÇ║ e2e\shop-deals.spec.js:359:1 ΓÇ║ the header ages the shop prices, counts the deals and offers the harvest once (449ms)
+  ok 127 [chromium] ΓÇ║ e2e\shop-deals.spec.js:379:1 ΓÇ║ a failed load is an error with a Retry, never "no matches" (437ms)
+  ok 128 [chromium] ΓÇ║ e2e\shop-deals.spec.js:394:1 ΓÇ║ Shop deals is accessible in both themes, in every layout and both arrangements (8.6s)
+  ok 129 [chromium] ΓÇ║ e2e\shop-deals.spec.js:440:1 ΓÇ║ shop deals serve the empty state from disk, poll nothing and harvest on demand (20.9s)
+  ok 130 [chromium] ΓÇ║ e2e\table-row-links.spec.js:47:1 ΓÇ║ the Screener row links the item name and the link does not open the drawer (614ms)
+  ok 131 [chromium] ΓÇ║ e2e\table-row-links.spec.js:68:1 ΓÇ║ the Screener and Saved items are accessible and render in both themes (3.2s)
+  ok 132 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:87:1 ΓÇ║ a cleanup DELETE answered a failure status fails the run with the failed URL in the message (25ms)
+  ok 133 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:140:1 ΓÇ║ a failure on one id does not stop the cleanup: every id is still attempted (31ms)
+  ok 134 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:199:1 ΓÇ║ a cleanup whose DELETEs all fail names every failed URL in the one error (21ms)
+  ok 135 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:244:1 ΓÇ║ a cleanup DELETE that cannot be sent fails the run with the failed URL in the message (11ms)
+  ok 136 [chromium] ΓÇ║ e2e\trades-cleanup.spec.js:274:1 ΓÇ║ 200 and 404 both pass, warn nothing and leave no trades behind (26ms)
+  ok 137 [chromium] ΓÇ║ e2e\trades-export.spec.js:61:1 ΓÇ║ sets the csv content type, attachment disposition and excluded-non-iso header (5ms)
+  ok 138 [chromium] ΓÇ║ e2e\trades-export.spec.js:75:1 ΓÇ║ emits the list columns as the header row (3ms)
+  ok 139 [chromium] ΓÇ║ e2e\trades-export.spec.js:86:1 ΓÇ║ answers the canonical /export path and the /export.csv spelling alike (7ms)
+  ok 140 [chromium] ΓÇ║ e2e\trades-export.spec.js:99:1 ΓÇ║ uses CRLF record separators (4ms)
+  ok 141 [chromium] ΓÇ║ e2e\trades-export.spec.js:111:1 ΓÇ║ quotes fields with commas and quotes per RFC 4180 (4ms)
+  ok 142 [chromium] ΓÇ║ e2e\trades-export.spec.js:123:1 ΓÇ║ exports the filtered set newest first with no pagination (7ms)
+  ok 143 [chromium] ΓÇ║ e2e\trades-export.spec.js:136:1 ΓÇ║ filters by api_item_id (4ms)
+  ok 144 [chromium] ΓÇ║ e2e\trades-export.spec.js:148:1 ΓÇ║ filters by from/to with date-only to as a whole day (5ms)
+  ok 145 [chromium] ΓÇ║ e2e\trades-export.spec.js:167:1 ΓÇ║ returns the header only when the filtered set is empty (3ms)
+  ok 146 [chromium] ΓÇ║ e2e\trades-export.spec.js:177:1 ΓÇ║ rejects invalid filters with 422 (3ms)
+  ok 147 [chromium] ΓÇ║ e2e\trades-page.spec.js:151:1 ΓÇ║ record a trade, see it listed, export the CSV and delete it (1.3s)
+  ok 148 [chromium] ΓÇ║ e2e\trades-page.spec.js:229:1 ΓÇ║ a legacy trade whose product exceeds the safe integer is listed with its exact total (373ms)
+  ok 149 [chromium] ΓÇ║ e2e\trades-page.spec.js:251:1 ΓÇ║ the page, its rows, its filtered list, its dialogs and its load error have no serious or critical axe violation (4.0s)
+  ok 150 [chromium] ΓÇ║ e2e\watchlist.spec.js:31:1 ΓÇ║ the Watchlist: add an item, see it with its price, remove it (1.5s)
+  ok 151 [chromium] ΓÇ║ e2e\yours-arrangements.spec.js:130:1 ΓÇ║ the Yours pages own their arrangement in Ledger and Panels (3.3s)
+  ok 152 [chromium] ΓÇ║ e2e\yours-arrangements.spec.js:151:1 ΓÇ║ no arrangement stylesheet of the layout, wherever it lands, changes the Yours pagesΓÇÖ arrangement (3.6s)
+
+  152 passed (4.9m)
