@@ -17,7 +17,9 @@
 //     outdated: the wiki itself excludes the method and files the page under
 //     obsolete money-making guides (the batch-006/008 rule; every balanced
 //     block is read, not only the first -- the tabbed-page revision, issue
-//     #1415). {{MMGWarning}} alone is the wiki's risk caution, not a
+//     #1415; the census walks past an invocation that never closes and
+//     records it, issue #1459, so a malformed opening never blinds the sweep
+//     to a block below it). {{MMGWarning}} alone is the wiki's risk caution, not a
 //     maintenance flag: the row stays verified with the caution quoted (the
 //     MMGWarning-alone rule).
 //   - A page listed in the live Category:Obsolete money making guides with
@@ -43,7 +45,11 @@
 //     pass in batches of 50, then one raw-wikitext read per page through
 //     services/wiki.js (the shared 5-requests-per-second politeness budget),
 //     a byte-level census of every balanced template invocation for the six
-//     flag words and of every balanced Mmgtable block for Exclude, the live
+//     flag words and of every balanced Mmgtable block for Exclude -- an
+//     invocation that never closes is skipped and recorded (the page, the
+//     position, the raw text up to a bounded length) in the scan report,
+//     the census continuing past it to the end of the wikitext (issue
+//     #1459), the live
 //     category membership, and the rendered stated profit of the listed
 //     pages. It then emits wrapper-shaped batch files for the rows the
 //     shipped batches do not already own: the first --size rows after the
@@ -130,6 +136,9 @@ const FLAG_TEMPLATES = [
 // {{Outdated price}} and other prefixed templates never match.
 const FLAG_BYTE_PATTERN =
   /\{\{\s*(?:Template:)?(obsolete|outdated|cleanup|under\s+construction|incomplete|rfd)\s*[\n|}]/i;
+// The raw text a skipped invocation records, bounded: its opening is what
+// names it, and an invocation that never closes runs to the end of the page.
+const SKIPPED_INVOCATION_TEXT_LIMIT = 200;
 
 // The explicit marker on every entry the scan emits: the entry-level
 // `reviewer` field's value meaning "the standing status was written by this
@@ -280,12 +289,18 @@ function parseTemplateParams(body) {
  * The page census: every balanced template invocation on the page, the six
  * maintenance flags among them (census plus the byte-level backstop), every
  * balanced {{Mmgtable}} / {{Mmgtable recurring}} block with its Exclude
- * verdict, and every {{MMGWarning}} with its quoted caution. Pure.
+ * verdict, and every {{MMGWarning}} with its quoted caution. An invocation
+ * that never closes is skipped and recorded in `skipped` (its position and
+ * raw text, bounded), the walk continuing past its opening braces to the end
+ * of the wikitext, so every well-formed block after it is still classified
+ * (issue #1459: the census used to stop at the first unbalanced `{{`).
+ * Pure.
  *
  * @param {string} wikitext
  * @returns {{ invocations: number, flags: Array<{name: string, invocation: string}>,
  *   flagByteHits: string[], mmgBlocks: Array<{exclude: boolean}>,
- *   excludeBlocks: string[], mmgWarnings: string[] }}
+ *   excludeBlocks: string[], mmgWarnings: string[],
+ *   skipped: Array<{position: number, text: string}> }}
  */
 function censusWikitext(wikitext) {
   const result = {
@@ -294,7 +309,8 @@ function censusWikitext(wikitext) {
     flagByteHits: [],
     mmgBlocks: [],
     excludeBlocks: [],
-    mmgWarnings: []
+    mmgWarnings: [],
+    skipped: []
   };
   if (typeof wikitext !== 'string' || wikitext === '') return result;
 
@@ -304,7 +320,17 @@ function censusWikitext(wikitext) {
     if (wikitext[i] === '{' && wikitext[i + 1] === '{') {
       const openIndex = i;
       const closeIndex = wiki.findBalancedEnd(wikitext, openIndex);
-      if (closeIndex < 0) break; // unbalanced braces: nothing more to walk
+      if (closeIndex < 0) {
+        // An invocation that never closes (issue #1459): record its opening
+        // bounded and keep walking past it -- the census used to stop here,
+        // classifying everything below the malformed opening on nothing.
+        result.skipped.push({
+          position: openIndex,
+          text: wikitext.slice(openIndex, openIndex + SKIPPED_INVOCATION_TEXT_LIMIT)
+        });
+        i = openIndex + 2;
+        continue;
+      }
       const whole = wikitext.slice(openIndex, closeIndex);
       // Store the invocation bounded: a page's Mmgtable block can be tens of
       // kilobytes, and the census (and the cache file that records it) needs
@@ -445,6 +471,12 @@ function buildHistoryNote(verdict, { census, listed = false, renderedProfits = [
   parts.push(
     `every balanced template invocation on the page censused (${census.invocations} invocations) for the six maintenance flags {{Obsolete}}, {{Outdated}}, {{Cleanup}}, {{Under construction}}, {{Incomplete}}, {{Rfd}} plus the byte-level backstop`
   );
+  if (Array.isArray(census.skipped) && census.skipped.length > 0) {
+    const first = census.skipped[0];
+    parts.push(
+      `${census.skipped.length} malformed invocation(s) never closed and were skipped with the census continuing past them (first at position ${first.position}: ${quoteInvocation(first.text)})`
+    );
+  }
   if (verdict === 'flagged') {
     const flag = census.flags[0];
     if (flag) parts.push(`the page carries ${quoteInvocation(flag.invocation)} - a wiki maintenance flag`);
@@ -962,6 +994,18 @@ async function runScan(options) {
       }
     }
 
+    // The invocations that never closed, named per page (issue #1459): the
+    // census skipped them and continued, and the report carries the openings
+    // so a hand review can read the malformed region itself.
+    const skippedInvocations = [];
+    for (const title of pageTitles) {
+      const page = pages.get(title);
+      if (!page || !page.census || !Array.isArray(page.census.skipped)) continue;
+      for (const skip of page.census.skipped) {
+        skippedInvocations.push({ page: title, position: skip.position, text: skip.text });
+      }
+    }
+
     const scanReport = {
       ranAt: new Date().toISOString(),
       dataDir: path.resolve(dataDir),
@@ -974,6 +1018,7 @@ async function runScan(options) {
       pagesReusedFromCache: reusedPages,
       pagesMissing: [...pages.values()].filter((p) => p.missing).length,
       pagesUnreadable: unreadable,
+      skippedInvocations,
       categoryMembers: categoryMembers.length,
       startBatch,
       afterIdentityKey: afterKey,
@@ -1069,6 +1114,19 @@ function buildReviewNote(batch, pages, { reviewer, today, excludeSource, categor
   );
   parts.push(
     `${pageNames.length} page(s) re-read live through services/wiki.js under the shared politeness budget (${invocations} balanced template invocations censused for the six maintenance flags {{Obsolete}}, {{Outdated}}, {{Cleanup}}, {{Under construction}}, {{Incomplete}}, {{Rfd}}, plus the byte-level backstop; every balanced {{Mmgtable}}/{{Mmgtable recurring}} block read for Exclude); the live ${OBSOLETE_CATEGORY} (${categoryMembers} members) checked per page, its price branch read from the rendered stated profit where a page is listed.`
+  );
+  const skipped = [];
+  for (const pageName of pageNames) {
+    const page = pages.get(pageName);
+    if (!page || !page.census || !Array.isArray(page.census.skipped)) continue;
+    for (const skip of page.census.skipped) {
+      skipped.push(`${pageName} (position ${skip.position}: ${quoteInvocation(skip.text)})`);
+    }
+  }
+  parts.push(
+    skipped.length > 0
+      ? `Malformed invocations that never closed, skipped and recorded with the census continuing past them: ${skipped.join('; ')}.`
+      : 'No malformed invocation stands on any page of this batch.'
   );
   parts.push(
     flagged.length > 0
@@ -1246,6 +1304,20 @@ async function runCheck(options) {
     states.set(title, state);
   }
 
+  // The invocations that never closed on the checked pages (issue #1459),
+  // recorded the same way the scan records them: named, never a violation --
+  // the census continued past them, so the classification stands on every
+  // well-formed block.
+  const skippedInvocations = [];
+  for (const title of pageTitles) {
+    const state = states.get(title);
+    const census = state && state.census;
+    if (!census || !Array.isArray(census.skipped)) continue;
+    for (const skip of census.skipped) {
+      skippedInvocations.push({ page: title, position: skip.position, text: skip.text });
+    }
+  }
+
   for (const entry of verified) {
     const title = entry.identity && entry.identity.page;
     const page = states.get(title);
@@ -1344,6 +1416,7 @@ async function runCheck(options) {
     pagesFromCache: states.size - fetchedPages,
     pagesFetched: fetchedPages,
     categoryMembers: memberSet.size,
+    skippedInvocations,
     violations,
     ok: problems.length === 0 && violations.length === 0 && unchecked.length === 0
   };
@@ -1388,6 +1461,7 @@ module.exports = {
   FLAG_TEMPLATES,
   FLAG_BYTE_PATTERN,
   SWEEP_REVIEWER,
+  SKIPPED_INVOCATION_TEXT_LIMIT,
   USAGE,
   parseArgs,
   normalizeTemplateName,

@@ -44,6 +44,11 @@ const RECIPE_PAGE = 'Steel bar';
 // The frost-dragon shape: the flag word sits behind braces the census's
 // balanced walk cannot reach, so only the byte-level backstop surfaces it.
 const BYTE_FLAG_PAGE = 'Money making guide/Tabbered equipment guide';
+// The #1459 page: one invocation that never closes sits above an Exclude
+// block; the census must skip the opening, record it and still read the
+// block (the page is not listed in the obsolete category, so the Exclude
+// rule alone decides).
+const BROKEN_OPENING_PAGE = 'Money making guide/Malformed opening';
 // The unreadable page is a recipe page whose name sorts after every other
 // fixture row, so the scan emits everything else and hard-stops on it last.
 const UNREADABLE_PAGE = 'Thorium bar';
@@ -65,6 +70,8 @@ const WIKITEXTS = {
   [RECIPE_PAGE]: 'A smithing recipe page. {{Recipe|Steel bar}} No flags here.',
   [BYTE_FLAG_PAGE]:
     "{{Mmgtable\n|Activity = Tabbered equipment guide\n}}\n{{{{ broken\n{{incomplete|It doesn't work when you actually use it.}}",
+  [BROKEN_OPENING_PAGE]:
+    '{{Quote|This template is never closed\n{{Mmgtable\n|Activity = Malformed opening\n| Exclude = Yes\n}}',
   [UNREADABLE_PAGE]: '' // fetchRawPage throws for this one; the text never lands
 };
 
@@ -92,7 +99,8 @@ const RESOLVED = {
   [MISSING_PAGE]: { title: null, page_id: null, pageId: null, missing: true, url: null },
   [RECIPE_PAGE]: { title: RECIPE_PAGE, page_id: 901, pageId: 901, missing: false, url: null },
   [UNREADABLE_PAGE]: { title: UNREADABLE_PAGE, page_id: 599, pageId: 599, missing: false, url: null },
-  [BYTE_FLAG_PAGE]: { title: BYTE_FLAG_PAGE, page_id: 560, pageId: 560, missing: false, url: null }
+  [BYTE_FLAG_PAGE]: { title: BYTE_FLAG_PAGE, page_id: 560, pageId: 560, missing: false, url: null },
+  [BROKEN_OPENING_PAGE]: { title: BROKEN_OPENING_PAGE, page_id: 570, pageId: 570, missing: false, url: null }
 };
 
 function stubWiki({ withUnreadablePage = true } = {}) {
@@ -176,6 +184,7 @@ insertGuide({ id: 43, wiki_key: LISTED_PRICE_PAGE, name: 'Picking somethings', w
 insertGuide({ id: 44, wiki_key: REDIRECT_PAGE, name: 'Old guide name', wiki_page_id: 530, wiki_revision_id: 5301 });
 insertGuide({ id: 45, wiki_key: MISSING_PAGE, name: 'Gone forever', wiki_page_id: null, wiki_revision_id: 5501 });
 insertGuide({ id: 46, wiki_key: WARNING_PAGE, name: 'Warned picks', wiki_page_id: 540, wiki_revision_id: 5401 });
+insertGuide({ id: 47, wiki_key: BROKEN_OPENING_PAGE, name: 'Malformed opening', wiki_page_id: 570, wiki_revision_id: 5701 });
 
 insertMethod({
   id: 21,
@@ -397,9 +406,11 @@ describe('censusWikitext', () => {
   });
 
   it('surfaces a flag the brace walk cannot reach through the byte backstop', () => {
-    // The walk stops at the unbalanced braces; the byte scan still finds the
-    // flag opening behind them.
-    const census = sweep.censusWikitext('{{{{ broken\n{{Cleanup|still seen}}');
+    // The flag invocation itself never closes, so no balanced invocation
+    // carries the name; the byte scan still finds the opening behind the
+    // unbalanced braces (#1449's frost-dragon shape -- there the page ends
+    // inside the unclosed tag, so there is nothing balanced to census).
+    const census = sweep.censusWikitext('{{{{ broken\n{{Cleanup|still seen');
     expect(census.flags).toEqual([]);
     expect(census.flagByteHits).toEqual(['cleanup']);
   });
@@ -423,6 +434,82 @@ describe('censusWikitext', () => {
     expect(census.invocations).toBe(2);
     expect(census.mmgWarnings).toHaveLength(1);
     expect(census.mmgWarnings[0]).toContain('Be wary');
+  });
+});
+
+// --- Unbalanced invocations (issue #1459) -----------------------------------------
+
+// The hand batches' rule was "every template, every table": one malformed
+// invocation must not blind the census to everything after it. The census
+// used to stop at the first unbalanced `{{`, so an Exclude block below it was
+// never seen and the page's entries came out verified.
+describe('an invocation that never closes (issue #1459)', () => {
+  const BROKEN_ABOVE_EXCLUDE =
+    '{{Quote|This template is never closed\n{{Mmgtable\n|Activity = Broken opening\n| Exclude = Yes\n}}';
+  const BROKEN_FLAG_ABOVE_EXCLUDE =
+    '{{Cleanup|Tagged by a bot, never closed\n{{Mmgtable\n|Activity = Broken cleanup\n| Exclude = Yes\n}}';
+
+  it('keeps classifying blocks after an invocation that never closes', () => {
+    const census = sweep.censusWikitext(BROKEN_ABOVE_EXCLUDE);
+    expect(census.mmgBlocks).toEqual([{ exclude: true }]);
+    expect(census.excludeBlocks).toHaveLength(1);
+    expect(census.skipped).toEqual([
+      { position: 0, text: expect.stringContaining('{{Quote') }
+    ]);
+  });
+
+  it('finds an Exclude block below an unclosed flag invocation', () => {
+    const census = sweep.censusWikitext(BROKEN_FLAG_ABOVE_EXCLUDE);
+    expect(census.mmgBlocks).toEqual([{ exclude: true }]);
+    expect(census.excludeBlocks).toHaveLength(1);
+  });
+
+  it('counts a balanced nested invocation inside a block as one block and skips nothing', () => {
+    const census = sweep.censusWikitext(
+      '{{Mmgtable\n|Activity = Nested\n|Item1 = {{lc:Adamantite bar}}\n| Exclude = Yes\n}}'
+    );
+    expect(census.mmgBlocks).toEqual([{ exclude: true }]);
+    expect(census.excludeBlocks).toHaveLength(1);
+    expect(census.invocations).toBe(1);
+    expect(census.skipped).toEqual([]);
+  });
+
+  it('flips a page with an unclosed invocation above its Exclude block to outdated', () => {
+    // The issue's headline: the census used to stop at the malformed
+    // invocation, the Exclude rule never saw the block, and the entries came
+    // out verified.
+    const census = sweep.censusWikitext(BROKEN_ABOVE_EXCLUDE);
+    const verdict = sweep.pageVerdict(census, { listed: false, renderedProfits: [] });
+    expect(verdict).toBe('exclude');
+    const entry = sweep.buildEntry(
+      { kind: 'guide', page: BROKEN_OPENING_PAGE, version: null, variantKey: null, pageId: 570, wikiRevisionId: 5701 },
+      { verdict, pageId: 570, census, listed: false, renderedProfits: [], redirect: null },
+      { reviewer: 'factory-audit', today: '2026-12-28' }
+    );
+    expect(entry.status).toBe('outdated');
+    expect(entry.reason).toContain('Exclude = Yes');
+  });
+
+  it('censuses a balanced flag behind an invocation that never closes', () => {
+    // After the skip the walk continues, so a well-formed invocation below
+    // the malformed opening is classified as itself (MediaWiki matches the
+    // innermost braces the same way).
+    const census = sweep.censusWikitext('{{{{ broken\n{{Cleanup|still seen}}');
+    expect(census.flags.map((flag) => flag.name)).toEqual(['cleanup']);
+    expect(census.invocations).toBe(1);
+    expect(census.skipped).toHaveLength(2);
+  });
+
+  it('bounds the raw text a skipped invocation records', () => {
+    const census = sweep.censusWikitext(
+      '{{Cleanup|' + 'x'.repeat(5000) + '\n{{Mmgtable\n| Exclude = Yes\n}}'
+    );
+    expect(census.skipped).toHaveLength(1);
+    expect(census.skipped[0].position).toBe(0);
+    expect(census.skipped[0].text.length).toBe(sweep.SKIPPED_INVOCATION_TEXT_LIMIT);
+    expect(census.skipped[0].text).toContain('{{Cleanup');
+    // The block below the malformed opening is still censused.
+    expect(census.mmgBlocks).toEqual([{ exclude: true }]);
   });
 });
 
@@ -832,7 +919,7 @@ describe('runScan', () => {
     const names = report.batchesWritten.map((batch) => batch.file);
     expect(names).toEqual(['batch-002.json', 'batch-003.json', 'batch-004.json']);
     const sizes = report.batchesWritten.map((batch) => batch.entries);
-    expect(sizes).toEqual([5, 5, 2]);
+    expect(sizes).toEqual([5, 5, 3]);
   });
 
   it('walks the keys in their own order: strictly increasing across every file', () => {
@@ -902,6 +989,11 @@ describe('runScan', () => {
     // The Exclude page (its second block carries the flag): outdated.
     expect(byKey.get('method:rs3:Money making guide/Excluded bananas:exclude-hash').status).toBe('outdated');
     expect(byKey.get('guide:rs3:Money making guide/Excluded bananas:').status).toBe('outdated');
+    // The #1459 page: the Exclude block below the unclosed invocation is
+    // still censused, so the rows are outdated per the batch-006 rule.
+    const brokenOpening = byKey.get('guide:rs3:Money making guide/Malformed opening:');
+    expect(brokenOpening.status).toBe('outdated');
+    expect(brokenOpening.reason).toContain('Exclude = Yes');
     // The listed price branch: verified, the figure recorded.
     const listed = byKey.get('guide:rs3:Money making guide/Picking somethings:');
     expect(listed.status).toBe('verified');
@@ -921,7 +1013,7 @@ describe('runScan', () => {
   it('hard-stops at the unreadable page and reports what it left behind', () => {
     expect(report.stoppedAt).toBe('recipe:rs3:Thorium bar:unreadable-hash');
     expect(report.pagesUnreadable.map((page) => page.page)).toEqual([UNREADABLE_PAGE]);
-    expect(report.totals.entries).toBe(12);
+    expect(report.totals.entries).toBe(13);
     // No emitted batch spans the gap: every recorded boundary sorts before
     // the stopped row.
     for (const batch of report.batchesWritten) {
@@ -945,14 +1037,27 @@ describe('runScan', () => {
     expect(cache.pages[LISTED_PRICE_PAGE].listed).toBe(true);
     expect(cache.pages[LISTED_PRICE_PAGE].renderedProfits).toEqual([-12345]);
     expect(cache.pages[MISSING_PAGE].missing).toBe(true);
+    // The skipped invocation rides the census into the cache (#1459).
+    expect(cache.pages[BROKEN_OPENING_PAGE].census.skipped).toHaveLength(1);
+  });
+
+  it('names the invocations that never closed in the scan report and the batch note', () => {
+    expect(report.skippedInvocations).toEqual([
+      { page: BROKEN_OPENING_PAGE, position: 0, text: expect.stringContaining('{{Quote') }
+    ]);
+    // The batch file's _review note names the skip too: the ledger entry's
+    // evidence shows the census walked past a malformed opening.
+    const note = JSON.parse(fs.readFileSync(path.join(BATCH_FOLDER, 'batch-002.json'), 'utf8'))._review;
+    expect(note).toContain('Malformed opening (position 0');
+    expect(note).toContain('census continuing past them');
   });
 
   it('totals the verdicts across the written files', () => {
-    // 12 entries: verified are the clean, price-branch, warning, redirect
-    // and recipe rows; outdated are the flag, exclude (x2), unexplained
-    // (both Overpriced picks rows) and missing rows. The unreadable page's
-    // row stays behind the stop.
-    expect(report.totals).toEqual({ entries: 12, verified: 6, outdated: 6 });
+    // 13 entries: verified are the clean, price-branch, warning, redirect
+    // and recipe rows; outdated are the flag, exclude (x2), malformed
+    // opening, unexplained (both Overpriced picks rows) and missing rows.
+    // The unreadable page's row stays behind the stop.
+    expect(report.totals).toEqual({ entries: 13, verified: 6, outdated: 7 });
   });
 });
 
@@ -1031,12 +1136,15 @@ describe('runCheck', () => {
     expect(wiki.fetchRawPage).not.toHaveBeenCalled();
     expect(wiki.apiGet).not.toHaveBeenCalled();
     expect(result.report.pagesFetched).toBe(0);
+    // None of the verified pages carries a malformed invocation; the check
+    // names skipped invocations for the pages it examines (#1459).
+    expect(result.report.skippedInvocations).toEqual([]);
   });
 
   it('validates the ledger holds together', async () => {
     const result = await sweep.runCheck({ cache: path.join(dataDir, 'sweep-cache.json') });
     expect(result.report.ledgerProblems).toEqual([]);
-    expect(result.report.entriesTotal).toBe(14); // 2 shipped + 12 swept
+    expect(result.report.entriesTotal).toBe(15); // 2 shipped + 13 swept
   });
 
   it('leaves a hand-reviewed verified entry alone on a live page: the disagreement is standing, never a violation', async () => {
@@ -1076,7 +1184,8 @@ describe('runCheck', () => {
         handEntry({ kind: 'guide', identity: { game: 'rs3', page: BYTE_FLAG_PAGE, version: null, pageId: 560 } }),
         handEntry({ identity: { game: 'rs3', page: FLAG_PAGE, version: null, variantKey: 'hand-flag-hash', pageId: 511 } }),
         handEntry({ identity: { game: 'rs3', page: EXCLUDE_PAGE, version: null, variantKey: 'hand-exclude-hash', pageId: 510 } }),
-        handEntry({ identity: { game: 'rs3', page: CLEAN_PAGE, version: null, variantKey: 'hand-clean-hash', pageId: 501 } })
+        handEntry({ identity: { game: 'rs3', page: CLEAN_PAGE, version: null, variantKey: 'hand-clean-hash', pageId: 501 } }),
+        handEntry({ identity: { game: 'rs3', page: BROKEN_OPENING_PAGE, version: null, variantKey: 'hand-broken-hash', pageId: 570 } })
       ]
     };
     const handFile = path.join(BATCH_FOLDER, 'batch-011.json');
@@ -1091,13 +1200,24 @@ describe('runCheck', () => {
       expect(result.code).toBe(0);
       expect(result.report.ok).toBe(true);
       expect(result.report.violations).toEqual([]);
-      expect(result.report.handReviewedChecked).toBe(4);
-      // Three mechanical disagreements named, the clean page absent.
+      expect(result.report.handReviewedChecked).toBe(5);
+      // Four mechanical disagreements named, the clean page absent.
       const standing = result.report.handReviewStanding;
       expect(standing.map((item) => item.rule).sort()).toEqual([
         'exclude-block',
+        'exclude-block',
         'maintenance-flag',
         'maintenance-flag'
+      ]);
+      // The skipped invocations on the freshly fetched pages are recorded in
+      // the check output (#1459): named, never a violation -- the
+      // broken-opening page's Quote, and the frost-dragon page's two
+      // unclosed `{{` openings (whose census continues to the balanced
+      // {{incomplete}} behind them).
+      expect(result.report.skippedInvocations).toEqual([
+        { page: BROKEN_OPENING_PAGE, position: 0, text: expect.stringContaining('{{Quote') },
+        { page: BYTE_FLAG_PAGE, position: 51, text: expect.stringContaining('{{incomplete') },
+        { page: BYTE_FLAG_PAGE, position: 53, text: expect.stringContaining('{{ broken') }
       ]);
       const byteFlag = standing.find((item) => item.rule === 'maintenance-flag' && item.page === BYTE_FLAG_PAGE);
       expect(byteFlag.evidence).toContain('incomplete');
