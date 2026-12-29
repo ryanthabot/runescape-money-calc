@@ -414,9 +414,14 @@ function matchingRows(db, entry) {
       .all(pageId, page, pageId);
   }
   const source = kind === 'recipe' ? 'wiki-recipe' : 'wiki-mmg';
+  // The compared fields ride along for review-sweep.js's compare mode (issue
+  // #1458), which reads the stored row off this same match; the apply path
+  // below uses only id and wiki_revision_id of what comes back.
   return db
     .prepare(
-      `SELECT id, wiki_revision_id FROM methods
+      `SELECT id, wiki_revision_id, name, category, members, requirements, stated_profit,
+              wiki_page, wiki_page_id, version, variant_key
+         FROM methods
         WHERE source = ?
           AND ((wiki_page_id IS NOT NULL AND wiki_page_id = ?)
             OR (wiki_page = ? AND (wiki_page_id IS NULL OR ? IS NULL)))
@@ -566,6 +571,7 @@ module.exports = {
   loadLedger,
   validateLedger,
   identityKey,
+  matchingRows,
   ensureReviewColumns,
   applyReviewLedger
 };
