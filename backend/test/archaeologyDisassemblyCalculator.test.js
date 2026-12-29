@@ -82,7 +82,10 @@ const FIXTURE_ARTEFACTS = [
   { page_name: 'Venator dagger', item_id: 91011, chronotes: 392, level: 5, experience: 305.1 },
   { page_name: 'Praetorian hood', item_id: 91012, chronotes: 1096, level: 114, experience: 36666.7 },
   { page_name: 'Fixture Unpriced artefact', item_id: 91013, chronotes: 50, level: 10, experience: 1000 },
-  { page_name: 'Fixture Unprofiled artefact', item_id: 91014, chronotes: 60, level: 20, experience: 2000 }
+  { page_name: 'Fixture Unprofiled artefact', item_id: 91014, chronotes: 60, level: 20, experience: 2000 },
+  // No item id anywhere in the store: the profile must resolve through the
+  // page name, whose stored spelling differs in case.
+  { page_name: 'Fixture Casename artefact', item_id: null, chronotes: 70, level: 10, experience: 1500 }
 ];
 
 // artefact page name -> [material, item id, quantity]
@@ -95,13 +98,17 @@ const FIXTURE_MATERIALS = {
     ['Ancient vis', 51103, 36],
     ['Samite silk', 51104, 48],
     ['Zarosian insignia', 51102, 40],
-    ['Death rune', 51105, 30]
+    ['Death rune', 51105, 30],
+    // The artefact's own damaged input, priced nowhere: the route must
+    // exclude it from the materials cost, its price view and prices_known.
+    ['Praetorian hood (damaged)', null, 1]
   ],
   'Fixture Unpriced artefact': [
     ['Death rune', 51105, 10],
     ['Ghost ink', null, 5] // priced nowhere: the artefact's gp figures answer null
   ],
-  'Fixture Unprofiled artefact': [['Death rune', 51105, 1]]
+  'Fixture Unprofiled artefact': [['Death rune', 51105, 1]],
+  'Fixture Casename artefact': [['Death rune', 51105, 2]]
 };
 
 // The disassembly profiles: the two real artefact bucket rows (the wiki's
@@ -169,6 +176,23 @@ const UNPRICED_RAW = {
   name: 'Fixture Unpriced artefact'
 };
 
+// The stored spelling differs from the artefact's page name in case, and
+// carries no item id: only the case-insensitive page-name fallback can
+// resolve it.
+const CASENAME_RAW = {
+  totalweight: 100,
+  junk: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  mat_quantity: 2,
+  special: { 'Historic components': { chance: 80, quantity: 20 } },
+  xp: '2.0',
+  materials: { 'Base parts': 100 },
+  category: 'default',
+  mastermod: 1,
+  level: 10,
+  item_quantity: 1,
+  name: 'FIXTURE CASENAME ARTEFACT'
+};
+
 const DISASSEMBLY_PROFILES = [
   {
     name: 'Venator dagger',
@@ -208,6 +232,19 @@ const DISASSEMBLY_PROFILES = [
     item_id: 91013,
     profile_key: 'unpriced-artefact',
     raw: UNPRICED_RAW
+  },
+  {
+    name: 'FIXTURE CASENAME ARTEFACT',
+    level: 10,
+    category: 'default',
+    normal_materials: ['Base parts'],
+    special_materials: ['Historic components'],
+    augmented: 0,
+    required_quantity: 1,
+    normal_material_quantity: 2,
+    item_id: null,
+    profile_key: 'casename-artefact',
+    raw: CASENAME_RAW
   }
 ];
 
@@ -248,6 +285,12 @@ function seedFixture() {
     level: 10,
     chronotes: 100
   });
+  addCollection({
+    page_name: 'Fixture Disassembly ByName',
+    name: 'Fixture Disassembly ByName',
+    level: 10,
+    chronotes: 50
+  });
 
   const db = getDatabase();
   const artefactStmt = db.prepare(
@@ -277,6 +320,7 @@ function seedFixture() {
     membershipStmt.run('Fixture Disassembly', name, index + 1, artefact.item_id);
   });
   membershipStmt.run('Fixture Disassembly Unpriced', 'Fixture Unpriced artefact', 1, 91013);
+  membershipStmt.run('Fixture Disassembly ByName', 'Fixture Casename artefact', 1, null);
 
   const profileStmt = db.prepare(
     `INSERT INTO disassembly_items
@@ -480,10 +524,11 @@ describe('GET /api/calculators/archaeology/disassembly over the recorded fixture
   it('resolves a compound category not in the chance table through the profile\'s own weights', async () => {
     const res = await calc({ collection: 'Fixture Disassembly' }).expect(200);
     const hood = praetorianArtefact(res.body);
-    // "magic 24" has no base category in the shipped table (the wiki's own
-    // data module files it under "magic armour", which the repo does not
-    // transcribe), so the profile's stored weights answer: 35/30/30/3/2
-    // over 100 - the same numbers - with the row's own master modifier.
+    // The trailing-digit base of "magic 24" is "magic", which is no row in
+    // the shipped table (its weights sit under "magic armour", a name the
+    // base-name rule cannot reach), so the profile's own stored weights
+    // answer: 35/30/30/3/2 over 100 - the same numbers, with the row's own
+    // master modifier.
     const cover = hood.normal_components.find((c) => c.name === 'Cover parts');
     expect(cover.chance).toBeCloseTo(0.35, 12);
     expect(cover.junk).toBe(0); // artefact rows carry an all-zero junk table
@@ -532,12 +577,39 @@ describe('GET /api/calculators/archaeology/disassembly over the recorded fixture
     expect(withoutRate.body.collections[0].profit_per_hour).toBeNull();
   });
 
+  it('resolves a profile through the page name, case-insensitively, when the artefact has no item id', async () => {
+    // 'Fixture Casename artefact' carries no item id and the store's row is
+    // spelled 'FIXTURE CASENAME ARTEFACT': only the case-insensitive
+    // page-name fallback can resolve it.
+    const res = await calc({ collection: 'Fixture Disassembly ByName' }).expect(200);
+    const row = res.body.collections[0];
+    expect(row.disassemblable_artefacts).toBe(1);
+    const artefact = row.artefacts[0];
+    expect(artefact.name).toBe('Fixture Casename artefact');
+    expect(artefact.excluded_reason).toBeUndefined();
+    expect(artefact.disassembly_profile.category).toBe('default');
+    // Fully priced: the ancient band (16 Historic at the large crate), the
+    // normal component (chance 1 from the profile's own weights, 2 rolls)
+    // and the stored materials.
+    expect(artefact.prices_known).toBe(true);
+    expect(artefact.unpriced).toEqual([]);
+    expect(artefact.ancient_components_value.best.value).toBe(149528);
+    expect(artefact.normal_components[0].expected_per_artefact).toBeCloseTo(2, 12);
+    expect(artefact.components_value.value).toBe(149528 + 2 * 1300);
+    expect(artefact.materials_cost.value).toBe(2 * 97);
+    expect(artefact.profit_per_artefact.value).toBe(149528 + 2 * 1300 - 2 * 97);
+    // Its own age meta: the catalogue snapshot, not an unknown.
+    expect(artefact.materials_cost.fetched_at).toBe(new Date(CATALOGUE_FETCHED_AT).toISOString());
+    expect(row.profit_per_artefact.value).toBe(149528 + 2 * 1300 - 2 * 97);
+  });
+
   it('ranks by profit per artefact with nulls last and answers the filter case-insensitively', async () => {
     const res = await calc({ artefacts_per_hour: '10' }).expect(200);
     expect(res.body.ranked_by).toBe('profit_per_artefact');
-    expect(res.body.count).toBe(2);
+    expect(res.body.count).toBe(3);
     expect(res.body.collections.map((row) => row.collection.name)).toEqual([
       'Fixture Disassembly',
+      'Fixture Disassembly ByName',
       'Fixture Disassembly Unpriced'
     ]);
     expect(res.body.prices_known).toBe(false); // the unpriced collection answers last
@@ -614,7 +686,7 @@ describe('GET /api/calculators/archaeology/disassembly over the recorded fixture
     const harvestSpy = jest.spyOn(archaeologyHarvest, 'runArchaeologyHarvest');
     const disassemblySpy = jest.spyOn(disassemblyHarvest, 'runDisassemblyHarvest');
     const res = await calc().expect(200);
-    expect(res.body.count).toBe(2);
+    expect(res.body.count).toBe(3);
     for (const row of res.body.collections) {
       expect(row.profit_per_artefact.value).toBeNull();
       for (const artefact of row.artefacts) {
@@ -644,8 +716,19 @@ describe('GET /api/calculators/archaeology/disassembly over the recorded fixture
     expect(venator.components_value.fetched_at).toBe(new Date(CATALOGUE_FETCHED_AT).toISOString());
     expect(venator.components_value.age_seconds).toBe(300); // the mocked five minutes
     expect(venator.profit_per_artefact.kind).toBe('live-computed');
-    expect(venator.materials_cost.kind).toBe('live-computed');
+    // The artefact-level totals age by the stalest instant among the priced
+    // inputs that entered them - the snapshot here, not an unknown.
+    expect(venator.materials_cost).toEqual({
+      value: 81736,
+      kind: 'live-computed',
+      fetched_at: new Date(CATALOGUE_FETCHED_AT).toISOString(),
+      age_seconds: 300
+    });
+    expect(venator.profit_per_artefact.fetched_at).toBe(new Date(CATALOGUE_FETCHED_AT).toISOString());
+    expect(venator.profit_per_artefact.age_seconds).toBe(300);
     expect(venator.wiki_basis_profit_per_artefact.kind).toBe('live-computed (wiki basis)');
+    expect(venator.wiki_basis_profit_per_artefact.fetched_at).toBe(new Date(CATALOGUE_FETCHED_AT).toISOString());
+    expect(venator.wiki_basis_profit_per_artefact.age_seconds).toBe(300);
     // A special component's price is the crate arithmetic itself.
     const historic = venator.special_components[0];
     expect(historic.price.kind).toBe('live-computed (material crate)');
@@ -660,6 +743,21 @@ describe('GET /api/calculators/archaeology/disassembly over the recorded fixture
     // The wiki-stated figures carry their kind, no price age.
     expect(venator.xp_per_artefact.kind).toBe('wiki-stated');
     expect(venator.xp_per_artefact.fetched_at).toBeUndefined();
+  });
+
+  it('excludes the artefact\'s own damaged input from the materials cost and its price view', async () => {
+    const res = await calc({ collection: 'Fixture Disassembly' }).expect(200);
+    const hood = praetorianArtefact(res.body);
+    // 'Praetorian hood (damaged)' sits among the stored materials, priced
+    // nowhere: the module's own exclusion keeps it out of the cost, out of
+    // the age's inputs and out of prices_known - so the snapshot instant
+    // survives an unpriced stored row.
+    expect(hood.materials_cost.value).toBe(340398);
+    expect(hood.materials_cost.fetched_at).toBe(new Date(CATALOGUE_FETCHED_AT).toISOString());
+    expect(hood.materials_cost.age_seconds).toBe(300);
+    expect(hood.prices_known).toBe(true);
+    expect(hood.unpriced).toEqual([]);
+    expect(hood.profit_per_artefact.fetched_at).toBe(new Date(CATALOGUE_FETCHED_AT).toISOString());
   });
 
   it('states the wiki attribution and what the money-maker assumes and does not cover', async () => {
@@ -679,7 +777,12 @@ describe('GET /api/calculators/archaeology/disassembly over the recorded fixture
         expect.stringContaining('Components value'),
         expect.stringContaining('artefacts-per-hour assumption stands in'),
         expect.stringContaining('Grand Exchange sale tax is not subtracted'),
-        expect.stringContaining('No money-maker in Methods duplicates this route')
+        // The honest Methods sentence: page identity is not activity
+        // identity - the shipped ledger's verified guide prices the same
+        // activity for one spot, this route every collection at live prices.
+        expect.stringContaining('complements Methods and duplicates no row'),
+        expect.stringContaining('Excavating saurthen debris and disassembling artefacts'),
+        expect.stringContaining('one hourly figure for one excavation spot')
       ])
     );
     expect(res.body.assumptions).toEqual(

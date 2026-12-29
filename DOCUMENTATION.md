@@ -966,12 +966,17 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   their crates only), excavation-speed mechanics (the artefacts-per-hour assumption
   stands in for all of them), Invention disassembly XP, an unpriceable input (null,
   never 0 — the wiki's own table prices one at 0), the Grand Exchange sale tax, and
-  Methods (no money-maker row shares this route's source page, a Calculator page). The
+  Methods: it complements the ledger's verified guide and method "Money making
+  guide/Excavating saurthen debris and disassembling artefacts" (page id 1142362) —
+  the same activity — without duplicating its row, which prices one excavation spot at
+  the wiki's stated hourly rate while this route prices every harvested collection at
+  live prices with the player's own artefacts-per-hour assumption. The
   recorded pins quote the calculator at revision 37207467 in
   `backend/test/archaeologyDisassemblyCalculator.test.js` — component yield, the three
-  disassembly values, materials cost, profit and profit/XP per artefact — red when a
-  chance in `disassembly-chances.json` moves by one point
-  (`backend/test/archaeologyDisassemblyChances.test.js` probes the file dependence).
+  disassembly values, materials cost, profit and profit/XP per artefact — with the
+  normal-component pins red when a weight in the chance table's dagger row moves by one
+  point (the ancient-component pins depend on crate prices alone;
+  `backend/test/archaeologyDisassemblyChances.test.js` probes the file dependence).
 - **Methods and Guides in the design direction** (round 2, slice 6 of
   `docs/design/direction.md`; its section 6.16 holds every decision): both pages are composed
   from the shared parts and their stylesheets keep only layout; the Methods page's own copy of

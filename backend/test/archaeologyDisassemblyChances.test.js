@@ -1,8 +1,9 @@
 // The archaeology disassembly route's recorded pins (test/
-// archaeologyDisassemblyCalculator.test.js) are hard numbers: they go red
-// when a chance in backend/src/data/disassembly-chances.json is changed by
-// one point. This probe proves the plumbing they pin really flows through
-// that file - the bucket's compound categories ("dagger 6", "magic 24")
+// archaeologyDisassemblyCalculator.test.js) are hard numbers: the
+// normal-component pins go red when a weight in the shipped chance table's
+// dagger row (backend/src/data/disassembly-chances.json) is changed by one
+// point - the ancient-component pins depend on crate prices alone. This
+// probe proves the plumbing they pin really flows through that file - the bucket's compound categories ("dagger 6", "magic 24")
 // resolve through their base category in the shipped table, not through the
 // profile's own weights - by recompiling the service in memory against a
 // one-point mutant of the table (jest.isolateModules + jest.mock, no

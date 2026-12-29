@@ -1595,7 +1595,7 @@ const ARCHAEOLOGY_DISASSEMBLY_NOT_COVERED = [
   'Disassembly (Invention) XP is not computed; the XP shown is the artefact\'s own restoration XP.',
   'A price the catalogue cannot know makes the figures that need it null (never 0); the wiki\'s own table prices an unresolvable material at 0.',
   'The Grand Exchange sale tax is not subtracted.',
-  'No money-maker in Methods duplicates this route: its source page is Calculator:Archaeology/Disassembly profit, not a money-making guide.'
+  'This route complements Methods and duplicates no row: the wiki\'s verified guide "Money making guide/Excavating saurthen debris and disassembling artefacts" states one hourly figure for one excavation spot, while this route prices every harvested collection\'s artefacts at live prices with the player\'s own artefacts-per-hour assumption.'
 ];
 
 // Optional artefacts-per-hour assumption: a positive number (decimals are a
@@ -1759,10 +1759,19 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
       }
     }
     // An artefact falls back to its page name when none of its membership
-    // rows carries an id the disassembly store knows.
+    // rows carries an id the disassembly store knows. The membership rows
+    // are indexed by artefact page name for exactly this read (the
+    // collection-keyed map above is the collections' own ordering).
+    const artefactMembersByName = new Map();
+    for (const row of membership) {
+      if (!artefactMembersByName.has(row.artefact_page_name)) {
+        artefactMembersByName.set(row.artefact_page_name, []);
+      }
+      artefactMembersByName.get(row.artefact_page_name).push(row);
+    }
     const nameLookupList = [...selectedArtefactNames].filter(
       (name) =>
-        !(artefactsByCollection.get(name) || []).some(
+        !(artefactMembersByName.get(name) || []).some(
           (row) =>
             row.artefact_item_id !== null &&
             row.artefact_item_id !== undefined &&
@@ -1772,8 +1781,12 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
     const profilesByName = new Map();
     if (nameLookupList.length > 0) {
       const placeholders = nameLookupList.map(() => '?').join(',');
+      // The collation must sit on the column, not postfix on the whole IN
+      // expression (where it binds to the boolean result and matches
+      // nothing): SQLite applies `name COLLATE NOCASE IN (...)`
+      // case-insensitively.
       for (const row of getAll(
-        `SELECT * FROM disassembly_items WHERE name IN (${placeholders}) COLLATE NOCASE`,
+        `SELECT * FROM disassembly_items WHERE name COLLATE NOCASE IN (${placeholders})`,
         nameLookupList
       )) {
         const key = String(row.name).trim().toLowerCase();
@@ -1795,7 +1808,7 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
     const profileByArtefact = new Map();
     const pricedNames = new Set([PADDED_PARTS_NAME, PROTECTIVE_COMPONENTS_NAME]);
     for (const name of selectedArtefactNames) {
-      const member = (artefactsByCollection.get(name) || [])[0] || { artefact_page_name: name };
+      const member = (artefactMembersByName.get(name) || [])[0] || { artefact_page_name: name };
       const profile = resolveProfile(member);
       const raw = parseProfileJson(profile);
       profileByArtefact.set(name, { profile, raw });
@@ -1952,8 +1965,8 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
           };
         }
         const materialViews = materials
-          .filter((material) => !archaeologyCost.isOwnMaterial(memberName, material.material_name))
-          .map((material) => viewForName(material.material_name));
+          .filter((material) => !archaeologyCost.isOwnMaterial(memberName, material.name))
+          .map((material) => viewForName(material.name));
 
         // The wiki's own stated materials cost: the profile's recipe-cost
         // figure (the bucket's calcvalue), the same figure the wiki's
