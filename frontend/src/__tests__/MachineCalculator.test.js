@@ -273,6 +273,14 @@ describe('MachineCalculator (the machine scaffold, through a stub machine)', () 
     await waitFor(() =>
       expect(screen.getByLabelText(/stub charge cost/i)).toHaveAttribute('aria-invalid', 'true')
     );
+    // The invalid entry is the applied one only after the debounce; the hint
+    // is withdrawn once it is. Waiting here keeps the pick below from racing
+    // the debounce: the machine is genuinely paused before it has an item.
+    await waitFor(() =>
+      expect(
+        screen.queryByText(/estimate is used until you enter your own/)
+      ).not.toBeInTheDocument()
+    );
     await searchAndPick();
 
     // The machine is paused, not loading: the notice teaches the way out and
