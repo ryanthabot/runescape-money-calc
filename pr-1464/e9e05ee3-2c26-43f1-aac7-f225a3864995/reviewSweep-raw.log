@@ -1,0 +1,99 @@
+
+> runescape-calc-backend@2.0.0 test
+> jest reviewSweep
+
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-eENW4F\runescape_calc.db
+
+      at log (src/models/database.js:151:11)
+
+PASS test/reviewSweep.test.js
+  parseArgs
+    ΓêÜ parses the scan command and its defaults (3 ms)
+    ΓêÜ parses every scan flag (1 ms)
+    ΓêÜ parses the check command
+    ΓêÜ reports the malformed invocations (2 ms)
+  normalizeTemplateName
+    ΓêÜ normalizes the invocation name the way the census compares it
+  censusWikitext
+    ΓêÜ finds each of the six maintenance flags, case and namespace aside
+    ΓêÜ never counts a flag word in prose (5 ms)
+    ΓêÜ surfaces a flag the brace walk cannot reach through the byte backstop
+    ΓêÜ reads Exclude on every balanced Mmgtable block, not only the first (1 ms)
+    ΓêÜ treats Exclude = no and other keys as no exclusion (1 ms)
+    ΓêÜ counts invocations and captures MMGWarning cautions
+  an invocation that never closes (issue #1459)
+    ΓêÜ keeps classifying blocks after an invocation that never closes
+    ΓêÜ finds an Exclude block below an unclosed flag invocation (1 ms)
+    ΓêÜ counts a balanced nested invocation inside a block as one block and skips nothing
+    ΓêÜ flips a page with an unclosed invocation above its Exclude block to outdated (1 ms)
+    ΓêÜ censuses a balanced flag behind an invocation that never closes
+    ΓêÜ bounds the raw text a skipped invocation records (1 ms)
+  readRenderedProfits
+    ΓêÜ reads every rendered table Profit figure in order (1 ms)
+    ΓêÜ answers null for a Profit cell with no readable figure and [] for no html
+  pageVerdict
+    ΓêÜ puts a flag above everything else
+    ΓêÜ puts an Exclude block above the price branch
+    ΓêÜ splits the listed pages into the price branch and the unexplained listings (1 ms)
+    ΓêÜ answers clean for an unlisted page without flags and reads MMGWarning alone as no flag
+  rowIdentity
+    ΓêÜ spells a whole-page version as null and carries the resolved page id (1 ms)
+    ΓêÜ keeps the row page title (not the redirect target) and drops a null page id
+    ΓêÜ gives a guide neither version nor variant key
+    ΓêÜ matches review-batch.js rowIdentityKey for the same row
+  buildEntry
+    ΓêÜ builds a verified entry the ledger validator accepts (2 ms)
+    ΓêÜ builds an outdated entry whose reason quotes the flag
+    ΓêÜ records the price-branch figures on a listed page that stays verified (1 ms)
+    ΓêÜ names the unexplained listing figures in the outdated reason
+    ΓêÜ names the redirect target and the MMGWarning rule in the note (1 ms)
+  buildReason
+    ΓêÜ covers the missing, flagged, exclude and unexplained verdicts and refuses the others (46 ms)
+  renderBatchFile
+    ΓêÜ renders the wrapper shape the ledger reads: header, one entry per line, the boundary last (1 ms)
+    ΓêÜ omits the boundary when there is none
+    ΓêÜ round-trips through the ledger validator beside the shipped entries (1 ms)
+  buildReviewNote
+    ΓêÜ names the listing and the batch-018 rule for a listed page with no flag and no Exclude block (1 ms)
+    ΓêÜ says a flag also stands on a listed page and files its rows outdated under the flag rule
+    ΓêÜ says an Exclude block also stands on a listed page instead of claiming no Exclude (1 ms)
+    ΓêÜ names both signals when a listed page carries a flag and an Exclude block
+    ΓêÜ never calls an unexplained listing a price-branch verification
+    ΓêÜ annotates each listed page of a mixed batch with its own case (1 ms)
+    ΓêÜ keeps the no-listed-pages branch wording
+  chainStart
+    ΓêÜ chains from the previous merged batch own boundary and numbers the next batch (2 ms)
+    ΓêÜ starts from the beginning of the list when no shipped batch exists
+  nextChunk
+    ΓêÜ takes size rows strictly after the boundary
+    ΓêÜ skips excluded keys without spending the chunk on them
+    ΓêÜ hard-stops at a stop key and emits nothing at or after it
+  runScan
+    ΓêÜ emits chained batches from the shipped boundary at the requested size (1 ms)
+    ΓêÜ walks the keys in their own order: strictly increasing across every file (4 ms)
+    ΓêÜ records each file lastIdentityKey as its last entry identityKey (4 ms)
+    ΓêÜ classifies the fixture pages by the audit rules (3 ms)
+    ΓêÜ hard-stops at the unreadable page and reports what it left behind (1 ms)
+    ΓêÜ counts the shipped-range rows it leaves for their own batches revisions (1 ms)
+    ΓêÜ writes the page cache the check re-run reads (1 ms)
+    ΓêÜ names the invocations that never closed in the scan report and the batch note (1 ms)
+    ΓêÜ totals the verdicts across the written files
+  sweepWroteStatus
+    ΓêÜ answers true for a status whose latest history note is the sweep own verdict (1 ms)
+    ΓêÜ answers false for a hand-written note, an empty history and no history
+  runCheck
+    ΓêÜ accepts the combined ledger the scan just wrote, reading the sweep cache (7 ms)
+    ΓêÜ validates the ledger holds together (4 ms)
+    ΓêÜ leaves a hand-reviewed verified entry alone: the disagreement is standing, never a violation (10 ms)
+    ΓêÜ fails on a verified entry whose page carries a flag, an unexplained listing, an Exclude block or a gone page (6 ms)
+    ΓêÜ surfaces the ledger problems instead of checking a broken ledger (8 ms)
+  the command line
+    ΓêÜ answers --help with the usage and exit 0, touching no network (208 ms)
+    ΓêÜ answers a malformed invocation with exit 2 (195 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       66 passed, 66 total
+Snapshots:   0 total
+Time:        1.402 s, estimated 2 s
+Ran all test suites matching /reviewSweep/i.
