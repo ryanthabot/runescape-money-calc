@@ -49,6 +49,22 @@ describe('copyName (the shared duplicate-name builder)', () => {
     expect(loneSurrogates(copy)).toEqual([]);
   });
 
+  it('keeps a pair that ends ON the last kept unit whole, suffix at exactly NAME_MAX', () => {
+    // The mirror of the straddling pin above: the astral character's high
+    // surrogate sits at keep - 2 and its low one at keep - 1, so the slice
+    // keeps the character whole and the kept region ends on a LOW surrogate.
+    // The drop-any-surrogate mutant — backing off when the last kept unit is
+    // any surrogate, not only a high one — drops that low surrogate, strands
+    // the lone high one at the end of the name and emits ill-formed output;
+    // on every other input these suites seed it matches the real backoff.
+    const name = 'a'.repeat(NAME_MAX - 9) + '\uD83D\uDD25';
+    expect(name).toHaveLength(NAME_MAX - 7); // exactly `keep`; the slice drops nothing
+    const copy = copyName(name);
+    expect(copy).toBe(`${name} (copy)`);
+    expect(copy).toHaveLength(NAME_MAX);
+    expect(loneSurrogates(copy)).toEqual([]);
+  });
+
   it('leaves a surrogate pair wholly inside the kept text untouched', () => {
     const name = 'a'.repeat(100) + '\uD83D\uDD25' + 'b'.repeat(98);
     expect(name).toHaveLength(NAME_MAX);
@@ -72,6 +88,7 @@ describe('copyName (the shared duplicate-name builder)', () => {
       'Smelting steel bars',
       'x'.repeat(NAME_MAX),
       'x'.repeat(NAME_MAX - 8) + '\uD83D\uDD25' + 'b'.repeat(6),
+      'a'.repeat(NAME_MAX - 9) + '\uD83D\uDD25', // a pair ending ON the last kept unit
       '\uD83D\uDD25'.repeat(100) // an all-astral name at the limit
     ];
     for (const input of inputs) {
