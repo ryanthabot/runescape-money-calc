@@ -1,0 +1,168 @@
+  console.log
+    Database initialized at C:\Users\ourde\AppData\Local\Temp\rscalc-test-y1AmLU\runescape_calc.db
+
+      at log (backend/src/models/database.js:151:11)
+
+  console.error
+    [review-ledger] 4923 unmatched ledger entries (no stored row): guide:rs3:Money making guide/Adding herbs to incense sticks:, guide:rs3:Money making guide/Big Game Hunter:, guide:rs3:Money making guide/Blessing extra fine sand:, guide:rs3:Money making guide/Brewing greenman's ale:, guide:rs3:Money making guide/Buying bagged plants: (+4918 more)
+
+      555 |     const head = unmatched.slice(0, 5);
+      556 |     const rest = unmatched.length - head.length;
+    > 557 |     console.error(
+          |             ^
+      558 |       `[review-ledger] ${unmatched.length} unmatched ledger ${unmatched.length === 1 ? 'entry' : 'entries'} (no stored row): ${head.join(', ')}${rest > 0 ? ` (+${rest} more)` : ''}`
+      559 |     );
+      560 |   }
+
+      at Object.error [as applyReviewLedger] (backend/src/services/reviewLedger.js:557:13)
+      at applyReviewLedger (backend/src/services/methodsSeed.js:230:31)
+      at seedMethods (backend/src/services/methodsSeed.js:176:19)
+      at Object.<anonymous> (backend/test/calculatorsNoMethodDuplicates.test.js:200:3)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Killing abyssal beasts:Low requirements: recorded 3188635326, ledger 863153695
+
+      532 |               duplicateOf: null
+      533 |             });
+    > 534 |             console.error(
+          |                     ^
+      535 |               `[review-ledger] source changed for ${identityKey(entry)}: ` +
+      536 |                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+      537 |             );
+
+      at error (backend/src/services/reviewLedger.js:534:21)
+      at sqliteTransaction (backend/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (backend/src/services/reviewLedger.js:546:5)
+      at applyReviewLedger (backend/src/services/wikiHarvest.js:973:18)
+      at Object.<anonymous> (backend/test/calculatorsNoMethodDuplicates.test.js:201:3)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Killing abyssal beasts:Magic: recorded 3188635326, ledger 863153695
+
+      532 |               duplicateOf: null
+      533 |             });
+    > 534 |             console.error(
+          |                     ^
+      535 |               `[review-ledger] source changed for ${identityKey(entry)}: ` +
+      536 |                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+      537 |             );
+
+      at error (backend/src/services/reviewLedger.js:534:21)
+      at sqliteTransaction (backend/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (backend/src/services/reviewLedger.js:546:5)
+      at applyReviewLedger (backend/src/services/wikiHarvest.js:973:18)
+      at Object.<anonymous> (backend/test/calculatorsNoMethodDuplicates.test.js:201:3)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Killing abyssal beasts:Melee: recorded 3188635326, ledger 863153695
+
+      532 |               duplicateOf: null
+      533 |             });
+    > 534 |             console.error(
+          |                     ^
+      535 |               `[review-ledger] source changed for ${identityKey(entry)}: ` +
+      536 |                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+      537 |             );
+
+      at error (backend/src/services/reviewLedger.js:534:21)
+      at sqliteTransaction (backend/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (backend/src/services/reviewLedger.js:546:5)
+      at applyReviewLedger (backend/src/services/wikiHarvest.js:973:18)
+      at Object.<anonymous> (backend/test/calculatorsNoMethodDuplicates.test.js:201:3)
+
+  console.error
+    [review-ledger] source changed for method:rs3:Money making guide/Killing abyssal beasts:Necromancy: recorded 3188635326, ledger 863153695
+
+      532 |               duplicateOf: null
+      533 |             });
+    > 534 |             console.error(
+          |                     ^
+      535 |               `[review-ledger] source changed for ${identityKey(entry)}: ` +
+      536 |                 `recorded ${row.wiki_revision_id}, ledger ${entry.wikiRevisionId}`
+      537 |             );
+
+      at error (backend/src/services/reviewLedger.js:534:21)
+      at sqliteTransaction (backend/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+      at Object.applyReviewLedger (backend/src/services/reviewLedger.js:546:5)
+      at applyReviewLedger (backend/src/services/wikiHarvest.js:973:18)
+      at Object.<anonymous> (backend/test/calculatorsNoMethodDuplicates.test.js:201:3)
+
+  console.error
+    [review-ledger] 4919 unmatched ledger entries (no stored row): guide:rs3:Money making guide/Adding herbs to incense sticks:, guide:rs3:Money making guide/Big Game Hunter:, guide:rs3:Money making guide/Blessing extra fine sand:, guide:rs3:Money making guide/Brewing greenman's ale:, guide:rs3:Money making guide/Buying bagged plants: (+4914 more)
+
+      555 |     const head = unmatched.slice(0, 5);
+      556 |     const rest = unmatched.length - head.length;
+    > 557 |     console.error(
+          |             ^
+      558 |       `[review-ledger] ${unmatched.length} unmatched ledger ${unmatched.length === 1 ? 'entry' : 'entries'} (no stored row): ${head.join(', ')}${rest > 0 ? ` (+${rest} more)` : ''}`
+      559 |     );
+      560 |   }
+
+      at Object.error [as applyReviewLedger] (backend/src/services/reviewLedger.js:557:13)
+      at applyReviewLedger (backend/src/services/wikiHarvest.js:973:18)
+      at Object.<anonymous> (backend/test/calculatorsNoMethodDuplicates.test.js:201:3)
+
+  console.error
+    Error: Error: upstream down
+        at Object.<anonymous> (C:\Users\ourde\.codeden\wt\runescape-calc\aee45788\backend\test\fletchingCalculator.test.js:467:41)
+        at Promise.finally.completed (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+        at new Promise (<anonymous>)
+        at callAsyncCircusFn (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+        at _callCircusTest (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+        at processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at _runTestInContext (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+        at runTestWithContext (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+        at _runTestsForDescribeBlockOnce (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+        at _runTestsForDescribeBlock (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+        at _runTestsForDescribeBlockOnce (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+        at _runTestsForDescribeBlock (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+        at run (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+        at runAndTransformResultsToJestFormat (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+        at jestAdapter (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-circus\build\runner.js:111:19)
+        at runTestInternal (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-runner\build\testWorker.js:247:16)
+        at runTest (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-runner\build\testWorker.js:315:7)
+        at Object.worker (C:\Users\ourde\AppData\Local\npm-cache\_npx\b8d86e6551a4f492\node_modules\jest-runner\build\testWorker.js:479:12) {
+      request: {}
+    }
+
+      181 | // eslint-disable-next-line no-unused-vars -- Express only treats a four-argument handler as an error handler.
+      182 | app.use((err, req, res, next) => {
+    > 183 |   console.error('Error:', err);
+          |           ^
+      184 |
+      185 |   let status = err.status;
+      186 |   let message;
+
+      at error (backend/src/index.js:183:11)
+      at Layer.handle_error (backend/node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (backend/node_modules/express/lib/router/index.js:326:13)
+      at backend/node_modules/express/lib/router/index.js:286:9
+      at router.process_params (backend/node_modules/express/lib/router/index.js:346:12)
+      at next (backend/node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (backend/node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (backend/node_modules/express/lib/router/index.js:326:13)
+      at backend/node_modules/express/lib/router/index.js:286:9
+      at router.process_params (backend/node_modules/express/lib/router/index.js:346:12)
+      at next (backend/node_modules/express/lib/router/index.js:280:10)
+      at backend/node_modules/express/lib/router/index.js:646:15
+      at next (backend/node_modules/express/lib/router/index.js:265:14)
+      at next (backend/node_modules/express/lib/router/route.js:141:14)
+      at next (backend/src/routes/calculators.js:2504:5)
+
+Test Suites: 2 passed, 2 total
+Tests:       29 passed, 29 total
+Snapshots:   0 total
+Time:        3.174 s
+Ran all test suites matching backend/test/fletchingCalculator.test.js|backend/test/calculatorsNoMethodDuplicates.test.js.
+PASS test/repro151.test.js
+PASS test/e2eNewsFeedFixture.test.js
+PASS test/release-publish-step.test.js
+PASS test/geTax.test.js
+PASS test/geCatalogueCategories.test.js
+PASS test/wikiUrl.test.js
+
+Test Suites: 218 passed, 218 total
+Tests:       3452 passed, 3452 total
+Snapshots:   0 total
+Time:        51.643 s
+Ran all test suites.
