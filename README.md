@@ -227,6 +227,26 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   seed's stored Farming level against a stored character (`&can_do=1` answers 404 for a
   seed the character cannot grow yet) and defaults the yield input to the character's
   own level, an explicit `?level=` still winning over it. Data from the RuneScape Wiki.
+- **Crafting money-maker** — `GET
+  /api/calculators/skill/crafting?table=&crystal_chisel=&scroll_of_dexterity=&brooch_of_the_gods=&actions_per_hour=`
+  transcribes the wiki's own Crafting calculators (Calculator:Crafting/Gem cutting, /Jewellery,
+  /Hides, /Glass, /Other and /Battlestaves, each with its recorded revision) and prices every
+  row live: one row per calculator row — a cut gem, a piece of jewellery (the strung amulets'
+  stringing included), an armour piece from its hides at the row's wiki-stated tanning fee, a
+  glass or pottery item, or a battlestaff in the calculator's four purchase variants — with the
+  output, its inputs, the wiki-stated level and XP per action, ranked best-first by profit per
+  XP. An unknown price answers `prices_known: false` with null figures, never 0. The boost
+  toggles are the variants the wiki states an effect for: `crystal_chisel` (the gem-cutting
+  calculator's own chisel table — a 2% doubled gem at a 1500/56 per-gem recharge, on the five
+  gems it covers), the scroll of dexterity's stated per-material save chances (rows crafted
+  from three or more of the same material) and the brooch of the gods' +5% on them (it needs
+  the scroll). The portable crafter is not priced (the wiki removed it from the game) and the
+  Crafting cape's perk changes no priced figure; both are named in not_covered beside the
+  calculators' other tables. Rows Methods already prices (green and hard dragonhide bodies,
+  air battlestaves) are dropped from the list. Profit per hour is stated only against the
+  player's own actions-per-hour assumption. `?profile=<name>` checks each row's wiki-stated
+  Crafting level against a stored character and `&can_do=1` keeps only what it can craft.
+  No screen yet. Data from the RuneScape Wiki.
 - **Archaeology collections** — `GET /api/calculators/archaeology?collection=` transcribes the
   wiki's own collection-cost table (`Module:Archaeology collection costs`, the cost table on
   the Chronotes page) over the harvested `archaeology_*` store: per collection the materials
@@ -301,11 +321,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   parent labels spanning their subquests), so a method behind an uncompleted quest is
   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
   character can do; an unknown profile is 404. The guides list, the machine calculators
-  and the four skill money-makers take the same parameters (see Guides, Calculators):
+  and the five skill money-makers take the same parameters (see Guides, Calculators):
   the drop calculator's monster versions (a members-only monster is one the profile
   cannot check — membership is not stored — so it is reported, never filtered), the
   farming seed's stored level (the character's own level then defaults the yield
-  input), the archaeology collections and the smithing rows. Item-possession filtering
+  input), the archaeology collections, the smithing rows and the crafting rows. Item-possession filtering
   is out of scope: the app holds no inventory data. The profile's screen waits for the
   design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a

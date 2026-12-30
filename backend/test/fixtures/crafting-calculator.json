@@ -1,0 +1,220 @@
+{
+  "source": {
+    "how_recorded": "One-off read through the app's own wiki client (backend/src/services/wiki.js, apiGet action=parse prop=wikitext|text) under the shared politeness budget; the rendered figures are the calculators' own cells at the record instant. Tests never call the live wiki.",
+    "accessed": "2026-12-29",
+    "pages": [
+      {
+        "page": "Calculator:Crafting/Gem cutting",
+        "page_id": 74640,
+        "revision_id": 37291231,
+        "revision_timestamp": "2026-11-23T21:37:32Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Gem_cutting"
+      },
+      {
+        "page": "Calculator:Crafting/Jewellery",
+        "page_id": 87816,
+        "revision_id": 37205951,
+        "revision_timestamp": "2026-10-13T11:32:06Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Jewellery"
+      },
+      {
+        "page": "Calculator:Crafting/Hides",
+        "page_id": 70280,
+        "revision_id": 37344434,
+        "revision_timestamp": "2026-12-14T23:11:38Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Hides"
+      },
+      {
+        "page": "Calculator:Crafting/Glass",
+        "page_id": 272193,
+        "revision_id": 37205949,
+        "revision_timestamp": "2026-10-13T11:27:49Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Glass"
+      },
+      {
+        "page": "Calculator:Crafting/Other",
+        "page_id": 277027,
+        "revision_id": 37207231,
+        "revision_timestamp": "2026-10-14T10:04:28Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Other"
+      },
+      {
+        "page": "Calculator:Crafting/Battlestaves",
+        "page_id": 91758,
+        "revision_id": 37205915,
+        "revision_timestamp": "2026-10-13T10:57:20Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Battlestaves"
+      },
+      {
+        "page": "Scroll of dexterity",
+        "page_id": 498826,
+        "revision_id": 37296464,
+        "revision_timestamp": "2026-11-26T00:55:48Z",
+        "url": "https://runescape.wiki/w/Scroll_of_dexterity",
+        "cited_for": "the scroll of dexterity's per-material save chances and the brooch of the gods' +5%"
+      },
+      {
+        "page": "Portable crafter",
+        "page_id": 538942,
+        "revision_id": 37296375,
+        "revision_timestamp": "2026-11-25T23:11:16Z",
+        "url": "https://runescape.wiki/w/Portable_crafter",
+        "cited_for": "the portable crafter's removal from the game on 23 November 2026 (the boost not priced)"
+      },
+      {
+        "page": "Crafting cape",
+        "page_id": 53471,
+        "revision_id": 37242574,
+        "revision_timestamp": "2026-11-13T21:41:38Z",
+        "url": "https://runescape.wiki/w/Crafting_cape",
+        "cited_for": "the Crafting cape's perk (unlimited thread, 0.75% mass gem cut) changing no priced figure"
+      }
+    ]
+  },
+  "prices_at_record_time": {
+    "Uncut sapphire": 205,
+    "Sapphire": 229,
+    "Gold bar": 2006,
+    "Gold ring": 382,
+    "Sapphire ring": 1003,
+    "Sapphire amulet (unstrung)": 324,
+    "Sapphire amulet": 654,
+    "Ball of wool": 1968,
+    "Silver bar": 1665,
+    "Lapis lazuli ring": 1550,
+    "Green dragonhide": 580,
+    "Green dragonhide boots": 1938,
+    "Green dragonhide shield": 4731,
+    "Green dragonhide body": 4455,
+    "Snake hide (swamp)": 804,
+    "Cowhide": 511,
+    "Leather gloves": 666,
+    "Leather body": 987,
+    "Molten glass": 380,
+    "Beer glass": 635,
+    "Clay": 543,
+    "Soft clay": 556,
+    "Empty pot": 49,
+    "Bowl": 553,
+    "Bowl (unfired)": 1175,
+    "Unpowered orb": 302,
+    "Cosmic rune": 210,
+    "Water orb": 374,
+    "Battlestaff": 3678,
+    "Water battlestaff": 4794
+  },
+  "sample_rows": [
+    {
+      "page": "Calculator:Crafting/Gem cutting",
+      "revision_id": 37291231,
+      "table": "Profit when cutting gems",
+      "output": "Sapphire",
+      "input": "Uncut sapphire",
+      "level": 20,
+      "xp": 50,
+      "rendered": {
+        "uncut_price": 205,
+        "cut_price": 229,
+        "profit_per_gem": 24,
+        "profit_per_xp_exact": 0.48,
+        "profit_per_xp_displayed": 0.5,
+        "profit_per_gem_chisel_exact": 28.04,
+        "profit_per_gem_chisel_displayed": 28,
+        "profit_per_xp_chisel_exact": 0.56,
+        "profit_per_xp_chisel_displayed": 0.6,
+        "note": "The calculator's Coins/XP column rounds to one decimal (round 1 in its own formula); the exact figures the route serves are pinned beside the displayed ones."
+      }
+    },
+    {
+      "page": "Calculator:Crafting/Jewellery",
+      "revision_id": 37205951,
+      "table": "Gold",
+      "output": "Gold ring",
+      "inputs": { "Gold bar": 1 },
+      "level": 5,
+      "xp": 15,
+      "rendered": {
+        "material_cost": 2006,
+        "item_price": 382,
+        "profit": -1624,
+        "coins_per_xp": -108.27
+      }
+    },
+    {
+      "page": "Calculator:Crafting/Jewellery",
+      "revision_id": 37205951,
+      "table": "Cut gems",
+      "output": "Sapphire amulet",
+      "inputs": { "Sapphire": 1, "Gold bar": 1, "Ball of wool": 1 },
+      "level": 24,
+      "xp": 69,
+      "rendered": {
+        "material_cost": 4203,
+        "item_price": 654,
+        "profit": -3549,
+        "coins_per_xp": -51.43
+      }
+    },
+    {
+      "page": "Calculator:Crafting/Hides",
+      "revision_id": 37344434,
+      "table": "Untanned hides (Tanner) / Green dragonhide",
+      "output": "Green dragonhide boots",
+      "inputs": { "Green dragonhide": 1 },
+      "tanning_fee": 20,
+      "level": 40,
+      "xp": 62,
+      "rendered": {
+        "material_cost": 600,
+        "item_price": 1938,
+        "profit": 1338,
+        "coins_per_xp": 21.58
+      }
+    },
+    {
+      "page": "Calculator:Crafting/Glass",
+      "revision_id": 37205949,
+      "output": "Beer glass",
+      "inputs": { "Molten glass": 1 },
+      "level": 1,
+      "xp": 17.5,
+      "rendered": {
+        "item_price": 635,
+        "profit": 255,
+        "coins_per_xp": 14.57
+      }
+    },
+    {
+      "page": "Calculator:Crafting/Other",
+      "revision_id": 37207231,
+      "table": "Clay",
+      "output": "Bowl",
+      "inputs": { "Clay": 1 },
+      "level": 8,
+      "xp": 33,
+      "rendered": {
+        "material_cost": 543,
+        "item_price": 553,
+        "profit": 10,
+        "coins_per_xp": 0.3
+      }
+    },
+    {
+      "page": "Calculator:Crafting/Battlestaves",
+      "revision_id": 37205915,
+      "table": "Buying unpowered orb and battlestaff",
+      "output": "Water battlestaff",
+      "inputs": { "Unpowered orb": 1, "Cosmic rune": 3, "Battlestaff": 1 },
+      "level": 54,
+      "xp": 100,
+      "rendered": {
+        "material_cost": 4610,
+        "item_price": 4794,
+        "profit": 184,
+        "profit_per_xp": 1.84,
+        "powered_orb_material_cost": 4052,
+        "powered_orb_profit": 742
+      }
+    }
+  ]
+}

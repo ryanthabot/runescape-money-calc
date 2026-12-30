@@ -856,7 +856,9 @@ function parseSeedsPlanted(raw) {
   return parsed;
 }
 
-function parseFarmingToggle(raw, fieldName) {
+// A boost toggle: true/1 or false/0, like the farming boosts' parser (shared
+// name, since every skill money-maker's boost is the same shape).
+function parseBoolToggle(raw, fieldName) {
   if (raw === undefined) return { ok: true, value: undefined };
   const value = String(raw).trim().toLowerCase();
   if (value === 'true' || value === '1') return { ok: true, value: true };
@@ -913,11 +915,11 @@ router.get('/farming', async (req, res, next) => {
     if (!compost.ok) return badRequest(res, compost.message);
     const seedsPlanted = parseSeedsPlanted(req.query.seeds_planted);
     if (!seedsPlanted.ok) return badRequest(res, seedsPlanted.message);
-    const secateurs = parseFarmingToggle(req.query.secateurs, 'secateurs');
+    const secateurs = parseBoolToggle(req.query.secateurs, 'secateurs');
     if (!secateurs.ok) return badRequest(res, secateurs.message);
-    const amulet = parseFarmingToggle(req.query.amulet, 'amulet');
+    const amulet = parseBoolToggle(req.query.amulet, 'amulet');
     if (!amulet.ok) return badRequest(res, amulet.message);
-    const ring = parseFarmingToggle(req.query.ring_of_whispers, 'ring_of_whispers');
+    const ring = parseBoolToggle(req.query.ring_of_whispers, 'ring_of_whispers');
     if (!ring.ok) return badRequest(res, ring.message);
     const outfit = parseFarmingChoice(req.query.outfit, OUTFITS, 'outfit');
     if (!outfit.ok) return badRequest(res, outfit.message);
@@ -2258,6 +2260,358 @@ router.get('/smithing', async (req, res, next) => {
         body.from_scratch.rows = body.from_scratch.rows.filter((row) => row.can_do);
         body.from_scratch.count = body.from_scratch.rows.length;
       }
+      body.profile = { name: profileState.profile.name };
+    }
+    res.json(body);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Crafting money-maker ---------------------------------------------------
+//
+// GET /api/calculators/skill/crafting
+//   ?table=&crystal_chisel=&scroll_of_dexterity=&brooch_of_the_gods=&actions_per_hour=
+//
+// The wiki's own static Crafting calculators (Calculator:Crafting/*)
+// transcribed in backend/src/data/crafting-calculator.json and priced live:
+// the gem-cutting rows, the jewellery rows (the Gold, Silver and Cut gems tabs
+// — gems → jewellery with the strung amulets' stringing), the tanner-route
+// hide rows (hides → leather armour at the row's wiki-stated tanning fee),
+// the glass rows, the pottery (clay) rows and the battlestaves rows in the
+// calculator's four purchase variants. Per row: the output item, its inputs,
+// the wiki-stated Crafting level and XP per action, and the cost, profit per
+// action and per XP at live catalogue prices through the drops calculator's
+// path. The boost toggles are the variants the wiki states an effect for:
+// crystal_chisel (the gem-cutting calculator's own crystal-chisel table), the
+// scroll of dexterity's stated per-material save chances (rows crafted from
+// three or more of the same material) and the brooch of the gods' +5% on them
+// (it needs the scroll, answered 422 without). The portable crafter is not
+// priced (removed from the game; the wiki's leather calculator is Obsolete)
+// and the Crafting cape's perk changes no priced figure — not_covered states
+// both. Profit per hour is stated only against the player's own
+// actions-per-hour assumption, like the drops calculator's kills per hour. It
+// complements Methods and never duplicates one: the calculator rows Methods
+// already prices (its green dragonhide body, hard leather body and air
+// battlestaff rows) are dropped from the list, and not_covered names them.
+
+const craftingProfit = require('../services/craftingProfit');
+
+const CRAFTING_WIKI = {
+  page: 'Calculator:Crafting',
+  url: 'https://runescape.wiki/w/Calculator:Crafting',
+  pages: craftingProfit.data.source.pages.map((page) => ({
+    page: page.page,
+    page_id: page.page_id,
+    url: page.url,
+    revision_id: page.revision_id,
+    revision_timestamp: page.revision_timestamp
+  })),
+  accessed: craftingProfit.data.source.accessed
+};
+
+// Optional actions-per-hour assumption: a positive number (decimals are a
+// real assumption, like the methods' actions per hour and the drops
+// calculator's kills per hour). Absent means no per-hour figure at all.
+const MAX_CRAFTING_ACTIONS_PER_HOUR = 1000000;
+
+function parseCraftingActionsPerHour(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(str)) {
+    return { ok: false, message: 'actions_per_hour must be a positive number' };
+  }
+  const value = Number(str);
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_CRAFTING_ACTIONS_PER_HOUR) {
+    return {
+      ok: false,
+      message: `actions_per_hour must be greater than 0 and at most ${MAX_CRAFTING_ACTIONS_PER_HOUR}`
+    };
+  }
+  return { ok: true, value };
+}
+
+// One figure's view from the price view that answered it: the value with its
+// own kind and the age of its source; an unknown price keeps its kind and
+// answers no instant (the unknown price's own shape). A wiki-stated shop
+// price (Naff's Knockoff Staves) is a constant: it carries its own kind and
+// no instant, and never borrows the catalogue's.
+function craftingFigure(view, value, constantKind) {
+  if (constantKind) {
+    return { value, kind: constantKind, fetched_at: null, age_seconds: null };
+  }
+  if (value === null || value === undefined) {
+    return {
+      value: null,
+      kind: view ? view.kind : 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    };
+  }
+  return { value, kind: view.kind, fetched_at: view.fetched_at, age_seconds: view.age_seconds };
+}
+
+router.get('/skill/crafting', async (req, res, next) => {
+  try {
+    const tableParam = parseFarmingChoice(req.query.table, craftingProfit.tables(), 'table');
+    if (!tableParam.ok) return badRequest(res, tableParam.message);
+    const chisel = parseBoolToggle(req.query.crystal_chisel, 'crystal_chisel');
+    if (!chisel.ok) return badRequest(res, chisel.message);
+    const scroll = parseBoolToggle(req.query.scroll_of_dexterity, 'scroll_of_dexterity');
+    if (!scroll.ok) return badRequest(res, scroll.message);
+    const brooch = parseBoolToggle(req.query.brooch_of_the_gods, 'brooch_of_the_gods');
+    if (!brooch.ok) return badRequest(res, brooch.message);
+    // The wiki's own dependency: the brooch of the gods only raises the
+    // scroll's saving chance, so it answers nothing without the scroll.
+    if ((brooch.value === undefined ? false : brooch.value) && !scroll.value) {
+      return unprocessable(
+        res,
+        "brooch_of_the_gods needs the scroll of dexterity: the brooch only raises the scroll's own saving chance"
+      );
+    }
+    const actionsPerHour = parseCraftingActionsPerHour(req.query.actions_per_hour);
+    if (!actionsPerHour.ok) return badRequest(res, actionsPerHour.message);
+
+    // The profile is local data: an unknown name answers 404 before the
+    // catalogue is read.
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
+
+    const options = {
+      crystalChisel: chisel.value === undefined ? false : chisel.value,
+      scrollOfDexterity: scroll.value === undefined ? false : scroll.value,
+      broochOfTheGods: brooch.value === undefined ? false : brooch.value,
+      actionsPerHour: actionsPerHour.value
+    };
+
+    // The names the served rows price: the rows are composed once with a
+    // collecting lookup so the /latest call covers exactly them, whatever the
+    // table and boost choices.
+    const transcribed = craftingProfit.rows().filter(
+      (row) => tableParam.value === undefined || row.table === tableParam.value
+    );
+    const wanted = new Set();
+    for (const row of transcribed) {
+      craftingProfit.computeRow(row, {
+        ...options,
+        priceForName: (name) => {
+          wanted.add(name);
+          return null;
+        }
+      });
+    }
+
+    // The catalogue and one cached /latest call for every priced item: the
+    // route's only upstream work (the price path, nothing else).
+    const mapping = await weirdgloop.getItemMapping();
+    const byName = new Map();
+    for (const item of mapping) {
+      if (item && item.name) byName.set(String(item.name).trim().toLowerCase(), item);
+    }
+    const itemsByName = new Map();
+    const ids = [];
+    for (const name of wanted) {
+      const item = byName.get(String(name).trim().toLowerCase()) || null;
+      itemsByName.set(name, item);
+      if (item) ids.push(String(item.id));
+    }
+    const latestById = await weirdgloop.getLatestPrices(ids);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
+
+    // One price view per priced name, kept beside its value: each computed
+    // figure below ages by the stalest instant among the views that entered
+    // it (the farming profits' rule), never by the catalogue's unconditionally.
+    const viewsByName = new Map();
+    for (const [name, item] of itemsByName) {
+      viewsByName.set(
+        name,
+        item
+          ? priceView(item, latestById[String(item.id)], fetchedAt, latestTimestamps[String(item.id)])
+          : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' }
+      );
+    }
+    const viewForName = (name) =>
+      viewsByName.get(name) || { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
+    // Why a name has no price: the catalogue does not know the item at all,
+    // or it knows it and the item carries no price (the wiki's N/A items).
+    const unpricedReason = (name) =>
+      itemsByName.get(name) ? 'no Grand Exchange price' : 'not in the item catalogue';
+
+    const rows = [];
+    for (const row of transcribed) {
+      const computed = craftingProfit.computeRow(row, {
+        ...options,
+        priceForName: (name) => {
+          const view = viewForName(name);
+          return view.value;
+        }
+      });
+
+      const outputItem = itemsByName.get(computed.output_name) || null;
+      const outputView = viewForName(computed.output_name);
+      const inputViews = computed.inputs.map((input) =>
+        input.constant_price ? null : viewForName(input.name)
+      );
+      // The priced views each total ages by (the constants contribute none).
+      const ageViews = [
+        ...computed.inputs.filter((input) => !input.constant_price).map((input) => viewForName(input.name)),
+        outputView
+      ].filter(Boolean);
+
+      const unpriced = computed.unpriced.map((name) => ({
+        name,
+        reason: unpricedReason(name)
+      }));
+
+      rows.push({
+        table: computed.table,
+        tab: computed.tab,
+        variant: computed.variant,
+        family: computed.family,
+        label: computed.label,
+        level: computed.level,
+        note: computed.crystal_chisel_note,
+        output: {
+          id: outputItem ? outputItem.id : null,
+          name: computed.output_name,
+          quantity: computed.output_quantity,
+          icon: getIconUrl(outputItem && outputItem.icon, computed.output_name),
+          wiki_url: pageUrl(computed.output_name),
+          price: craftingFigure(outputView, outputView.value)
+        },
+        inputs: computed.inputs.map((input, i) => {
+          const item = itemsByName.get(input.name) || null;
+          return {
+            role: input.role,
+            name: input.name,
+            id: item ? item.id : null,
+            icon: getIconUrl(item && item.icon, input.name),
+            wiki_url: pageUrl(input.name),
+            quantity: input.quantity,
+            price: input.constant_price
+              ? craftingFigure(null, input.unit_cost, input.constant_price.kind)
+              : craftingFigure(inputViews[i], input.price),
+            saved_by_scroll: input.saved_by_scroll,
+            cost: input.cost === null ? null : round2(input.cost)
+          };
+        }),
+        tanning_fee:
+          computed.tanning_fee === null
+            ? null
+            : { value: computed.tanning_fee, kind: 'wiki-stated' },
+        fee_cost: computed.fee_cost === null ? null : round2(computed.fee_cost),
+        xp_per_action: {
+          value: computed.xp_per_action,
+          kind: computed.xp_per_action === null ? null : 'wiki-stated'
+        },
+        scroll_save: computed.scroll_save,
+        crystal_chisel_applied: computed.crystal_chisel_applied,
+        revenue_per_action: {
+          value: computed.revenue === null ? null : round2(computed.revenue),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.revenue, [outputView])
+        },
+        cost: {
+          value: computed.cost === null ? null : round2(computed.cost),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.cost, ageViews)
+        },
+        profit_per_action: {
+          value: computed.profit === null ? null : round2(computed.profit),
+          kind: computed.crystal_chisel_applied
+            ? 'live-computed (the crystal-chisel table\'s expectation)'
+            : 'live-computed',
+          ...totalAgeMeta(computed.profit, ageViews)
+        },
+        profit_per_xp: {
+          value: computed.profit_per_xp === null ? null : round2(computed.profit_per_xp),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.profit_per_xp, ageViews)
+        },
+        profit_per_hour:
+          actionsPerHour.value === undefined
+            ? null
+            : {
+                value: computed.profit_per_hour === null ? null : round2(computed.profit_per_hour),
+                actions_per_hour: actionsPerHour.value,
+                kind: 'live-computed (assumed actions per hour)',
+                ...totalAgeMeta(computed.profit_per_hour, ageViews)
+              },
+        prices_known: computed.prices_known,
+        unpriced
+      });
+    }
+
+    // One ranked list across the served tables: priced rows before unpriced
+    // ones, best profit per XP first (the money-maker lists' convention);
+    // labels break ties in the one machine-read string order
+    // (services/compareCodeUnits.js — never localeCompare).
+    rows.sort((a, b) => {
+      if (a.prices_known !== b.prices_known) return a.prices_known ? -1 : 1;
+      const aKey = a.prices_known ? a.profit_per_xp.value : null;
+      const bKey = b.prices_known ? b.profit_per_xp.value : null;
+      if (aKey === null && bKey === null) return compareCodeUnits(a.label, b.label);
+      if (aKey === null) return 1;
+      if (bKey === null) return -1;
+      return bKey - aKey || compareCodeUnits(a.label, b.label);
+    });
+
+    // The boost state's own stated effects, served beside the rows (each
+    // leather row's scroll_save carries the per-material chance; an empty
+    // list is the plain state).
+    const boostEffects = [];
+    if (options.crystalChisel) {
+      boostEffects.push({
+        boost: 'crystal_chisel',
+        double_chance: craftingProfit.CHISEL.double_chance,
+        recharge_per_gem: craftingProfit.CHISEL.recharge_coins / craftingProfit.CHISEL.recharge_gems,
+        gems: craftingProfit.CHISEL.gems,
+        kind: 'wiki-stated'
+      });
+    }
+    if (options.scrollOfDexterity) {
+      boostEffects.push({
+        boost: 'scroll_of_dexterity',
+        ...(options.broochOfTheGods ? { brooch_extra_chance: craftingProfit.BROOCH_EXTRA_CHANCE } : {}),
+        kind: 'wiki-stated'
+      });
+    }
+
+    const body = {
+      skill: 'Crafting',
+      table: tableParam.value === undefined ? 'all' : tableParam.value,
+      boosts: {
+        crystal_chisel: options.crystalChisel,
+        scroll_of_dexterity: options.scrollOfDexterity,
+        brooch_of_the_gods: options.broochOfTheGods
+      },
+      boost_effects: boostEffects,
+      actions_per_hour: actionsPerHour.value === undefined ? null : actionsPerHour.value,
+      rows,
+      count: rows.length,
+      ranked_by: 'profit_per_xp',
+      prices_known: rows.length > 0 && rows.every((row) => row.prices_known),
+      assumptions: [
+        ...craftingProfit.ASSUMPTIONS,
+        PRICE_AGE_NOTE,
+        ...(options.crystalChisel ? [craftingProfit.CHISEL_ASSUMPTION] : []),
+        ...(options.scrollOfDexterity ? [craftingProfit.SCROLL_ASSUMPTION] : []),
+        ...(options.broochOfTheGods ? [craftingProfit.BROOCH_ASSUMPTION] : [])
+      ],
+      not_covered: craftingProfit.NOT_COVERED,
+      wiki: CRAFTING_WIKI
+    };
+    // Each row's verdict reads its own stored Crafting level; can_do=1 keeps
+    // only what the character can craft, best-first order preserved.
+    if (profileState.profile) {
+      body.rows = profileVerdicts(body.rows, profileState.profile, (row) =>
+        skillRequirements('Crafting', row.level)
+      );
+      if (profileState.canDo) body.rows = body.rows.filter((row) => row.can_do);
+      body.count = body.rows.length;
+      body.prices_known = body.rows.length > 0 && body.rows.every((row) => row.prices_known);
       body.profile = { name: profileState.profile.name };
     }
     res.json(body);

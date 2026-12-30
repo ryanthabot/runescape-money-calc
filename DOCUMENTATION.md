@@ -1623,6 +1623,47 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
   the rows the character can smith (best-first order preserved), and an unknown
   profile answers 404 before the catalogue is read.
+- **Calculators: Crafting money-maker** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/craftingProfit.js`): `GET /api/calculators/skill/crafting?table=&crystal_chisel=&scroll_of_dexterity=&brooch_of_the_gods=&actions_per_hour=`
+  transcribes the wiki's own static Crafting calculators — Calculator:Crafting/Gem cutting,
+  /Jewellery (its Gold, Silver and Cut gems tabs, the strung amulets' stringing included),
+  /Hides (its Untanned hides, Tanner route), /Glass, /Other (its Clay tab) and /Battlestaves
+  (its four purchase-variant tables), each with its recorded revision in
+  `backend/src/data/crafting-calculator.json` — and prices every row live: the output item, its
+  inputs, the wiki-stated Crafting level and XP per action, and the cost, profit per action and
+  per XP, ranked best-first by profit per XP with unpriced rows last (`prices_known: false`,
+  the unknown names beside them, never a folded 0). The tanner-route rows' tanning fee is the
+  wiki's own coin constant (labelled `wiki-stated`, inside the cost), and Naff's Knockoff
+  Staves' 7,000-coin battlestaff is a wiki-stated shop price that carries no price age. The
+  boost toggles are the variants the wiki states an effect for: `crystal_chisel` — the
+  gem-cutting calculator's crystal-chisel table (expected profit = 98% of the plain profit +
+  2% of the doubled-gem profit less the 1500/56 per-gem recharge, on the five gems that table
+  covers; a gem outside it keeps its plain figures and says so); `scroll_of_dexterity` — the
+  scroll page's stated per-material save chances applied to rows crafted from three or more of
+  the same material (the saved material's cost and tanning fee expected at (1 − chance); rows
+  the scroll page states no chance for are unchanged); and `brooch_of_the_gods` — +5% additive
+  on the scroll's chances, needing the scroll (422 without, the wiki's own dependency). The
+  portable crafter is not priced (the wiki removed the item from the game on 23 November 2026
+  and marks its leather calculator Obsolete for exactly that) and the Crafting cape's perk
+  changes no priced figure (thread cost is excluded already; the 0.75% mass gem cut is a rate
+  effect) — `not_covered` states both, beside the calculators' other tables (the Jewellery
+  page's Uncut gems tab, the Hides calculator's Make Leather spell route and its ready-to-craft
+  materials tables, Urns, Tanning, Efficiency, Magic armour, Polypore armour, Dungeoneering
+  armour), the High Level Alchemy cross-check columns, and the rows Methods already prices
+  (green dragonhide body, hard leather body and air battlestaff — dropped from the list, their
+  wiki rows kept in the transcription). Prices ride the drops calculator's path (/latest first,
+  then the catalogue price, then the item's value, then an honest unknown, never a 0), and each
+  live-computed total ages by the stalest instant among the priced inputs that entered it.
+  Profit per hour is stated only against the player's own `?actions_per_hour=` assumption. With
+  `?profile=` every row gains its verdict from its wiki-stated Crafting level (the shared
+  requirement matcher's `can_do`/`missing_requirements`/`uncheckable_requirements`); `can_do=1`
+  keeps only the rows the character can craft (best-first order preserved), and an unknown
+  profile answers 404 before the catalogue is read. The recorded fixture
+  `backend/test/fixtures/crafting-calculator.json` holds the six calculator pages with their
+  revisions and the rendered figures of seven sample rows (one per family; the recorded read
+  went through the app's own wiki client under the shared politeness budget, and tests never
+  call the live wiki); `backend/test/craftingCalculator.test.js` pins the route to them — the
+  pins are red when an input's price moves by one coin.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
@@ -1641,10 +1682,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   calculator page waits for the design lead.
 - **Calculators: no duplicate of Methods, checked structurally**
   (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
-  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
-  and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
+  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`,
+  `services/smithingProfit.js` and `services/craftingProfit.js` for the data files; `listRows()`
+  on the four harvest
   services for their stored rows), each row naming the calculator, its label, the wiki page
-  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  it cites, its one skill and the items it produces. The test loads all eight calculators' rows
   and the seed + `wiki-mmg` methods the recorded harvest fixtures
   (`backend/test/fixtures/`) produce through the app's own services, and fails when a
   calculator row and a method share a wiki page (compared by the canonical title — the
@@ -2270,6 +2312,7 @@ from documented RuneScape Wiki sources
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
 | Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
 | Archaeology disassembly money-maker | `https://runescape.wiki/w/Calculator:Archaeology/Disassembly_profit` — `Module:Restoration profit` (read 2026-12-29): the material-crate valuation (crate price less the Padded parts and Protective components a made crate costs, per the crate's component count, better crate winning) and the band rounding transcribed in `services/archaeologyDisassembly.js`, the crate sizes and auxiliary-part quantities in `backend/src/data/archaeology-crate-components.json`; served by `GET /api/calculators/archaeology/disassembly` over the `archaeology_*` and `disassembly_items` stores; recorded pins at calculator revision 37207467 |
+| Crafting money-maker calculators | `https://runescape.wiki/w/Calculator:Crafting/Gem_cutting`, `/Jewellery`, `/Hides`, `/Glass`, `/Other`, `/Battlestaves` (read 2026-12-29, each page's revision recorded): the static calculators' tables transcribed row for row — one row per calculator row (output, inputs, level, XP per action, the tanner-route tanning fee and Naff's battlestaff shop price as the wiki's own constants) — into `backend/src/data/crafting-calculator.json`; the scroll of dexterity's per-material save chances and the brooch's +5% from `/w/Scroll_of_dexterity` (read 2026-12-29). Served by `GET /api/calculators/skill/crafting`; the recorded pins cite the six calculators' revisions in `backend/test/craftingCalculator.test.js` |
 | community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
