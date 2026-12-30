@@ -1,0 +1,8 @@
+PASS test/marketSignals.test.js
+PASS test/geTax.test.js
+
+Test Suites: 218 passed, 218 total
+Tests:       3458 passed, 3458 total
+Snapshots:   0 total
+Time:        55.807 s
+Ran all test suites.
