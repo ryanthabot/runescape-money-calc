@@ -2282,7 +2282,13 @@ wins over the bulk modules. An unreadable upstream answer anywhere in that refre
 mapping body that parses to zero items, or a bulk-module 200 whose body has no readable
 `parse` object or whose `wikitext` is absent or not a string — rejects into `getItemMapping()`'s failure
 path (serve the stale catalogue with its real prices, negative-cache five minutes) instead of
-being read as empty data and cached as a successful refresh. Each reported-trade endpoint
+being read as empty data and cached as a successful refresh. The per-item `/latest` path
+(`getLatestPrices`, which prices Saved, Frequent, Watchlist, Collections, the item page and the
+calculators) keeps the same two holds: an id the feed leaves out of its answer is held as a null
+entry for its 5-minute window — one probe per interval, never one per read, #1238's rule for the
+market indexes — and a failed request holds every caller off for five minutes
+(`LATEST_FAILURE_TTL_MS`), so an outage costs one attempt per interval rather than one per page
+view. Each reported-trade endpoint
 (`/latest`, `/5m`, `/1h`) refreshes at most once per its own interval (about a minute for
 `/latest`, 5 minutes for the two block averages while the app is in use; 15 minutes idle),
 one bulk request shared by concurrent callers and the scheduled

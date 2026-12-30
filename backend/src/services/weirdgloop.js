@@ -25,8 +25,19 @@ const VOLUME_MODULE = 'Module:GEVolumes/data.json';
 const CATALOG_TTL = 60 * 60 * 1000; // 1 hour
 const CATALOG_FAILURE_TTL = 5 * 60 * 1000; // negative cache so an outage doesn't hang every request
 const LATEST_TTL = 5 * 60 * 1000; // per-item /latest price
+// After a failed /latest request, hold off asking again for this long: the
+// same rule the catalogue (CATALOG_FAILURE_TTL) and livePrices
+// (FAILURE_TTL_MS) keep. Every route that prices a list — Saved, Frequent,
+// Watchlist, Collections, the item page, the calculators — reads through
+// getLatestPrices, so without the hold an outage turned every page view into
+// a fresh attempt (through politeGet's own retry loop) against a wiki that
+// had just refused the last one.
+const LATEST_FAILURE_TTL_MS = 5 * 60 * 1000;
 const HISTORY_TTL = 30 * 60 * 1000; // per-item /last90d history
 const LATEST_BATCH_SIZE = 100; // WeirdGloop /latest accepts up to 100 ids per call
+
+// When the last /latest request failed (0 = none has).
+let latestFailedAt = 0;
 
 let catalogCache = null;
 // Lookup structures derived from catalogCache, built when it is replaced and
@@ -222,7 +233,11 @@ async function fetchLatestPrices(ids) {
     params: { id: ids.join(',') }
   });
   const data = response.data;
-  if (!data || data.success === false || typeof data !== 'object') return;
+  // Which ids this answer spoke for: getLatestPrices holds the rest for the
+  // freshness window (#1238), so a body the feed answered with nothing useful
+  // is still an answer — every asked id is held, none priced.
+  const answered = new Set();
+  if (!data || data.success === false || typeof data !== 'object') return answered;
   for (const [id, entry] of Object.entries(data)) {
     if (!entry || typeof entry !== 'object') continue;
     // The exchange answers a 0 price for an item it has no usable quote for
@@ -242,7 +257,9 @@ async function fetchLatestPrices(ids) {
       timestamp: typeof entry.timestamp === 'string' && entry.timestamp ? entry.timestamp : null,
       fetchedAt: now
     });
+    answered.add(id);
   }
+  return answered;
 }
 
 // Latest entries for arbitrary exchange ids (the market indexes use this):
@@ -272,9 +289,18 @@ async function getLatestEntries(ids) {
 }
 
 // Resolve latest prices for an array of item ids (numbers or strings).
-// Returns { [id]: price }. Ids missing from the response are simply absent;
-// callers fall back to catalogue prices. Network failures never throw - an
-// empty result means "use catalogue prices".
+// Returns { [id]: price }. An id the feed answered without answers null —
+// unknown, never a fabricated 0, and never absent one read and present the
+// next — and callers fall back to catalogue prices for it. Network failures
+// never throw - an empty or partial result means "use catalogue prices".
+//
+// Two holds, so a read never turns into a request the upstream has already
+// answered or refused (the #1238 rule, which the market indexes keep):
+// - an id the feed left out of its answer is kept as a null entry for the
+//   freshness window, so it costs one /latest probe per interval, not one
+//   per read (getLast90d keeps a fetched-null series the same way);
+// - a failed request holds every caller off for LATEST_FAILURE_TTL_MS, so
+//   an outage costs one attempt per interval, not one per page view.
 async function getLatestPrices(ids) {
   const now = Date.now();
   const result = {};
@@ -290,16 +316,37 @@ async function getLatestPrices(ids) {
     }
   }
 
+  // A request failed recently: serve what is cached and let the callers'
+  // catalogue fallback price the rest, until the hold-off has passed.
+  if (now - latestFailedAt < LATEST_FAILURE_TTL_MS) return result;
+
   for (let i = 0; i < missing.length; i += LATEST_BATCH_SIZE) {
     const batch = missing.slice(i, i + LATEST_BATCH_SIZE);
+    let answered;
     try {
-      await fetchLatestPrices(batch);
-      for (const id of batch) {
-        const cached = latestCache.get(id);
-        if (cached) result[id] = cached.price;
-      }
+      answered = await fetchLatestPrices(batch);
+      latestFailedAt = 0;
     } catch {
-      // Latest price is an optimization over catalogue prices; skip on failure.
+      // Latest price is an optimization over catalogue prices; skip on
+      // failure - and hold off, since the batches still queued behind this
+      // one would meet the same upstream.
+      latestFailedAt = Date.now();
+      break;
+    }
+    // An id the feed left out of its answer is not missing work: keep it as
+    // a null entry for the freshness window, exactly like a 0-priced one
+    // (#1129), so the next read inside the window makes no request for it.
+    // Always re-stamped, so an id asked again past the window is held again
+    // from this answer rather than from the one that expired.
+    const answeredAt = Date.now();
+    for (const id of batch) {
+      if (!answered.has(id)) {
+        latestCache.set(id, { price: null, volume: null, timestamp: null, unanswered: true, fetchedAt: answeredAt });
+      }
+    }
+    for (const id of batch) {
+      const cached = latestCache.get(id);
+      if (cached) result[id] = cached.price;
     }
   }
 
@@ -310,15 +357,16 @@ async function getLatestPrices(ids) {
 // getLatestPrices: id -> the ISO timestamp the /latest response carried for
 // that item (the instant of the price itself), or null when the entry had
 // none. The same freshness window as getLatestPrices, so a timestamp is
-// only ever answered for an id whose price it describes. A warm read like
-// getItemMappingCached - never any upstream work.
+// only ever answered for an id whose price it describes — never for an id
+// the feed did not answer (its held null entry describes no price). A warm
+// read like getItemMappingCached - never any upstream work.
 function getLatestTimestamps(ids) {
   const now = Date.now();
   const result = {};
   for (const id of Array.isArray(ids) ? ids : []) {
     const key = String(id);
     const cached = latestCache.get(key);
-    if (cached && now - cached.fetchedAt < LATEST_TTL) {
+    if (cached && !cached.unanswered && now - cached.fetchedAt < LATEST_TTL) {
       result[key] = cached.timestamp || null;
     }
   }
@@ -357,5 +405,6 @@ module.exports = {
   getLatestPrices,
   getLatestTimestamps,
   getLatestEntries,
-  getLast90d
+  getLast90d,
+  LATEST_FAILURE_TTL_MS
 };
