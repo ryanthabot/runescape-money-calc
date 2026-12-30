@@ -12,6 +12,7 @@ const { badRequest, parseIntParam } = require('../middleware/queryParams');
 const { taxOnSale } = require('../services/geTax');
 const archaeologyCost = require('../services/archaeologyCost');
 const archaeologyDisassembly = require('../services/archaeologyDisassembly');
+const cookingHarvest = require('../services/cookingHarvest');
 const { compareCodeUnits } = require('../services/compareCodeUnits');
 const { ensureSeeded } = require('../services/methodsSeed');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
@@ -2717,6 +2718,430 @@ router.get('/disassembly', async (req, res, next) => {
         'A special material\'s materials per hour extrapolates the wiki module\'s 3000 disassemblies an hour.'
       ]
     });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Cooking money-maker ---------------------------------------------------
+//
+// GET /api/calculators/skill/cooking?level=45&facility=range&gauntlets=1
+//                                                           &toque=1&actions_per_hour=1500
+//
+// The wiki's own cooking calculators, priced live: every raw → cooked food
+// the recipe bucket states for Category:Food with conditional burn immunity
+// (the data Module:Cooking burn level table renders on Cooking/Burn level),
+// with the food's Cooking level, XP per cooked item and the per-variant
+// stop-burn levels the wiki states — a range vs. a fire, cooking gauntlets
+// on either, the Cook-o-matic 25. On top of them the fish-profit
+// calculator's value toggle: the modified sous chef's toque (+5% to the
+// cooked food's value, Calculator:Cooking/Fish profit's only form boost).
+//
+// Profit per action is the cooked food's live value (× the toque multiplier,
+// the wiki module's own unrounded arithmetic) minus the raw food's live
+// value — the fish-profit calculator's Profit/Loss column, with the
+// calculator's own assumptions stated: raw bought on the Grand Exchange,
+// cooked sold there, and no food burned. Burned food is modelled through the
+// stop-burn levels, never a chance: the wiki states no numeric burn chance
+// for RS3, so when the player's level is below the chosen variant's
+// stop-burn level (or the food never stops burning there) the row's figures
+// answer null with the reason, and the row still names the level that stops
+// the burning. Per hour at the actions-per-hour assumption (defaulted from
+// the wiki's stated ticks at a perfect back-to-back 0.6 s tick, editable).
+
+const COOKING_WIKI = {
+  page: 'Cooking/Burn level',
+  url: 'https://runescape.wiki/w/Cooking%2FBurn%20level',
+  calculator_page: 'Calculator:Cooking/Fish profit',
+  calculator_url: 'https://runescape.wiki/w/Calculator:Cooking%2FFish%20profit',
+  calculator_template: 'Calculator:Cooking/Fish profit/template',
+  module: 'Module:Cooking burn level table',
+  module_url: 'https://runescape.wiki/w/Module:Cooking%20burn%20level%20table',
+  data: 'recipe bucket, Category:Food with conditional burn immunity',
+  accessed: '2026-12-29'
+};
+
+// The toque multiplier the fish-profit calculator defines:
+// totalMult = (100 + 5 when the toque is ticked) / 100.
+const TOQUE_MULTIPLIER = 1.05;
+
+// The game tick the per-hour default assumes (0.6 s, RS3's tick length): a
+// food cooking in N stated ticks takes N × 0.6 s, back to back.
+const TICK_SECONDS = 0.6;
+const MAX_ACTIONS_PER_HOUR = 1000000;
+
+const COOKING_ASSUMPTIONS = [
+  'All raw foods are bought at their live Grand Exchange prices and the cooked foods sold there — the fish-profit calculator\'s own assumptions.',
+  'No food is burned while the chosen cooking variant\'s stop-burn level is met (or the level check is left off): the fish-profit calculator\'s own assumption. The wiki states no numeric burn chance for RS3, so a level below the stop-burn level answers no figures rather than an invented chance.',
+  'Cooking gauntlets lower a food\'s stop-burn level only where the wiki states a level for it; where it states none, the gauntlets change nothing and the plain range/fire level applies.',
+  'Where the Cook-o-matic 25\'s stop-burn level is not stated for a food, the plain range/fire level governs and the machine\'s reduction is not applied.',
+  "The modified sous chef's toque adds 5% to the cooked food's value (Calculator:Cooking/Fish profit's boost; Module:Exchange multiplies the price, unrounded).",
+  'Actions per hour defaults to a perfect back-to-back cook at the wiki-stated ticks per food (one 0.6 s game tick each) and is the player\'s own assumption to change.',
+  PRICE_AGE_NOTE
+];
+
+const COOKING_NOT_COVERED = [
+  'The wiki states no numeric burn chance for RS3, so no expected figure below a food\'s stop-burn level: a burnt cook gives no XP and an unknown share of raw food, and the route answers nulls with the reason rather than an invented chance.',
+  'Burnt food is not priced: what a burnt item sells for (usually nothing tradeable) is not modelled.',
+  'The cooking cape\'s never-burn perk, the Fort Forinthry tier-2 kitchen\'s stated −3% burn chance, the Livid Farm wish and event burn reductions are not modelled: the wiki states them as chances, not stop-burn levels, and this route models no chances.',
+  'Non-Grand-Exchange foods (chimes- or currency-bought raws) and recipes whose raw or cooked food has no catalogue price answer null figures, never 0.',
+  'Cooking urn XP, the Bonfire +10% XP and other XP modifiers are not computed; XP per action is the recipe\'s stated Cooking XP per cooked item.',
+  'The cooked foods the curated seed methods already carry — cooking swordfish and cooking sharks — stay Methods rows: this route lists them as covered by Methods and prices the rest of the wiki\'s foods.',
+  'The Grand Exchange sale tax is not subtracted.',
+  'Preserving, splitting or otherwise processing a cooked food (stews, pies, spit-roasts outside the recorded category) is not covered.'
+];
+
+// The stop-burn text the store keeps — a level, "Never" (never stops burning
+// on that variant), "Unknown" (the wiki states no level) or null — read into
+// { level, never_burns, unknown }. A trailing wiki reference marker is
+// stripped first, exactly as the wiki module's hasNote does (the level is
+// stated; the note it carries lives on the item's article).
+const WIKI_REF_MARKER = /'?"?`"?UNIQ-[\w-]+-QINU`"?'?/g;
+function readStopBurn(text) {
+  if (text === null || text === undefined) return { level: null, never_burns: false, unknown: false };
+  const s = String(text).replace(WIKI_REF_MARKER, '').trim();
+  if (/^never$/i.test(s)) return { level: null, never_burns: true, unknown: false };
+  if (/^unknown$/i.test(s)) return { level: null, never_burns: false, unknown: true };
+  const level = Number(s);
+  return Number.isFinite(level) && level >= 0
+    ? { level, never_burns: false, unknown: false }
+    : { level: null, never_burns: false, unknown: true };
+}
+
+// The chosen variant's stop-burn level for one stored food. The variant
+// order mirrors what each boost does: the Cook-o-matic 25 and the cooking
+// gauntlets replace the plain range/fire level only where the wiki states a
+// level for them; otherwise the plain level governs. The fire column falls
+// back to the range level when the wiki states only one (the bucket often
+// does, and the wiki module reads `fireburn or noburnlevel` for it).
+function resolveStopBurn(row, facility, gauntlets, cookOMatic) {
+  const range = readStopBurn(row.stops_burning_range);
+  const fire = readStopBurn(row.stops_burning_fire);
+  const plain = facility === 'fire' && (fire.level !== null || fire.never_burns) ? fire : range;
+  const gaunt =
+    facility === 'fire'
+      ? readStopBurn(row.stops_burning_gauntlets_fire)
+      : readStopBurn(row.stops_burning_gauntlets_range);
+  const cookmatic = readStopBurn(row.stops_burning_cook_o_matic);
+
+  if (cookOMatic && (cookmatic.level !== null || cookmatic.never_burns)) {
+    return { ...cookmatic, source: 'Cook-o-matic 25' };
+  }
+  if (gauntlets && (gaunt.level !== null || gaunt.never_burns)) {
+    return { ...gaunt, source: 'cooking gauntlets' };
+  }
+  return { ...plain, source: facility === 'fire' ? 'fire' : 'range' };
+}
+
+// The per-hour default: a perfect back-to-back cook at the wiki-stated
+// ticks, on the 0.6 s game tick. Null when the wiki states no ticks.
+function ticksToActionsPerHour(ticks) {
+  const n = Number(ticks);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return Math.round(3600 / (n * TICK_SECONDS));
+}
+
+function parseCookingLevel(raw) {
+  return parseIntParam(raw, 'level', { min: 1, max: 120 });
+}
+
+function parseCookingFacility(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const value = String(raw).trim().toLowerCase();
+  if (value !== 'range' && value !== 'fire') {
+    return { ok: false, message: 'facility must be one of range|fire' };
+  }
+  return { ok: true, value };
+}
+
+function parseCookingToggle(raw, fieldName) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const value = String(raw).trim().toLowerCase();
+  if (value === 'true' || value === '1') return { ok: true, value: true };
+  if (value === 'false' || value === '0') return { ok: true, value: false };
+  return { ok: false, message: `${fieldName} must be true or false` };
+}
+
+// Optional actions-per-hour assumption: a positive number (decimals are a
+// real assumption, like the methods' iterations per hour).
+function parseActionsPerHour(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(str)) {
+    return { ok: false, message: 'actions_per_hour must be a positive number' };
+  }
+  const value = Number(str);
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_ACTIONS_PER_HOUR) {
+    return {
+      ok: false,
+      message: `actions_per_hour must be greater than 0 and at most ${MAX_ACTIONS_PER_HOUR}`
+    };
+  }
+  return { ok: true, value };
+}
+
+router.get('/skill/cooking', async (req, res, next) => {
+  try {
+    const levelParam = parseCookingLevel(req.query.level);
+    if (!levelParam.ok) return badRequest(res, levelParam.message);
+    const facility = parseCookingFacility(req.query.facility);
+    if (!facility.ok) return badRequest(res, facility.message);
+    const gauntlets = parseCookingToggle(req.query.gauntlets, 'gauntlets');
+    if (!gauntlets.ok) return badRequest(res, gauntlets.message);
+    const cookOMatic = parseCookingToggle(req.query.cook_o_matic, 'cook_o_matic');
+    if (!cookOMatic.ok) return badRequest(res, cookOMatic.message);
+    const toque = parseCookingToggle(req.query.toque, 'toque');
+    if (!toque.ok) return badRequest(res, toque.message);
+    const actionsPerHourParam = parseActionsPerHour(req.query.actions_per_hour);
+    if (!actionsPerHourParam.ok) return badRequest(res, actionsPerHourParam.message);
+
+    // The profile is local data: an unknown name answers 404 before any
+    // catalogue work, as the other skill money-makers do.
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
+
+    // The seeds' Cooking outputs are the structural no-duplicate rule's
+    // other side: ensureSeeded first (like the /smithing route), then the
+    // stored rows whose cooked food a seed already produces are served as
+    // covered by Methods, never priced again.
+    await ensureSeeded();
+    const storedRows = getAll(
+      `SELECT store_key, page_name, raw_name, raw_item_id, cooked_name, cooked_item_id,
+              level, xp, ticks, members, facility_json,
+              stops_burning_range, stops_burning_fire, stops_burning_gauntlets_range,
+              stops_burning_gauntlets_fire, stops_burning_cook_o_matic
+       FROM cooking_foods
+       ORDER BY page_name, raw_name`
+    );
+    if (storedRows.length === 0) {
+      return res.json({
+        rows: [],
+        in_methods: [],
+        ranked_by: 'profit_per_action',
+        count: 0,
+        prices_known: false,
+        actions_per_hour: null,
+        note: 'The Cooking food store is empty - run the harvest first (POST /api/cooking/harvest).',
+        assumptions: [...COOKING_ASSUMPTIONS],
+        not_covered: COOKING_NOT_COVERED,
+        wiki: COOKING_WIKI
+      });
+    }
+
+    const seedFoods = cookingHarvest.seedCookedFoods(getDatabase());
+    const facilityValue = facility.value === undefined ? 'range' : facility.value;
+    const gauntletsValue = gauntlets.value === undefined ? false : gauntlets.value;
+    const cookOMaticValue = cookOMatic.value === undefined ? false : cookOMatic.value;
+    const toqueValue = toque.value === undefined ? false : toque.value;
+    const multiplier = toqueValue ? TOQUE_MULTIPLIER : 1;
+
+    // The catalogue and one cached /latest call for every priced item: the
+    // route's only upstream work (the price path, nothing else).
+    const mapping = await weirdgloop.getItemMapping();
+    const byName = new Map();
+    const byId = new Map();
+    for (const item of mapping) {
+      if (!item) continue;
+      if (item.name) byName.set(String(item.name).trim().toLowerCase(), item);
+      if (item.id !== null && item.id !== undefined) byId.set(String(item.id), item);
+    }
+    const priceIds = [
+      ...new Set(
+        storedRows
+          .flatMap((row) => [row.raw_item_id, row.cooked_item_id])
+          .filter((id) => id !== null && id !== undefined)
+          .map((id) => String(id))
+      )
+    ];
+    const latestById = await weirdgloop.getLatestPrices(priceIds);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(priceIds);
+
+    const priceFor = (itemId, name) => {
+      const item =
+        (itemId !== null && itemId !== undefined ? byId.get(String(itemId)) : null) ||
+        (name ? byName.get(String(name).trim().toLowerCase()) : null) ||
+        null;
+      const key = item && item.id !== null && item.id !== undefined ? String(item.id) : null;
+      const view = priceView(
+        item,
+        key === null ? undefined : latestById[key],
+        fetchedAt,
+        key === null ? undefined : latestTimestamps[key]
+      );
+      return {
+        id: item ? item.id : null,
+        name: item ? item.name : name || null,
+        price: view.value,
+        kind: view.kind,
+        fetched_at: view.fetched_at,
+        age_seconds: view.age_seconds
+      };
+    };
+
+    const inMethodsRows = [];
+    const pricedRows = [];
+    for (const row of storedRows) {
+      if (cookingHarvest.inMethods(row, seedFoods)) {
+        inMethodsRows.push({
+          page_name: row.page_name,
+          raw_name: row.raw_name,
+          cooked_name: row.cooked_name,
+          wiki_url: pageUrl(row.page_name),
+          covered_by: 'Methods (the curated seed methods\' cooking rows)'
+        });
+        continue;
+      }
+
+      const rawPrice = priceFor(row.raw_item_id, row.raw_name);
+      const cookedPrice = priceFor(row.cooked_item_id, row.cooked_name);
+      const pricesKnown = rawPrice.price !== null && cookedPrice.price !== null;
+
+      const stopBurn = resolveStopBurn(row, facilityValue, gauntletsValue, cookOMaticValue);
+      // The burn gate: only the player's own level can answer it, and only
+      // then do the figures come off. No level given leaves the figures
+      // standing on the fish-profit calculator's own no-burn assumption,
+      // labelled in `assumptions`; a stated level at or above the stop-burn
+      // level keeps them, and below it — or on a food that never stops
+      // burning on this variant — takes them away rather than inventing a
+      // burn chance the wiki does not state.
+      let burningStopped = null;
+      let burningReason = null;
+      if (levelParam.value !== undefined) {
+        if (stopBurn.never_burns) {
+          burningStopped = false;
+          burningReason = `this food never stops burning on ${stopBurn.source} (the wiki states no level that stops it)`;
+        } else if (!stopBurn.unknown) {
+          burningStopped = levelParam.value >= stopBurn.level;
+          if (!burningStopped) {
+            burningReason = `burning until Cooking ${stopBurn.level} on ${stopBurn.source} (the wiki states no burn chance below it)`;
+          }
+        }
+      }
+
+      const xp = Number.isFinite(row.xp) ? row.xp : null;
+      const profitPerAction =
+        pricesKnown && burningStopped !== false
+          ? cookedPrice.price * multiplier - rawPrice.price
+          : null;
+      const xpPerAction = burningStopped === false ? null : xp;
+      // The per-hour figure: the player's own assumption, defaulted from the
+      // wiki's stated ticks when they give none.
+      const defaultActionsPerHour = ticksToActionsPerHour(row.ticks);
+      const actionsPerHour =
+        actionsPerHourParam.value === undefined ? defaultActionsPerHour : actionsPerHourParam.value;
+      const profitPerHour =
+        profitPerAction === null || actionsPerHour === null ? null : profitPerAction * actionsPerHour;
+
+      // Each profit is as fresh as the stalest price that entered it (the
+      // archaeology totals' rule).
+      const profitInputs = [rawPrice, cookedPrice];
+
+      const priced = {
+        page_name: row.page_name,
+        raw: rawPrice,
+        cooked: cookedPrice,
+        wiki_url: pageUrl(row.page_name),
+        level: Number.isFinite(row.level) ? row.level : null,
+        xp_per_action:
+          xpPerAction === null
+            ? null
+            : { value: xpPerAction, kind: 'wiki-stated' },
+        stop_burning: {
+          level: stopBurn.level,
+          never_burns: stopBurn.never_burns,
+          level_unknown: stopBurn.unknown,
+          variant: stopBurn.source,
+          facility: facilityValue,
+          gauntlets: gauntletsValue,
+          cook_o_matic: cookOMaticValue
+        },
+        value_multiplier: multiplier,
+        actions_per_hour:
+          actionsPerHour === null
+            ? null
+            : { value: actionsPerHour, kind: actionsPerHourParam.value === undefined ? 'wiki ticks assumed back-to-back' : 'user-entered' },
+        profit_per_action:
+          profitPerAction === null
+            ? null
+            : {
+                value: round2(profitPerAction),
+                kind: 'live-computed',
+                ...totalAgeMeta(profitPerAction, profitInputs)
+              },
+        profit_per_hour:
+          profitPerHour === null
+            ? null
+            : {
+                value: round2(profitPerHour),
+                kind: actionsPerHourParam.value === undefined
+                  ? 'live-computed (assumed actions per hour from the wiki ticks)'
+                  : 'live-computed (assumed actions per hour)',
+                ...totalAgeMeta(profitPerHour, profitInputs)
+              },
+        prices_known: pricesKnown,
+        unpriced_reason:
+          pricesKnown ? null : rawPrice.price === null && cookedPrice.price === null
+            ? 'raw and cooked food prices unknown'
+            : rawPrice.price === null
+              ? 'raw food price unknown'
+              : 'cooked food price unknown',
+        burning_stopped: burningStopped,
+        burning_reason: burningStopped === false ? burningReason : null
+      };
+      pricedRows.push(priced);
+    }
+
+    // Rank best-first by profit per action (the hourly figure shares the
+    // row's own rate, so one order serves both); unpriced and burning rows
+    // last, by name.
+    pricedRows.sort((a, b) => {
+      const av = a.profit_per_action === null ? null : a.profit_per_action.value;
+      const bv = b.profit_per_action === null ? null : b.profit_per_action.value;
+      if (av === null && bv === null) {
+        return compareCodeUnits(String(a.page_name), String(b.page_name));
+      }
+      if (av === null) return 1;
+      if (bv === null) return -1;
+      return bv - av || compareCodeUnits(String(a.page_name), String(b.page_name));
+    });
+
+    // Each row's verdict reads its own stored level; can_do=1 keeps only
+    // what the character can cook, best-first order preserved.
+    let decorated = pricedRows;
+    if (profileState.profile) {
+      decorated = profileVerdicts(decorated, profileState.profile, (row) =>
+        skillRequirements('Cooking', row.level)
+      );
+      if (profileState.canDo) decorated = decorated.filter((row) => row.can_do);
+    }
+
+    const anyKnown = decorated.length > 0 && decorated.every((row) => row.prices_known);
+
+    const body = {
+      rows: decorated,
+      in_methods: inMethodsRows,
+      ranked_by: 'profit_per_action',
+      count: decorated.length,
+      prices_known: anyKnown,
+      level: levelParam.value === undefined ? null : levelParam.value,
+      facility: facilityValue,
+      gauntlets: gauntletsValue,
+      cook_o_matic: cookOMaticValue,
+      toque: toqueValue,
+      actions_per_hour: actionsPerHourParam.value === undefined ? null : actionsPerHourParam.value,
+      assumptions: [...COOKING_ASSUMPTIONS],
+      not_covered: COOKING_NOT_COVERED,
+      wiki: COOKING_WIKI
+    };
+    // The verdict's own fields (can_do, missing_requirements,
+    // uncheckable_requirements) ride at the top level, the methods row's
+    // shape; the profile's name answers beside them.
+    if (profileState.profile) {
+      body.profile = { name: profileState.profile.name };
+    }
+    res.json(body);
   } catch (error) {
     next(error);
   }

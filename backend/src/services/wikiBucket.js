@@ -72,6 +72,11 @@ function buildQuery(bucket, select, options = {}) {
   if (options.whereNotCategory) {
     query += `.where(bucket.Not('${quote(options.whereNotCategory)}'))`;
   }
+  // Match a page category: the wiki modules' own bare-string where
+  // (Module:Cooking burn level table's `.where('Category:...')`).
+  if (options.whereCategory) {
+    query += `.where('${quote(options.whereCategory)}')`;
+  }
   // Match any of several values on one column (`.where(bucket.Or(...))`).
   if (options.whereAny && Array.isArray(options.whereAny.values) && options.whereAny.values.length) {
     const { column, values } = options.whereAny;

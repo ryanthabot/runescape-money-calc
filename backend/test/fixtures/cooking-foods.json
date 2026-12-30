@@ -1,0 +1,721 @@
+{
+  "note": "Recorded live 2026-12-29 from runescape.wiki's Bucket API for issue #1480: the rows of the wiki's `recipe` bucket in Category:Food with conditional burn immunity — the data Module:Cooking burn level table renders on Cooking/Burn level (the wiki's own stop-burn table, with its per-facility no-burn levels) and that Calculator:Cooking/Fish profit prices against. Field names and shapes are the bucket's production_json; omitted keys were not stated by the wiki for that page.",
+  "recorded_at": "2026-12-29",
+  "query": "bucket('recipe').select('page_name','production_json').where('Category:Food with conditional burn immunity').limit(500).offset(0).run()",
+  "wiki_revisions": [
+    {
+      "title": "Cooking/Burn level",
+      "pageid": 244492,
+      "revision_id": 37293073,
+      "revision_timestamp": "2026-11-24T19:20:35Z"
+    },
+    {
+      "title": "Calculator:Cooking/Fish profit",
+      "pageid": 852271,
+      "revision_id": 37291372,
+      "revision_timestamp": "2026-11-23T22:04:59Z"
+    },
+    {
+      "title": "Calculator:Cooking/Fish profit/template",
+      "pageid": 852268,
+      "revision_id": 36531996,
+      "revision_timestamp": "2024-09-24T16:43:45Z"
+    },
+    {
+      "title": "Module:Cooking burn level table",
+      "pageid": 1048585,
+      "revision_id": 37284671,
+      "revision_timestamp": "2026-11-20T07:09:33Z"
+    }
+  ],
+  "rows": [
+    {
+      "page_name": "Cooked meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked meat\",\"quantity\":\"1\",\"name\":\"Cooked meat\",\"cost_expr\":\"Cooked meat\",\"image\":\"Cooked meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw beef\",\"quantity\":\"1\",\"name\":\"Raw beef\",\"cost_expr\":\"Raw beef\",\"image\":\"Raw beef.png\"}],\"cookmatic\":\"Unknown\",\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked meat\",\"quantity\":\"1\",\"name\":\"Cooked meat\",\"cost_expr\":\"Cooked meat\",\"image\":\"Cooked meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw rat meat\",\"quantity\":\"1\",\"name\":\"Raw rat meat\",\"cost_expr\":\"Raw rat meat\",\"image\":\"Raw rat meat.png\"}],\"cookmatic\":\"Unknown\",\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked meat\",\"quantity\":\"1\",\"name\":\"Cooked meat\",\"cost_expr\":\"Cooked meat\",\"image\":\"Cooked meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw bear meat\",\"quantity\":\"1\",\"name\":\"Raw bear meat\",\"cost_expr\":\"Raw bear meat\",\"image\":\"Raw bear meat.png\"}],\"cookmatic\":\"Unknown\",\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked meat\",\"quantity\":\"1\",\"name\":\"Cooked meat\",\"cost_expr\":\"Cooked meat\",\"image\":\"Cooked meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw yak meat\",\"quantity\":\"1\",\"name\":\"Raw yak meat\",\"cost_expr\":\"Raw yak meat\",\"image\":\"Raw yak meat.png\"}],\"cookmatic\":\"Unknown\",\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked meat\",\"quantity\":\"1\",\"name\":\"Cooked meat\",\"cost_expr\":\"Cooked meat\",\"image\":\"Cooked meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw pawya meat\",\"quantity\":\"1\",\"name\":\"Raw pawya meat\",\"cost_expr\":\"Raw pawya meat\",\"image\":\"Raw pawya meat.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked meat\",\"quantity\":\"1\",\"name\":\"Cooked meat\",\"cost_expr\":\"Cooked meat\",\"image\":\"Cooked meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw wolf meat\",\"quantity\":\"1\",\"name\":\"Raw wolf meat\",\"cost_expr\":\"Raw wolf meat\",\"image\":\"Raw wolf meat.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked chicken",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked chicken\",\"quantity\":\"1\",\"name\":\"Cooked chicken\",\"cost_expr\":\"Cooked chicken\",\"image\":\"Cooked chicken.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw chicken\",\"quantity\":\"1\",\"name\":\"Raw chicken\",\"cost_expr\":\"Raw chicken\",\"image\":\"Raw chicken.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked chicken",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Ogre spit-roast\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked chicken\",\"quantity\":\"1\",\"name\":\"Cooked chicken\",\"cost_expr\":\"Cooked chicken\",\"image\":\"Cooked chicken.png\"}],\"discovery\":[],\"ticks\":\"9\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw chicken\",\"quantity\":\"1\",\"name\":\"Raw chicken\",\"cost_expr\":\"Raw chicken\",\"image\":\"Raw chicken.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Anchovies",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Anchovies\",\"quantity\":\"1\",\"name\":\"Anchovies\",\"cost_expr\":\"Anchovies\",\"image\":\"Anchovies.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw anchovies\",\"quantity\":\"1\",\"name\":\"Raw anchovies\",\"cost_expr\":\"Raw anchovies\",\"image\":\"Raw anchovies.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Sardine",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"37\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Sardine\",\"quantity\":\"1\",\"name\":\"Sardine\",\"cost_expr\":\"Sardine\",\"image\":\"Sardine.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw sardine\",\"quantity\":\"1\",\"name\":\"Raw sardine\",\"cost_expr\":\"Raw sardine\",\"image\":\"Raw sardine.png\"}],\"cookmatic\":\"34\",\"skills\":[{\"experience\":\"40\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Herring",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"41\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Herring\",\"quantity\":\"1\",\"name\":\"Herring\",\"cost_expr\":\"Herring\",\"image\":\"Herring.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw herring\",\"quantity\":\"1\",\"name\":\"Raw herring\",\"cost_expr\":\"Raw herring\",\"image\":\"Raw herring.png\"}],\"cookmatic\":\"38\",\"skills\":[{\"experience\":\"50\",\"level\":\"5\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Herring",
+      "production_json": "{\"skill\":true,\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Herring\",\"quantity\":\"1\",\"name\":\"Herring\",\"cost_expr\":\"Herring\",\"image\":\"Herring.png\"},{\"cost_method\":\"no\",\"page\":\"Sticky red goop\",\"quantity\":\"1\",\"name\":\"Sticky red goop\",\"image\":\"Sticky red goop.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Herring?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Red herring\",\"quantity\":\"1\",\"name\":\"Red herring\",\"image\":\"Red herring.png\"}],\"skills\":[],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Trout",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"49\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Trout\",\"quantity\":\"1\",\"name\":\"Trout\",\"cost_expr\":\"Trout\",\"image\":\"Trout.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw trout\",\"quantity\":\"1\",\"name\":\"Raw trout\",\"cost_expr\":\"Raw trout\",\"image\":\"Raw trout.png\"}],\"cookmatic\":\"46\",\"skills\":[{\"experience\":\"70\",\"level\":\"15\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Bread",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"37\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Bread\",\"quantity\":\"1\",\"name\":\"Bread\",\"cost_expr\":\"Bread\",\"image\":\"Bread.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Bread dough\",\"quantity\":\"1\",\"name\":\"Bread dough\",\"cost_expr\":\"Bread dough\",\"image\":\"Bread dough.png\"}],\"cookmatic\":\"34\",\"skills\":[{\"experience\":\"40\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cod",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"49\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cod\",\"quantity\":\"1\",\"name\":\"Cod\",\"cost_expr\":\"Cod\",\"image\":\"Cod.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw cod\",\"quantity\":\"1\",\"name\":\"Raw cod\",\"cost_expr\":\"Raw cod\",\"image\":\"Raw cod.png\"}],\"cookmatic\":\"46\",\"fireburn\":\"51\",\"skills\":[{\"experience\":\"75\",\"level\":\"18\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Shark",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"94\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Shark\",\"quantity\":\"1\",\"name\":\"Shark\",\"cost_expr\":\"Shark\",\"image\":\"Shark.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw shark\",\"quantity\":\"1\",\"name\":\"Raw shark\",\"cost_expr\":\"Raw shark\",\"image\":\"Raw shark.png\"}],\"skills\":[{\"experience\":\"210\",\"level\":\"80\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Shark",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"94\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Shark\",\"quantity\":\"1\",\"name\":\"Shark\",\"cost_expr\":\"Shark\",\"image\":\"Shark.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Big shark\",\"quantity\":\"1\",\"name\":\"Big shark\",\"image\":\"Big shark.png\"}],\"skills\":[{\"experience\":\"210\",\"level\":\"80\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Shark",
+      "production_json": "{\"skill\":false,\"facility\":\"Bardur\",\"quest\":\"Completion of [[The Fremennik Trials]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Shark\",\"quantity\":\"1\",\"name\":\"Shark\",\"cost_expr\":\"Shark\",\"image\":\"Shark.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Shark?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Fremennik blade\",\"quantity\":\"1\",\"name\":\"Fremennik blade\",\"image\":\"Fremennik blade.png\"}],\"skills\":[],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Shark",
+      "production_json": "{\"skill\":false,\"facility\":\"Bardur\",\"quest\":\"Completion of [[The Fremennik Trials]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Shark\",\"quantity\":\"1\",\"name\":\"Shark\",\"cost_expr\":\"Shark\",\"image\":\"Shark.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Shark?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Fremennik helm\",\"quantity\":\"1\",\"name\":\"Fremennik helm\",\"image\":\"Fremennik helm.png\"}],\"skills\":[],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Shark",
+      "production_json": "{\"skill\":false,\"facility\":\"Bardur\",\"quest\":\"Completion of [[The Fremennik Trials]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Shark\",\"quantity\":\"1\",\"name\":\"Shark\",\"cost_expr\":\"Shark\",\"image\":\"Shark.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Shark?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Fremennik shield\",\"quantity\":\"1\",\"name\":\"Fremennik shield\",\"image\":\"Fremennik shield.png\"}],\"skills\":[],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cake",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"74\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cake\",\"quantity\":\"1\",\"name\":\"Cake\",\"cost_expr\":\"Cake\",\"image\":\"Cake.png\"},{\"cost_method\":\"no\",\"page\":\"Cake tin\",\"quantity\":\"1\",\"name\":\"Cake tin\",\"image\":\"Cake tin.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked cake\",\"quantity\":\"1\",\"name\":\"Uncooked cake\",\"cost_expr\":\"Uncooked cake\",\"image\":\"Uncooked cake.png\"}],\"cookmatic\":\"71\",\"skills\":[{\"experience\":\"180\",\"level\":\"40\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Tuna",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"63\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Tuna\",\"quantity\":\"1\",\"name\":\"Tuna\",\"cost_expr\":\"Tuna\",\"image\":\"Tuna.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw tuna\",\"quantity\":\"1\",\"name\":\"Raw tuna\",\"cost_expr\":\"Raw tuna\",\"image\":\"Raw tuna.png\"}],\"skills\":[{\"experience\":\"100\",\"level\":\"30\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Swordfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"86\",\"facility\":\"Range, Fire\",\"gauntlets\":\"80\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Swordfish\",\"quantity\":\"1\",\"name\":\"Swordfish\",\"cost_expr\":\"Swordfish\",\"image\":\"Swordfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw swordfish\",\"quantity\":\"1\",\"name\":\"Raw swordfish\",\"cost_expr\":\"Raw swordfish\",\"image\":\"Raw swordfish.png\"}],\"skills\":[{\"experience\":\"140\",\"level\":\"45\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Swordfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"86\",\"facility\":\"Range, Fire\",\"gauntlets\":\"80\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Swordfish\",\"quantity\":\"1\",\"name\":\"Swordfish\",\"cost_expr\":\"Swordfish\",\"image\":\"Swordfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Big swordfish\",\"quantity\":\"1\",\"name\":\"Big swordfish\",\"image\":\"Big swordfish.png\"}],\"skills\":[{\"experience\":\"140\",\"level\":\"45\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Lobster",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"74\",\"facility\":\"Range, Fire\",\"gauntlets\":\"64\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Lobster\",\"quantity\":\"1\",\"name\":\"Lobster\",\"cost_expr\":\"Lobster\",\"image\":\"Lobster.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw lobster\",\"quantity\":\"1\",\"name\":\"Raw lobster\",\"cost_expr\":\"Raw lobster\",\"image\":\"Raw lobster.png\"}],\"cookmatic\":\"73\",\"skills\":[{\"experience\":\"120\",\"level\":\"40\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Sea turtle",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Sea turtle\",\"quantity\":\"1\",\"name\":\"Sea turtle\",\"cost_expr\":\"Sea turtle\",\"image\":\"Sea turtle.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw sea turtle\",\"quantity\":\"1\",\"name\":\"Raw sea turtle\",\"cost_expr\":\"Raw sea turtle\",\"image\":\"Raw sea turtle.png\"}],\"skills\":[{\"experience\":\"211.3\",\"level\":\"82\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Manta ray",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Manta ray\",\"quantity\":\"1\",\"name\":\"Manta ray\",\"cost_expr\":\"Manta ray\",\"image\":\"Manta ray.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw manta ray\",\"quantity\":\"1\",\"name\":\"Raw manta ray\",\"cost_expr\":\"Raw manta ray\",\"image\":\"Raw manta ray.png\"}],\"skills\":[{\"experience\":\"216\",\"level\":\"91\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Monkfish",
+      "production_json": "{\"firegaunt\":\"90\",\"skill\":true,\"noburnlevel\":\"90\",\"facility\":\"Range, Fire\",\"gauntlets\":\"87\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Monkfish\",\"quantity\":\"1\",\"name\":\"Monkfish\",\"cost_expr\":\"Monkfish\",\"image\":\"Monkfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw monkfish\",\"quantity\":\"1\",\"name\":\"Raw monkfish\",\"cost_expr\":\"Raw monkfish\",\"image\":\"Raw monkfish.png\"}],\"fireburn\":\"92\",\"skills\":[{\"experience\":\"150\",\"level\":\"62\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Bass",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"79\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Bass\",\"quantity\":\"1\",\"name\":\"Bass\",\"cost_expr\":\"Bass\",\"image\":\"Bass.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw bass\",\"quantity\":\"1\",\"name\":\"Raw bass\",\"cost_expr\":\"Raw bass\",\"image\":\"Raw bass.png\"}],\"skills\":[{\"experience\":\"130\",\"level\":\"43\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Bass",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"79\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Bass\",\"quantity\":\"1\",\"name\":\"Bass\",\"cost_expr\":\"Bass\",\"image\":\"Bass.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Big bass\",\"quantity\":\"1\",\"name\":\"Big bass\",\"image\":\"Big bass.png\"}],\"skills\":[{\"experience\":\"130\",\"level\":\"43\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Salmon",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"58\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Salmon\",\"quantity\":\"1\",\"name\":\"Salmon\",\"cost_expr\":\"Salmon\",\"image\":\"Salmon.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw salmon\",\"quantity\":\"1\",\"name\":\"Raw salmon\",\"cost_expr\":\"Raw salmon\",\"image\":\"Raw salmon.png\"}],\"cookmatic\":\"55\",\"skills\":[{\"experience\":\"90\",\"level\":\"25\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Pike",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"53\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Pike\",\"quantity\":\"1\",\"name\":\"Pike\",\"cost_expr\":\"Pike\",\"image\":\"Pike.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw pike\",\"quantity\":\"1\",\"name\":\"Raw pike\",\"cost_expr\":\"Raw pike\",\"image\":\"Raw pike.png\"}],\"cookmatic\":\"50\",\"skills\":[{\"experience\":\"80\",\"level\":\"20\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Mackerel",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"45\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Mackerel\",\"quantity\":\"1\",\"name\":\"Mackerel\",\"cost_expr\":\"Mackerel\",\"image\":\"Mackerel.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw mackerel\",\"quantity\":\"1\",\"name\":\"Raw mackerel\",\"cost_expr\":\"Raw mackerel\",\"image\":\"Raw mackerel.png\"}],\"cookmatic\":\"42\",\"skills\":[{\"experience\":\"60\",\"level\":\"10\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked karambwan",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"99\",\"facility\":\"Range, Fire\",\"gauntlets\":\"93\",\"quest\":\"Requires completion of [[Tai Bwo Wannai Trio]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked karambwan\",\"quantity\":\"1\",\"name\":\"Cooked karambwan\",\"cost_expr\":\"Cooked karambwan\",\"image\":\"Cooked karambwan.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw karambwan\",\"quantity\":\"1\",\"name\":\"Raw karambwan\",\"cost_expr\":\"Raw karambwan\",\"image\":\"Raw karambwan.png\"}],\"skills\":[{\"experience\":\"190\",\"level\":\"30\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Karambwanji",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"28\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Karambwanji\",\"quantity\":\"1\",\"name\":\"Karambwanji\",\"image\":\"Karambwanji.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw karambwanji\",\"quantity\":\"1\",\"name\":\"Raw karambwanji\",\"image\":\"Raw karambwanji.png\"}],\"skills\":[{\"experience\":\"10\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cave eel",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"74\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cave eel\",\"quantity\":\"1\",\"name\":\"Cave eel\",\"cost_expr\":\"Cave eel\",\"image\":\"Cave eel.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw cave eel\",\"quantity\":\"1\",\"name\":\"Raw cave eel\",\"cost_expr\":\"Raw cave eel\",\"image\":\"Raw cave eel.png\"}],\"skills\":[{\"experience\":\"115\",\"level\":\"38\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Shrimps",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Shrimps\",\"quantity\":\"1\",\"name\":\"Shrimps\",\"cost_expr\":\"Shrimps\",\"image\":\"Shrimps.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw shrimps\",\"quantity\":\"1\",\"name\":\"Raw shrimps\",\"cost_expr\":\"Raw shrimps\",\"image\":\"Raw shrimps.png\"}],\"cookmatic\":\"30\",\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Redberry pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"45\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Redberry pie\",\"quantity\":\"1\",\"name\":\"Redberry pie\",\"cost_expr\":\"Redberry pie\",\"image\":\"Redberry pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked berry pie\",\"quantity\":\"1\",\"name\":\"Uncooked berry pie\",\"cost_expr\":\"Uncooked berry pie\",\"image\":\"Uncooked berry pie.png\"}],\"cookmatic\":\"42\",\"skills\":[{\"experience\":\"78\",\"level\":\"10\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Redberry pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Redberry pie\",\"quantity\":\"1\",\"name\":\"Redberry pie\",\"cost_expr\":\"Redberry pie\",\"image\":\"Redberry pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked berry pie\",\"quantity\":\"1\",\"name\":\"Uncooked berry pie\",\"cost_expr\":\"Uncooked berry pie\",\"image\":\"Uncooked berry pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"78\",\"level\":\"10\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Stew",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"58\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Stew\",\"quantity\":\"1\",\"name\":\"Stew\",\"cost_expr\":\"Stew\",\"image\":\"Stew.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked stew\",\"quantity\":\"1\",\"name\":\"Uncooked stew\",\"cost_expr\":\"Uncooked stew\",\"image\":\"Uncooked stew.png\"}],\"cookmatic\":\"55\",\"skills\":[{\"experience\":\"117\",\"level\":\"25\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Stew",
+      "production_json": "{\"skill\":false,\"facility\":\"Abidor Crank#Temple Trekking\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Stew\",\"quantity\":\"1\",\"name\":\"Stew\",\"cost_expr\":\"Stew\",\"image\":\"Stew.png\"}],\"discovery\":[],\"ticks\":\"0\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Rotten food\",\"quantity\":\"1\",\"name\":\"Rotten food\",\"image\":\"Rotten food.png\"}],\"skills\":[],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Meat pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"53\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Meat pie\",\"quantity\":\"1\",\"name\":\"Meat pie\",\"cost_expr\":\"Meat pie\",\"image\":\"Meat pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked meat pie\",\"quantity\":\"1\",\"name\":\"Uncooked meat pie\",\"cost_expr\":\"Uncooked meat pie\",\"image\":\"Uncooked meat pie.png\"}],\"cookmatic\":\"50\",\"skills\":[{\"experience\":\"110\",\"level\":\"20\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Meat pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Meat pie\",\"quantity\":\"1\",\"name\":\"Meat pie\",\"cost_expr\":\"Meat pie\",\"image\":\"Meat pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked meat pie\",\"quantity\":\"1\",\"name\":\"Uncooked meat pie\",\"cost_expr\":\"Uncooked meat pie\",\"image\":\"Uncooked meat pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"110\",\"level\":\"20\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Jug of wine",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"68\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Jug of wine\",\"quantity\":\"1\",\"name\":\"Jug of wine\",\"cost_expr\":\"Jug of wine\",\"image\":\"Jug of wine.png\"}],\"discovery\":[],\"ticks\":\"26\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfermented wine\",\"quantity\":\"1\",\"name\":\"Unfermented wine\",\"cost_expr\":\"Unfermented wine\",\"image\":\"Unfermented wine.png\"}],\"skills\":[{\"experience\":\"200.0\",\"level\":\"35\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Plain pizza",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"68\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Plain pizza\",\"quantity\":\"1\",\"name\":\"Plain pizza\",\"cost_expr\":\"Plain pizza\",\"image\":\"Plain pizza.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked pizza\",\"quantity\":\"1\",\"name\":\"Uncooked pizza\",\"cost_expr\":\"Uncooked pizza\",\"image\":\"Uncooked pizza.png\"}],\"skills\":[{\"experience\":\"143\",\"level\":\"35\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Apple pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"63\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Apple pie\",\"quantity\":\"1\",\"name\":\"Apple pie\",\"cost_expr\":\"Apple pie\",\"image\":\"Apple pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked apple pie\",\"quantity\":\"1\",\"name\":\"Uncooked apple pie\",\"cost_expr\":\"Uncooked apple pie\",\"image\":\"Uncooked apple pie.png\"}],\"skills\":[{\"experience\":\"130\",\"level\":\"30\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Apple pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Apple pie\",\"quantity\":\"1\",\"name\":\"Apple pie\",\"cost_expr\":\"Apple pie\",\"image\":\"Apple pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked apple pie\",\"quantity\":\"1\",\"name\":\"Uncooked apple pie\",\"cost_expr\":\"Uncooked apple pie\",\"image\":\"Uncooked apple pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"130\",\"level\":\"30\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Wild pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Wild pie\",\"quantity\":\"1\",\"name\":\"Wild pie\",\"cost_expr\":\"Wild pie\",\"image\":\"Wild pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw wild pie\",\"quantity\":\"1\",\"name\":\"Raw wild pie\",\"cost_expr\":\"Raw wild pie\",\"image\":\"Raw wild pie.png\"}],\"skills\":[{\"experience\":\"240\",\"level\":\"85\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Wild pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Wild pie\",\"quantity\":\"1\",\"name\":\"Wild pie\",\"cost_expr\":\"Wild pie\",\"image\":\"Wild pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw wild pie\",\"quantity\":\"1\",\"name\":\"Raw wild pie\",\"cost_expr\":\"Raw wild pie\",\"image\":\"Raw wild pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"240\",\"level\":\"85\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Nettle tea",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"53\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Nettle tea\",\"quantity\":\"1\",\"name\":\"Nettle tea\",\"image\":\"Nettle tea.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Nettle_tea?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Nettle-water\",\"quantity\":\"1\",\"name\":\"Nettle-water\",\"image\":\"Nettle-water.png\"}],\"skills\":[{\"experience\":\"52.0\",\"level\":\"20\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Roast bird meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"99\",\"facility\":\"Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Roast bird meat\",\"quantity\":\"1\",\"name\":\"Roast bird meat\",\"cost_expr\":\"Roast bird meat\",\"image\":\"Roast bird meat.png\"},{\"cost_method\":\"no\",\"page\":\"Iron spit\",\"quantity\":\"1\",\"name\":\"Iron spit\",\"image\":\"Iron spit.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Skewered bird meat\",\"quantity\":\"1\",\"name\":\"Skewered bird meat\",\"cost_expr\":\"Skewered bird meat\",\"image\":\"Skewered bird meat.png\"}],\"skills\":[{\"experience\":\"62\",\"level\":\"11\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Curry",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"74\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Curry\",\"quantity\":\"1\",\"name\":\"Curry\",\"cost_expr\":\"Curry\",\"image\":\"Curry.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked curry\",\"quantity\":\"1\",\"name\":\"Uncooked curry\",\"cost_expr\":\"Uncooked curry\",\"image\":\"Uncooked curry.png\"}],\"skills\":[{\"experience\":\"280\",\"level\":\"60\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Summer pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Summer pie\",\"quantity\":\"1\",\"name\":\"Summer pie\",\"cost_expr\":\"Summer pie\",\"image\":\"Summer pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw summer pie\",\"quantity\":\"1\",\"name\":\"Raw summer pie\",\"cost_expr\":\"Raw summer pie\",\"image\":\"Raw summer pie.png\"}],\"skills\":[{\"experience\":\"260\",\"level\":\"95\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Summer pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Summer pie\",\"quantity\":\"1\",\"name\":\"Summer pie\",\"cost_expr\":\"Summer pie\",\"image\":\"Summer pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw summer pie\",\"quantity\":\"1\",\"name\":\"Raw summer pie\",\"cost_expr\":\"Raw summer pie\",\"image\":\"Raw summer pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"260\",\"level\":\"95\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Garden pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"68\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Garden pie\",\"quantity\":\"1\",\"name\":\"Garden pie\",\"cost_expr\":\"Garden pie\",\"image\":\"Garden pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw garden pie\",\"quantity\":\"1\",\"name\":\"Raw garden pie\",\"cost_expr\":\"Raw garden pie\",\"image\":\"Raw garden pie.png\"}],\"skills\":[{\"experience\":\"138\",\"level\":\"34\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Garden pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Garden pie\",\"quantity\":\"1\",\"name\":\"Garden pie\",\"cost_expr\":\"Garden pie\",\"image\":\"Garden pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw garden pie\",\"quantity\":\"1\",\"name\":\"Raw garden pie\",\"cost_expr\":\"Raw garden pie\",\"image\":\"Raw garden pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"138\",\"level\":\"34\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Pitta bread",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"37\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Pitta bread\",\"quantity\":\"1\",\"name\":\"Pitta bread\",\"cost_expr\":\"Pitta bread\",\"image\":\"Pitta bread.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Pitta dough\",\"quantity\":\"1\",\"name\":\"Pitta dough\",\"cost_expr\":\"Pitta dough\",\"image\":\"Pitta dough.png\"}],\"skills\":[{\"experience\":\"40\",\"level\":\"58\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Chocolate bomb",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Chocolate bomb\",\"quantity\":\"1\",\"name\":\"Chocolate bomb\",\"cost_expr\":\"Chocolate bomb\",\"image\":\"Chocolate bomb.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Chocolate_bomb?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished choc bowl\",\"quantity\":\"1\",\"name\":\"Unfinished choc bowl\",\"cost_expr\":\"Unfinished choc bowl\",\"image\":\"Unfinished choc bowl.png\"},{\"cost_method\":\"gemw\",\"page\":\"Chocolate dust\",\"quantity\":\"1\",\"name\":\"Chocolate dust\",\"cost_expr\":\"Chocolate dust\",\"image\":\"Chocolate dust.png\"},{\"cost_method\":\"gemw\",\"page\":\"Pot of cream\",\"quantity\":\"2\",\"name\":\"Pot of cream\",\"cost_expr\":\"Pot of cream\",\"image\":\"Pot of cream.png\"}],\"skills\":[{\"experience\":\"110.0\",\"level\":\"42\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Veg ball",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Veg ball\",\"quantity\":\"1\",\"name\":\"Veg ball\",\"cost_expr\":\"Veg ball\",\"image\":\"Veg ball.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Veg_ball?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished veg bowl\",\"quantity\":\"1\",\"name\":\"Unfinished veg bowl\",\"cost_expr\":\"Unfinished veg bowl\",\"image\":\"Unfinished veg bowl.png\"},{\"cost_method\":\"gemw\",\"page\":\"Equa leaves\",\"quantity\":\"1\",\"name\":\"Equa leaves\",\"cost_expr\":\"Equa leaves\",\"image\":\"Equa leaves.png\"}],\"skills\":[{\"experience\":\"95\",\"level\":\"35\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Tangled toads' legs",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Tangled toads' legs\",\"quantity\":\"1\",\"name\":\"Tangled toads' legs\",\"cost_expr\":\"Tangled toads' legs\",\"image\":\"Tangled toads' legs.png\"},{\"cost_method\":\"no\",\"page\":\"Gnomebowl mould\",\"quantity\":\"1\",\"name\":\"Gnomebowl mould\",\"image\":\"Gnomebowl mould.png\"}],\"discovery\":[],\"ticks\":\"1\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Half made toad bowl\",\"quantity\":\"1\",\"name\":\"Half made toad bowl\",\"image\":\"Half made toad bowl.png\"}],\"skills\":[{\"experience\":\"105\",\"level\":\"40\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Worm hole",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Worm hole\",\"quantity\":\"1\",\"name\":\"Worm hole\",\"cost_expr\":\"Worm hole\",\"image\":\"Worm hole.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Worm_hole?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished worm bowl\",\"quantity\":\"1\",\"name\":\"Unfinished worm bowl\",\"cost_expr\":\"Unfinished worm bowl\",\"image\":\"Unfinished worm bowl.png\"},{\"cost_method\":\"gemw\",\"page\":\"Equa leaves\",\"quantity\":\"1\",\"name\":\"Equa leaves\",\"cost_expr\":\"Equa leaves\",\"image\":\"Equa leaves.png\"}],\"skills\":[{\"experience\":\"90.0\",\"level\":\"30\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Spicy crunchies",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"tool\":\"Gnome spice\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Spicy crunchies\",\"quantity\":\"1\",\"name\":\"Spicy crunchies\",\"cost_expr\":\"Spicy crunchies\",\"image\":\"Spicy crunchies.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Spicy_crunchies?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished spicy crunchy\",\"quantity\":\"1\",\"name\":\"Unfinished spicy crunchy\",\"cost_expr\":\"Unfinished spicy crunchy\",\"image\":\"Unfinished spicy crunchy.png\"}],\"quest\":\"\",\"skills\":[{\"experience\":\"42.0\",\"level\":\"12\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Worm crunchies",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"tool\":\"Gnome spice\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Worm crunchies\",\"quantity\":\"1\",\"name\":\"Worm crunchies\",\"cost_expr\":\"Worm crunchies\",\"image\":\"Worm crunchies.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Worm_crunchies?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished worm crunchy\",\"quantity\":\"1\",\"name\":\"Unfinished worm crunchy\",\"cost_expr\":\"Unfinished worm crunchy\",\"image\":\"Unfinished worm crunchy.png\"}],\"quest\":\"\",\"skills\":[{\"experience\":\"44.0\",\"level\":\"14\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Toad crunchies",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Toad crunchies\",\"quantity\":\"1\",\"name\":\"Toad crunchies\",\"cost_expr\":\"Toad crunchies\",\"image\":\"Toad crunchies.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Toad_crunchies?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished toad crunchy\",\"quantity\":\"1\",\"name\":\"Unfinished toad crunchy\",\"cost_expr\":\"Unfinished toad crunchy\",\"image\":\"Unfinished toad crunchy.png\"},{\"cost_method\":\"gemw\",\"page\":\"Equa leaves\",\"quantity\":\"1\",\"name\":\"Equa leaves\",\"cost_expr\":\"Equa leaves\",\"image\":\"Equa leaves.png\"}],\"skills\":[{\"experience\":\"40.0\",\"level\":\"10\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Fruit batta",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"tool\":\"Gnome spice\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Fruit batta\",\"quantity\":\"1\",\"name\":\"Fruit batta\",\"cost_expr\":\"Fruit batta\",\"image\":\"Fruit batta.png\"},{\"cost_method\":\"no\",\"page\":\"Batta tin\",\"quantity\":\"1\",\"name\":\"Batta tin\",\"image\":\"Batta tin.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Fruit_batta?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished fruit batta\",\"quantity\":\"1\",\"name\":\"Unfinished fruit batta\",\"cost_expr\":\"Unfinished fruit batta\",\"image\":\"Unfinished fruit batta.png\"}],\"quest\":\"\",\"skills\":[{\"experience\":\"80.0\",\"level\":\"25\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cheese+tom batta",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cheese+tom batta\",\"quantity\":\"1\",\"name\":\"Cheese+tom batta\",\"cost_expr\":\"Cheese+tom batta\",\"image\":\"Cheese+tom batta.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Cheese%2Btom_batta?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished cheese and tom batta\",\"quantity\":\"1\",\"name\":\"Unfinished cheese and tom batta\",\"cost_expr\":\"Unfinished cheese and tom batta\",\"image\":\"Unfinished cheese and tom batta.png\"},{\"cost_method\":\"gemw\",\"page\":\"Equa leaves\",\"quantity\":\"1\",\"name\":\"Equa leaves\",\"cost_expr\":\"Equa leaves\",\"image\":\"Equa leaves.png\"}],\"skills\":[{\"experience\":\"88.0\",\"level\":\"29\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Toad batta",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Toad batta\",\"quantity\":\"1\",\"name\":\"Toad batta\",\"cost_expr\":\"Toad batta\",\"image\":\"Toad batta.png\"},{\"cost_method\":\"no\",\"page\":\"Batta tin\",\"quantity\":\"1\",\"name\":\"Batta tin\",\"image\":\"Batta tin.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Toad_batta?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made toad batta\",\"quantity\":\"1\",\"name\":\"Half made toad batta\",\"cost_expr\":\"Half made toad batta\",\"image\":\"Half made toad batta.png\"}],\"skills\":[{\"experience\":\"82.0\",\"level\":\"26\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Worm batta",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Worm batta\",\"quantity\":\"1\",\"name\":\"Worm batta\",\"cost_expr\":\"Worm batta\",\"image\":\"Worm batta.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Worm_batta?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished worm batta\",\"quantity\":\"1\",\"name\":\"Unfinished worm batta\",\"cost_expr\":\"Unfinished worm batta\",\"image\":\"Unfinished worm batta.png\"},{\"cost_method\":\"gemw\",\"page\":\"Equa leaves\",\"quantity\":\"1\",\"name\":\"Equa leaves\",\"cost_expr\":\"Equa leaves\",\"image\":\"Equa leaves.png\"}],\"skills\":[{\"experience\":\"84.0\",\"level\":\"27\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Vegetable batta",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Vegetable batta\",\"quantity\":\"1\",\"name\":\"Vegetable batta\",\"cost_expr\":\"Vegetable batta\",\"image\":\"Vegetable batta.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Vegetable_batta?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished veg batta\",\"quantity\":\"1\",\"name\":\"Unfinished veg batta\",\"cost_expr\":\"Unfinished veg batta\",\"image\":\"Unfinished veg batta.png\"},{\"cost_method\":\"gemw\",\"page\":\"Equa leaves\",\"quantity\":\"1\",\"name\":\"Equa leaves\",\"cost_expr\":\"Equa leaves\",\"image\":\"Equa leaves.png\"}],\"skills\":[{\"experience\":\"86.0\",\"level\":\"28\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Spider on stick",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"48\",\"facility\":\"Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Spider on stick\",\"quantity\":\"1\",\"name\":\"Spider on stick\",\"cost_expr\":\"Spider on stick\",\"image\":\"Spider on stick.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Spider on stick (raw)\",\"quantity\":\"1\",\"name\":\"Spider on stick (raw)\",\"cost_expr\":\"Spider on stick (raw)\",\"image\":\"Spider on stick (raw).png\"}],\"skills\":[{\"experience\":\"80\",\"level\":\"16\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Admiral pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"94\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Admiral pie\",\"quantity\":\"1\",\"name\":\"Admiral pie\",\"cost_expr\":\"Admiral pie\",\"image\":\"Admiral pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw admiral pie\",\"quantity\":\"1\",\"name\":\"Raw admiral pie\",\"cost_expr\":\"Raw admiral pie\",\"image\":\"Raw admiral pie.png\"}],\"skills\":[{\"experience\":\"210\",\"level\":\"70\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Admiral pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Admiral pie\",\"quantity\":\"1\",\"name\":\"Admiral pie\",\"cost_expr\":\"Admiral pie\",\"image\":\"Admiral pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw admiral pie\",\"quantity\":\"1\",\"name\":\"Raw admiral pie\",\"cost_expr\":\"Raw admiral pie\",\"image\":\"Raw admiral pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"210\",\"level\":\"70\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Mud pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"63\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Mud pie\",\"quantity\":\"1\",\"name\":\"Mud pie\",\"cost_expr\":\"Mud pie\",\"image\":\"Mud pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw mud pie\",\"quantity\":\"1\",\"name\":\"Raw mud pie\",\"cost_expr\":\"Raw mud pie\",\"image\":\"Raw mud pie.png\"}],\"skills\":[{\"experience\":\"128\",\"level\":\"29\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Mud pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Mud pie\",\"quantity\":\"1\",\"name\":\"Mud pie\",\"cost_expr\":\"Mud pie\",\"image\":\"Mud pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw mud pie\",\"quantity\":\"1\",\"name\":\"Raw mud pie\",\"cost_expr\":\"Raw mud pie\",\"image\":\"Raw mud pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"128\",\"level\":\"29\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Rainbow fish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"64\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Rainbow fish\",\"quantity\":\"1\",\"name\":\"Rainbow fish\",\"cost_expr\":\"Rainbow fish\",\"image\":\"Rainbow fish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw rainbow fish\",\"quantity\":\"1\",\"name\":\"Raw rainbow fish\",\"cost_expr\":\"Raw rainbow fish\",\"image\":\"Raw rainbow fish.png\"}],\"skills\":[{\"experience\":\"110\",\"level\":\"35\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Fish pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"74\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Fish pie\",\"quantity\":\"1\",\"name\":\"Fish pie\",\"cost_expr\":\"Fish pie\",\"image\":\"Fish pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw fish pie\",\"quantity\":\"1\",\"name\":\"Raw fish pie\",\"cost_expr\":\"Raw fish pie\",\"image\":\"Raw fish pie.png\"}],\"skills\":[{\"experience\":\"164\",\"level\":\"47\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Fish pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Fish pie\",\"quantity\":\"1\",\"name\":\"Fish pie\",\"cost_expr\":\"Fish pie\",\"image\":\"Fish pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw fish pie\",\"quantity\":\"1\",\"name\":\"Raw fish pie\",\"cost_expr\":\"Raw fish pie\",\"image\":\"Raw fish pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"164\",\"level\":\"47\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Roast beast meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"99\",\"facility\":\"Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Roast beast meat\",\"quantity\":\"1\",\"name\":\"Roast beast meat\",\"cost_expr\":\"Roast beast meat\",\"image\":\"Roast beast meat.png\"},{\"cost_method\":\"no\",\"page\":\"Iron spit\",\"quantity\":\"1\",\"name\":\"Iron spit\",\"image\":\"Iron spit.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Skewered beast\",\"quantity\":\"1\",\"name\":\"Skewered beast\",\"cost_expr\":\"Skewered beast\",\"image\":\"Skewered beast.png\"}],\"skills\":[{\"experience\":\"82\",\"level\":\"21\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked slimy eel",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"60\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked slimy eel\",\"quantity\":\"1\",\"name\":\"Cooked slimy eel\",\"cost_expr\":\"Cooked slimy eel\",\"image\":\"Cooked slimy eel.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Slimy eel\",\"quantity\":\"1\",\"name\":\"Slimy eel\",\"cost_expr\":\"Slimy eel\",\"image\":\"Slimy eel.png\"}],\"skills\":[{\"experience\":\"95\",\"level\":\"28\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Ugthanki meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Ugthanki meat\",\"quantity\":\"1\",\"name\":\"Ugthanki meat\",\"cost_expr\":\"Ugthanki meat\",\"image\":\"Ugthanki meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw ugthanki meat\",\"quantity\":\"1\",\"name\":\"Raw ugthanki meat\",\"cost_expr\":\"Raw ugthanki meat\",\"image\":\"Raw ugthanki meat.png\"}],\"skills\":[{\"experience\":\"40\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Fried mushrooms",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"90\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Fried mushrooms\",\"quantity\":\"1\",\"name\":\"Fried mushrooms\",\"cost_expr\":\"Fried mushrooms\",\"image\":\"Fried mushrooms.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Sliced mushrooms\",\"quantity\":\"1\",\"name\":\"Sliced mushrooms\",\"cost_expr\":\"Sliced mushrooms\",\"image\":\"Sliced mushrooms.png\"}],\"skills\":[{\"experience\":\"60\",\"level\":\"46\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Fat snail meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"56\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Fat snail meat\",\"quantity\":\"1\",\"name\":\"Fat snail meat\",\"cost_expr\":\"Fat snail meat\",\"image\":\"Fat snail meat.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Fat snail\",\"quantity\":\"1\",\"name\":\"Fat snail\",\"cost_expr\":\"Fat snail\",\"image\":\"Fat snail.png\"}],\"cookmatic\":\"53\",\"skills\":[{\"experience\":\"95\",\"level\":\"22\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked sweetcorn",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"53\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked sweetcorn\",\"quantity\":\"1\",\"name\":\"Cooked sweetcorn\",\"cost_expr\":\"Cooked sweetcorn\",\"image\":\"Cooked sweetcorn.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Cooked_sweetcorn?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Sweetcorn\",\"quantity\":\"1\",\"name\":\"Sweetcorn\",\"cost_expr\":\"Sweetcorn\",\"image\":\"Sweetcorn.png\"}],\"skills\":[{\"experience\":\"104.0\",\"level\":\"28\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Spider on shaft",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"48\",\"facility\":\"Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Spider on shaft\",\"quantity\":\"1\",\"name\":\"Spider on shaft\",\"cost_expr\":\"Spider on shaft\",\"image\":\"Spider on shaft.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Spider on shaft (raw)\",\"quantity\":\"1\",\"name\":\"Spider on shaft (raw)\",\"cost_expr\":\"Spider on shaft (raw)\",\"image\":\"Spider on shaft (raw).png\"}],\"skills\":[{\"experience\":\"80\",\"level\":\"16\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Scrambled egg",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"48\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Scrambled egg\",\"quantity\":\"1\",\"name\":\"Scrambled egg\",\"cost_expr\":\"Scrambled egg\",\"image\":\"Scrambled egg.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Uncooked egg\",\"quantity\":\"1\",\"name\":\"Uncooked egg\",\"cost_expr\":\"Uncooked egg\",\"image\":\"Uncooked egg.png\"}],\"skills\":[{\"experience\":\"50\",\"level\":\"13\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Fried onions",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"77\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Fried onions\",\"quantity\":\"1\",\"name\":\"Fried onions\",\"cost_expr\":\"Fried onions\",\"image\":\"Fried onions.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Chopped onion\",\"quantity\":\"1\",\"name\":\"Chopped onion\",\"cost_expr\":\"Chopped onion\",\"image\":\"Chopped onion.png\"}],\"skills\":[{\"experience\":\"60\",\"level\":\"42\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Baked potato",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"41\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Baked potato\",\"quantity\":\"1\",\"name\":\"Baked potato\",\"cost_expr\":\"Baked potato\",\"image\":\"Baked potato.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw potato\",\"quantity\":\"1\",\"name\":\"Raw potato\",\"cost_expr\":\"Raw potato\",\"image\":\"Raw potato.png\"}],\"skills\":[{\"experience\":\"15.0\",\"level\":\"7\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked rabbit",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked rabbit\",\"quantity\":\"1\",\"name\":\"Cooked rabbit\",\"cost_expr\":\"Cooked rabbit\",\"image\":\"Cooked rabbit.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw rabbit\",\"quantity\":\"1\",\"name\":\"Raw rabbit\",\"cost_expr\":\"Raw rabbit\",\"image\":\"Raw rabbit.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Roast rabbit",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"99\",\"facility\":\"Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Roast rabbit\",\"quantity\":\"1\",\"name\":\"Roast rabbit\",\"cost_expr\":\"Roast rabbit\",\"image\":\"Roast rabbit.png\"},{\"cost_method\":\"no\",\"page\":\"Iron spit\",\"quantity\":\"1\",\"name\":\"Iron spit\",\"image\":\"Iron spit.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Skewered rabbit\",\"quantity\":\"1\",\"name\":\"Skewered rabbit\",\"cost_expr\":\"Skewered rabbit\",\"image\":\"Skewered rabbit.png\"}],\"skills\":[{\"experience\":\"72\",\"level\":\"16\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Fresh monkfish",
+      "production_json": "{\"firegaunt\":\"90\",\"skill\":true,\"noburnlevel\":\"90\",\"facility\":\"Range, Fire\",\"gauntlets\":\"87\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Fresh monkfish\",\"quantity\":\"1\",\"name\":\"Fresh monkfish\",\"image\":\"Fresh monkfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Fresh monkfish (raw)\",\"quantity\":\"1\",\"name\":\"Fresh monkfish (raw)\",\"image\":\"Fresh monkfish (raw).png\"}],\"fireburn\":\"92\",\"skills\":[{\"experience\":\"10\",\"level\":\"62\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Chocchip crunchies",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Chocchip crunchies\",\"quantity\":\"1\",\"name\":\"Chocchip crunchies\",\"cost_expr\":\"Chocchip crunchies\",\"image\":\"Chocchip crunchies.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Chocchip_crunchies?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Unfinished choc chip crunchy\",\"quantity\":\"1\",\"name\":\"Unfinished choc chip crunchy\",\"cost_expr\":\"Unfinished choc chip crunchy\",\"image\":\"Unfinished choc chip crunchy.png\"},{\"cost_method\":\"gemw\",\"page\":\"Chocolate dust\",\"quantity\":\"1\",\"name\":\"Chocolate dust\",\"cost_expr\":\"Chocolate dust\",\"image\":\"Chocolate dust.png\"}],\"skills\":[{\"experience\":\"46.0\",\"level\":\"16\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Giant carp",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"45\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Giant carp\",\"quantity\":\"1\",\"name\":\"Giant carp\",\"image\":\"Giant carp.png\"}],\"discovery\":[],\"ticks\":\"1\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw giant carp\",\"quantity\":\"1\",\"name\":\"Raw giant carp\",\"image\":\"Raw giant carp.png\"}],\"cookmatic\":\"41\",\"skills\":[{\"experience\":\"0\",\"level\":\"1\",\"name\":\"Cooking\",\"boostable\":false}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked jubbly",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Ogre spit-roast\",\"quest\":\"Partial completion of [[Recipe for Disaster: Freeing Skrach Uglogwee]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked jubbly\",\"quantity\":\"1\",\"name\":\"Cooked jubbly\",\"cost_expr\":\"Cooked jubbly\",\"image\":\"Cooked jubbly.png\"}],\"discovery\":[],\"ticks\":\"9\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw jubbly\",\"quantity\":\"1\",\"name\":\"Raw jubbly\",\"cost_expr\":\"Raw jubbly\",\"image\":\"Raw jubbly.png\"}],\"skills\":[{\"experience\":\"160\",\"level\":\"41\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked fishcake",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"62\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Cooked fishcake\",\"quantity\":\"1\",\"name\":\"Cooked fishcake\",\"image\":\"Cooked fishcake.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw fishcake\",\"quantity\":\"1\",\"name\":\"Raw fishcake\",\"image\":\"Raw fishcake.png\"}],\"skills\":[{\"experience\":\"100\",\"level\":\"31\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Thin snail meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"47\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Thin snail meat\",\"quantity\":\"1\",\"name\":\"Thin snail meat\",\"cost_expr\":\"Thin snail meat\",\"image\":\"Thin snail meat.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Thin snail\",\"quantity\":\"1\",\"name\":\"Thin snail\",\"cost_expr\":\"Thin snail\",\"image\":\"Thin snail.png\"}],\"cookmatic\":\"44\",\"skills\":[{\"experience\":\"70\",\"level\":\"12\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked undead chicken",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked undead chicken\",\"quantity\":\"1\",\"name\":\"Cooked undead chicken\",\"cost_expr\":\"Cooked undead chicken\",\"image\":\"Cooked undead chicken.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw undead chicken\",\"quantity\":\"1\",\"name\":\"Raw undead chicken\",\"cost_expr\":\"Raw undead chicken\",\"image\":\"Raw undead chicken.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked undead meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked undead meat\",\"quantity\":\"1\",\"name\":\"Cooked undead meat\",\"cost_expr\":\"Cooked undead meat\",\"image\":\"Cooked undead meat.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Cooked_undead_meat?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw undead beef\",\"quantity\":\"1\",\"name\":\"Raw undead beef\",\"cost_expr\":\"Raw undead beef\",\"image\":\"Raw undead beef.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Crayfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"34\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Crayfish\",\"quantity\":\"1\",\"name\":\"Crayfish\",\"cost_expr\":\"Crayfish\",\"image\":\"Crayfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw crayfish\",\"quantity\":\"1\",\"name\":\"Raw crayfish\",\"cost_expr\":\"Raw crayfish\",\"image\":\"Raw crayfish.png\"}],\"cookmatic\":\"31\",\"skills\":[{\"experience\":\"30\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Stuffed snake",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"99\",\"facility\":\"Rock (Temple of Marimbo)\",\"quest\":\"Partial completion of [[Recipe for Disaster: Freeing King Awowogei]]\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Stuffed snake\",\"quantity\":\"1\",\"name\":\"Stuffed snake\",\"image\":\"Stuffed snake.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Stuffed_snake?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw stuffed snake\",\"quantity\":\"1\",\"name\":\"Raw stuffed snake\",\"image\":\"Raw stuffed snake.png\"}],\"skills\":[{\"experience\":\"180\",\"level\":\"70\",\"name\":\"Cooking\",\"boostable\":false}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked crab meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"62\",\"facility\":\"Range, Fire\",\"quest\":\"Partial completion of [[Recipe for Disaster: Freeing Pirate Pete]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked crab meat\",\"quantity\":\"1\",\"name\":\"Cooked crab meat\",\"cost_expr\":\"Cooked crab meat\",\"image\":\"Cooked crab meat.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Crab meat\",\"quantity\":\"1\",\"name\":\"Crab meat\",\"image\":\"Crab meat.png\"}],\"skills\":[{\"experience\":\"100\",\"level\":\"21\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Lean snail meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"50\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Lean snail meat\",\"quantity\":\"1\",\"name\":\"Lean snail meat\",\"cost_expr\":\"Lean snail meat\",\"image\":\"Lean snail meat.png\"}],\"discovery\":[],\"ticks\":\"5\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Lean snail\",\"quantity\":\"1\",\"name\":\"Lean snail\",\"cost_expr\":\"Lean snail\",\"image\":\"Lean snail.png\"}],\"cookmatic\":\"47\",\"skills\":[{\"experience\":\"80\",\"level\":\"17\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked oomlie wrap",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"40\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cooked oomlie wrap\",\"quantity\":\"1\",\"name\":\"Cooked oomlie wrap\",\"cost_expr\":\"Cooked oomlie wrap\",\"image\":\"Cooked oomlie wrap.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Wrapped oomlie\",\"quantity\":\"1\",\"name\":\"Wrapped oomlie\",\"cost_expr\":\"Wrapped oomlie\",\"image\":\"Wrapped oomlie.png\"}],\"fireburn\":\"44\",\"skills\":[{\"experience\":\"36.5\",\"level\":\"50\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked turkey",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Unknown <span class=\\\"small plainlinks\\\">[https://runescape.wiki/w/Cooked_turkey?action=edit (edit)]</span>\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Cooked turkey\",\"quantity\":\"1\",\"name\":\"Cooked turkey\",\"image\":\"Cooked turkey.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Cooked_turkey?action=edit ? (edit)]\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw turkey\",\"quantity\":\"1\",\"name\":\"Raw turkey\",\"image\":\"Raw turkey.png\"}],\"skills\":[{\"experience\":\"30.0\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Rocktail",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"94\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Rocktail\",\"quantity\":\"1\",\"name\":\"Rocktail\",\"cost_expr\":\"Rocktail\",\"image\":\"Rocktail.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw rocktail\",\"quantity\":\"1\",\"name\":\"Raw rocktail\",\"cost_expr\":\"Raw rocktail\",\"image\":\"Raw rocktail.png\"}],\"skills\":[{\"experience\":\"225\",\"level\":\"93\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cavefish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"94\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Cavefish\",\"quantity\":\"1\",\"name\":\"Cavefish\",\"cost_expr\":\"Cavefish\",\"image\":\"Cavefish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw cavefish\",\"quantity\":\"1\",\"name\":\"Raw cavefish\",\"cost_expr\":\"Raw cavefish\",\"image\":\"Raw cavefish.png\"}],\"skills\":[{\"experience\":\"214\",\"level\":\"88\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Poison karambwan",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"99\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Poison karambwan\",\"quantity\":\"1\",\"name\":\"Poison karambwan\",\"image\":\"Poison karambwan.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw karambwan\",\"quantity\":\"1\",\"name\":\"Raw karambwan\",\"cost_expr\":\"Raw karambwan\",\"image\":\"Raw karambwan.png\"}],\"skills\":[{\"experience\":\"80\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Half baked bowl",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Half baked bowl\",\"quantity\":\"1\",\"name\":\"Half baked bowl\",\"image\":\"Half baked bowl.png\"}],\"discovery\":[],\"ticks\":\"0\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Raw gnomebowl\",\"quantity\":\"1\",\"name\":\"Raw gnomebowl\",\"cost_expr\":\"Raw gnomebowl\",\"image\":\"Raw gnomebowl.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"30\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Salve eel",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Cooking range (Dungeoneering), Fire (Dungeoneering)\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Salve eel\",\"quantity\":\"1\",\"name\":\"Salve eel\",\"image\":\"Salve eel.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"fixed\",\"page\":\"Raw salve eel\",\"quantity\":\"1\",\"name\":\"Raw salve eel\",\"cost_expr\":4500,\"cost_unit\":\"Rusty coins\",\"image\":\"Raw salve eel.png\"}],\"skills\":[{\"experience\":\"168\",\"level\":\"70\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Heim crab",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Cooking range (Dungeoneering), Fire (Dungeoneering)\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Heim crab\",\"quantity\":\"1\",\"name\":\"Heim crab\",\"image\":\"Heim crab.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"fixed\",\"page\":\"Raw heim crab\",\"quantity\":\"1\",\"name\":\"Raw heim crab\",\"cost_expr\":200,\"cost_unit\":\"Rusty coins\",\"image\":\"Raw heim crab.png\"}],\"skills\":[{\"experience\":\"22\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Dusk eel",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Cooking range (Dungeoneering), Fire (Dungeoneering)\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Dusk eel\",\"quantity\":\"1\",\"name\":\"Dusk eel\",\"image\":\"Dusk eel.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"fixed\",\"page\":\"Raw dusk eel\",\"quantity\":\"1\",\"name\":\"Raw dusk eel\",\"cost_expr\":840,\"cost_unit\":\"Rusty coins\",\"image\":\"Raw dusk eel.png\"}],\"skills\":[{\"experience\":\"61\",\"level\":\"20\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Red-eye",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Cooking range (Dungeoneering), Fire (Dungeoneering)\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Red-eye\",\"quantity\":\"1\",\"name\":\"Red-eye\",\"image\":\"Red-eye.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"fixed\",\"page\":\"Raw red-eye\",\"quantity\":\"1\",\"name\":\"Raw red-eye\",\"cost_expr\":550,\"cost_unit\":\"Rusty coins\",\"image\":\"Raw red-eye.png\"}],\"skills\":[{\"experience\":\"41\",\"level\":\"10\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Bouldabass",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Cooking range (Dungeoneering), Fire (Dungeoneering)\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Bouldabass\",\"quantity\":\"1\",\"name\":\"Bouldabass\",\"image\":\"Bouldabass.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"fixed\",\"page\":\"Raw bouldabass\",\"quantity\":\"1\",\"name\":\"Raw bouldabass\",\"cost_expr\":3400,\"cost_unit\":\"Rusty coins\",\"image\":\"Raw bouldabass.png\"}],\"skills\":[{\"experience\":\"146\",\"level\":\"60\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Web snipper",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Cooking range (Dungeoneering), Fire (Dungeoneering)\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Web snipper\",\"quantity\":\"1\",\"name\":\"Web snipper\",\"image\":\"Web snipper.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"fixed\",\"page\":\"Raw web snipper\",\"quantity\":\"1\",\"name\":\"Raw web snipper\",\"cost_expr\":2700,\"cost_unit\":\"Rusty coins\",\"image\":\"Raw web snipper.png\"}],\"skills\":[{\"experience\":\"124\",\"level\":\"50\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Short-finned eel",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Cooking range (Dungeoneering), Fire (Dungeoneering)\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Short-finned eel\",\"quantity\":\"1\",\"name\":\"Short-finned eel\",\"image\":\"Short-finned eel.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"fixed\",\"page\":\"Raw short-finned eel\",\"quantity\":\"1\",\"name\":\"Raw short-finned eel\",\"cost_expr\":1920,\"cost_unit\":\"Rusty coins\",\"image\":\"Raw short-finned eel.png\"}],\"skills\":[{\"experience\":\"103\",\"level\":\"40\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Giant flatfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Cooking range (Dungeoneering), Fire (Dungeoneering)\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Giant flatfish\",\"quantity\":\"1\",\"name\":\"Giant flatfish\",\"image\":\"Giant flatfish.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"fixed\",\"page\":\"Raw giant flatfish\",\"quantity\":\"1\",\"name\":\"Raw giant flatfish\",\"cost_expr\":1400,\"cost_unit\":\"Rusty coins\",\"image\":\"Raw giant flatfish.png\"}],\"skills\":[{\"experience\":\"82\",\"level\":\"30\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Blue crab",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Cooking range (Dungeoneering), Fire (Dungeoneering)\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Blue crab\",\"quantity\":\"1\",\"name\":\"Blue crab\",\"image\":\"Blue crab.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"fixed\",\"page\":\"Raw blue crab\",\"quantity\":\"1\",\"name\":\"Raw blue crab\",\"cost_expr\":5500,\"cost_unit\":\"Rusty coins\",\"image\":\"Raw blue crab.png\"}],\"skills\":[{\"experience\":\"191\",\"level\":\"80\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cave moray",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Cooking range (Dungeoneering), Fire (Dungeoneering)\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Cave moray\",\"quantity\":\"1\",\"name\":\"Cave moray\",\"image\":\"Cave moray.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"fixed\",\"page\":\"Raw cave moray\",\"quantity\":\"1\",\"name\":\"Raw cave moray\",\"cost_expr\":7500,\"cost_unit\":\"Rusty coins\",\"image\":\"Raw cave moray.png\"}],\"skills\":[{\"experience\":\"215\",\"level\":\"90\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Half baked batta",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Half baked batta\",\"quantity\":\"1\",\"name\":\"Half baked batta\",\"image\":\"Half baked batta.png\"}],\"discovery\":[],\"ticks\":\"0\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Raw batta\",\"quantity\":\"1\",\"name\":\"Raw batta\",\"cost_expr\":\"Raw batta\",\"image\":\"Raw batta.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"25\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Half baked crunchy",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Half baked crunchy\",\"quantity\":\"1\",\"name\":\"Half baked crunchy\",\"image\":\"Half baked crunchy.png\"}],\"discovery\":[],\"ticks\":\"0\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw crunchies\",\"quantity\":\"1\",\"name\":\"Raw crunchies\",\"cost_expr\":\"Raw crunchies\",\"image\":\"Raw crunchies.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"10\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Baron shark",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Baron shark\",\"quantity\":\"1\",\"name\":\"Baron shark\",\"image\":\"Baron shark.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw baron shark\",\"quantity\":\"1\",\"name\":\"Raw baron shark\",\"image\":\"Raw baron shark.png\"}],\"skills\":[{\"experience\":\"210.0\",\"level\":\"80\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Sailfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"99\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Sailfish\",\"quantity\":\"1\",\"name\":\"Sailfish\",\"cost_expr\":\"Sailfish\",\"image\":\"Sailfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw sailfish\",\"quantity\":\"1\",\"name\":\"Raw sailfish\",\"cost_expr\":\"Raw sailfish\",\"image\":\"Raw sailfish.png\"}],\"skills\":[{\"experience\":\"270\",\"level\":\"99\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Tiger shark",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"99\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Tiger shark\",\"quantity\":\"1\",\"name\":\"Tiger shark\",\"image\":\"Tiger shark.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw tiger shark\",\"quantity\":\"1\",\"name\":\"Raw tiger shark\",\"image\":\"Raw tiger shark.png\"}],\"skills\":[{\"experience\":\"230\",\"level\":\"95\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Bacon",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"49\",\"facility\":\"Range, Fire\",\"quest\":\"Completion of [[Bringing Home the Bacon]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Bacon\",\"quantity\":\"1\",\"name\":\"Bacon\",\"cost_expr\":\"Bacon\",\"image\":\"Bacon.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw bacon\",\"quantity\":\"1\",\"name\":\"Raw bacon\",\"image\":\"Raw bacon.png\"}],\"skills\":[{\"experience\":\"68.0\",\"level\":\"14\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Bacon stack",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"49\",\"facility\":\"Range, Fire\",\"quest\":\"Completion of [[Bringing Home the Bacon]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Bacon stack\",\"quantity\":\"1\",\"name\":\"Bacon stack\",\"cost_expr\":\"Bacon stack\",\"image\":\"Bacon stack.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw bacon stack\",\"quantity\":\"1\",\"name\":\"Raw bacon stack\",\"image\":\"Raw bacon stack.png\"}],\"skills\":[{\"experience\":\"88.0\",\"level\":\"24\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Bacon pile",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"49\",\"facility\":\"Range, Fire\",\"quest\":\"Completion of [[Bringing Home the Bacon]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Bacon pile\",\"quantity\":\"1\",\"name\":\"Bacon pile\",\"cost_expr\":\"Bacon pile\",\"image\":\"Bacon pile.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw bacon pile\",\"quantity\":\"1\",\"name\":\"Raw bacon pile\",\"image\":\"Raw bacon pile.png\"}],\"skills\":[{\"experience\":\"108.0\",\"level\":\"34\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Bacon heap",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"49\",\"facility\":\"Range, Fire\",\"quest\":\"Completion of [[Bringing Home the Bacon]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Bacon heap\",\"quantity\":\"1\",\"name\":\"Bacon heap\",\"cost_expr\":\"Bacon heap\",\"image\":\"Bacon heap.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw bacon heap\",\"quantity\":\"1\",\"name\":\"Raw bacon heap\",\"image\":\"Raw bacon heap.png\"}],\"skills\":[{\"experience\":\"135.0\",\"level\":\"44\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Bacon mound",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"49\",\"facility\":\"Range, Fire\",\"quest\":\"Completion of [[Bringing Home the Bacon]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Bacon mound\",\"quantity\":\"1\",\"name\":\"Bacon mound\",\"cost_expr\":\"Bacon mound\",\"image\":\"Bacon mound.png\"}],\"discovery\":[],\"ticks\":\"2\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw bacon mound\",\"quantity\":\"1\",\"name\":\"Raw bacon mound\",\"image\":\"Raw bacon mound.png\"}],\"skills\":[{\"experience\":\"158.0\",\"level\":\"54\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Pork pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"94\",\"facility\":\"Range\",\"quest\":\"Completion of [[Bringing Home the Bacon]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Pork pie\",\"quantity\":\"1\",\"name\":\"Pork pie\",\"cost_expr\":\"Pork pie\",\"image\":\"Pork pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Uncooked pork pie\",\"quantity\":\"1\",\"name\":\"Uncooked pork pie\",\"cost_expr\":\"Uncooked pork pie\",\"image\":\"Uncooked pork pie.png\"}],\"skills\":[{\"experience\":\"210\",\"level\":\"74\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Pork pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"Completion of [[Bringing Home the Bacon]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Pork pie\",\"quantity\":\"1\",\"name\":\"Pork pie\",\"cost_expr\":\"Pork pie\",\"image\":\"Pork pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Uncooked pork pie\",\"quantity\":\"1\",\"name\":\"Uncooked pork pie\",\"cost_expr\":\"Uncooked pork pie\",\"image\":\"Uncooked pork pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"210\",\"level\":\"74\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Minnow",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"19\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Minnow\",\"quantity\":\"1\",\"name\":\"Minnow\",\"cost_expr\":\"Minnow\",\"image\":\"Minnow.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw minnow\",\"quantity\":\"1\",\"name\":\"Raw minnow\",\"cost_expr\":\"Raw minnow\",\"image\":\"Raw minnow.png\"}],\"skills\":[{\"experience\":\"15\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Great white shark",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"94\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Great white shark\",\"quantity\":\"1\",\"name\":\"Great white shark\",\"cost_expr\":\"Great white shark\",\"image\":\"Great white shark.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw great white shark\",\"quantity\":\"1\",\"name\":\"Raw great white shark\",\"cost_expr\":\"Raw great white shark\",\"image\":\"Raw great white shark.png\"}],\"skills\":[{\"experience\":\"212\",\"level\":\"84\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished choc chip crunchy",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished choc chip crunchy\",\"quantity\":\"1\",\"name\":\"Unfinished choc chip crunchy\",\"image\":\"Unfinished choc chip crunchy.png\"},{\"cost_method\":\"no\",\"page\":\"Crunchy tray\",\"quantity\":\"1\",\"name\":\"Crunchy tray\",\"image\":\"Crunchy tray.png\"}],\"discovery\":[],\"ticks\":\"0\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made choc chip crunchy\",\"quantity\":\"1\",\"name\":\"Half made choc chip crunchy\",\"cost_expr\":\"Half made choc chip crunchy\",\"image\":\"Half made choc chip crunchy.png\"}],\"skills\":[{\"experience\":\"0.0\",\"level\":\"16\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished spicy crunchy",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished spicy crunchy\",\"quantity\":\"1\",\"name\":\"Unfinished spicy crunchy\",\"image\":\"Unfinished spicy crunchy.png\"},{\"cost_method\":\"no\",\"page\":\"Crunchy tray\",\"quantity\":\"1\",\"name\":\"Crunchy tray\",\"image\":\"Crunchy tray.png\"}],\"discovery\":[],\"ticks\":\"0\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made spicy crunchy\",\"quantity\":\"1\",\"name\":\"Half made spicy crunchy\",\"cost_expr\":\"Half made spicy crunchy\",\"image\":\"Half made spicy crunchy.png\"}],\"skills\":[{\"experience\":\"0.0\",\"level\":\"12\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished worm crunchy",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished worm crunchy\",\"quantity\":\"1\",\"name\":\"Unfinished worm crunchy\",\"image\":\"Unfinished worm crunchy.png\"},{\"cost_method\":\"no\",\"page\":\"Crunchy tray\",\"quantity\":\"1\",\"name\":\"Crunchy tray\",\"image\":\"Crunchy tray.png\"}],\"discovery\":[],\"ticks\":\"0\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made worm crunchy\",\"quantity\":\"1\",\"name\":\"Half made worm crunchy\",\"cost_expr\":\"Half made worm crunchy\",\"image\":\"Half made worm crunchy.png\"}],\"skills\":[{\"experience\":\"0.0\",\"level\":\"14\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished toad crunchy",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished toad crunchy\",\"quantity\":\"1\",\"name\":\"Unfinished toad crunchy\",\"image\":\"Unfinished toad crunchy.png\"},{\"cost_method\":\"no\",\"page\":\"Crunchy tray\",\"quantity\":\"1\",\"name\":\"Crunchy tray\",\"image\":\"Crunchy tray.png\"}],\"discovery\":[],\"ticks\":\"0\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made toad crunchy\",\"quantity\":\"1\",\"name\":\"Half made toad crunchy\",\"cost_expr\":\"Half made toad crunchy\",\"image\":\"Half made toad crunchy.png\"}],\"skills\":[{\"experience\":\"0.0\",\"level\":\"10\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished worm bowl",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"37\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished worm bowl\",\"quantity\":\"1\",\"name\":\"Unfinished worm bowl\",\"image\":\"Unfinished worm bowl.png\"},{\"cost_method\":\"no\",\"page\":\"Gnomebowl mould\",\"quantity\":\"1\",\"name\":\"Gnomebowl mould\",\"image\":\"Gnomebowl mould.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Unfinished_worm_bowl?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made worm bowl\",\"quantity\":\"1\",\"name\":\"Half made worm bowl\",\"cost_expr\":\"Half made worm bowl\",\"image\":\"Half made worm bowl.png\"}],\"skills\":[{\"experience\":\"0\",\"level\":\"30\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished veg bowl",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished veg bowl\",\"quantity\":\"1\",\"name\":\"Unfinished veg bowl\",\"image\":\"Unfinished veg bowl.png\"},{\"cost_method\":\"no\",\"page\":\"Gnomebowl mould\",\"quantity\":\"1\",\"name\":\"Gnomebowl mould\",\"image\":\"Gnomebowl mould.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Unfinished_veg_bowl?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made veg bowl\",\"quantity\":\"1\",\"name\":\"Half made veg bowl\",\"cost_expr\":\"Half made veg bowl\",\"image\":\"Half made veg bowl.png\"}],\"skills\":[{\"experience\":\"0\",\"level\":\"35\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished choc bowl",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished choc bowl\",\"quantity\":\"1\",\"name\":\"Unfinished choc bowl\",\"image\":\"Unfinished choc bowl.png\"},{\"cost_method\":\"no\",\"page\":\"Gnomebowl mould\",\"quantity\":\"1\",\"name\":\"Gnomebowl mould\",\"image\":\"Gnomebowl mould.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Unfinished_choc_bowl?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made choc bowl\",\"quantity\":\"1\",\"name\":\"Half made choc bowl\",\"cost_expr\":\"Half made choc bowl\",\"image\":\"Half made choc bowl.png\"}],\"skills\":[{\"experience\":\"0\",\"level\":\"42\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished fruit batta",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished fruit batta\",\"quantity\":\"1\",\"name\":\"Unfinished fruit batta\",\"image\":\"Unfinished fruit batta.png\"},{\"cost_method\":\"no\",\"page\":\"Batta tin\",\"quantity\":\"1\",\"name\":\"Batta tin\",\"image\":\"Batta tin.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Unfinished_fruit_batta?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made fruit batta\",\"quantity\":\"1\",\"name\":\"Half made fruit batta\",\"cost_expr\":\"Half made fruit batta\",\"image\":\"Half made fruit batta.png\"}],\"skills\":[{\"experience\":\"0\",\"level\":\"25\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished worm batta",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished worm batta\",\"quantity\":\"1\",\"name\":\"Unfinished worm batta\",\"image\":\"Unfinished worm batta.png\"},{\"cost_method\":\"no\",\"page\":\"Batta tin\",\"quantity\":\"1\",\"name\":\"Batta tin\",\"image\":\"Batta tin.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Unfinished_worm_batta?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made worm batta\",\"quantity\":\"1\",\"name\":\"Half made worm batta\",\"cost_expr\":\"Half made worm batta\",\"image\":\"Half made worm batta.png\"}],\"skills\":[{\"experience\":\"0\",\"level\":\"27\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished veg batta",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished veg batta\",\"quantity\":\"1\",\"name\":\"Unfinished veg batta\",\"image\":\"Unfinished veg batta.png\"},{\"cost_method\":\"no\",\"page\":\"Batta tin\",\"quantity\":\"1\",\"name\":\"Batta tin\",\"image\":\"Batta tin.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Unfinished_veg_batta?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made veg batta\",\"quantity\":\"1\",\"name\":\"Half made veg batta\",\"cost_expr\":\"Half made veg batta\",\"image\":\"Half made veg batta.png\"}],\"skills\":[{\"experience\":\"0\",\"level\":\"28\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Unfinished cheese and tom batta",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"38\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Unfinished cheese and tom batta\",\"quantity\":\"1\",\"name\":\"Unfinished cheese and tom batta\",\"image\":\"Unfinished cheese and tom batta.png\"},{\"cost_method\":\"no\",\"page\":\"Batta tin\",\"quantity\":\"1\",\"name\":\"Batta tin\",\"image\":\"Batta tin.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Unfinished_cheese_and_tom_batta?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"estcost\",\"page\":\"Half made cheese and tom batta\",\"quantity\":\"1\",\"name\":\"Half made cheese and tom batta\",\"cost_expr\":\"Half made cheese and tom batta\",\"image\":\"Half made cheese and tom batta.png\"}],\"skills\":[{\"experience\":\"0\",\"level\":\"29\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Fish oil",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Unknown <span class=\\\"small plainlinks\\\">[https://runescape.wiki/w/Fish_oil?action=edit (edit)]</span>\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"fixed\",\"page\":\"Fish oil\",\"quantity\":\"1\",\"name\":\"Fish oil\",\"cost_expr\":9,\"cost_unit\":\"Chimes\",\"image\":\"Fish oil 1.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Fish_oil?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw tarpon\",\"quantity\":\"9\",\"name\":\"Raw tarpon\",\"image\":\"Raw tarpon.png\"}],\"skills\":[{\"experience\":\"120\",\"level\":\"91\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Fish oil",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Unknown <span class=\\\"small plainlinks\\\">[https://runescape.wiki/w/Fish_oil?action=edit (edit)]</span>\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"fixed\",\"page\":\"Fish oil\",\"quantity\":\"1\",\"name\":\"Fish oil\",\"cost_expr\":9,\"cost_unit\":\"Chimes\",\"image\":\"Fish oil 1.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Fish_oil?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw seerfish\",\"quantity\":\"6\",\"name\":\"Raw seerfish\",\"image\":\"Raw seerfish.png\"}],\"skills\":[{\"experience\":\"120\",\"level\":\"91\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Fish oil",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Unknown <span class=\\\"small plainlinks\\\">[https://runescape.wiki/w/Fish_oil?action=edit (edit)]</span>\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"fixed\",\"page\":\"Fish oil\",\"quantity\":\"1\",\"name\":\"Fish oil\",\"cost_expr\":9,\"cost_unit\":\"Chimes\",\"image\":\"Fish oil 1.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Fish_oil?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw sillago\",\"quantity\":\"3\",\"name\":\"Raw sillago\",\"image\":\"Raw sillago.png\"}],\"skills\":[{\"experience\":\"120\",\"level\":\"91\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Wobbegong oil",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"99\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"fixed\",\"page\":\"Wobbegong oil\",\"quantity\":\"1\",\"name\":\"Wobbegong oil\",\"cost_expr\":12,\"cost_unit\":\"Chimes\",\"image\":\"Wobbegong oil.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw wobbegong\",\"quantity\":\"2\",\"name\":\"Raw wobbegong\",\"image\":\"Raw wobbegong.png\"}],\"skills\":[{\"experience\":\"240\",\"level\":\"96\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Wobbegong oil",
+      "production_json": "{\"skill\":true,\"quest\":\"\",\"outputs\":[{\"cost_method\":\"fixed\",\"page\":\"Wobbegong oil\",\"quantity\":\"10\",\"name\":\"Wobbegong oil\",\"cost_expr\":12,\"cost_unit\":\"Chimes\",\"image\":\"Wobbegong oil.png\"}],\"discovery\":[],\"ticks\":\"[https://runescape.wiki/w/Wobbegong_oil?action=edit ? (edit)]\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Ancestral energy\",\"quantity\":\"20\",\"name\":\"Ancestral energy\",\"image\":\"Ancestral energy.png\"},{\"cost_method\":\"no\",\"page\":\"Alaea sea salt\",\"quantity\":\"20\",\"name\":\"Alaea sea salt\",\"image\":\"Alaea sea salt.png\"}],\"skills\":[{\"experience\":\"232\",\"level\":\"96\",\"name\":\"Divination\",\"boostable\":true}],\"method\":\"transmutation\"}"
+    },
+    {
+      "page_name": "Cooked pekin",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"fixed\",\"page\":\"Cooked pekin\",\"quantity\":\"1\",\"name\":\"Cooked pekin\",\"cost_expr\":2,\"cost_unit\":\"Chimes\",\"image\":\"Cooked pekin.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw pekin\",\"quantity\":\"1\",\"name\":\"Raw pekin\",\"image\":\"Raw pekin.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"91\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Cooked undead pekin",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"fixed\",\"page\":\"Cooked undead pekin\",\"quantity\":\"1\",\"name\":\"Cooked undead pekin\",\"cost_expr\":2,\"cost_unit\":\"Chimes\",\"image\":\"Cooked undead pekin.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw undead pekin\",\"quantity\":\"1\",\"name\":\"Raw undead pekin\",\"image\":\"Raw undead pekin.png\"}],\"skills\":[{\"experience\":\"30\",\"level\":\"91\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Wilder pie",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Wilder pie\",\"quantity\":\"1\",\"name\":\"Wilder pie\",\"cost_expr\":\"Wilder pie\",\"image\":\"Wilder pie.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw wilder pie\",\"quantity\":\"1\",\"name\":\"Raw wilder pie\",\"cost_expr\":\"Raw wilder pie\",\"image\":\"Raw wilder pie.png\"}],\"skills\":[{\"experience\":\"250\",\"level\":\"90\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Wilder pie",
+      "production_json": "{\"skill\":true,\"process\":\"Bake Pie\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Wilder pie\",\"quantity\":\"1\",\"name\":\"Wilder pie\",\"cost_expr\":\"Wilder pie\",\"image\":\"Wilder pie.png\"}],\"discovery\":[],\"ticks\":\"3\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw wilder pie\",\"quantity\":\"1\",\"name\":\"Raw wilder pie\",\"cost_expr\":\"Raw wilder pie\",\"image\":\"Raw wilder pie.png\"},{\"cost_method\":\"gemw\",\"page\":\"Water rune\",\"quantity\":\"4\",\"name\":\"Water rune\",\"cost_expr\":\"Water rune\",\"image\":\"Water rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Fire rune\",\"quantity\":\"5\",\"name\":\"Fire rune\",\"cost_expr\":\"Fire rune\",\"image\":\"Fire rune.png\"},{\"cost_method\":\"gemw\",\"page\":\"Astral rune\",\"quantity\":\"1\",\"name\":\"Astral rune\",\"cost_expr\":\"Astral rune\",\"image\":\"Astral rune.png\"}],\"skills\":[{\"experience\":\"250\",\"level\":\"90\",\"name\":\"Cooking\",\"boostable\":true},{\"experience\":\"60\",\"level\":\"65\",\"name\":\"Magic\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Desert sole",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"81\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Desert sole\",\"quantity\":\"1\",\"name\":\"Desert sole\",\"cost_expr\":\"Desert sole\",\"image\":\"Desert sole.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw desert sole\",\"quantity\":\"1\",\"name\":\"Raw desert sole\",\"cost_expr\":\"Raw desert sole\",\"image\":\"Raw desert sole.png\"}],\"skills\":[{\"experience\":\"142.5\",\"level\":\"52\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Catfish",
+      "production_json": "{\"firegaunt\":\"87\",\"skill\":true,\"noburnlevel\":\"86\",\"facility\":\"Range, Fire\",\"gauntlets\":\"83\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Catfish\",\"quantity\":\"1\",\"name\":\"Catfish\",\"cost_expr\":\"Catfish\",\"image\":\"Catfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw catfish\",\"quantity\":\"1\",\"name\":\"Raw catfish\",\"cost_expr\":\"Raw catfish\",\"image\":\"Raw catfish.png\"}],\"skills\":[{\"experience\":\"145\",\"level\":\"60\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Beltfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Fire\",\"gauntlets\":\"90\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Beltfish\",\"quantity\":\"1\",\"name\":\"Beltfish\",\"cost_expr\":\"Beltfish\",\"image\":\"Beltfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw beltfish\",\"quantity\":\"1\",\"name\":\"Raw beltfish\",\"cost_expr\":\"Raw beltfish\",\"image\":\"Raw beltfish.png\"}],\"skills\":[{\"experience\":\"165\",\"level\":\"72\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Beltfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range\",\"gauntlets\":\"90\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Beltfish\",\"quantity\":\"1\",\"name\":\"Beltfish\",\"cost_expr\":\"Beltfish\",\"image\":\"Beltfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw beltfish\",\"quantity\":\"1\",\"name\":\"Raw beltfish\",\"cost_expr\":\"Raw beltfish\",\"image\":\"Raw beltfish.png\"}],\"skills\":[{\"experience\":\"180\",\"level\":\"72\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Blue blubber jellyfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"98'\\\"`UNIQ--ref-0000010D-QINU`\\\"'\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Blue blubber jellyfish\",\"quantity\":\"1\",\"name\":\"Blue blubber jellyfish\",\"cost_expr\":\"Blue blubber jellyfish\",\"image\":\"Blue blubber jellyfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw blue blubber jellyfish\",\"quantity\":\"1\",\"name\":\"Raw blue blubber jellyfish\",\"cost_expr\":\"Raw blue blubber jellyfish\",\"image\":\"Raw blue blubber jellyfish.png\"}],\"skills\":[{\"experience\":\"235\",\"level\":\"95\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Green blubber jellyfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"90\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Green blubber jellyfish\",\"quantity\":\"1\",\"name\":\"Green blubber jellyfish\",\"cost_expr\":\"Green blubber jellyfish\",\"image\":\"Green blubber jellyfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw green blubber jellyfish\",\"quantity\":\"1\",\"name\":\"Raw green blubber jellyfish\",\"cost_expr\":\"Raw green blubber jellyfish\",\"image\":\"Raw green blubber jellyfish.png\"}],\"skills\":[{\"experience\":\"165\",\"level\":\"72\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Biscuits",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"68\",\"facility\":\"Range\",\"quest\":\"Partial completion of [[Chef's Assistant]]\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Biscuits\",\"quantity\":\"1\",\"name\":\"Biscuits\",\"cost_expr\":\"Biscuits\",\"image\":\"Biscuits.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Biscuit dough\",\"quantity\":\"1\",\"name\":\"Biscuit dough\",\"cost_expr\":\"Biscuit dough\",\"image\":\"Biscuit dough.png\"}],\"skills\":[{\"experience\":\"100\",\"level\":\"32\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Arcane apoterrasaur meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"80\",\"facility\":\"Range, Fire\",\"gauntlets\":\"77\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Arcane apoterrasaur meat\",\"quantity\":\"1\",\"name\":\"Arcane apoterrasaur meat\",\"cost_expr\":\"Arcane apoterrasaur meat\",\"image\":\"Arcane apoterrasaur meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw arcane apoterrasaur meat\",\"quantity\":\"1\",\"name\":\"Raw arcane apoterrasaur meat\",\"cost_expr\":\"Raw arcane apoterrasaur meat\",\"image\":\"Raw arcane apoterrasaur meat.png\"}],\"skills\":[{\"experience\":\"150\",\"level\":\"75\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Scimitops meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"80\",\"facility\":\"Range, Fire\",\"gauntlets\":\"77\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Scimitops meat\",\"quantity\":\"1\",\"name\":\"Scimitops meat\",\"cost_expr\":\"Scimitops meat\",\"image\":\"Scimitops meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw scimitops meat\",\"quantity\":\"1\",\"name\":\"Raw scimitops meat\",\"cost_expr\":\"Raw scimitops meat\",\"image\":\"Raw scimitops meat.png\"}],\"skills\":[{\"experience\":\"150\",\"level\":\"75\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Bagrada rex meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"80\",\"facility\":\"Range, Fire\",\"gauntlets\":\"77\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Bagrada rex meat\",\"quantity\":\"1\",\"name\":\"Bagrada rex meat\",\"cost_expr\":\"Bagrada rex meat\",\"image\":\"Bagrada rex meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw bagrada rex meat\",\"quantity\":\"1\",\"name\":\"Raw bagrada rex meat\",\"cost_expr\":\"Raw bagrada rex meat\",\"image\":\"Raw bagrada rex meat.png\"}],\"skills\":[{\"experience\":\"150\",\"level\":\"75\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Spicati apoterrasaur meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"94\",\"facility\":\"Range, Fire\",\"gauntlets\":\"87\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Spicati apoterrasaur meat\",\"quantity\":\"1\",\"name\":\"Spicati apoterrasaur meat\",\"cost_expr\":\"Spicati apoterrasaur meat\",\"image\":\"Spicati apoterrasaur meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw spicati apoterrasaur meat\",\"quantity\":\"1\",\"name\":\"Raw spicati apoterrasaur meat\",\"cost_expr\":\"Raw spicati apoterrasaur meat\",\"image\":\"Raw spicati apoterrasaur meat.png\"}],\"skills\":[{\"experience\":\"155\",\"level\":\"81\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Asciatops meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"94\",\"facility\":\"Range, Fire\",\"gauntlets\":\"87\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Asciatops meat\",\"quantity\":\"1\",\"name\":\"Asciatops meat\",\"cost_expr\":\"Asciatops meat\",\"image\":\"Asciatops meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw asciatops meat\",\"quantity\":\"1\",\"name\":\"Raw asciatops meat\",\"cost_expr\":\"Raw asciatops meat\",\"image\":\"Raw asciatops meat.png\"}],\"skills\":[{\"experience\":\"160\",\"level\":\"81\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Corbicula rex meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"94\",\"facility\":\"Range, Fire\",\"gauntlets\":\"87\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Corbicula rex meat\",\"quantity\":\"1\",\"name\":\"Corbicula rex meat\",\"cost_expr\":\"Corbicula rex meat\",\"image\":\"Corbicula rex meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw corbicula rex meat\",\"quantity\":\"1\",\"name\":\"Raw corbicula rex meat\",\"cost_expr\":\"Raw corbicula rex meat\",\"image\":\"Raw corbicula rex meat.png\"}],\"skills\":[{\"experience\":\"170\",\"level\":\"81\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Oculi apoterrasaur meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"99\",\"facility\":\"Range, Fire\",\"gauntlets\":\"94\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Oculi apoterrasaur meat\",\"quantity\":\"1\",\"name\":\"Oculi apoterrasaur meat\",\"cost_expr\":\"Oculi apoterrasaur meat\",\"image\":\"Oculi apoterrasaur meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw oculi apoterrasaur meat\",\"quantity\":\"1\",\"name\":\"Raw oculi apoterrasaur meat\",\"cost_expr\":\"Raw oculi apoterrasaur meat\",\"image\":\"Raw oculi apoterrasaur meat.png\"}],\"skills\":[{\"experience\":\"215\",\"level\":\"89\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Malletops meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"99\",\"facility\":\"Range, Fire\",\"gauntlets\":\"94\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Malletops meat\",\"quantity\":\"1\",\"name\":\"Malletops meat\",\"cost_expr\":\"Malletops meat\",\"image\":\"Malletops meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw malletops meat\",\"quantity\":\"1\",\"name\":\"Raw malletops meat\",\"cost_expr\":\"Raw malletops meat\",\"image\":\"Raw malletops meat.png\"}],\"skills\":[{\"experience\":\"215\",\"level\":\"89\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Pavosaurus rex meat",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"99\",\"facility\":\"Range, Fire\",\"gauntlets\":\"94\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Pavosaurus rex meat\",\"quantity\":\"1\",\"name\":\"Pavosaurus rex meat\",\"cost_expr\":\"Pavosaurus rex meat\",\"image\":\"Pavosaurus rex meat.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw pavosaurus rex meat\",\"quantity\":\"1\",\"name\":\"Raw pavosaurus rex meat\",\"cost_expr\":\"Raw pavosaurus rex meat\",\"image\":\"Raw pavosaurus rex meat.png\"}],\"skills\":[{\"experience\":\"215\",\"level\":\"89\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Davio",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"20\",\"facility\":\"Range, Fire\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Davio\",\"quantity\":\"1\",\"name\":\"Davio\",\"image\":\"Davio.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"No\",\"materials\":[{\"cost_method\":\"no\",\"page\":\"Raw davio\",\"quantity\":\"1\",\"name\":\"Raw davio\",\"image\":\"Raw davio.png\"}],\"skills\":[{\"experience\":\"18\",\"level\":\"1\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Gently smoked salmon",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"58\",\"facility\":\"Range\",\"quest\":\"During [[Princess and the Pauper]]\",\"outputs\":[{\"cost_method\":\"no\",\"page\":\"Gently smoked salmon\",\"quantity\":\"1\",\"name\":\"Gently smoked salmon\",\"image\":\"Gently smoked salmon.png\"}],\"discovery\":[],\"ticks\":\"1\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw salmon\",\"quantity\":\"1\",\"name\":\"Raw salmon\",\"cost_expr\":\"Raw salmon\",\"image\":\"Raw salmon.png\"}],\"skills\":[{\"experience\":\"94.5\",\"level\":\"25\",\"name\":\"Cooking\",\"boostable\":false}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Giant crayfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"Never\",\"facility\":\"Range, Fire\",\"gauntlets\":\"94\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Giant crayfish\",\"quantity\":\"1\",\"name\":\"Giant crayfish\",\"cost_expr\":\"Giant crayfish\",\"image\":\"Giant crayfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw giant crayfish\",\"quantity\":\"1\",\"name\":\"Raw giant crayfish\",\"cost_expr\":\"Raw giant crayfish\",\"image\":\"Raw giant crayfish.png\"}],\"skills\":[{\"experience\":\"212.0\",\"level\":\"86\",\"name\":\"Cooking\"}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Hogfish",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"85\",\"facility\":\"Range, Fire\",\"gauntlets\":\"81\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Hogfish\",\"quantity\":\"1\",\"name\":\"Hogfish\",\"cost_expr\":\"Hogfish\",\"image\":\"Hogfish.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw hogfish\",\"quantity\":\"1\",\"name\":\"Raw hogfish\",\"cost_expr\":\"Raw hogfish\",\"image\":\"Raw hogfish.png\"}],\"skills\":[{\"experience\":\"170\",\"level\":\"69\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    },
+    {
+      "page_name": "Claret crab",
+      "production_json": "{\"skill\":true,\"noburnlevel\":\"78\",\"facility\":\"Range, Fire\",\"gauntlets\":\"74\",\"quest\":\"\",\"outputs\":[{\"cost_method\":\"gemw\",\"page\":\"Claret crab\",\"quantity\":\"1\",\"name\":\"Claret crab\",\"cost_expr\":\"Claret crab\",\"image\":\"Claret crab.png\"}],\"discovery\":[],\"ticks\":\"4\",\"members\":\"Yes\",\"materials\":[{\"cost_method\":\"gemw\",\"page\":\"Raw claret crab\",\"quantity\":\"1\",\"name\":\"Raw claret crab\",\"cost_expr\":\"Raw claret crab\",\"image\":\"Raw claret crab.png\"}],\"skills\":[{\"experience\":\"144\",\"level\":\"56\",\"name\":\"Cooking\",\"boostable\":true}],\"method\":\"\"}"
+    }
+  ]
+}

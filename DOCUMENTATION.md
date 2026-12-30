@@ -522,6 +522,29 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   bucket and the catalogue have downloaded whole and every row is parsed, so a failed or
   unreadable upstream leaves the previous store untouched. `GET /api/calculators/farming`
   serves it read-only (it never starts a harvest). Data from the RuneScape Wiki.
+- **Cooking food data** (`services/cookingHarvest.js`, schema `030_cooking_foods.sql`):
+  the wiki's `recipe` bucket rows in Category:Food with conditional burn immunity — the same
+  data `Module:Cooking burn level table` renders on Cooking/Burn level and
+  `Calculator:Cooking/Fish profit` prices against — are harvested into `cooking_foods` on the
+  same startup refresh when `harvest_meta.cooking_foods_last_harvest` is missing or older
+  than `REFRESH_MAX_AGE_MS`, and on demand via `POST /api/cooking/harvest`; the status read
+  is `GET /api/cooking/harvest-status`. The bucket query is the module's own category
+  condition (`buildQuery`'s `whereCategory`, the Bucket bare-string where). One row per
+  recipe the bucket states: the wiki module's own rules decide what renders, so the harvest
+  skips the never-burning Bake Pie spell rows and rows with no Cooking skill entry (counted
+  in `cooking_foods_skipped`), and one page legitimately repeats (Cooked meat is cooked from
+  several raw meats; the bucket states facility variants separately), so the identity is the
+  (page_name, raw food, facility) triple in `store_key`. Each row keeps the raw and cooked
+  food names (resolved to catalogue ids where possible; an unresolved name keeps a null id
+  and is counted in `cooking_foods_unresolved`, never dropped), the Cooking level and XP per
+  cooked item, the stated ticks, and the per-variant stop-burn levels verbatim —
+  `stops_burning_range` (`noburnlevel`), `stops_burning_fire` (`fireburn`),
+  `stops_burning_gauntlets_range`/`stops_burning_gauntlets_fire` (`gauntlets`/`firegaunt`)
+  and `stops_burning_cook_o_matic` (`cookmatic`) — kept as the wiki states them (a level,
+  "Never", "Unknown" or null when unstated). A malformed JSON column is skipped with a count,
+  never fatal to the sweep, and the store is only replaced after the bucket and the catalogue
+  have downloaded whole. `GET /api/calculators/skill/cooking` serves it read-only (it never
+  starts a harvest). Data from the RuneScape Wiki.
 - **Curated price tables** (`services/geCatalogue.js`, `services/geCatalogueHarvest.js`,
   schema `021_ge_catalogue.sql`, category constants (frozen at load) in `src/data/geCatalogueCategories.js`):
   Jagex's documented Grand Exchange catalogue is walked category by category on the same
@@ -1532,6 +1555,42 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   level then defaults the yield input (labelled `level_kind: 'profile'`), an explicit
   `?level=` still winning over it (`user-entered`), and the no-profile fallback stays
   the seed's requirement.
+- **Calculators: Cooking money-maker** (`backend/src/routes/calculators.js`):
+  `GET /api/calculators/skill/cooking?level=&facility=&gauntlets=&cook_o_matic=&toque=&actions_per_hour=`
+  serves every raw → cooked food pair the cooking store holds (see Cooking food data above),
+  minus the pairs the curated Cooking seed methods already produce — those are listed as
+  `in_methods` (covered by Methods, the structural no-duplicate rule) and never priced again.
+  The variant toggles pick which wiki-stated stop-burn level governs each row: `facility`
+  (range, the default, or fire — the fire level falls back to the range level when the wiki
+  states only one, the wiki module's own rule), `gauntlets` (the cooking gauntlets replace
+  the plain level only where the wiki states a level for that food; otherwise they change
+  nothing), `cook_o_matic` (the Cook-o-matic 25 likewise; "Unknown" leaves the plain level
+  governing), and `toque` (the modified sous chef's toque, Calculator:Cooking/Fish profit's
+  only form boost: +5% to the cooked food's value, the wiki module's own unrounded price ×
+  multiplier). Prices ride the drops calculator's path (cached `/latest` first, then the
+  catalogue, then the item's value, then an honest unknown — never a fabricated 0) with each
+  figure's kind and age, and every profit ages by the stalest priced input that entered it.
+  Profit per action = cooked value × multiplier − raw value — the fish-profit calculator's
+  own Profit/Loss column, with its own assumptions stated (raw bought and cooked sold on the
+  Grand Exchange, no food burned). XP per action is the recipe's stated Cooking XP. The burn
+  behaviour is the wiki's stop-burn levels, never a chance: with `?level=` given, a row whose
+  chosen variant's stop-burn level is above the level — or a food that never stops burning on
+  that variant — answers `burning_stopped: false`, null figures and the reason naming the
+  level that stops the burning (the wiki states no numeric burn chance for RS3, so no
+  expected figure below a stop-burn level is invented); without a level the figures stand on
+  the labelled no-burn assumption (`burning_stopped` null). An unknown price answers null
+  figures with `prices_known: false` and the reason. `actions_per_hour` defaults to a
+  perfect back-to-back cook at the wiki-stated ticks (one 0.6 s game tick each, e.g. 4 ticks
+  → 1500/hour, labelled) and is the player's own assumption to set; profit per hour =
+  profit per action × actions per hour. Rows rank best-first by profit per action, unpriced
+  and burning rows last, by name. The GET starts no harvest. It complements Methods and
+  never duplicates a Methods row. With `?profile=` each row's stored level is the verdict
+  (`can_do`, `missing_requirements`, `uncheckable_requirements`), an unknown profile answers
+  404 before the catalogue is read and `can_do=1` keeps only the rows the character can
+  cook. `assumptions` and `not_covered` are served (the wiki calculator's own assumptions
+  and what the route does not cover: burnt-food prices, the cooking cape / Fort Forinthry /
+  Livid Farm burn chances, urn and Bonfire XP, the sale tax, and the recorded category's
+  bounds).
 - **Calculators: PvM drop value** (`backend/src/routes/calculators.js`):
   `GET /api/calculators/drops?monster=&kills_per_hour=` serves one monster page's stored
   stats (every `monsters` version) and every stored drop line (`monster_drops`), each
@@ -1642,9 +1701,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
 - **Calculators: no duplicate of Methods, checked structurally**
   (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
   exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
-  and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
+  and `services/smithingProfit.js` for the data files; `listRows()` on the harvest
   services for their stored rows), each row naming the calculator, its label, the wiki page
-  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  it cites, its one skill and the items it produces. The test loads every calculator's rows
   and the seed + `wiki-mmg` methods the recorded harvest fixtures
   (`backend/test/fixtures/`) produce through the app's own services, and fails when a
   calculator row and a method share a wiki page (compared by the canonical title — the
@@ -2270,6 +2329,7 @@ from documented RuneScape Wiki sources
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
 | Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
 | Archaeology disassembly money-maker | `https://runescape.wiki/w/Calculator:Archaeology/Disassembly_profit` — `Module:Restoration profit` (read 2026-12-29): the material-crate valuation (crate price less the Padded parts and Protective components a made crate costs, per the crate's component count, better crate winning) and the band rounding transcribed in `services/archaeologyDisassembly.js`, the crate sizes and auxiliary-part quantities in `backend/src/data/archaeology-crate-components.json`; served by `GET /api/calculators/archaeology/disassembly` over the `archaeology_*` and `disassembly_items` stores; recorded pins at calculator revision 37207467 |
+| Cooking money-maker | `https://runescape.wiki/w/Cooking/Burn_level` — the recipe bucket's Category:Food with conditional burn immunity rows (read 2026-12-29, the data `Module:Cooking burn level table` renders, revision 37284671), harvested into the `cooking_foods` store and served by `GET /api/calculators/skill/cooking`; the profit arithmetic is `Calculator:Cooking/Fish profit`'s own (revisions 37291372 / template 36531996: cooked value − raw value, the toque at +5% of the cooked value unrounded via `Module:Exchange`), with its rendered rows recorded in `backend/test/fixtures/cooking-fish-profit.json` and the recorded bucket answer in `backend/test/fixtures/cooking-foods.json` |
 | community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
