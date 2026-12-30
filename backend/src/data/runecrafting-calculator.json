@@ -1,0 +1,2187 @@
+{
+  "source": {
+    "accessed": "2026-12-30",
+    "note": "The Runecrafting money-maker transcribes the wiki's own static Runecrafting profit calculators: Calculator:Runecrafting/Multiple runes (its Runes table, one cell per rune, essence type and multiplier column, with the minimum level to reach the multiplier and the Leveling tables' per-essence XP) and Calculator:Runecrafting/Combination runes (its two methods per combination rune: the bought element rune and the essence crafted at the twin altar). One row per calculator cell: the output rune, its inputs, the wiki-stated level and XP per action. The Soul rune row's output quantity is the calculator's own formula coefficient (its cell divides the rune price by 5 and multiplies by 3); the Armadyl rune row prices the Dust of Armadyl secondary the calculator's cell names. Names and quantities are the wiki cells' own; prices are never stored here.",
+    "pages": [
+      {
+        "page": "Calculator:Runecrafting/Multiple runes",
+        "page_id": 70297,
+        "revision_id": 37207183,
+        "revision_timestamp": "2026-10-14T09:26:21Z",
+        "url": "https://runescape.wiki/w/Calculator:Runecrafting/Multiple_runes"
+      },
+      {
+        "page": "Calculator:Runecrafting/Combination runes",
+        "page_id": 244807,
+        "revision_id": 36690198,
+        "revision_timestamp": "2025-04-01T13:25:41Z",
+        "url": "https://runescape.wiki/w/Calculator:Runecrafting/Combination_runes"
+      }
+    ]
+  },
+  "boosts": {
+    "explorers_ring": {
+      "bonus_quantity": 0.1,
+      "runes": [
+        "Air rune",
+        "Mind rune",
+        "Water rune",
+        "Earth rune",
+        "Fire rune",
+        "Body rune"
+      ],
+      "note": "The Multiple runes calculator's own assumptions: an Explorer's ring 2, 3 or 4 gives each essence crafted a 10% chance of one bonus elemental rune, so the expected output quantity adds 0.1. The bonus XP the ring's runes also give is not modelled: the rows' Coins/XP divide the wiki-stated base XP.",
+      "wiki": {
+        "page": "Calculator:Runecrafting/Multiple runes",
+        "page_id": 70297,
+        "revision_id": 37207183,
+        "revision_timestamp": "2026-10-14T09:26:21Z",
+        "url": "https://runescape.wiki/w/Calculator:Runecrafting/Multiple_runes"
+      }
+    },
+    "arcane_totem": {
+      "tiers": {
+        "tier_1": 1,
+        "tier_2": 2
+      },
+      "runes": [
+        "Air rune",
+        "Mind rune",
+        "Water rune",
+        "Earth rune",
+        "Fire rune",
+        "Body rune"
+      ],
+      "note": "The Multiple runes calculator's own assumptions: the Arcane apoterrasaur totem perk increases the elemental rune multiplier by 1 at tier 1 and 2 at tier 2. The calculator states it is not included in its own table; this route applies the stated effect as the ?arcane_totem= choice.",
+      "wiki": {
+        "page": "Calculator:Runecrafting/Multiple runes",
+        "page_id": 70297,
+        "revision_id": 37207183,
+        "revision_timestamp": "2026-10-14T09:26:21Z",
+        "url": "https://runescape.wiki/w/Calculator:Runecrafting/Multiple_runes"
+      }
+    }
+  },
+  "methods_outputs": [
+    "Air rune",
+    "Nature rune"
+  ],
+  "tables": {
+    "runes": [
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 1,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 11,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 22,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 33,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 5,
+        "output_quantity": 5,
+        "level": 44,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 6,
+        "output_quantity": 6,
+        "level": 55,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 7,
+        "output_quantity": 7,
+        "level": 66,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 8,
+        "output_quantity": 8,
+        "level": 77,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 9,
+        "output_quantity": 9,
+        "level": 88,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 10,
+        "output_quantity": 10,
+        "level": 99,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 11,
+        "output_quantity": 11,
+        "level": 110,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Rune essence",
+        "multiplier": 12,
+        "output_quantity": 12,
+        "level": 121,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Rune essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 1,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Rune essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 14,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Rune essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 28,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Rune essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 42,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Rune essence",
+        "multiplier": 5,
+        "output_quantity": 5,
+        "level": 56,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Rune essence",
+        "multiplier": 6,
+        "output_quantity": 6,
+        "level": 70,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Rune essence",
+        "multiplier": 7,
+        "output_quantity": 7,
+        "level": 84,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Rune essence",
+        "multiplier": 8,
+        "output_quantity": 8,
+        "level": 98,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Rune essence",
+        "multiplier": 9,
+        "output_quantity": 9,
+        "level": 112,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Rune essence",
+        "multiplier": 10,
+        "output_quantity": 10,
+        "level": 126,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Rune essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 5,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Rune essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 19,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Rune essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 38,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Rune essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 57,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Rune essence",
+        "multiplier": 5,
+        "output_quantity": 5,
+        "level": 76,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Rune essence",
+        "multiplier": 6,
+        "output_quantity": 6,
+        "level": 95,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Rune essence",
+        "multiplier": 7,
+        "output_quantity": 7,
+        "level": 114,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Earth rune",
+        "essence_type": "Rune essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 9,
+        "xp": 6.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Earth rune",
+        "essence_type": "Rune essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 26,
+        "xp": 6.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Earth rune",
+        "essence_type": "Rune essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 52,
+        "xp": 6.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Earth rune",
+        "essence_type": "Rune essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 78,
+        "xp": 6.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Earth rune",
+        "essence_type": "Rune essence",
+        "multiplier": 5,
+        "output_quantity": 5,
+        "level": 104,
+        "xp": 6.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Fire rune",
+        "essence_type": "Rune essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 14,
+        "xp": 7,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Fire rune",
+        "essence_type": "Rune essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 35,
+        "xp": 7,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Fire rune",
+        "essence_type": "Rune essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 70,
+        "xp": 7,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Fire rune",
+        "essence_type": "Rune essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 105,
+        "xp": 7,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Body rune",
+        "essence_type": "Rune essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 20,
+        "xp": 7.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Body rune",
+        "essence_type": "Rune essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 46,
+        "xp": 7.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Body rune",
+        "essence_type": "Rune essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 92,
+        "xp": 7.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Rune essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 1,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 11,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 22,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 33,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 5,
+        "output_quantity": 5,
+        "level": 44,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 6,
+        "output_quantity": 6,
+        "level": 55,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 7,
+        "output_quantity": 7,
+        "level": 66,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 8,
+        "output_quantity": 8,
+        "level": 77,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 9,
+        "output_quantity": 9,
+        "level": 88,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 10,
+        "output_quantity": 10,
+        "level": 99,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 11,
+        "output_quantity": 11,
+        "level": 110,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Air rune",
+        "essence_type": "Pure essence",
+        "multiplier": 12,
+        "output_quantity": 12,
+        "level": 121,
+        "xp": 5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 1,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 14,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Pure essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 28,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Pure essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 42,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Pure essence",
+        "multiplier": 5,
+        "output_quantity": 5,
+        "level": 56,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Pure essence",
+        "multiplier": 6,
+        "output_quantity": 6,
+        "level": 70,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Pure essence",
+        "multiplier": 7,
+        "output_quantity": 7,
+        "level": 84,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Pure essence",
+        "multiplier": 8,
+        "output_quantity": 8,
+        "level": 98,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Pure essence",
+        "multiplier": 9,
+        "output_quantity": 9,
+        "level": 112,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mind rune",
+        "essence_type": "Pure essence",
+        "multiplier": 10,
+        "output_quantity": 10,
+        "level": 126,
+        "xp": 5.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 5,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 19,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Pure essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 38,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Pure essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 57,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Pure essence",
+        "multiplier": 5,
+        "output_quantity": 5,
+        "level": 76,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Pure essence",
+        "multiplier": 6,
+        "output_quantity": 6,
+        "level": 95,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Water rune",
+        "essence_type": "Pure essence",
+        "multiplier": 7,
+        "output_quantity": 7,
+        "level": 114,
+        "xp": 6,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Earth rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 9,
+        "xp": 6.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Earth rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 26,
+        "xp": 6.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Earth rune",
+        "essence_type": "Pure essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 52,
+        "xp": 6.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Earth rune",
+        "essence_type": "Pure essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 78,
+        "xp": 6.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Earth rune",
+        "essence_type": "Pure essence",
+        "multiplier": 5,
+        "output_quantity": 5,
+        "level": 104,
+        "xp": 6.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Fire rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 14,
+        "xp": 7,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Fire rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 35,
+        "xp": 7,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Fire rune",
+        "essence_type": "Pure essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 70,
+        "xp": 7,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Fire rune",
+        "essence_type": "Pure essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 105,
+        "xp": 7,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Body rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 20,
+        "xp": 7.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Body rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 46,
+        "xp": 7.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Body rune",
+        "essence_type": "Pure essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 92,
+        "xp": 7.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Cosmic rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 27,
+        "xp": 8,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Cosmic rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 59,
+        "xp": 8,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Cosmic rune",
+        "essence_type": "Pure essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 118,
+        "xp": 8,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Chaos rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 35,
+        "xp": 8.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Chaos rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 74,
+        "xp": 8.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Astral rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 40,
+        "xp": 8.75,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Astral rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 82,
+        "xp": 8.75,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Nature rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 44,
+        "xp": 9,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Nature rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 91,
+        "xp": 9,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Law rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 54,
+        "xp": 9.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Law rune",
+        "essence_type": "Pure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 110,
+        "xp": 9.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Death rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 65,
+        "xp": 10,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Armadyl rune",
+        "essence_type": "Pure essence",
+        "multiplier": 7,
+        "output_quantity": 7,
+        "level": 72,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          },
+          {
+            "role": "secondary",
+            "name": "Dust of Armadyl",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Armadyl rune",
+        "essence_type": "Pure essence",
+        "multiplier": 8,
+        "output_quantity": 8,
+        "level": 77,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          },
+          {
+            "role": "secondary",
+            "name": "Dust of Armadyl",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Armadyl rune",
+        "essence_type": "Pure essence",
+        "multiplier": 9,
+        "output_quantity": 9,
+        "level": 88,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          },
+          {
+            "role": "secondary",
+            "name": "Dust of Armadyl",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Armadyl rune",
+        "essence_type": "Pure essence",
+        "multiplier": 10,
+        "output_quantity": 10,
+        "level": 99,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          },
+          {
+            "role": "secondary",
+            "name": "Dust of Armadyl",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Armadyl rune",
+        "essence_type": "Pure essence",
+        "multiplier": 11,
+        "output_quantity": 11,
+        "level": 110,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          },
+          {
+            "role": "secondary",
+            "name": "Dust of Armadyl",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Armadyl rune",
+        "essence_type": "Pure essence",
+        "multiplier": 12,
+        "output_quantity": 12,
+        "level": 121,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          },
+          {
+            "role": "secondary",
+            "name": "Dust of Armadyl",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Blood rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 77,
+        "xp": 10.5,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Soul rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 0.6,
+        "level": 90,
+        "xp": 275,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Time rune",
+        "essence_type": "Pure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 100,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 1,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 11,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 22,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 4,
+        "output_quantity": 4,
+        "level": 33,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 5,
+        "output_quantity": 5,
+        "level": 44,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 6,
+        "output_quantity": 6,
+        "level": 55,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 7,
+        "output_quantity": 7,
+        "level": 66,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 8,
+        "output_quantity": 8,
+        "level": 77,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 9,
+        "output_quantity": 9,
+        "level": 88,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 10,
+        "output_quantity": 10,
+        "level": 99,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 11,
+        "output_quantity": 11,
+        "level": 110,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Spirit rune",
+        "essence_type": "Impure essence",
+        "multiplier": 12,
+        "output_quantity": 12,
+        "level": 121,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Bone rune",
+        "essence_type": "Impure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 20,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Bone rune",
+        "essence_type": "Impure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 46,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Bone rune",
+        "essence_type": "Impure essence",
+        "multiplier": 3,
+        "output_quantity": 3,
+        "level": 92,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Flesh rune",
+        "essence_type": "Impure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 40,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Flesh rune",
+        "essence_type": "Impure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 82,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Miasma rune",
+        "essence_type": "Impure essence",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": 60,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Miasma rune",
+        "essence_type": "Impure essence",
+        "multiplier": 2,
+        "output_quantity": 2,
+        "level": 120,
+        "xp": null,
+        "inputs": [
+          {
+            "role": "essence",
+            "name": "Impure essence",
+            "quantity": 1
+          }
+        ]
+      }
+    ],
+    "combination": [
+      {
+        "output": "Mist rune",
+        "element": "Air rune",
+        "altar": "Water altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 8,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Air rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mist rune",
+        "element": "Water rune",
+        "altar": "Air altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 8,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Water rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Dust rune",
+        "element": "Air rune",
+        "altar": "Earth altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 8.3,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Air rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Dust rune",
+        "element": "Earth rune",
+        "altar": "Air altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 8.3,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Earth rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Smoke rune",
+        "element": "Air rune",
+        "altar": "Fire altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 8.5,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Air rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Smoke rune",
+        "element": "Fire rune",
+        "altar": "Air altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 8.5,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Fire rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mud rune",
+        "element": "Water rune",
+        "altar": "Earth altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 9.3,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Water rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Mud rune",
+        "element": "Earth rune",
+        "altar": "Water altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 9.3,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Earth rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Lava rune",
+        "element": "Earth rune",
+        "altar": "Fire altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 10,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Earth rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Lava rune",
+        "element": "Fire rune",
+        "altar": "Earth altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 10,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Fire rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Steam rune",
+        "element": "Fire rune",
+        "altar": "Water altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 10,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Fire rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Steam rune",
+        "element": "Water rune",
+        "altar": "Fire altar",
+        "multiplier": 1,
+        "output_quantity": 1,
+        "level": null,
+        "xp": 10,
+        "inputs": [
+          {
+            "role": "element rune",
+            "name": "Water rune",
+            "quantity": 1
+          },
+          {
+            "role": "essence",
+            "name": "Pure essence",
+            "quantity": 1
+          }
+        ]
+      }
+    ]
+  }
+}
