@@ -11,13 +11,18 @@ import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import SkeletonStats from '../components/SkeletonStats';
 import Badge from '../components/Badge';
+import UnknownFigure from '../components/UnknownFigure';
+import Note from '../components/Note';
+import { PageDataStatus } from '../components/DataStatus';
 import { Field, Fieldset, Select } from '../components/FormControls';
 import { CoinsIcon } from '../components/icons';
 import Money from '../components/Money';
+import { BASIS_ASSUMPTION, BASIS_LABEL, describePriceBasis, priceKind } from '../priceKind';
 import {
   ageOf,
   isStaleFigure,
   priceMeta,
+  stalestFigure,
   priced,
   MachineItemPicker,
   MachineAssumptionField,
@@ -30,6 +35,14 @@ import '../styles/Calculators.css';
 // A machine's economics, not a money-making method: the same numbers as the
 // High Alch table, after Invention charges and the machine's runes. The
 // Methods page keeps the methods, and this page says so.
+//
+// Every calculator's prices are the real-time basis's (issue #1514, the
+// seam of backend/src/services/priceBasis.js): an input at its instant-buy
+// price, an output at its instant-sell price, the guide price as the shown
+// fallback, saying so; every figure carries its kind and age through the
+// shared words. Each answer carries its own `price_basis`, and the page
+// header shows the one whichever calculator answered last — the same
+// Real-time / Guide badge and one-sentence note Methods carries.
 //
 // The machine is one shared Section: a form on the shared form controls at the
 // left (the item, then the assumptions, each labelled with its kind), a result
@@ -144,7 +157,7 @@ function workingRows(result) {
   ];
 }
 
-function Alchemiser() {
+function Alchemiser({ onBasis }) {
   const [selected, setSelected] = useState(null);
 
   const machine = useMachineCalc({
@@ -154,14 +167,19 @@ function Alchemiser() {
     assumptionParam: 'charge_cost',
     defaultCostOf: (data) => data.charges.cost_default,
     constantsOf: (data) => data,
-    errorMessage: 'Unable to calculate alchemiser profit.'
+    errorMessage: 'Unable to calculate alchemiser profit.',
+    // The answer's price basis goes up to the page header.
+    onResult: (data) => onBasis(data.price_basis || null)
   });
   const { assumption, result, failed, error, busy, loading, paused, kept, retry, constants, defaultCost } =
     machine;
 
-  const stale =
-    result && [result.ge_price, result.nature_rune, result.fire_rune].some(isStaleFigure);
+  const pricedFigures = result ? [result.ge_price, result.nature_rune, result.fire_rune] : [];
+  const stale = result && pricedFigures.some(isStaleFigure);
   const wikiUrl = result?.wiki.url || null;
+  // The one sentence saying what the figures are priced on; the API's own,
+  // or the shared one for an older route that carries none.
+  const basisSentence = result?.price_basis?.assumptions || BASIS_ASSUMPTION;
 
   return (
     <Section
@@ -255,7 +273,7 @@ function Alchemiser() {
           emptyHint="Search for an item, then choose it. Its profit per hour and per item appear here, with every figure's kind and age."
           loadingLabel="Calculating alchemiser profit"
           pausedNotice={<>Enter a valid charge cost under Assumptions to see this item&rsquo;s result.</>}
-          staleFigure={result ? result.ge_price : null}
+          staleFigure={stalestFigure(pricedFigures)}
           keptFigures={result ? `${formatNumber(result.assumptions.charge_cost_gp)} gp per charge` : null}
         />
       </div>
@@ -283,10 +301,7 @@ function Alchemiser() {
                 Items per hour, machine charges, runes and the price cap are the wiki&rsquo;s figures
                 for the mk. I alchemiser, read on {result.wiki.accessed}.
               </p>
-              <p className="calc-note">
-                Prices are Grand Exchange guide prices (daily); the age on each line is the item
-                catalogue&rsquo;s last fetch.
-              </p>
+              <p className="calc-note">{basisSentence}</p>
             </>
           )}
           <h5 className="calc-subheading">What this does not cover</h5>
@@ -309,6 +324,18 @@ const SMITHING_METALS = [
 // The last Smithing answer: `key` is the metal it answered, so a key that no
 // longer matches the chosen metal means a new answer is on its way.
 const SMITHING_IDLE_ANSWER = { key: null, status: 'idle', data: null, error: null };
+
+// What a row's figures are priced on and how old they are — the row's own
+// basis words and the age of its stalest priced input (the answer's
+// price_kind and price_age, the price-age doctrine's total rule), in the
+// shared words; an unpriced row, or an older answer, has neither to state.
+const PRICED_ON_COLUMN = {
+  key: 'price_kind',
+  label: 'Kind\u00A0·\u00A0age',
+  card: 'line',
+  render: (row) =>
+    row.price_kind && row.price_age ? `${priceKind(row.price_kind)} · ${ageOf(row.price_age)}` : <UnknownFigure />
+};
 
 function ucfirst(s) {
   if (!s) return s;
@@ -344,6 +371,7 @@ const SMITHING_COLUMNS = [
   { key: 'level', label: 'Level', numeric: true },
   { key: 'xp', label: 'XP', numeric: true, render: (row) => formatNumber(row.xp) },
   { key: 'bars', label: 'Bars', numeric: true },
+  PRICED_ON_COLUMN,
   {
     key: 'profit_per_item',
     label: 'Profit/item (gp)',
@@ -397,6 +425,7 @@ const SMITHING_FROM_SCRATCH_COLUMNS = [
   },
   { key: 'level', label: 'Level', numeric: true },
   { key: 'xp', label: 'XP', numeric: true, render: (row) => formatNumber(row.xp) },
+  PRICED_ON_COLUMN,
   {
     key: 'ore_cost',
     label: 'Ore cost (gp)',
@@ -425,7 +454,7 @@ const SMITHING_FROM_SCRATCH_COLUMNS = [
   }
 ];
 
-function Smithing() {
+function Smithing({ onBasis }) {
   // The metal is one of the Select's nine, never empty: bronze on mount,
   // another metal on a switch, so a request is always in flight or answered.
   const [metal, setMetal] = useState('bronze');
@@ -438,13 +467,15 @@ function Smithing() {
   const requestKey = `${metal}|${attempt}`;
 
   // Fetch ranked rows for the chosen metal. The answer is stored with the
-  // request it answers; what is on screen is derived from that below.
+  // request it answers; what is on screen is derived from that below. The
+  // answer's price basis goes up to the page header as it lands.
   useEffect(() => {
     let cancelled = false;
     getSmithingCalc({ metal }).then(
       (response) => {
         if (cancelled) return;
         setAnswer({ key: requestKey, status: 'ready', data: response.data, error: null });
+        onBasis(response.data.price_basis || null);
       },
       (err) => {
         if (cancelled) return;
@@ -459,7 +490,7 @@ function Smithing() {
     return () => {
       cancelled = true;
     };
-  }, [requestKey, metal]);
+  }, [requestKey, metal, onBasis]);
 
   // What the Smithing screen shows, derived from the answer on hand and the
   // request made now: a switch or a retry shows the skeleton until its own
@@ -468,9 +499,16 @@ function Smithing() {
   const loading = !settled;
   const data = settled ? answer.data : null;
   const error = settled ? answer.error : null;
-  // Every row is priced from the one catalogue snapshot, so the rows share a
-  // profit kind; it is read from them, never assumed.
+  // Every row is priced on the request's basis, so the rows share a profit
+  // kind; it is read from them, never assumed.
   const profitKind = data?.rows?.find((row) => row.profit_kind)?.profit_kind;
+  // What the figures are priced on, in one breath: the answer's own basis
+  // (the same sentence Methods' header carries), or the one figure's kind and
+  // age for an older route that carries none.
+  const basisNote = data ? describePriceBasis(data.price_basis) : null;
+  // (The basis sentence closes itself; the older route's caption is closed
+  // here.)
+  const caption = data ? basisNote || `Prices: ${priceMeta(data)}.` : null;
   // The snapshot the rows are priced from can be old: past the vision's 48
   // hours the section says so, as the alchemiser does, instead of naming an
   // age and letting the player work out that it is stale.
@@ -522,8 +560,13 @@ function Smithing() {
             {data.bar_name} &middot; <Money value={priced(data.bar_price)} />
           </h4>
           <p className="calc-caption">
-            Prices: {priceMeta(data)}
-            {profitKind && ` · profit figures: ${profitKind}`}
+            {/* What every figure is priced on, in one breath: the answer's
+                basis, then how old its prices are (the older route's caption
+                already names its one age) and what kind the profit figures
+                are. */}
+            {caption}
+            {basisNote && data.age_seconds != null && ` Prices as of ${ageOf(data)}.`}
+            {profitKind && ` Profit figures: ${profitKind}.`}
           </p>
           {stale && (
             <p className="calc-notice">
@@ -586,6 +629,14 @@ function Smithing() {
 }
 
 function Calculators() {
+  // What the page's figures are priced on: whichever calculator answered
+  // last says it — every calculator answer carries its own price_basis and
+  // they share one live snapshot — for the header's badge and note, the same
+  // Real-time / Guide basis note Methods carries.
+  const [priceBasis, setPriceBasis] = useState(null);
+  const basisNote = describePriceBasis(priceBasis);
+  const basisLabel = priceBasis && BASIS_LABEL[priceBasis.basis] ? BASIS_LABEL[priceBasis.basis] : null;
+
   return (
     <div className="calculators-page">
       <PageHeader
@@ -597,11 +648,33 @@ function Calculators() {
           </>
         }
         attribution
+        meta={
+          basisLabel && (
+            <>
+              {/* What every figure on the page is priced on: a fact, in the
+                  neutral badge, the rule as its tooltip; the figures
+                  themselves age by the live snapshot on the real-time basis
+                  (on the guide basis the guide prices' chip above ages
+                  them). */}
+              <Badge title={priceBasis.assumptions || BASIS_ASSUMPTION} data-basis={priceBasis.basis}>
+                {basisLabel}
+              </Badge>
+              {priceBasis.basis === 'realtime' && (
+                <PageDataStatus updatedAt={priceBasis.fetched_at} label={BASIS_LABEL.realtime} />
+              )}
+            </>
+          )
+        }
       />
 
-      <Alchemiser />
+      {/* The basis in one breath: inputs at instant-buy, outputs at
+          instant-sell, the guide price where no fresh trade stood — or the
+          guide price for everything when the feed could not price. */}
+      {basisNote && <Note>{basisNote}</Note>}
 
-      <Smithing />
+      <Alchemiser onBasis={setPriceBasis} />
+
+      <Smithing onBasis={setPriceBasis} />
     </div>
   );
 }

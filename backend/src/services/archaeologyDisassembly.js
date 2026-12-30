@@ -64,11 +64,12 @@ function familyFor(shortName) {
 
 // The auxiliary-parts cost of making one crate of the given size: the
 // transcription's { 'Padded parts': 25, 'Protective components': 1 } shape,
-// each part priced once. Null when any part's price is unknown.
+// each part bought ('buy') and priced once. Null when any part's price is
+// unknown.
 function auxiliaryCost(parts, priceForName) {
   let total = 0;
   for (const [name, quantity] of Object.entries(parts)) {
-    const price = priceForName(name);
+    const price = priceForName(name, 'buy');
     if (price === null || price === undefined) return null;
     total += price * quantity;
   }
@@ -77,12 +78,13 @@ function auxiliaryCost(parts, priceForName) {
 
 // The wiki's per-component crate bases for one family: { small, large, best,
 // basis } where basis names the crate whose selling basis is the better (the
-// profit figure's basis). A base is null when the price it needs is unknown;
-// best is the better of the bases that resolved (the module's math.max — a
-// null base cannot win), null when neither did.
+// profit figure's basis). The crates are sold ('sell'); their auxiliary parts
+// are bought (auxiliaryCost). A base is null when the price it needs is
+// unknown; best is the better of the bases that resolved (the module's
+// math.max — a null base cannot win), null when neither did.
 function crateBases(family, priceForName) {
-  const smallPrice = priceForName(family.small_crate);
-  const largePrice = priceForName(family.large_crate);
+  const smallPrice = priceForName(family.small_crate, 'sell');
+  const largePrice = priceForName(family.large_crate, 'sell');
   const smallAux = auxiliaryCost(CRATE_DATA.auxiliary_parts.small_crate, priceForName);
   const largeAux = auxiliaryCost(CRATE_DATA.auxiliary_parts.large_crate, priceForName);
   const small = smallPrice !== null && smallPrice !== undefined && smallAux !== null
@@ -131,7 +133,12 @@ function specialEntries(rawSpecial) {
 //             store row (raw is its parsed raw_json)
 //   artefact: { page_name, materials: [{ name, quantity }] } — the
 //             archaeology store's artefact economics and stored materials
-//   priceForName: (name) => number | null — the catalogue's price
+//   priceForName: (name, side) => number | null — the price on the request's
+//             price basis: 'sell' for a crate the components are sold in and
+//             for every normal component (the disassembly's outputs), 'buy'
+//             for the crate's auxiliary parts and the restoration materials
+//             (its inputs). A one-argument priceForName still answers, its
+//             extra argument ignored.
 //   inventionLevel: the player's Invention level (junk-reduction tier)
 //
 // Returns the special components' yields, crate bases and values; the normal
@@ -158,12 +165,13 @@ function computeArtefactDisassembly({ profile, artefact, priceForName, invention
   }
 
   const unpriced = [];
-  const priceOf = (name) => {
-    const price = priceForName(name);
+  const priceOf = (name, side) => {
+    const price = priceForName(name, side);
     return price === undefined ? null : price;
   };
 
   // --- Ancient components: the wiki's own valuation ------------------------
+  // The crates are sold; the parts that make them are bought.
   let smallSum = 0;
   let largeSum = 0;
   let bestSum = 0;
@@ -239,7 +247,8 @@ function computeArtefactDisassembly({ profile, artefact, priceForName, invention
     const expected = chance === null
       ? null
       : disassemblyCost.expectedMaterials({ junk, chance, quantity: rolls });
-    const price = priceOf(displayName);
+    // A normal component is an output: sold.
+    const price = priceOf(displayName, 'sell');
     let value = null;
     if (expected !== null && price !== null) {
       value = expected * price;
@@ -264,13 +273,14 @@ function computeArtefactDisassembly({ profile, artefact, priceForName, invention
   const normal_components_value = normalKnown ? normalValue : null;
 
   // --- Restoration materials cost -----------------------------------------
+  // The materials are bought to restore the artefact.
   let materialsCost = 0;
   let materialsKnown = true;
   for (const material of Array.isArray(artefact.materials) ? artefact.materials : []) {
     // The artefact's own damaged input is not a material cost (the wiki
     // module's rule; the archaeology harvest already excludes it).
     if (isOwnMaterial(artefact.page_name, material && material.name)) continue;
-    const price = priceOf(material.name);
+    const price = priceOf(material.name, 'buy');
     if (price === null || !Number.isFinite(material.quantity)) {
       materialsKnown = false;
       if (price === null && !unpriced.includes(material.name)) unpriced.push(material.name);

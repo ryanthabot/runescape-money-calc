@@ -4,10 +4,13 @@ const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The calculators price their figures on the live feed (issue #1514): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 const request = require('supertest');
 const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
+const livePrices = require('../src/services/livePrices');
 const archaeologyHarvest = require('../src/services/archaeologyHarvest');
 const disassemblyHarvest = require('../src/services/disassemblyHarvest');
 const { getDatabase } = require('../src/models/database');
@@ -704,9 +707,11 @@ describe('GET /api/calculators/archaeology/disassembly over the recorded fixture
     await calc({ collection: 'Fixture Disassembly' }).expect(200);
     expect(harvestSpy).not.toHaveBeenCalled();
     expect(disassemblySpy).not.toHaveBeenCalled();
-    // The mocked service records exactly the two price-path reads.
+    // The mocked services record exactly the two price-path reads: the
+    // catalogue, and the live feed's one cached bulk read per request.
     expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(2);
-    expect(weirdgloop.getLatestPrices).toHaveBeenCalledTimes(2);
+    expect(livePrices.getLatest).toHaveBeenCalledTimes(2);
+    expect(weirdgloop.getLatestPrices).not.toHaveBeenCalled();
   });
 
   it('carries the price kind and the catalogue snapshot\'s age on the priced figures', async () => {
@@ -734,9 +739,11 @@ describe('GET /api/calculators/archaeology/disassembly over the recorded fixture
     expect(historic.price.kind).toBe('live-computed (material crate)');
     expect(historic.price.fetched_at).toBe(new Date(CATALOGUE_FETCHED_AT).toISOString());
     expect(historic.price.value).toBeCloseTo(9345.53, 8);
+    // Padded parts are bought to make the crate: the guide price here, saying so.
     expect(venator.crate_pricing.padded_parts).toEqual({
       value: 1900,
-      kind: 'dump',
+      kind: 'guide',
+      guide_price: 1900,
       fetched_at: new Date(CATALOGUE_FETCHED_AT).toISOString(),
       age_seconds: 300
     });

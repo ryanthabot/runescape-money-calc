@@ -204,9 +204,9 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `PUT /api/methods/:id` and `POST /api/methods/:id/duplicate`, each answering `price_basis` at
   the top level; an unavailable feed answers a guide-only basis (`basis: 'guide'`,
   `fetched_at: null`, every entry `price_kind: 'guide'`) instead of failing, and the service's
-  failure hold-off keeps an outage from becoming a request per attempt. A caller that hands
-  `decorateMethod` no basis (`routes/calculators.js`'s XP calculator today — the calculators
-  take the seam in their own issue) prices on the guide prices alone through the same seam.
+  failure hold-off keeps an outage from becoming a request per attempt. Every calculator route
+  is on the same basis (issue #1514, the **Calculators** entry below); a caller that hands
+  `decorateMethod` no basis at all prices on the guide prices alone through the same seam.
   A method with any unpriced entry (item missing from the catalogue or no live
   price, and no wiki fixed cost) answers `prices_known: false` with null profit figures instead of
   folding the unknown in as 0, and sorts last on the profit keys; seeds read-only (403), custom
@@ -1415,6 +1415,53 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   notification per fired alert per run with the rule in words and the figures, a Windows
   tray balloon with the same text, and a `(1 alert)` tray-tooltip count until the window
   is next shown - clicking either shows the window.
+- **Calculators on the price basis** (`backend/src/routes/calculators.js`, issue #1514 — the
+  companion of the methods' price basis above): every calculator's priced row goes through
+  `services/priceBasis.js` exactly as Methods does — an input the player buys at its
+  **instant-buy** price, an output sold at its **instant-sell** price, the guide price as the
+  shown fallback with its kind (`guide`, never a silent mix), an unknown price still null
+  (never 0) with `prices_known: false`. The route's adoption is one call per request, so the
+  skill routes still open (#1501 Fletching, #1502 Herblore, #1503 Cooking, #1512 Crafting)
+  take it by replacing their `weirdgloop.getLatestPrices` / `getLatestTimestamps` reads with
+  it:
+  `const basis = await loadPriceBasis()` (the same loader Methods uses: the live `/latest`
+  snapshot read **once per request** through `livePrices.getLatest()`, the item page's own
+  cached bulk read, never per item; a feed that is unavailable answers a guide-only basis
+  instead of failing the route), then `const priced = pricerFor(basis, { valueAsLastResort })`
+  and `priced(item, 'buy' | 'sell')` — a view in the shape every calculator figure already
+  carried, `{ value, kind, fetched_at, age_seconds, guide_price }`, with the seam's own kind
+  words (`instant-buy`, `instant-sell`, `guide`, `unknown`), each distinct item-side priced
+  and counted once however many rows read it. `valueAsLastResort` keeps a route's established
+  rule: the drops family (drops, Farming, Archaeology and its disassembly, Invention
+  disassembly) prices an item the catalogue prices nowhere at its `value` as the last resort
+  before the unknown; the alchemiser, the machines and Smithing never had that resort and keep
+  it off. The catalogue's 0 stays its "no price" encoding on every path. Who is bought and
+  who is sold: the alchemiser's item and runes, a machine's input and secondary input, the
+  Smithing bars, base items and ores, the Farming seed and payments, the Archaeology
+  restoration materials and the crate's auxiliary parts, the Invention disassembly item are
+  **bought**; a machine's output (its tax worked on the instant-sell price), the Smithing item
+  (bought again at instant-buy for its High Alch profit), the smelted bar, the Farming crop,
+  every drop, the Chronotes, the material crates and every normal component are **sold**. The
+  alchemiser's `machine_usable` cap is the game's own check on the item's Grand Exchange value
+  and stays on the guide price. Every calculator response carries `price_basis` (the seam's
+  summary: the basis, the one-sentence `assumptions`, the instants and the counts by kind,
+  `null` where a store is empty) and states the basis in its own `assumptions` (the array
+  routes append the sentence; the alchemiser's and machines' object forms carry it as
+  `assumptions.prices`); every total keeps the price-age doctrine — as old as the stalest
+  priced input that entered it, honest unknowns when it has no figure — and Smithing's rows
+  carry `price_kind` ('real-time prices' or 'guide price (daily)') and `price_age` beside
+  their bare profit figures, with each row's priced views under `prices`; the XP calculator
+  decorates through `decorateMethod` on the same basis, each ranked entry carrying its
+  method's own `price_basis` and ageing by its stalest price, the plan by the stalest among
+  them. The wiki's own stated figure stays beside as the cross-check everywhere it did (the
+  drop value, the yield, the materials cost, the stated profit). On the page
+  (`frontend/src/pages/Calculators.js`) every priced line is worded through the shared
+  `priceKind` (`priceMeta` in `components/MachineCalculator.js`), the Calculators header
+  carries the same Real-time prices / Guide prices badge and one-sentence note as Methods
+  (from the answer that landed last — every calculator answer carries its `price_basis`), and
+  the Smithing table's Kind · age column says what each row is priced on and how old. The
+  recorded-feed pins are `backend/test/calculatorsPriceBasis.test.js`; the age doctrine is
+  `backend/test/calculatorsPriceAge.test.js`.
 - **Calculators: Invention machines** (`backend/src/routes/calculators.js`,
   constants in `backend/src/data/invention-machines.json` through
   `services/inventionMachines.js`, page `frontend/src/pages/Calculators.js`):
@@ -1426,7 +1473,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   ≈ 161.9 gp/item, shown beside it as a cross-check). It returns the cost breakdown,
   profit per item and per hour (live-computed), flags items above the machine's cap, and
   validates `itemId` (400/404/422) before pricing. `GET /api/calculators/machines/:machine`
-  prices every conversion a machine performs at live catalogue prices, ranked by profit per
+  prices every conversion a machine performs on the price basis above (the input and the
+  secondary input bought, the output sold), ranked by profit per
   hour; its per-conversion cost breakdown is `input + secondary + charges + tax = total`
   per item, where `tax` is the per-item Grand Exchange sale tax on the output's sale — the
   one rule in `services/geTax.js` (2% of the output's unit price, rounded down per item;

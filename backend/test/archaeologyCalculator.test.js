@@ -4,10 +4,13 @@ const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The calculators price their figures on the live feed (issue #1514): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 const request = require('supertest');
 const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
+const livePrices = require('../src/services/livePrices');
 const archaeologyHarvest = require('../src/services/archaeologyHarvest');
 const { getDatabase } = require('../src/models/database');
 
@@ -15,6 +18,19 @@ const { getDatabase } = require('../src/models/database');
 // request runs five minutes later.
 const NOW = Date.parse('2026-12-18T00:05:00Z');
 const CATALOGUE_FETCHED_AT = Date.parse('2026-12-18T00:00:00Z');
+// A trade on the feed a minute before the request: fresh, inside the basis's
+// 15-minute window.
+const TRADE_AT = '2026-12-18T00:04:00.000Z';
+
+// The live feed answers one item trading at `price` on both sides a minute
+// ago (the recorded fixture's entry shape), so the basis prices that item
+// from the trade; everything else falls back to the guide price.
+function feedTrade(id, price) {
+  livePrices.getLatest.mockResolvedValueOnce({
+    fetchedAt: '2026-12-18T00:04:30.000Z',
+    items: { [String(id)]: { buy: price, buyTime: TRADE_AT, sell: price, sellTime: TRADE_AT } }
+  });
+}
 
 // The catalogue recorded beside the wiki's rendered tables (Chronotes page
 // and the Collections page, accessed 2026-12-20): Chronotes trades at 282 gp
@@ -365,15 +381,27 @@ describe('GET /api/calculators/archaeology over the recorded fixture', () => {
     expect(row.total_chronotes.fetched_at).toBeUndefined();
   });
 
-  it('labels a /latest price as latest and prices the total with it', async () => {
-    weirdgloop.getLatestPrices.mockResolvedValue({ 49430: 300 });
+  it('labels a traded price instant-sell and prices the total with it', async () => {
+    feedTrade(49430, 300);
     const res = await calc({ collection: 'Zarosian IV' }).expect(200);
     const row = res.body.collections[0];
-    expect(row.chronotes_price.kind).toBe('latest');
-    expect(row.chronotes_price.value).toBe(300);
+    // Chronotes are the hand-in's output, sold: a fresh trade prices them at
+    // the instant-sell price with the trade's own instant.
+    expect(row.chronotes_price).toMatchObject({
+      kind: 'instant-sell',
+      value: 300,
+      guide_price: 282,
+      fetched_at: TRADE_AT,
+      age_seconds: 60
+    });
     expect(row.chronotes_value.value).toBe(13620 * 300);
-    // The materials had no /latest entry: they keep the catalogue price kind.
-    expect(row.materials[0].price.kind).toBe('dump');
+    expect(row.chronotes_value).toMatchObject({ fetched_at: TRADE_AT, age_seconds: 60 });
+    // The materials did not trade: bought at the guide price, saying so.
+    expect(row.materials[0].price.kind).toBe('guide');
+    expect(res.body.price_basis).toMatchObject({
+      basis: 'realtime',
+      counts: { 'instant-buy': 0, 'instant-sell': 1, guide: 8, 'fixed-cost': 0, unknown: 0 }
+    });
   });
 
   it('answers null chronotes figures when Chronotes itself is unpriced', async () => {
@@ -463,9 +491,11 @@ describe('GET /api/calculators/archaeology over the recorded fixture', () => {
     await calc().expect(200);
     await calc({ collection: 'Zarosian IV' }).expect(200);
     expect(harvestSpy).not.toHaveBeenCalled();
-    // The mocked service records exactly the two price-path reads.
+    // The mocked services record exactly the two price-path reads: the
+    // catalogue, and the live feed's one cached bulk read per request.
     expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(2);
-    expect(weirdgloop.getLatestPrices).toHaveBeenCalledTimes(2);
+    expect(livePrices.getLatest).toHaveBeenCalledTimes(2);
+    expect(weirdgloop.getLatestPrices).not.toHaveBeenCalled();
   });
 
   it('states the wiki attribution and what the calculator does not cover', async () => {

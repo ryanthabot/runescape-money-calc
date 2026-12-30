@@ -59,11 +59,26 @@ test('the alchemiser calculator prices an item and follows the charge assumption
   await expect(answer(page).getByText('live-computed', { exact: true })).toBeVisible();
 
   // Figures carry their kind and age, not a bare number: on the per-item
-  // table's every line.
+  // table's every line. The recorded feed's trades are older than the basis's
+  // 15-minute window, so every price here is the guide price's, worded
+  // through the shared price kinds.
   const working = page.getByRole('table', { name: /How the alchemiser/ });
   await expect(working.getByRole('row')).toHaveCount(9);
   await expect(page.getByText('wiki-stated', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText(/guide price \(daily\)/).first()).toBeVisible();
+  await expect(page.getByText(/Guide price \(daily\) · /).first()).toBeVisible();
+
+  // The price basis (issue #1514) in the page header: the Guide prices badge
+  // and the one-sentence note under it, as Methods carries — and the Sources
+  // and limits state the rule in the API's own sentence.
+  const header = page.locator('.page-header');
+  await expect(header.locator('.rs-badge', { hasText: 'Guide prices' })).toHaveAttribute(
+    'data-basis',
+    'guide'
+  );
+  await expect(
+    page.locator('.rs-note', { hasText: 'Guide prices: no item had a trade in the last 15 minutes' })
+  ).toBeVisible();
+  await expect(page.getByText(/Inputs are priced at the instant-buy price \(what a buyer paid\)/).first()).toBeVisible();
 
   // Over the machine's GE cap: warned, not silently priced, in the app's number format.
   await expect(page.getByRole('alert')).toContainText('500,000 gp');
@@ -173,9 +188,17 @@ test('the Smithing calculator ranks a metal, serves the smelting step and lists 
     await page.getByRole('combobox', { name: 'Metal' }).selectOption('steel');
     await expect(page.getByRole('heading', { name: /Steel bar/ })).toBeVisible();
 
-    // The rows are the shared table, in the backend's best-first order.
+    // The rows are the shared table, in the backend's best-first order, each
+    // row carrying what it is priced on and how old (the Kind · age column:
+    // the em dash here, the run's catalogue pricing no steel item).
     const ranked = page.getByRole('table', { name: 'Smithing profit ranked by profit per XP' });
     await expect(ranked.getByRole('row', { name: /Steel sword/ }).first()).toBeVisible();
+    await expect(ranked.getByRole('columnheader', { name: /Kind · age/ })).toBeVisible();
+
+    // The caption says what every figure is priced on: the answer's own basis.
+    const caption = page.locator('.calc-smithing .calc-caption').first();
+    await expect(caption).toContainText(/Guide prices: .*every figure uses the daily guide price\./);
+    await expect(caption).toContainText('Profit figures: live-computed.');
 
     // Beside buying bars, the from-scratch view prices the stored ore → bar
     // recipe: the ores name their quantities even where this run's catalogue

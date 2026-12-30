@@ -115,13 +115,40 @@ describe('GET /api/calculators/smithing from_scratch (smelting the bars yourself
     const row = res.body.from_scratch.rows.find((r) => r.bar === 'Steel bar');
     expect(row).toBeDefined();
     // The recorded wiki row is pinned to the fixture: its exact ore inputs
-    // (1 Iron ore + 2 Coal), priced at the current catalogue prices.
+    // (1 Iron ore + 2 Coal), each bought at the catalogue's guide price (the
+    // recorded feed has no trade of them, so the basis falls back, saying so)
+    // with its price view riding beside the figures.
     expect(row.inputs).toEqual([
-      { name: 'Iron ore', quantity: 1, unit_price: IRON_ORE_PRICE, cost: IRON_ORE_PRICE },
-      { name: 'Coal', quantity: 2, unit_price: COAL_PRICE, cost: COAL_PRICE * 2 }
+      {
+        name: 'Iron ore',
+        quantity: 1,
+        unit_price: IRON_ORE_PRICE,
+        cost: IRON_ORE_PRICE,
+        price: {
+          value: IRON_ORE_PRICE,
+          kind: 'guide',
+          guide_price: IRON_ORE_PRICE,
+          fetched_at: expect.any(String),
+          age_seconds: expect.any(Number)
+        }
+      },
+      {
+        name: 'Coal',
+        quantity: 2,
+        unit_price: COAL_PRICE,
+        cost: COAL_PRICE * 2,
+        price: {
+          value: COAL_PRICE,
+          kind: 'guide',
+          guide_price: COAL_PRICE,
+          fetched_at: expect.any(String),
+          age_seconds: expect.any(Number)
+        }
+      }
     ]);
     expect(row.ore_cost).toBe(STEEL_ORE_COST);
     expect(row.bar_price).toBe(STEEL_BAR_PRICE);
+    expect(row.bar_price_view).toMatchObject({ value: STEEL_BAR_PRICE, kind: 'guide' });
     // The pin: one bar's profit is the bar's price less the ore cost.
     expect(row.profit_per_bar).toBe(STEEL_BAR_PRICE - STEEL_ORE_COST);
     expect(row.profit_per_xp).toBeCloseTo((STEEL_BAR_PRICE - STEEL_ORE_COST) / 17.5);

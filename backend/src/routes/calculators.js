@@ -14,7 +14,8 @@ const archaeologyCost = require('../services/archaeologyCost');
 const archaeologyDisassembly = require('../services/archaeologyDisassembly');
 const { compareCodeUnits } = require('../services/compareCodeUnits');
 const { ensureSeeded } = require('../services/methodsSeed');
-const { decorateMethod, loadItemIndex } = require('../services/methodView');
+const { decorateMethod, loadItemIndex, loadPriceBasis } = require('../services/methodView');
+const priceBasis = require('../services/priceBasis');
 const wikiTitles = require('../services/wikiTitles');
 const { parseProfileQuery, loadProfile } = require('../services/profileFilter');
 const requirementLevels = require('../services/requirementLevels');
@@ -198,52 +199,118 @@ function parseLevel(raw, fieldName) {
   return { ok: true, value: Math.min(Math.max(parsed.value, 1), xpCurve.MAX_LEVEL) };
 }
 
-// A guide price's kind and age. The catalogue is the app's existing price
-// source; its fetch time is the age of the snapshot, and the wiki's guide
-// prices themselves are daily.
-function priceMeta(fetchedAt) {
-  const fetched = Number.isFinite(fetchedAt) ? fetchedAt : null;
-  return {
-    kind: 'guide price (daily)',
-    fetched_at: fetched === null ? null : new Date(fetched).toISOString(),
-    age_seconds: fetched === null ? null : Math.max(0, Math.round((Date.now() - fetched) / 1000))
-  };
-}
+// --- The calculators' price path (issue #1514) --------------------------------
+//
+// Every priced row goes through the price-basis seam (services/priceBasis.js,
+// issue #1513 — the owner's decision of 2026-12-29: real-time prices are the
+// basis of every money figure): an input the player buys at its INSTANT-BUY
+// price, an output sold at its INSTANT-SELL price, the guide price as the
+// shown fallback (kind 'guide', never a silent mix), an unknown price still
+// null (never 0), so the route answers prices_known: false.
+//
+// The basis is loaded ONCE per request: loadPriceBasis() (services/
+// methodView.js) reads the live /latest snapshot through the item page's own
+// cached bulk read (services/livePrices.js: one upstream request per endpoint
+// per in-use interval, shared by every caller), never per item; a feed that
+// is unavailable answers a guide-only basis instead of failing the route.
+//
+// Adoption is the same one call in every calculator route, so the skill
+// routes still open (#1501 Fletching, #1502 Herblore, #1503 Cooking, #1512
+// Crafting) take it by replacing their weirdgloop.getLatestPrices /
+// getLatestTimestamps reads with it:
+//
+//   const basis = await loadPriceBasis();
+//   const priced = pricerFor(basis);
+//   priced(item, 'buy' | 'sell');   // → { value, kind, fetched_at, age_seconds, guide_price }
+//
+// A view keeps the shape every calculator figure already carried (value,
+// kind, fetched_at, age_seconds — what totalAgeMeta ages a total by), with
+// the seam's own kind words (instant-buy, instant-sell, guide; 'unknown' when
+// no source priced it) and the guide price beside as the daily reference.
 
-// The instant a meta describes, from a feed timestamp (the ISO instant a
-// /latest entry carries) or a ms epoch. An unreadable instant yields NaN so
-// the caller falls back instead of showing a wrong age.
-function instantMs(value) {
-  if (typeof value === 'number' && Number.isFinite(value)) return value;
-  if (typeof value === 'string' && value !== '') {
-    const ms = Date.parse(value);
-    if (Number.isFinite(ms)) return ms;
-  }
-  return NaN;
-}
+// The one sentence every calculator's assumptions state about its prices.
+const BASIS_NOTE = priceBasis.assumptionsText();
+const PRICE_AGE_NOTE =
+  "A price's age is its own source's: the trade's instant for an instant-buy or instant-sell price, the item catalogue snapshot's for a guide price; a total is as old as the stalest priced input that entered it.";
 
 // An unknown price has no source, so no fetch instant describes it: its
 // fetched_at and age_seconds are null rather than borrowing the catalogue's.
 const UNKNOWN_PRICE_META = { fetched_at: null, age_seconds: null };
 
-// A catalogue price is a price only when it is a finite positive number —
-// the live feed's own rule (services/livePrices.js parseFeedPrice,
-// #1129/#1140): 0 is the catalogue's "no price" encoding, never a free item.
-// Shaped like services/smithingProfit.js knownPrice (#1271); the machines
-// route's input, output and secondary gates share it, so a vanished price
-// answers the conversion's honest unpriced shape, never a folded 0 (#1280).
-function knownPrice(item) {
-  return item && Number.isFinite(item.price) && item.price > 0 ? item.price : null;
+// The honest unknown as a priced view: no value, no kind but 'unknown', no
+// instant, no guide price.
+const UNKNOWN_PRICE_VIEW = Object.freeze({
+  value: null,
+  kind: 'unknown',
+  guide_price: null,
+  ...UNKNOWN_PRICE_META
+});
+
+// The guide price an item falls back to: the catalogue's own positive price
+// — its 0 is its "no price" encoding (the live feed's own rule, services/
+// livePrices.js parseFeedPrice, #1129/#1140), never a free item, so it never
+// reaches the seam as a guide price and the row keeps its honest unpriced
+// shape (#1271, #1280). Where a route's path says so, the item's value is
+// the last resort before the unknown (the drops path's rule: a drop line the
+// catalogue prices nowhere is still listed with a figure); the machines and
+// Smithing never had that resort and keep it off.
+function guidePriceOf(item, valueAsLastResort) {
+  if (!item) return null;
+  if (Number.isFinite(item.price) && item.price > 0) return item.price;
+  if (valueAsLastResort && Number.isFinite(item.value) && item.value > 0) return item.value;
+  return null;
 }
 
-// The rune prices are the catalogue's own (no /latest read feeds them), so
-// their age is the catalogue snapshot's.
-function runeView(item, fetchedAt) {
+// One item's price view on the request's basis. `side` is 'buy' for an input
+// the player buys and 'sell' for an output the player sells. An item without
+// an id (or no item at all) is the honest unknown.
+function priceView(basis, item, side, valueAsLastResort = false) {
+  if (!item || item.id === null || item.id === undefined) return { ...UNKNOWN_PRICE_VIEW };
+  const priced = basis.price({ side, id: item.id, guide: guidePriceOf(item, valueAsLastResort) });
   return {
-    id: item.id,
-    name: item.name,
-    price: item.price,
-    ...priceMeta(fetchedAt)
+    value: priced.price,
+    kind: priced.price_kind === null ? 'unknown' : priced.price_kind,
+    guide_price: priced.guide_price,
+    fetched_at: priced.price_time,
+    age_seconds: priced.price_age_seconds
+  };
+}
+
+// One request's pricer over its basis: each distinct item-side is priced —
+// and counted into the response's price_basis — once, however many rows read
+// it (the archaeology routes price the same material for every collection).
+// `valueAsLastResort` keeps the drops path's last resort (guidePriceOf).
+// `views()` answers every view it priced, for a response-level age.
+function pricerFor(basis, { valueAsLastResort = false } = {}) {
+  const cache = new Map();
+  const priced = (item, side) => {
+    if (!item || item.id === null || item.id === undefined) return { ...UNKNOWN_PRICE_VIEW };
+    const key = `${item.id}:${side}`;
+    let view = cache.get(key);
+    if (!view) {
+      view = priceView(basis, item, side, valueAsLastResort);
+      cache.set(key, view);
+    }
+    return view;
+  };
+  priced.views = () => [...cache.values()];
+  return priced;
+}
+
+// A response-level age: the stalest instant among every price the request
+// used that has one (an unknown price has none to contribute, and its own
+// figures say so), honest unknowns when none does.
+function stalestAge(views, now) {
+  let stalest = null;
+  for (const view of views) {
+    const ms = view ? instantMs(view.fetched_at) : NaN;
+    if (!Number.isFinite(ms)) continue;
+    if (stalest === null || ms < stalest) stalest = ms;
+  }
+  if (stalest === null) return { ...UNKNOWN_PRICE_META };
+  return {
+    fetched_at: new Date(stalest).toISOString(),
+    age_seconds: Math.max(0, Math.round((now - stalest) / 1000))
   };
 }
 
@@ -270,22 +337,28 @@ router.get('/alchemiser', async (req, res, next) => {
       if (!requirements) return;
     }
     const mapping = await weirdgloop.getItemMapping();
-    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The request's basis: one cached bulk read of the live feed, shared by
+    // the item and the two runes; each is an input the player buys.
+    const basis = await loadPriceBasis();
+    const priced = pricerFor(basis);
 
     const item = weirdgloop.getItemIndexCached().byId.get(itemId.value);
     if (!item) return notFound(res, 'Item not found');
     if (!(item.highalch > 0)) {
       return unprocessable(res, 'This item has no High Alch value, so the alchemiser cannot process it');
     }
-    const price = item.price;
-    if (!(price > 0)) {
+    const itemView = priced(item, 'buy');
+    const price = itemView.value;
+    if (price === null) {
       return unprocessable(res, 'No Grand Exchange price for this item');
     }
 
     const byId = new Map(mapping.map((entry) => [entry.id, entry]));
     const nature = byId.get(NATURE_RUNE_ID);
     const fire = byId.get(FIRE_RUNE_ID);
-    if (!nature || !(nature.price > 0) || !fire || !(fire.price > 0)) {
+    const natureView = nature ? priced(nature, 'buy') : { ...UNKNOWN_PRICE_VIEW };
+    const fireView = fire ? priced(fire, 'buy') : { ...UNKNOWN_PRICE_VIEW };
+    if (natureView.value === null || fireView.value === null) {
       return unprocessable(res, 'Nature or fire rune price unavailable');
     }
 
@@ -294,14 +367,19 @@ router.get('/alchemiser', async (req, res, next) => {
     const chargeCostKind = chargeCostParam.value === undefined ? 'wiki-stated' : 'user-entered';
 
     const chargesCost = machine.chargesPerItem * chargeCost;
-    const natureCost = nature.price;
-    const fireCost = machine.fireRunesPerItem * fire.price;
+    const natureCost = natureView.value;
+    const fireCost = machine.fireRunesPerItem * fireView.value;
     const runeCost = natureCost + fireCost;
     const totalCost = price + runeCost + chargesCost;
     const profitPerItem = item.highalch - totalCost;
     const profitPerHour = profitPerItem * machine.itemsPerHour;
 
-    const machineUsable = price <= machine.maxGePrice;
+    // The machine's cap is the game's own check on the item's Grand Exchange
+    // value — the guide price — never on one trade: a live-priced item is
+    // judged by the guide price beside it, and by the basis price only when
+    // the catalogue states none.
+    const geValue = itemView.guide_price !== null ? itemView.guide_price : price;
+    const machineUsable = geValue <= machine.maxGePrice;
     const warnings = machineUsable
       ? []
       : [
@@ -317,9 +395,12 @@ router.get('/alchemiser', async (req, res, next) => {
         members: item.members
       },
       high_alch: { value: item.highalch, kind: 'wiki-stated' },
-      ge_price: { value: price, ...priceMeta(fetchedAt) },
-      nature_rune: runeView(nature, fetchedAt),
-      fire_rune: runeView(fire, fetchedAt),
+      // Each price the calculation used, with its kind and age: the instant-
+      // buy price where the item traded, the guide price where it did not,
+      // saying so; the guide price always beside as the daily reference.
+      ge_price: itemView,
+      nature_rune: { id: nature.id, name: nature.name, ...natureView },
+      fire_rune: { id: fire.id, name: fire.name, ...fireView },
       charges: {
         per_item: machine.chargesPerItem,
         per_hour: machine.machineChargesPerHour,
@@ -341,6 +422,8 @@ router.get('/alchemiser', async (req, res, next) => {
       profit_kind: 'live-computed',
       machine_usable: machineUsable,
       warnings,
+      // What the figures are priced on, with the count of prices on each kind.
+      price_basis: basis.summary(),
       not_covered: ALCHEMISER_NOT_COVERED,
       assumptions: {
         items_per_hour: machine.itemsPerHour,
@@ -348,7 +431,8 @@ router.get('/alchemiser', async (req, res, next) => {
         nature_runes_per_item: machine.natureRunesPerItem,
         fire_runes_per_item: machine.fireRunesPerItem,
         max_ge_price: machine.maxGePrice,
-        charge_cost_gp: chargeCost
+        charge_cost_gp: chargeCost,
+        prices: BASIS_NOTE
       },
       wiki: {
         page: machine.name,
@@ -373,15 +457,13 @@ router.get('/alchemiser', async (req, res, next) => {
 // --- PvM drop calculator --------------------------------------------------
 //
 // Expected value per kill from the harvested drop tables (010_drops.sql,
-// services/dropHarvest.js). The drop lines are priced through the same path
-// as GET /api/prices and the watchlist: /latest first, then the catalogue
-// price, then the item's value, then an honest unknown (never a fabricated
+// services/dropHarvest.js). Every drop line is an output the player sells,
+// priced through the price-basis seam at its instant-sell price, the guide
+// price as the shown fallback, then an honest unknown (never a fabricated
 // 0). A line that cannot contribute exactly is still listed, with its
 // reason, and is never folded into the sum as 0 (#256 convention).
 
 const MAX_KILLS_PER_HOUR = 1000000;
-const PRICE_AGE_NOTE =
-  "A price's age is its own source's: the /latest feed's instant for a latest reported trade, the item catalogue snapshot's for a catalogue price.";
 const QUANTITY_MIDPOINT = "Quantity is the midpoint of the wiki's low..high range when they differ.";
 const QUANTITY_ONE_BOUND = 'Quantity uses the only bound the wiki states.';
 const ROLLS_ASSUMED = 'A drop line with no rolls is treated as one roll.';
@@ -468,25 +550,6 @@ function expectedQuantity(low, high) {
   return { value: lo === null ? hi : lo, assumption: QUANTITY_ONE_BOUND };
 }
 
-function priceView(item, latestEntry, fetchedAt, latestAt) {
-  // priceMeta carries the alchemiser's guide-price kind; a drop line's kind
-  // says which source actually answered, so it is spread first and overridden.
-  if (!item) return { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
-  if (typeof latestEntry === 'number') {
-    // A latest price carries the /latest feed's own instant, not the
-    // catalogue's. An entry with no readable one gives the price no instant
-    // at all - the catalogue's describes the guide prices, never this
-    // figure - so the meta is honest unknowns, the unknown price's own shape.
-    const instant = instantMs(latestAt);
-    return Number.isFinite(instant)
-      ? { ...priceMeta(instant), value: latestEntry, kind: 'latest' }
-      : { ...UNKNOWN_PRICE_META, value: latestEntry, kind: 'latest' };
-  }
-  const dumpPrice = item.price || item.value || null;
-  if (dumpPrice === null) return { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
-  return { ...priceMeta(fetchedAt), value: dumpPrice, kind: 'dump' };
-}
-
 function parseCategory(raw) {
   if (raw == null) return [];
   try {
@@ -562,25 +625,15 @@ router.get('/drops', async (req, res, next) => {
     }
 
     const pageName = (versions[0] && versions[0].page_name) || lines[0].page_name;
-    const ids = [
-      ...new Set(
-        lines
-          .map((line) => line.item_id)
-          .filter((id) => Number.isFinite(id))
-          .map((id) => String(id))
-      )
-    ];
-    const [mapping, latest] = await Promise.all([
-      weirdgloop.getItemMapping(),
-      weirdgloop.getLatestPrices(ids)
-    ]);
-    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
-    // The feed's own instants beside the prices (a warm cache read): a
-    // latest-priced line labels its age with them, not with the catalogue's.
-    const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
+    const mapping = await weirdgloop.getItemMapping();
+    // The request's basis: one cached bulk read of the live feed for every
+    // drop line at once. A drop is an output the player sells; a line the
+    // catalogue prices nowhere still takes its value as the last resort.
+    const basis = await loadPriceBasis();
+    const priced = pricerFor(basis, { valueAsLastResort: true });
     const byId = new Map(mapping.map((item) => [String(item.id), item]));
 
-    const assumptions = new Set([PRICE_AGE_NOTE]);
+    const assumptions = new Set([BASIS_NOTE, PRICE_AGE_NOTE]);
     const excludedByReason = {};
     const includedPriceViews = [];
     let valuePerKill = 0;
@@ -592,12 +645,9 @@ router.get('/drops', async (req, res, next) => {
     const drops = lines.map((line) => {
       const key = Number.isFinite(line.item_id) ? String(line.item_id) : null;
       const item = key === null ? null : byId.get(key);
-      const price = priceView(
-        item,
-        key === null ? undefined : latest[key],
-        fetchedAt,
-        key === null ? undefined : latestTimestamps[key]
-      );
+      // Sold on: the instant-sell price where the item traded, the guide
+      // price where it did not (saying so), unknown where neither prices it.
+      const price = item ? priced(item, 'sell') : { ...UNKNOWN_PRICE_VIEW };
       const quantity = expectedQuantity(line.quantity_low, line.quantity_high);
 
       const rollsAssumed = !Number.isFinite(line.rolls);
@@ -736,21 +786,25 @@ router.get('/drops', async (req, res, next) => {
         kind: 'user-entered assumption',
         ...totalAgeMeta(valuePerHour, includedPriceViews)
       },
-      wiki_stated_value_per_kill:
-        wikiStatedIncluded === 0
-          ? null
-          : {
-              value: round2(wikiStatedTotal),
-              kind: 'wiki-stated',
-              coverage: {
-                // `lines` is every drop line considered; `included` is the
-                // count that entered the sum, not the other way round.
-                lines: lines.length,
-                included: wikiStatedIncluded,
-                excluded: lines.length - wikiStatedIncluded,
-                excluded_by_reason: wikiStatedExcludedByReason
-              }
-            },
+        wiki_stated_value_per_kill:
+          wikiStatedIncluded === 0
+            ? null
+            : {
+                value: round2(wikiStatedTotal),
+                kind: 'wiki-stated',
+                coverage: {
+                  // `lines` is every drop line considered; `included` is the
+                  // count that entered the sum, not the other way round.
+                  lines: lines.length,
+                  included: wikiStatedIncluded,
+                  excluded: lines.length - wikiStatedIncluded,
+                  excluded_by_reason: wikiStatedExcludedByReason
+                }
+              },
+      // Every line priced (no line on the honest unknown), and what the
+      // figures are priced on with the count of prices on each kind.
+      prices_known: drops.every((drop) => drop.price.value !== null),
+      price_basis: basis.summary(),
       assumptions: [...assumptions],
       not_covered: DROP_NOT_COVERED
     };
@@ -880,24 +934,20 @@ function numericOrText(raw) {
   return /^-?\d+(\.\d+)?$/.test(str) ? Number(str) : str;
 }
 
-// The drops calculator's one price path, shaped for a named farming figure:
-// cached /latest first, then the catalogue price, then the item's value, then
-// an honest unknown (never 0), with the kind and the age of the source that
-// answered (the /latest feed's own instant, or the catalogue snapshot's).
-function farmingPrice(role, item, name, latestById, fetchedAt, latestTimestamps) {
-  const key = item && item.id !== null && item.id !== undefined ? String(item.id) : null;
-  const view = priceView(
-    item,
-    key === null ? undefined : latestById[key],
-    fetchedAt,
-    key === null ? undefined : latestTimestamps[key]
-  );
+// The calculators' one price path (the price-basis seam), shaped for a named
+// farming figure: `side` says which side prices it — a seed or a payment is
+// bought ('buy'), the crop is sold ('sell') — and the view's kind and age
+// say which source answered (an instant price from a trade, the guide price
+// as the fallback, an honest unknown, never a 0).
+function farmingPrice(role, item, name, side, priced) {
+  const view = item ? priced(item, side) : { ...UNKNOWN_PRICE_VIEW };
   return {
     role,
     id: item ? item.id : null,
     name: item ? item.name : name === null || name === undefined ? null : String(name),
     price: view.value,
     kind: view.kind,
+    guide_price: view.guide_price,
     fetched_at: view.fetched_at,
     age_seconds: view.age_seconds
   };
@@ -969,8 +1019,7 @@ router.get('/farming', async (req, res, next) => {
           ? 'profile'
           : 'wiki-stated (seed requirement)';
 
-    // Resolve every item this run needs against the catalogue, then price
-    // them all in one cached /latest call (the drops calculator's path).
+    // Resolve every item this run needs against the catalogue.
     const mapping = await weirdgloop.getItemMapping();
     const byName = new Map();
     const byId = new Map();
@@ -995,22 +1044,17 @@ router.get('/farming', async (req, res, next) => {
         return { ...parsed, item: lookup(parsed.name) };
       });
 
-    const priceIds = [
-      ...new Set(
-        [seedItem, cropItem, ...payments.map((payment) => payment.item)]
-          .filter(Boolean)
-          .map((item) => String(item.id))
-      )
-    ];
-    const latestById = await weirdgloop.getLatestPrices(priceIds);
-    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
-    // The feed's own instants beside the prices (a warm cache read).
-    const latestTimestamps = weirdgloop.getLatestTimestamps(priceIds);
+    // The request's basis: one cached bulk read of the live feed for the
+    // seed, the crop and every payment at once. The seed and the payments
+    // are bought; the crop is sold. An item the catalogue prices nowhere
+    // still takes its value as the last resort (the drops path's rule).
+    const basis = await loadPriceBasis();
+    const priced = pricerFor(basis, { valueAsLastResort: true });
 
-    const seedPrice = farmingPrice('seed', seedItem, row.seed_name, latestById, fetchedAt, latestTimestamps);
-    const cropPrice = farmingPrice('crop', cropItem, cropName, latestById, fetchedAt, latestTimestamps);
+    const seedPrice = farmingPrice('seed', seedItem, row.seed_name, 'buy', priced);
+    const cropPrice = farmingPrice('crop', cropItem, cropName, 'sell', priced);
     const protectionViews = payments.map((payment) => {
-      const view = farmingPrice('protection', payment.item, payment.name, latestById, fetchedAt, latestTimestamps);
+      const view = farmingPrice('protection', payment.item, payment.name, 'buy', priced);
       return {
         ...view,
         amount: payment.amount,
@@ -1153,7 +1197,8 @@ router.get('/farming', async (req, res, next) => {
         runs_per_hour: round2(runsPerHour)
       },
       prices_known: pricesKnown,
-      assumptions: [...FARMING_ASSUMPTIONS, PRICE_AGE_NOTE],
+      price_basis: basis.summary(),
+      assumptions: [...FARMING_ASSUMPTIONS, BASIS_NOTE, PRICE_AGE_NOTE],
       not_covered: [...notCovered, ...FARMING_NOT_COVERED],
       wiki: FARMING_WIKI
     };
@@ -1203,6 +1248,7 @@ const ARCHAEOLOGY_ASSUMPTIONS = [
   "Total chronotes is the collection's own reward plus each artefact's hand-in chronotes (a missing value counts as 0, the module's own rule).",
   "XP with outfit is the module's own buff: floor(experience * 10 * 1.06) / 10 per artefact.",
   'Recurring XP: a pylon-battery or rex-skeleton-fragments recurring reward adds lamp XP at the collection level, with the stored quantity x1.2 at 100 or more and x1.1 at 10 or more.',
+  BASIS_NOTE,
   PRICE_AGE_NOTE
 ];
 
@@ -1230,21 +1276,35 @@ function parseArchaeologyCollection(raw) {
   return { ok: true, value };
 }
 
-// A priced figure with the catalogue snapshot's kind and age.
+// A priced figure with its kind and the age of its source, the guide price
+// beside as the daily reference.
 function archaeologyPriceFigure(view) {
   return {
     value: view.value,
     kind: view.kind,
+    guide_price: view.guide_price,
     fetched_at: view.fetched_at,
     age_seconds: view.age_seconds
   };
 }
 
+// The instant a view describes, from an ISO instant (the trade's or the
+// catalogue's). An unreadable instant yields NaN so a total falls back to
+// the honest unknown instead of showing a wrong age.
+function instantMs(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value !== '') {
+    const ms = Date.parse(value);
+    if (Number.isFinite(ms)) return ms;
+  }
+  return NaN;
+}
+
 // A live-computed total is as fresh as the stalest price that entered it -
 // the price-age doctrine's total rule - and answers honest unknowns when it
 // has no figure (an input priced nowhere) or one of its inputs carries no
-// instant (a /latest entry the feed did not timestamp): the catalogue's own
-// instant describes the guide prices, never these totals.
+// instant: the catalogue's own instant describes the guide prices, never
+// these totals.
 function totalAgeMeta(value, views) {
   if (value === null || value === undefined) return { ...UNKNOWN_PRICE_META };
   let stalest = null;
@@ -1281,6 +1341,7 @@ router.get('/archaeology', async (req, res, next) => {
         ranked_by: 'profit_per_xp',
         count: 0,
         prices_known: false,
+        price_basis: null,
         note: 'The Archaeology collection store is empty - run the harvest first (POST /api/archaeology/harvest).',
         assumptions: [...ARCHAEOLOGY_ASSUMPTIONS],
         not_covered: ARCHAEOLOGY_NOT_COVERED,
@@ -1331,8 +1392,10 @@ router.get('/archaeology', async (req, res, next) => {
       materialsByArtefact.get(row.artefact_page_name).push(row);
     }
 
-    // The catalogue and one cached /latest call for every priced item: the
-    // route's only upstream work (the price path, nothing else).
+    // The catalogue: the route's item resolution. The request's basis
+    // follows it — one cached bulk read of the live feed for every material
+    // and the Chronotes, the route's only other upstream work. The materials
+    // are bought; the chronotes are the hand-in's output, sold.
     const mapping = await weirdgloop.getItemMapping();
     const itemById = new Map(mapping.map((item) => [item.id, item]));
     const itemByName = new Map();
@@ -1360,44 +1423,26 @@ router.get('/archaeology', async (req, res, next) => {
       if (item) materialItemByName.set(key, item);
     }
 
-    const priceIds = [
-      ...new Set(
-        [
-          ...[...materialItemByName.values()].map((item) => String(item.id)),
-          ...(chronotesItem ? [String(chronotesItem.id)] : [])
-        ]
-      )
-    ];
-    const latestById = await weirdgloop.getLatestPrices(priceIds);
-    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
-    // The feed's own instants beside the prices (a warm cache read).
-    const latestTimestamps = weirdgloop.getLatestTimestamps(priceIds);
+    // A material the catalogue prices nowhere still takes its value as the
+    // last resort (the drops path's rule).
+    const basis = await loadPriceBasis();
+    const priced = pricerFor(basis, { valueAsLastResort: true });
 
     // The views each total is priced from, by aggregated material name: a
     // total ages by the stalest instant among the views that entered it, so
     // the route keeps them beside the values the cost module reads.
     const materialViewsByName = new Map();
-    const priceForName = (name) => {
+    const priceForName = (name, side = 'buy') => {
       const key = String(name).trim().toLowerCase();
       const item = materialItemByName.get(key) || null;
       if (!item) return null;
-      const view = priceView(
-        item,
-        latestById[String(item.id)],
-        fetchedAt,
-        latestTimestamps[String(item.id)]
-      );
+      const view = priced(item, side);
       materialViewsByName.set(key, view);
       return view.value;
     };
     const chronotesView = chronotesItem
-      ? priceView(
-          chronotesItem,
-          latestById[String(chronotesItem.id)],
-          fetchedAt,
-          latestTimestamps[String(chronotesItem.id)]
-        )
-      : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
+      ? priced(chronotesItem, 'sell')
+      : { ...UNKNOWN_PRICE_VIEW };
     const chronotesPrice = chronotesView.value;
 
     const rows = selected.map((coll) => {
@@ -1520,14 +1565,7 @@ router.get('/archaeology', async (req, res, next) => {
         })),
         materials: totals.materials.map((material) => {
           const item = materialItemByName.get(String(material.name).trim().toLowerCase()) || null;
-          const view = item
-            ? priceView(
-                item,
-                latestById[String(item.id)],
-                fetchedAt,
-                latestTimestamps[String(item.id)]
-              )
-            : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
+          const view = item ? priced(item, 'buy') : { ...UNKNOWN_PRICE_VIEW };
           return {
             name: material.name,
             item_id: item ? item.id : null,
@@ -1558,6 +1596,7 @@ router.get('/archaeology', async (req, res, next) => {
       ranked_by: 'profit_per_xp',
       count: decorated.length,
       prices_known: decorated.every((row) => row.prices_known),
+      price_basis: basis.summary(),
       assumptions: [...ARCHAEOLOGY_ASSUMPTIONS],
       not_covered: ARCHAEOLOGY_NOT_COVERED,
       wiki: ARCHAEOLOGY_WIKI
@@ -1612,6 +1651,7 @@ const ARCHAEOLOGY_DISASSEMBLY_ASSUMPTIONS = [
   'The ancient components are guaranteed on disassembly and unaffected by junk: they are expected from each artefact\'s stored special-material chances and quantities.',
   'Ancient components trade only inside material crates, so each is priced at the better of the wiki\'s two crate bases: selling small crates nets (crate price - 25 Padded parts - 1 Protective components) per small-crate size, selling large crates (crate price - 100 Padded parts - 2 Protective components) per large-crate size.',
   'Normal Invention components are expected at the profile\'s per-category chances (the disassembly chance table, its master modifier served beside each) with the artefact\'s junk chance at the chosen Invention level (default 1: no junk-reduction research); the expectation uses the unmodified chances, because the master disassembler changes the mix, not the expected total.',
+  BASIS_NOTE,
   PRICE_AGE_NOTE
 ];
 
@@ -1708,6 +1748,7 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
         ranked_by: 'profit_per_artefact',
         count: 0,
         prices_known: false,
+        price_basis: null,
         invention_level: inventionLevel,
         artefacts_per_hour: artefactsPerHour.value === undefined ? null : artefactsPerHour.value,
         note: 'The Archaeology collection store is empty - run the harvest first (POST /api/archaeology/harvest).',
@@ -1855,10 +1896,15 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
       }
     }
 
-    // The catalogue and one cached /latest call for every priced item: the
-    // route's only upstream work (the price path, nothing else). A stored
-    // material's item id wins its resolution, as the collection tables do.
+    // The catalogue, then the request's basis: one cached bulk read of the
+    // live feed for every priced name — the route's only upstream work. A
+    // stored material's item id wins its resolution, as the collection
+    // tables do.
     const mapping = await weirdgloop.getItemMapping();
+    const basis = await loadPriceBasis();
+    // An item the catalogue prices nowhere still takes its value as the last
+    // resort (the drops path's rule).
+    const priced = pricerFor(basis, { valueAsLastResort: true });
     const itemById = new Map(mapping.map((item) => [item.id, item]));
     const itemByName = new Map();
     for (const item of mapping) {
@@ -1881,37 +1927,29 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
     for (const name of pricedNames) {
       itemsByNameKey.set(String(name).trim().toLowerCase(), resolveItem(name));
     }
-    const priceIds = [
-      ...new Set([...itemsByNameKey.values()].filter(Boolean).map((item) => String(item.id)))
-    ];
-    const latestById = await weirdgloop.getLatestPrices(priceIds);
-    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
-    // The feed's own instants beside the prices (a warm cache read).
-    const latestTimestamps = weirdgloop.getLatestTimestamps(priceIds);
 
-    // One price view per priced name, kept beside its value: each total
-    // below ages by the stalest instant among the views that entered it
-    // (the collection-cost route's rule), never by the catalogue's
-    // unconditionally.
+    // One price view per priced name AND side, kept beside its value: each
+    // total below ages by the stalest instant among the views that entered
+    // it (the collection-cost route's rule), never by the catalogue's
+    // unconditionally. The side is the item's role in the disassembly: a
+    // crate the components are sold in and every normal component are
+    // outputs ('sell'); the crate's auxiliary parts and the restoration
+    // materials are inputs ('buy').
     const viewsByName = new Map();
-    for (const [key, item] of itemsByNameKey) {
-      viewsByName.set(
-        key,
-        item
-          ? priceView(item, latestById[String(item.id)], fetchedAt, latestTimestamps[String(item.id)])
-          : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' }
-      );
-    }
-    const priceForName = (name) => {
-      const view = viewsByName.get(String(name).trim().toLowerCase());
-      return view ? view.value : null;
+    const viewForName = (name, side) => {
+      const key = `${String(name).trim().toLowerCase()}:${side}`;
+      let view = viewsByName.get(key);
+      if (!view) {
+        const item = itemsByNameKey.get(String(name).trim().toLowerCase()) || null;
+        view = item ? priced(item, side) : { ...UNKNOWN_PRICE_VIEW };
+        viewsByName.set(key, view);
+      }
+      return view;
     };
-    const viewForName = (name) =>
-      viewsByName.get(String(name).trim().toLowerCase()) || {
-        ...UNKNOWN_PRICE_META,
-        value: null,
-        kind: 'unknown'
-      };
+    const priceForName = (name, side) => viewForName(name, side).value;
+    // A name that is always an output or always an input, read without a side.
+    const soldView = (name) => viewForName(name, 'sell');
+    const boughtView = (name) => viewForName(name, 'buy');
 
     const rows = selected.map((coll) => {
       const artefactRows = artefactsByCollection.get(coll.page_name) || [];
@@ -1966,10 +2004,11 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
           if (!family) continue;
           const winningCrate =
             comp.price.basis === 'small crate' ? family.small_crate : family.large_crate;
+          // The crate is sold; the parts that make it are bought.
           const basisViews = [
-            viewForName(winningCrate),
-            viewForName(PADDED_PARTS_NAME),
-            viewForName(PROTECTIVE_COMPONENTS_NAME)
+            soldView(winningCrate),
+            boughtView(PADDED_PARTS_NAME),
+            boughtView(PROTECTIVE_COMPONENTS_NAME)
           ];
           crateViews.push(...basisViews);
           comp.price = {
@@ -1983,18 +2022,18 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
             ...totalAgeMeta(comp.value, basisViews)
           };
         }
-        const normalViews = figures.normal_components.map((comp) => viewForName(comp.name));
+        const normalViews = figures.normal_components.map((comp) => soldView(comp.name));
         for (const comp of figures.normal_components) {
-          comp.price = archaeologyPriceFigure(viewForName(comp.name));
+          comp.price = archaeologyPriceFigure(soldView(comp.name));
           comp.value = {
             value: comp.value,
             kind: 'live-computed',
-            ...totalAgeMeta(comp.value, [viewForName(comp.name)])
+            ...totalAgeMeta(comp.value, [soldView(comp.name)])
           };
         }
         const materialViews = materials
           .filter((material) => !archaeologyCost.isOwnMaterial(memberName, material.name))
-          .map((material) => viewForName(material.name));
+          .map((material) => boughtView(material.name));
 
         // The wiki's own stated materials cost: the profile's recipe-cost
         // figure (the bucket's calcvalue), the same figure the wiki's
@@ -2035,8 +2074,8 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
           special_components: figures.special_components,
           normal_components: figures.normal_components,
           crate_pricing: {
-            padded_parts: archaeologyPriceFigure(viewForName(PADDED_PARTS_NAME)),
-            protective_components: archaeologyPriceFigure(viewForName(PROTECTIVE_COMPONENTS_NAME))
+            padded_parts: archaeologyPriceFigure(boughtView(PADDED_PARTS_NAME)),
+            protective_components: archaeologyPriceFigure(boughtView(PROTECTIVE_COMPONENTS_NAME))
           },
           ancient_components_value:
             figures.ancient_components_value === null
@@ -2112,15 +2151,15 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
           const winningCrate =
             comp.price.basis === 'small crate' ? family.small_crate : family.large_crate;
           meanViews.push(
-            viewForName(winningCrate),
-            viewForName(PADDED_PARTS_NAME),
-            viewForName(PROTECTIVE_COMPONENTS_NAME)
+            soldView(winningCrate),
+            boughtView(PADDED_PARTS_NAME),
+            boughtView(PROTECTIVE_COMPONENTS_NAME)
           );
         }
-        for (const comp of artefact.normal_components) meanViews.push(viewForName(comp.name));
+        for (const comp of artefact.normal_components) meanViews.push(soldView(comp.name));
         for (const material of materialsByArtefact.get(artefact.name) || []) {
           if (!archaeologyCost.isOwnMaterial(artefact.name, material.material_name)) {
-            meanViews.push(viewForName(material.material_name));
+            meanViews.push(boughtView(material.material_name));
           }
         }
       }
@@ -2172,6 +2211,7 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
       ranked_by: 'profit_per_artefact',
       count: decorated.length,
       prices_known: decorated.every((row) => row.prices_known),
+      price_basis: basis.summary(),
       invention_level: inventionLevel,
       artefacts_per_hour: artefactsPerHour.value === undefined ? null : artefactsPerHour.value,
       assumptions: [...ARCHAEOLOGY_DISASSEMBLY_ASSUMPTIONS],
@@ -2201,32 +2241,43 @@ router.get('/smithing', async (req, res, next) => {
     if (profileState.handled) return;
 
     const mapping = await weirdgloop.getItemMapping();
-    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The request's basis: one cached bulk read of the live feed for the
+    // bar, every row's item and every ore. The bars, base items and ores are
+    // bought; the smithed item and the smelted bar are sold.
+    const basis = await loadPriceBasis();
+    const priced = pricerFor(basis);
     const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
+    const getItem = (name) => byName.get(String(name).toLowerCase()) || null;
+    const priceFor = (item, side) => priced(item, side);
 
-    const result = smithingProfit.computeRows(metal, (name) => byName.get(String(name).toLowerCase()));
+    const result = smithingProfit.computeRows(metal, getItem, priceFor);
     if (!result) return badRequest(res, 'metal must be one of ' + smithingProfit.metals().join('|'));
 
     // The from-scratch view: the recipe bucket's ore → bar rows as stored by
-    // the wiki harvest (read-only), priced at the same live catalogue prices.
-    // ensureSeeded first, like the /xp route: it adds the runtime identity
-    // columns (wiki_page) a database from before them still lacks.
+    // the wiki harvest (read-only), priced on the same basis. ensureSeeded
+    // first, like the /xp route: it adds the runtime identity columns
+    // (wiki_page) a database from before them still lacks.
     await ensureSeeded();
     const recipeRows = getAll(
       `SELECT id, name, skill, members, requirements, inputs, outputs, base_xp, wiki_page, wiki_url
          FROM methods WHERE source = 'wiki-recipe'`
     );
-    const fromScratch = smithingProfit.computeFromScratch(
-      metal,
-      recipeRows,
-      (name) => byName.get(String(name).toLowerCase())
-    );
+    const fromScratch = smithingProfit.computeFromScratch(metal, recipeRows, getItem, priceFor);
+    // The smelting view's assumptions state the basis and the age rule too.
+    fromScratch.assumptions = [...fromScratch.assumptions, BASIS_NOTE, PRICE_AGE_NOTE];
 
     const body = {
       metal: result.metal,
       bar_name: result.bar_name,
       bar_price: result.bar_price,
-      ...priceMeta(fetchedAt),
+      // The bar's bought price with its kind and age (the figure the heading
+      // names); the whole table's kind and age are the basis it was priced
+      // on and the stalest instant among every price that entered it.
+      bar_price_view: result.bar_price_view,
+      kind: basis.summary().basis === priceBasis.BASIS.REALTIME ? 'real-time prices' : 'guide price (daily)',
+      ...stalestAge(priced.views(), basis.now),
+      price_basis: basis.summary(),
+      assumptions: [BASIS_NOTE, PRICE_AGE_NOTE],
       scroll_modifier: result.scroll_modifier,
       high_alch_multiplier: result.high_alch_multiplier,
       rows: result.rows,
@@ -2325,9 +2376,27 @@ router.get('/machines/:machine', async (req, res, next) => {
     const chargeCostKind = chargeCostParam.value === undefined ? 'wiki-stated' : 'user-entered';
 
     const mapping = await weirdgloop.getItemMapping();
-    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The request's basis: one cached bulk read of the live feed for every
+    // conversion's items. The input and the secondary input are bought; the
+    // output is sold.
+    const basis = await loadPriceBasis();
+    const priced = pricerFor(basis);
 
     const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
+
+    // One machine item's priced view: the price the calculation used under
+    // the field the machines have always carried, with its kind and age and
+    // the guide price beside.
+    const machineItemView = (item, side) => {
+      const { value, ...meta } = priced(item, side);
+      return {
+        id: item.id,
+        name: item.name,
+        icon: getIconUrl(item.icon, item.name),
+        price: value,
+        ...meta
+      };
+    };
 
     const conversions = (machine.conversions || []).map(([inputName, outputName]) => {
       const input = byName.get(String(inputName).toLowerCase()) || null;
@@ -2335,9 +2404,10 @@ router.get('/machines/:machine', async (req, res, next) => {
 
       // 0 is the catalogue's "no price" encoding, so a delisted item (or a
       // dump glitch answering 0) is an honest unknown here, never a free
-      // input or a priceless sale folded into the arithmetic (#1280).
-      const inputPrice = knownPrice(input);
-      const outputPrice = knownPrice(output);
+      // input or a priceless sale folded into the arithmetic (#1280): the
+      // basis prices it null.
+      const inputPrice = input ? priced(input, 'buy').value : null;
+      const outputPrice = output ? priced(output, 'sell').value : null;
 
       // Grand Exchange tax: the one rule in services/geTax.js (2% of the
       // output's sale, rounded down per item, exempt under 50 gp and for bonds).
@@ -2361,10 +2431,10 @@ router.get('/machines/:machine', async (req, res, next) => {
       let secondaryPricesKnown = true;
       if (secondaryRequired) {
         const sec = byName.get(String(machine.secondaryInput).toLowerCase()) || null;
-        const secPrice = knownPrice(sec);
-        if (secPrice !== null) {
-          secondaryCost = machine.secondaryInputPerItem * secPrice;
-          secondaryView = runeView(sec, fetchedAt);
+        const secView = sec ? priced(sec, 'buy') : { ...UNKNOWN_PRICE_VIEW };
+        if (secView.value !== null) {
+          secondaryCost = machine.secondaryInputPerItem * secView.value;
+          secondaryView = machineItemView(sec, 'buy');
         } else {
           secondaryPricesKnown = false;
         }
@@ -2388,12 +2458,8 @@ router.get('/machines/:machine', async (req, res, next) => {
         profitPerItem === null ? null : profitPerItem * machine.itemsPerHour;
 
       return {
-        input: input
-          ? { id: input.id, name: input.name, icon: getIconUrl(input.icon, input.name), price: inputPrice, ...priceMeta(fetchedAt) }
-          : null,
-        output: output
-          ? { id: output.id, name: output.name, icon: getIconUrl(output.icon, output.name), price: outputPrice, ...priceMeta(fetchedAt) }
-          : null,
+        input: input ? machineItemView(input, 'buy') : null,
+        output: output ? machineItemView(output, 'sell') : null,
         secondary_input: secondaryView,
         charges: {
           per_item: machine.chargesPerItem,
@@ -2442,6 +2508,7 @@ router.get('/machines/:machine', async (req, res, next) => {
       secondary_input_per_item: machine.secondaryInputPerItem,
       conversions,
       prices_known: allPricesKnown,
+      price_basis: basis.summary(),
       charge_cost: chargeCost,
       warnings: [],
       not_covered: MACHINE_NOT_COVERED,
@@ -2450,6 +2517,7 @@ router.get('/machines/:machine', async (req, res, next) => {
         machine_charges_per_hour: machine.machineChargesPerHour,
         secondary_input_per_item: machine.secondaryInputPerItem,
         charge_cost_gp: chargeCost,
+        prices: BASIS_NOTE,
         tax: 'Profit is after the Grand Exchange sale tax (2% of each sale, rounded down per item; under 50 gp and bonds exempt).'
       },
       wiki: {
@@ -2499,7 +2567,13 @@ router.get('/xp', async (req, res, next) => {
     // per-requirement point queries here used to dominate the route's latency.
     const itemsById = await loadItemIndex();
     const titlesByInput = wikiTitles.getCachedAll();
-    const methods = rows.map((row) => decorateMethod(row, itemsById, titlesByInput));
+    // The request's basis: one cached bulk read of the live feed for every
+    // method's inputs and outputs — the methods engine's own decoration
+    // (services/methodView.js) prices an input at instant-buy and an output
+    // at instant-sell, exactly as Methods does, each method carrying its
+    // own basis.
+    const basis = await loadPriceBasis();
+    const methods = rows.map((row) => decorateMethod(row, itemsById, titlesByInput, basis));
 
     res.json(
       buildXpPlan({
@@ -2508,8 +2582,8 @@ router.get('/xp', async (req, res, next) => {
         to: toLevel,
         methods,
         curve: xpCurve,
-        priceMeta: priceMeta(weirdgloop.getCatalogueFetchedAt()),
-        now: Date.now()
+        priceBasis: basis.summary(),
+        now: basis.now
       })
     );
   } catch (error) {
@@ -2573,15 +2647,15 @@ router.get('/disassembly', async (req, res, next) => {
          OR special_materials LIKE ? ESCAPE '\\'
     `).all(plainNeedle, jsonNeedle, plainNeedle, jsonNeedle);
     // Warm the catalogue; the shared id -> item index below is built with it
-    // (services/weirdgloop.js), never per request.
+    // (services/weirdgloop.js), never per request. The request's basis
+    // follows: one cached bulk read of the live feed for every item that
+    // disassembles into the component — each is bought to disassemble, and
+    // an item the catalogue prices nowhere still takes its value as the last
+    // resort (the route's own rule before the basis, kept).
     await weirdgloop.getItemMapping();
+    const basis = await loadPriceBasis();
+    const priced = pricerFor(basis, { valueAsLastResort: true });
     const byId = weirdgloop.getItemIndexCached().byId;
-    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
-    const priceMeta = {
-      kind: 'guide price (daily)',
-      fetched_at: Number.isFinite(fetchedAt) ? new Date(fetchedAt).toISOString() : null,
-      age_seconds: Number.isFinite(fetchedAt) ? Math.max(0, Math.round((Date.now() - fetchedAt) / 1000)) : null
-    };
 
     const results = [];
 
@@ -2596,12 +2670,11 @@ router.get('/disassembly', async (req, res, next) => {
         try { return row.raw_json ? JSON.parse(row.raw_json) : null; } catch { return null; }
       })();
       const item = row.item_id != null ? byId.get(row.item_id) : null;
-      // use catalogue price or value as last resort, matching search.js:
-      let resolvedPrice = null;
-      if (item) {
-        if (item.price != null && item.price > 0) resolvedPrice = item.price;
-        else if (item.value != null && item.value > 0) resolvedPrice = item.value;
-      }
+      // Bought to disassemble: the instant-buy price where the item traded,
+      // the guide price as the shown fallback (the item's value as the last
+      // resort), an honest unknown where neither prices it — never 0.
+      const priceView = item ? priced(item, 'buy') : { ...UNKNOWN_PRICE_VIEW };
+      const resolvedPrice = priceView.value;
       const itemQty = row.required_quantity != null ? row.required_quantity : (raw && raw.item_quantity != null ? raw.item_quantity : 1);
       const augmented = row.augmented === 1;
 
@@ -2639,7 +2712,7 @@ router.get('/disassembly', async (req, res, next) => {
           special_chance: fraction == null ? null : { numerator, denominator },
           quantity: qty,
           junk: 0,
-          price: resolvedPrice != null ? { value: resolvedPrice, ...priceMeta } : { value: null, ...priceMeta },
+          price: { ...priceView },
           buy_limit: item ? item.limit : null,
           expected_materials_per_disassembly: expectedVal,
           master_modified_chance: null,
@@ -2674,7 +2747,7 @@ router.get('/disassembly', async (req, res, next) => {
           master_modified_chance: masterModified,
           quantity: normalQty,
           junk: junk,
-          price: resolvedPrice != null ? { value: resolvedPrice, ...priceMeta } : { value: null, ...priceMeta },
+          price: { ...priceView },
           buy_limit: item ? item.limit : null,
           expected_materials_per_disassembly: expected,
           cost_per_material: cost,
@@ -2709,6 +2782,8 @@ router.get('/disassembly', async (req, res, next) => {
       invention_level: inventionLevel,
       count: results.length,
       prices_known: allKnown,
+      price_basis: basis.summary(),
+      assumptions: [BASIS_NOTE, PRICE_AGE_NOTE],
       results,
       not_covered: [
         'Disassembly XP is not computed.',

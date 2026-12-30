@@ -141,7 +141,10 @@ function roundFloatNoise(value) {
 //   collection: { page_name, name, level, chronotes, recurring, recurring_quantity }
 //   artefacts:  [{ page_name, chronotes, experience, materials: [{ name, quantity }] }]
 //               in the collection's membership order
-//   priceForName: (materialName) => number | null   — the catalogue's price
+//   priceForName: (materialName, side) => number | null — the material's
+//               price on the request's price basis; the module asks for
+//               'buy', a material being bought to restore with (a one-argument
+//               priceForName still answers, its extra argument ignored)
 //   chronotesPrice: number | null                    — the Chronotes item's price
 //
 // Every gp figure is null when a price it needs is unknown (never folded as
@@ -185,12 +188,13 @@ function computeCollectionTotals(collection, artefacts, priceForName, chronotesP
     }
   }
 
-  // total_mat_value = sum(price(name) * total quantity), each name once.
+  // total_mat_value = sum(price(name) * total quantity), each name once. The
+  // materials are bought (the 'buy' side of the price basis, issue #1514).
   let materialsCost = 0;
   let materialsKnown = quantityUnknownMaterials.length === 0;
   const pricedMaterials = [];
   for (const [name, quantity] of totalMats.entries()) {
-    const price = priceForName(name);
+    const price = priceForName(name, 'buy');
     pricedMaterials.push({ name, quantity, price });
     if (price === null || price === undefined) materialsKnown = false;
     else materialsCost += price * quantity;

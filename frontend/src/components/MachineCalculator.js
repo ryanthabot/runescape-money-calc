@@ -16,6 +16,7 @@ import Badge from './Badge';
 import { Field, Fieldset } from './FormControls';
 import { AlertIcon } from './icons';
 import Money from './Money';
+import { priceKind } from '../priceKind';
 
 // The machine-calculator scaffold: the picker, the assumption field, the
 // result strip and the per-item working that every machine calculator of
@@ -28,6 +29,11 @@ import Money from './Money';
 // short pause, one keyed answer that can fail and be retried while the last
 // answer stays on screen. Every figure carries its kind and, when it is a
 // price, its age; a figure the page does not have is an em dash, never 0.
+//
+// The prices are the real-time basis's (issue #1514): a figure's `kind` is
+// the seam's own word — instant-buy, instant-sell, guide (the shown
+// fallback), unknown — worded here through the shared priceKind, so a line
+// reads "Instant buy · 3 min ago" or "Guide price (daily) · 1 hr ago".
 
 // A price older than this is stale (the vision's 48 hours).
 export const STALE_AFTER_SECONDS = 48 * 60 * 60;
@@ -43,8 +49,24 @@ export function ageOf(figure) {
   return formatTimeAgo(Date.now() - seconds * 1000) || 'age unknown';
 }
 
+// A priced figure's kind and age in one breath, its kind in the shared words
+// (an instant-buy, an instant-sell or the guide price it was priced on); a
+// figure with no kind has neither to state.
 export function priceMeta(figure) {
-  return `${figure.kind} · ${ageOf(figure)}`;
+  if (!figure || !figure.kind) return '';
+  return `${priceKind(figure.kind)} · ${ageOf(figure)}`;
+}
+
+// The oldest of a result's priced figures — the one a stale notice names, the
+// price-age doctrine's total rule as the page shows it — or null when none
+// carries an age.
+export function stalestFigure(figures) {
+  let stalest = null;
+  for (const figure of figures || []) {
+    if (!figure || !Number.isFinite(figure.age_seconds)) continue;
+    if (!stalest || figure.age_seconds > stalest.age_seconds) stalest = figure;
+  }
+  return stalest;
 }
 
 export function isStaleFigure(figure) {
@@ -117,6 +139,8 @@ const IDLE_ANSWER = { key: null, status: 'idle', result: null, error: null, defa
 // error and keeps the wiki's default and constants; Retry asks again for the
 // same request. The machine supplies the request itself, which answer fields
 // hold the wiki's default and its constants, and the fallback error message.
+// `onResult` hears each answer that lands (the page header takes the answer's
+// price basis from it).
 export function useMachineCalc({
   selected,
   request,
@@ -125,6 +149,7 @@ export function useMachineCalc({
   defaultCostOf = () => null,
   constantsOf = (data) => data,
   errorMessage,
+  onResult = null,
 }) {
   const inputRef = useRef(null);
 
@@ -154,7 +179,7 @@ export function useMachineCalc({
   // closure was rebuilt.
   const machineFns = useRef(null);
   useEffect(() => {
-    machineFns.current = { request, assumptionParam, defaultCostOf, constantsOf, errorMessage };
+    machineFns.current = { request, assumptionParam, defaultCostOf, constantsOf, errorMessage, onResult };
   });
 
   const applied = readAssumption(appliedReport);
@@ -182,6 +207,7 @@ export function useMachineCalc({
           defaultCost: machineFns.current.defaultCostOf(data),
           constants: machineFns.current.constantsOf(data)
         });
+        if (machineFns.current.onResult) machineFns.current.onResult(data);
       },
       (err) => {
         if (cancelled) return;

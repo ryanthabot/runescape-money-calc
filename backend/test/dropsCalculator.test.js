@@ -4,10 +4,13 @@ const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The calculators price their figures on the live feed (issue #1514): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 const request = require('supertest');
 const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
+const livePrices = require('../src/services/livePrices');
 const dropHarvest = require('../src/services/dropHarvest');
 const { getDatabase } = require('../src/models/database');
 
@@ -15,6 +18,19 @@ const { getDatabase } = require('../src/models/database');
 // request runs five minutes later.
 const NOW = Date.parse('2026-12-18T00:05:00Z');
 const CATALOGUE_FETCHED_AT = Date.parse('2026-12-18T00:00:00Z');
+// A trade on the feed a minute before the request: fresh, inside the basis's
+// 15-minute window.
+const TRADE_AT = '2026-12-18T00:04:00.000Z';
+
+// The live feed answers one item trading at `price` on both sides a minute
+// ago (the recorded fixture's entry shape), so the basis prices that item
+// from the trade; everything else falls back to the guide price.
+function feedTrade(id, price) {
+  livePrices.getLatest.mockResolvedValueOnce({
+    fetchedAt: '2026-12-18T00:04:30.000Z',
+    items: { [String(id)]: { buy: price, buyTime: TRADE_AT, sell: price, sellTime: TRADE_AT } }
+  });
+}
 
 // The mocked catalogue. Bones and Raw chicken carry the issue's 15/36 prices;
 // Feather has a plain price; Unpriced relic is catalogued but priced nowhere;
@@ -260,8 +276,8 @@ describe('GET /api/calculators/drops expected value', () => {
     );
   });
 
-  it('prices latest first, then the catalogue price, then value, then unknown - with kind and age', async () => {
-    weirdgloop.getLatestPrices.mockResolvedValue({ 526: 20 });
+  it('prices a drop at its instant-sell price where it traded, else the guide price, else its value, else unknown - with kind and age', async () => {
+    feedTrade(526, 20);
     addMonster();
     addDrop({ item_name: 'Bones', item_id: 526 });
     addDrop({ item_name: 'Feather', item_id: 314 });
@@ -271,27 +287,38 @@ describe('GET /api/calculators/drops expected value', () => {
     const res = await calc({ monster: 'Chicken' }).expect(200);
     const byName = Object.fromEntries(res.body.drops.map((drop) => [drop.item_name, drop]));
 
-    expect(byName.Bones.price).toMatchObject({ value: 20, kind: 'latest' });
-    expect(byName.Feather.price).toMatchObject({ value: 4, kind: 'dump', age_seconds: 300 });
-    expect(byName['Value only'].price).toMatchObject({ value: 7, kind: 'dump' });
+    // Bones sold a minute ago: the instant-sell price with the trade's own
+    // instant, the guide price beside it.
+    expect(byName.Bones.price).toMatchObject({
+      value: 20,
+      kind: 'instant-sell',
+      guide_price: 15,
+      fetched_at: TRADE_AT,
+      age_seconds: 60
+    });
+    // Feather did not trade: the guide price, saying so, aged by the
+    // catalogue snapshot's fetch.
+    expect(byName.Feather.price).toMatchObject({ value: 4, kind: 'guide', age_seconds: 300 });
+    expect(byName['Value only'].price).toMatchObject({ value: 7, kind: 'guide', guide_price: 7 });
     expect(byName['Unpriced relic'].price).toMatchObject({ value: null, kind: 'unknown' });
-    // The feed entry carries no timestamp, so the price has no instant: never
-    // the catalogue's, which describes the guide prices the dump lines wear.
-    expect(byName.Bones.price.fetched_at).toBeNull();
-    expect(byName.Bones.price.age_seconds).toBeNull();
     // 20 + 4 + 7, the unpriced line excluded.
     expect(res.body.value_per_kill.value).toBe(31);
+    expect(res.body.prices_known).toBe(false);
+    expect(res.body.price_basis).toMatchObject({
+      basis: 'realtime',
+      counts: { 'instant-buy': 0, 'instant-sell': 1, guide: 2, 'fixed-cost': 0, unknown: 1 }
+    });
   });
 
   it('serves the wiki Drop Value as a wiki-stated cross-check independent of live prices', async () => {
-    weirdgloop.getLatestPrices.mockResolvedValue({ 526: 100 });
+    feedTrade(526, 100);
     addMonster();
     addDrop({ item_name: 'Bones', item_id: 526, drop_value: 15 });
     addDrop({ item_name: 'Raw chicken', item_id: 2138, drop_value: 36 });
 
     const res = await calc({ monster: 'Chicken' }).expect(200);
 
-    expect(res.body.value_per_kill.value).toBe(136); // 100 + 36 live prices
+    expect(res.body.value_per_kill.value).toBe(136); // 100 live + 36 guide
     expect(res.body.wiki_stated_value_per_kill).toEqual({
       value: 51,
       kind: 'wiki-stated',

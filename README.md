@@ -193,7 +193,9 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   answers 404). An unknown profile is 404 and a malformed `profile`/`can_do` is 422.
 - **Smithing profit** — `GET /api/calculators/smithing?metal=` transcribes the wiki's
   own Smithing profit calculator: profit per item and per XP for every row in
-  `Module:Smithing profit calculator/Data`, priced live from the catalogue, with a
+  `Module:Smithing profit calculator/Data`, priced live on the price basis (the bars and
+  the base item bought at instant-buy, the smithed item sold at instant-sell; each row
+  says what it is priced on and how old), with a
   scroll-of-efficiency variant (2% bars saved) and a high-alch cross-check. Rows are
   ranked best-first by profit per XP; unpriced rows stay listed with `prices_known: false`
   and rank last. Each row's high-alch figure is the catalogue's own `highalch`
@@ -592,13 +594,20 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `GET /api/market/offer_hint` turns one item's quotes into a what-to-offer hint, and the
   flip finder `GET /api/market/flips` ranks the catalogue by after-tax profit per 4-hour
   buy-limit window with fill-time estimates and risk labels. The **price basis** of every
-  methods and guides figure is this feed too (`backend/src/services/priceBasis.js`, the
-  owner's decision of 2026-12-29): an input is priced at its instant-buy price and an
+  methods, guides and calculator figure is this feed too (`backend/src/services/priceBasis.js`,
+  the owner's decision of 2026-12-29): an input is priced at its instant-buy price and an
   output at its instant-sell price, the guide price is the daily reference shown beside,
   and an item with no trade in the last 15 minutes falls back to the guide price and says
   so (`price_kind: 'guide'`); each list request reads the cached `/latest` snapshot once,
   never per item, and an unavailable feed prices everything on the guide price and says
-  so (`price_basis.basis: 'guide'`) rather than failing.
+  so (`price_basis.basis: 'guide'`) rather than failing. Every calculator is on the same
+  basis (issue #1514) — the alchemiser and the Invention machines, Smithing (buying bars and
+  smelting from ore), Farming, the PvM drop value, Archaeology collections and their
+  disassembly, Invention disassembly and the skill XP cost — through one call per request,
+  so the skill routes still open take it the same way; each calculator answer carries
+  `price_basis` and states the rule in its `assumptions`, every total is as old as its
+  stalest priced input, and the Calculators page shows each figure's kind and age and carries
+  the same Real-time prices / Guide prices note in its header.
 - [WeirdGloop exchange history](https://api.weirdgloop.org/exchange/history/rs) — per-item
   `/latest` prices and `/last90d` history (RS3's daily guide prices; the reported-trade feed
   above is the live bid/ask-like view). Its index ids (`GE Common Trade Index`, `GE Food

@@ -196,6 +196,61 @@ describe('Calculators (alchemiser)', () => {
     expect(within(tiles[1]).getByText('live-computed')).toBeInTheDocument();
   });
 
+  // --- Issue #1514: the price basis ------------------------------------------
+
+  it('words each priced line through the shared price kinds and carries the basis in the page header', async () => {
+    const BASIS =
+      'Inputs are priced at the instant-buy price (what a buyer paid) and outputs at the ' +
+      'instant-sell price (what a seller received); an item with no trade in the last 15 minutes ' +
+      'uses its guide price.';
+    api.getAlchemiserCalc.mockResolvedValue({
+      data: {
+        ...RESULT,
+        // The item bought at its instant-buy price (the trade three minutes
+        // old), the runes on the guide price, saying so.
+        ge_price: { value: 69841, kind: 'instant-buy', guide_price: 1523456, fetched_at: '2026-12-17T22:15:09.000Z', age_seconds: 190 },
+        nature_rune: { id: 562, name: 'Nature rune', value: 214, kind: 'guide', guide_price: 214, fetched_at: '2026-12-18T00:00:00.000Z', age_seconds: 0 },
+        fire_rune: { id: 554, name: 'Fire rune', value: 4, kind: 'guide', guide_price: 4, fetched_at: '2026-12-18T00:00:00.000Z', age_seconds: 0 },
+        costs: { item: 69841, nature: 214, fire: 20, charges: 162.5, total: 70237.5 },
+        profit_per_item: 1762.5,
+        profit_per_hour: 14100,
+        machine_usable: false,
+        warnings: ['The alchemiser cannot process items worth more than 500000 gp on the Grand Exchange'],
+        price_basis: {
+          basis: 'realtime',
+          assumptions: BASIS,
+          fetched_at: '2026-12-17T22:28:00.000Z',
+          guide_fetched_at: '2026-12-18T00:00:00.000Z',
+          counts: { 'instant-buy': 1, 'instant-sell': 0, guide: 2, 'fixed-cost': 0, unknown: 0 }
+        },
+        assumptions: { ...RESULT.assumptions, prices: BASIS }
+      }
+    });
+    renderPage();
+    await searchAndPick();
+    await screen.findAllByText('Profit per hour');
+
+    // The item's line: the shared words for an instant-buy price and the
+    // trade's own age; the runes' lines name the guide price.
+    expect(screen.getByText('Instant buy · 3 min ago')).toBeInTheDocument();
+    expect(screen.getAllByText('Guide price (daily) · just now')).toHaveLength(2);
+
+    // The header carries the basis: the real-time badge (the rule as its
+    // tooltip) and the one-sentence note under it, naming the items that
+    // fell back to the guide price.
+    const badge = screen.getByText('Real-time prices', { selector: '.rs-badge' });
+    expect(badge).toHaveAttribute('data-basis', 'realtime');
+    expect(badge).toHaveAttribute('title', BASIS);
+    expect(
+      screen.getByText(
+        /Real-time prices: inputs at the instant-buy price, outputs at the instant-sell price; 2 of 3 items had no trade in the last 15 minutes and use the guide price\./
+      )
+    ).toBeInTheDocument();
+
+    // Sources and limits states the basis in the API's one sentence.
+    expect(screen.getByText(BASIS)).toBeInTheDocument();
+  });
+
   it('labels each assumption with its kind: the wiki’s, then the player’s own', async () => {
     renderPage();
     await searchAndPick();

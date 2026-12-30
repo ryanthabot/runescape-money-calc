@@ -4,6 +4,8 @@ const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The calculators price their figures on the live feed (issue #1514): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 const request = require('supertest');
 const app = require('../src/index');
@@ -30,12 +32,20 @@ describe('GET /api/calculators/alchemiser', () => {
       .query({ itemId: 1342 })
       .expect(200);
 
-    // Rune sword: high alch 12,480, GE 18,724; nature 214, fire 4.
+    // Rune sword: high alch 12,480, bought at its guide price 18,724 (the
+    // recorded feed has no trade of it, nor of the runes — all on the guide
+    // price, saying so); nature 214, fire 4.
     expect(res.body.item).toMatchObject({ id: 1342, name: 'Rune sword' });
     expect(res.body.high_alch).toEqual({ value: 12480, kind: 'wiki-stated' });
-    expect(res.body.ge_price).toMatchObject({ value: 18724, kind: 'guide price (daily)', age_seconds: 300 });
-    expect(res.body.nature_rune).toMatchObject({ id: 562, price: 214, age_seconds: 300 });
-    expect(res.body.fire_rune).toMatchObject({ id: 554, price: 4 });
+    expect(res.body.ge_price).toMatchObject({
+      value: 18724,
+      kind: 'guide',
+      guide_price: 18724,
+      age_seconds: 300
+    });
+    expect(res.body.nature_rune).toMatchObject({ id: 562, value: 214, kind: 'guide', age_seconds: 300 });
+    expect(res.body.fire_rune).toMatchObject({ id: 554, value: 4 });
+    expect(res.body.price_basis).toMatchObject({ basis: 'guide', counts: { guide: 3 } });
 
     // 65 charges/hour over 8 items/hour = 8.125 charges per item.
     expect(res.body.charges.per_item).toBe(8.125);
