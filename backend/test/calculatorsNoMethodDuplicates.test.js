@@ -35,6 +35,7 @@ const dropHarvest = require('../src/services/dropHarvest');
 const archaeologyHarvest = require('../src/services/archaeologyHarvest');
 const disassemblyHarvest = require('../src/services/disassemblyHarvest');
 const archaeologyDisassembly = require('../src/services/archaeologyDisassembly');
+const runecraftingProfit = require('../src/services/runecraftingProfit');
 const wikiHarvest = require('../src/services/wikiHarvest');
 const methodsSeed = require('../src/services/methodsSeed');
 const { decodeWikiPageFromUrl } = methodsSeed;
@@ -178,7 +179,8 @@ function calculatorRows() {
     ...dropHarvest.listRows(),
     ...archaeologyHarvest.listRows(),
     ...disassemblyHarvest.listRows(),
-    ...archaeologyDisassembly.listRows()
+    ...archaeologyDisassembly.listRows(),
+    ...runecraftingProfit.listRows()
   ];
 }
 
@@ -257,6 +259,19 @@ describe('the fixture set is really there', () => {
       0
     );
     expect(byCalculator.get('smithing')).toBe(smithingRows);
+    // The runecrafting transcription is covered whole: its loader serves the
+    // data file's rows minus only the rows whose outputs Methods already
+    // features (the METHODS_OUTPUTS complement rule — the air rune in both
+    // essence types at every multiplier and the nature rune's two rows), and
+    // never a row more or less.
+    const runecraftingDataRows = runecraftingProfit
+      .tables()
+      .flatMap((table) => runecraftingProfit.getRows(table));
+    const runecraftingDropped = runecraftingDataRows.filter((row) =>
+      runecraftingProfit.METHOD_OUTPUTS.includes(row.output)
+    ).length;
+    expect(runecraftingDropped).toBe(26);
+    expect(byCalculator.get('runecrafting')).toBe(runecraftingDataRows.length - runecraftingDropped);
     // The drops row is the recorded page, and carries no Slayer skill — the
     // recorded monster states no Slayer level for it.
     const dropsRow = rows.find((row) => row.calculator === 'drops');

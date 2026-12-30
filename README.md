@@ -227,6 +227,26 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   seed's stored Farming level against a stored character (`&can_do=1` answers 404 for a
   seed the character cannot grow yet) and defaults the yield input to the character's
   own level, an explicit `?level=` still winning over it. Data from the RuneScape Wiki.
+- **Runecrafting money-maker** — `GET
+  /api/calculators/skill/runecrafting?table=&explorers_ring=&arcane_totem=&actions_per_hour=`
+  transcribes the wiki's own Runecrafting profit calculators (Calculator:Runecrafting/Multiple
+  runes and /Combination runes, each with its recorded revision) and prices every row live: one row
+  per calculator cell — a rune at one multiplier of one essence type (rune, pure or impure) with the
+  minimum Runecrafting level to reach it, or a combination rune from its bought element rune and
+  essence at the twin altar — with the output, its inputs, the wiki-stated level and XP per action,
+  ranked best-first by profit per XP. An unknown price answers `prices_known: false` with null
+  figures, never 0, and a rune whose XP the pages state nothing for (time, spirit, bone, flesh,
+  miasma) answers a null profit per XP. The boost toggles are the effects the pages state quantities
+  for: `explorers_ring` (an Explorer's ring 2/3/4's stated 10% chance of one bonus elemental rune —
+  the expected output quantity adds 0.1) and `arcane_totem` (the Arcane apoterrasaur totem perk's
+  stated +1/+2 elemental multiplier, tier 1/2); both reach the elemental runes only and stack
+  additively. The abyss and the pouches change the trip rate, not the per-essence figure (the rate
+  is the player's own `?actions_per_hour=` assumption), and the boosts the pages state no quantity
+  for (Morytania legs, the runic attuner) are named in not_covered beside the trip-grain Profit per
+  trip and Ourania calculators and the hub's Obsolete flag. Rows Methods already prices (the
+  crafting air runes and crafting nature runes guides) are dropped from the list. `?profile=<name>`
+  checks each row's wiki-stated Runecrafting level against a stored character and `&can_do=1` keeps
+  only what it can craft. No screen yet. Data from the RuneScape Wiki.
 - **Archaeology collections** — `GET /api/calculators/archaeology?collection=` transcribes the
   wiki's own collection-cost table (`Module:Archaeology collection costs`, the cost table on
   the Chronotes page) over the harvested `archaeology_*` store: per collection the materials
@@ -301,11 +321,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   parent labels spanning their subquests), so a method behind an uncompleted quest is
   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
   character can do; an unknown profile is 404. The guides list, the machine calculators
-  and the four skill money-makers take the same parameters (see Guides, Calculators):
+  and the five skill money-makers take the same parameters (see Guides, Calculators):
   the drop calculator's monster versions (a members-only monster is one the profile
   cannot check — membership is not stored — so it is reported, never filtered), the
   farming seed's stored level (the character's own level then defaults the yield
-  input), the archaeology collections and the smithing rows. Item-possession filtering
+  input), the archaeology collections, the smithing rows and the runecrafting rows. Item-possession filtering
   is out of scope: the app holds no inventory data. The profile's screen waits for the
   design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a

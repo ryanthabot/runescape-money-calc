@@ -1,0 +1,252 @@
+{
+  "source": {
+    "how_recorded": "One-off read through the app's own wiki client (backend/src/services/wiki.js, apiGet action=parse prop=wikitext) under the shared politeness budget, the catalogue prices through services/weirdgloop.js's getItemMapping; the rendered figures are the calculators' own cells at the record instant. Tests never call the live wiki.",
+    "accessed": "2026-12-30",
+    "pages": [
+      {
+        "page": "Calculator:Runecrafting/Multiple runes",
+        "page_id": 70297,
+        "revision_id": 37207183,
+        "revision_timestamp": "2026-10-14T09:26:21Z",
+        "url": "https://runescape.wiki/w/Calculator:Runecrafting/Multiple_runes"
+      },
+      {
+        "page": "Calculator:Runecrafting/Combination runes",
+        "page_id": 244807,
+        "revision_id": 36690198,
+        "revision_timestamp": "2025-04-01T13:25:41Z",
+        "url": "https://runescape.wiki/w/Calculator:Runecrafting/Combination_runes"
+      },
+      {
+        "page": "Calculator:Runecrafting",
+        "page_id": 228607,
+        "revision_id": 37361597,
+        "revision_timestamp": "2026-12-22T20:45:01Z",
+        "url": "https://runescape.wiki/w/Calculator:Runecrafting",
+        "cited_for": "the calculator hub's Obsolete flag (the 29 September 2025 QoL update removed the abyss's XP boosts) and the see-also the route's wiki block names"
+      },
+      {
+        "page": "Calculator:Runecrafting/Profit per trip",
+        "page_id": 91492,
+        "revision_id": 36828651,
+        "revision_timestamp": "2025-09-24T10:17:06Z",
+        "url": "https://runescape.wiki/w/Calculator:Runecrafting/Profit_per_trip",
+        "cited_for": "the not-served trip grain: the pouch capacity by level and the abyssal familiar capacities (+7/+12/+20), the page's 'profit per trip, NOT per hour' statement and its law-rune familiar caveat"
+      },
+      {
+        "page": "Eniola",
+        "page_id": 37388,
+        "revision_id": 37314371,
+        "revision_timestamp": "2026-12-02T08:23:09Z",
+        "url": "https://runescape.wiki/w/Calculator:Runecrafting/Ourania",
+        "cited_for": "the /Ourania title in the not_covered line: it now redirects here (the Ourania cave banker), so the wiki keeps no ZMI calculator at it"
+      },
+      {
+        "page": "Runecrafting pouches",
+        "page_id": 20259,
+        "revision_id": 37230828,
+        "revision_timestamp": "2026-11-07T15:15:23Z",
+        "url": "https://runescape.wiki/w/Runecrafting_pouch",
+        "cited_for": "the pouch table the not_covered line names (small 3, medium 6, large 9, huge 12, massive 18, the level-105 expansive 70)"
+      },
+      {
+        "page": "Runic attuner",
+        "page_id": 1022106,
+        "revision_id": 37290882,
+        "revision_timestamp": "2026-11-23T20:07:22Z",
+        "url": "https://runescape.wiki/w/Runic_attuner",
+        "cited_for": "the attuner's energy-dependent stated effects the route does not model (+50% XP at the attuned altar, a 50% multiplier increase every 5 absorbed energy, 2,200% at 50)"
+      },
+      {
+        "page": "Update:Amascut Combat Masteries & QoL Runecrafting - This Week In RuneScape",
+        "page_id": 1079149,
+        "revision_id": 36837672,
+        "revision_timestamp": "2025-10-02T10:44:19Z",
+        "url": "https://runescape.wiki/w/Update:Amascut_Combat_Masteries_&_QoL_Runecrafting_-_This_Week_In_RuneScape",
+        "cited_for": "the 29 September 2025 QoL update the hub's Obsolete flag cites (the abyss's and demonic skull's XP boosts removed)"
+      }
+    ]
+  },
+  "prices_at_record_time": {
+    "Air rune": 17,
+    "Rune essence": 279,
+    "Mind rune": 8,
+    "Water rune": 23,
+    "Earth rune": 16,
+    "Fire rune": 36,
+    "Body rune": 19,
+    "Pure essence": 14,
+    "Cosmic rune": 210,
+    "Chaos rune": 190,
+    "Astral rune": 420,
+    "Nature rune": 352,
+    "Law rune": 390,
+    "Death rune": 89,
+    "Armadyl rune": 2467,
+    "Dust of Armadyl": 10248,
+    "Blood rune": 263,
+    "Soul rune": 994,
+    "Time rune": 407,
+    "Spirit rune": 62,
+    "Impure essence": 119,
+    "Bone rune": 363,
+    "Flesh rune": 529,
+    "Miasma rune": 541,
+    "Mist rune": 1011,
+    "Dust rune": 501,
+    "Smoke rune": 212,
+    "Mud rune": 232,
+    "Lava rune": 925,
+    "Steam rune": 122
+  },
+  "sample_rows": [
+    {
+      "page": "Calculator:Runecrafting/Multiple runes",
+      "revision_id": 37207183,
+      "table": "runes",
+      "output": "Water rune",
+      "essence_type": "Rune essence",
+      "multiplier": 1,
+      "inputs": {
+        "Rune essence": 1
+      },
+      "level": 5,
+      "xp": 6,
+      "rendered": {
+        "revenue": 23,
+        "cost": 279,
+        "profit": -256,
+        "profit_per_xp": -42.67,
+        "expected_quantity": 1
+      }
+    },
+    {
+      "page": "Calculator:Runecrafting/Multiple runes",
+      "revision_id": 37207183,
+      "table": "runes",
+      "output": "Mind rune",
+      "essence_type": "Pure essence",
+      "multiplier": 3,
+      "inputs": {
+        "Pure essence": 1
+      },
+      "level": 28,
+      "xp": 5.5,
+      "boosts": {
+        "explorers_ring": true
+      },
+      "rendered": {
+        "revenue": 24.8,
+        "cost": 14,
+        "profit": 10.8,
+        "profit_per_xp": 1.96,
+        "expected_quantity": 3.1
+      }
+    },
+    {
+      "page": "Calculator:Runecrafting/Multiple runes",
+      "revision_id": 37207183,
+      "table": "runes",
+      "output": "Fire rune",
+      "essence_type": "Pure essence",
+      "multiplier": 4,
+      "inputs": {
+        "Pure essence": 1
+      },
+      "level": 105,
+      "xp": 7,
+      "boosts": {
+        "explorers_ring": true,
+        "arcane_totem": "tier_2"
+      },
+      "rendered": {
+        "revenue": 219.6,
+        "cost": 14,
+        "profit": 205.6,
+        "profit_per_xp": 29.37,
+        "expected_quantity": 6.1
+      }
+    },
+    {
+      "page": "Calculator:Runecrafting/Multiple runes",
+      "revision_id": 37207183,
+      "table": "runes",
+      "output": "Soul rune",
+      "essence_type": "Pure essence",
+      "multiplier": 1,
+      "inputs": {
+        "Pure essence": 1
+      },
+      "level": 90,
+      "xp": 275,
+      "rendered": {
+        "revenue": 596.4,
+        "cost": 14,
+        "profit": 582.4,
+        "profit_per_xp": 2.12,
+        "expected_quantity": 0.6
+      }
+    },
+    {
+      "page": "Calculator:Runecrafting/Multiple runes",
+      "revision_id": 37207183,
+      "table": "runes",
+      "output": "Armadyl rune",
+      "essence_type": "Pure essence",
+      "multiplier": 7,
+      "inputs": {
+        "Pure essence": 1,
+        "Dust of Armadyl": 1
+      },
+      "level": 72,
+      "xp": null,
+      "rendered": {
+        "revenue": 17269,
+        "cost": 10262,
+        "profit": 7007,
+        "profit_per_xp": null,
+        "expected_quantity": 7
+      }
+    },
+    {
+      "page": "Calculator:Runecrafting/Combination runes",
+      "revision_id": 36690198,
+      "table": "combination",
+      "output": "Mist rune",
+      "element": "Air rune",
+      "altar": "Water altar",
+      "inputs": {
+        "Air rune": 1,
+        "Pure essence": 1
+      },
+      "xp": 8,
+      "rendered": {
+        "revenue": 1011,
+        "cost": 31,
+        "profit": 980,
+        "profit_per_xp": 122.5,
+        "expected_quantity": 1
+      }
+    },
+    {
+      "page": "Calculator:Runecrafting/Multiple runes",
+      "revision_id": 37207183,
+      "table": "runes",
+      "output": "Spirit rune",
+      "essence_type": "Impure essence",
+      "multiplier": 1,
+      "inputs": {
+        "Impure essence": 1
+      },
+      "level": 1,
+      "xp": null,
+      "rendered": {
+        "revenue": 62,
+        "cost": 119,
+        "profit": -57,
+        "profit_per_xp": null,
+        "expected_quantity": 1
+      }
+    }
+  ]
+}

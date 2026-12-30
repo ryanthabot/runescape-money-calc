@@ -1623,6 +1623,51 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
   the rows the character can smith (best-first order preserved), and an unknown
   profile answers 404 before the catalogue is read.
+- **Calculators: Runecrafting money-maker** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/runecraftingProfit.js`): `GET /api/calculators/skill/runecrafting?table=&explorers_ring=&arcane_totem=&actions_per_hour=`
+  transcribes the wiki's own static Runecrafting profit calculators — Calculator:Runecrafting/Multiple
+  runes (its Runes table: one row per calculator cell, a rune at one multiplier of one essence type
+  with the minimum Runecrafting level to reach it, the Armadyl rune's Dust of Armadyl secondary and
+  the Soul rune cell's own 3/5 formula included, and the Leveling tables' per-essence XP carried on
+  the row) and Calculator:Runecrafting/Combination runes (its two methods per combination rune: the
+  bought element rune and the essence crafted at the twin altar, with the calculator's own
+  Experience column), each with its recorded revision in `backend/src/data/runecrafting-calculator.json`
+  — and prices every row live: the output rune, its inputs, the wiki-stated level and XP per action,
+  and the revenue, cost, profit per action and per XP, ranked best-first by profit per XP with
+  unpriced rows last (`prices_known: false`, the unknown names beside them, never a folded 0). The
+  boost toggles are the effects the recorded pages state quantities for: `explorers_ring` — the
+  Multiple runes page's stated 10% chance of one bonus elemental rune per essence, so an elemental
+  row's expected output quantity adds 0.1; and `arcane_totem` — the same page's Arcane apoterrasaur
+  totem perk, the elemental rune multiplier +1 at tier 1 and +2 at tier 2 (the page states its own
+  calculator does not include it; the route applies the stated effect as the `?arcane_totem=`
+  choice). Both reach the elemental runes only (air, mind, water, earth, fire, body — the pages'
+  own wording) and stack additively; the rows' Coins/XP divide the wiki-stated base XP, so the
+  ring's bonus XP is not modelled (the assumption states it). The abyss and the Runecrafting
+  pouches change how many essences a trip carries and how fast trips follow, not the profit per
+  essence — the rate is the player's own `?actions_per_hour=` assumption — and the boosts the pages
+  state no quantity for (Morytania legs' extra blood runes, the runic attuner's energy-dependent
+  effects) are named in `not_covered`, beside the trip-grain Profit per trip calculator (whose own
+  capacity table predates the massive and expansive pouches), the Ourania title's redirect to the
+  Ourania cave's banker Eniola, the hub calculator's Obsolete flag (the 29 September 2025 QoL
+  update removed the abyss's XP boosts), the combination table's stated-not-subtracted binding
+  necklace and Magic Imbue costs, the runes whose XP the pages state nothing for (time, spirit,
+  bone, flesh, miasma — a null profit per XP, never a guessed figure), and the rows Methods already
+  prices (the crafting air runes and crafting nature runes guides: the Air rune and Nature rune
+  rows — dropped from the list, their wiki rows kept in the transcription). Prices ride the drops
+  calculator's path (/latest first, then the catalogue price, then the item's value, then an honest
+  unknown, never a 0), and each live-computed total ages by the stalest instant among the priced
+  inputs that entered it. Profit per hour is stated only against the player's own
+  `?actions_per_hour=` assumption. With `?profile=` every row gains its verdict from its
+  wiki-stated Runecrafting level (the shared requirement matcher's
+  `can_do`/`missing_requirements`/`uncheckable_requirements`; the combination rows state no level,
+  so nothing is checked on them); `can_do=1` keeps only the rows the character can craft
+  (best-first order preserved), and an unknown profile answers 404 before the catalogue is read.
+  The recorded fixture `backend/test/fixtures/runecrafting-calculator.json` holds the two
+  calculator pages and the pages the not_covered statements lean on, with their revisions, and the
+  rendered figures of seven sample rows (one per family; the recorded read went through the app's
+  own wiki client under the shared politeness budget, and tests never call the live wiki);
+  `backend/test/runecraftingCalculator.test.js` pins the route to them — the pins are red when an
+  input's price moves by one coin.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
@@ -1641,10 +1686,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   calculator page waits for the design lead.
 - **Calculators: no duplicate of Methods, checked structurally**
   (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
-  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
-  and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
+  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`,
+  `services/smithingProfit.js` and `services/runecraftingProfit.js` for the data files; `listRows()`
+  on the four harvest
   services for their stored rows), each row naming the calculator, its label, the wiki page
-  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  it cites, its one skill and the items it produces. The test loads all seven calculators' rows
   and the seed + `wiki-mmg` methods the recorded harvest fixtures
   (`backend/test/fixtures/`) produce through the app's own services, and fails when a
   calculator row and a method share a wiki page (compared by the canonical title — the
@@ -2270,6 +2316,7 @@ from documented RuneScape Wiki sources
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
 | Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
 | Archaeology disassembly money-maker | `https://runescape.wiki/w/Calculator:Archaeology/Disassembly_profit` — `Module:Restoration profit` (read 2026-12-29): the material-crate valuation (crate price less the Padded parts and Protective components a made crate costs, per the crate's component count, better crate winning) and the band rounding transcribed in `services/archaeologyDisassembly.js`, the crate sizes and auxiliary-part quantities in `backend/src/data/archaeology-crate-components.json`; served by `GET /api/calculators/archaeology/disassembly` over the `archaeology_*` and `disassembly_items` stores; recorded pins at calculator revision 37207467 |
+| Runecrafting money-maker calculators | `https://runescape.wiki/w/Calculator:Runecrafting/Multiple_runes` and `/Combination_runes` (read 2026-12-30, each page's revision recorded): the static calculators' cells transcribed row for row — one row per rune × essence type × multiplier cell (output, essence and Dust of Armadyl inputs, level, the Leveling tables' per-essence XP) and per combination method (element rune + essence at the twin altar, the calculator's Experience column) — into `backend/src/data/runecrafting-calculator.json`; the Explorer's ring's 10% bonus rune and the Arcane apoterrasaur totem perk's +1/+2 from the Multiple runes page's own assumptions (read 2026-12-30). Served by `GET /api/calculators/skill/runecrafting`; the recorded pins cite the two calculators' revisions in `backend/test/runecraftingCalculator.test.js` |
 | community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
