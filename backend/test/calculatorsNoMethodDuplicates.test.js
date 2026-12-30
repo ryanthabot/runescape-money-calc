@@ -35,6 +35,7 @@ const dropHarvest = require('../src/services/dropHarvest');
 const archaeologyHarvest = require('../src/services/archaeologyHarvest');
 const disassemblyHarvest = require('../src/services/disassemblyHarvest');
 const archaeologyDisassembly = require('../src/services/archaeologyDisassembly');
+const herbloreProfit = require('../src/services/herbloreProfit');
 const wikiHarvest = require('../src/services/wikiHarvest');
 const methodsSeed = require('../src/services/methodsSeed');
 const { decodeWikiPageFromUrl } = methodsSeed;
@@ -178,7 +179,8 @@ function calculatorRows() {
     ...dropHarvest.listRows(),
     ...archaeologyHarvest.listRows(),
     ...disassemblyHarvest.listRows(),
-    ...archaeologyDisassembly.listRows()
+    ...archaeologyDisassembly.listRows(),
+    ...herbloreProfit.listRows()
   ];
 }
 
@@ -257,6 +259,17 @@ describe('the fixture set is really there', () => {
       0
     );
     expect(byCalculator.get('smithing')).toBe(smithingRows);
+    // The herblore transcription is covered whole: its loader serves the data
+    // file's rows minus only the four wiki rows Methods already features
+    // (the METHODS_OUTPUTS complement rule), and never a row more or less.
+    const herbloreDataRows =
+      herbloreProfit.data.potions.filter(
+        (row) => !herbloreProfit.METHOD_OUTPUTS.includes(row.output)
+      ).length +
+      herbloreProfit.data.unfinished.filter(
+        (row) => !herbloreProfit.METHOD_OUTPUTS.includes(row.output)
+      ).length;
+    expect(byCalculator.get('herblore')).toBe(herbloreDataRows);
     // The drops row is the recorded page, and carries no Slayer skill — the
     // recorded monster states no Slayer level for it.
     const dropsRow = rows.find((row) => row.calculator === 'drops');

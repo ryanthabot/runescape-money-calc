@@ -262,6 +262,22 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   artefacts cannot be priced, and an artefact with no disassembly profile is listed
   with its reason. Chronotes, excavation-speed mechanics and damaged artefacts are
   not covered. No screen yet. Data from the RuneScape Wiki.
+- **Herblore money-maker** — `GET /api/calculators/skill/herblore` serves the wiki's own
+  Herblore potion calculator priced live: the potions of `Calculator:Herblore/Potions`
+  (clean herb + vial + secondary → potion) and the unfinished potions of its unfinished-potion
+  calculator (clean herb + vial → unfinished potion), each with its wiki-stated level and XP
+  per action, profit per action, per XP and per hour at the editable `?actions_per_hour=`
+  (default 3000, the wiki's own 2-tick mix timing). The boost toggles are the variants the
+  wiki's formula states: the scroll of cleansing (`?scroll_of_cleansing=1`, its expected
+  saving at x0.9 of the saved ingredient's cost, applied only where the wiki table's own
+  per-row mode says, x0.85 with `?brooch_of_the_gods=1`) and the modified botanist's mask worn
+  with the botanist's outfit (`?botanist_outfit=1`, x1.05 on the sale, x1.06 on the XP).
+  Every input and output carries its price kind and age; an unknown price answers
+  `prices_known: false` with null figures and the reason, never a 0. The potions Methods
+  already shows (the featured Herblore seeds' outputs) are not re-priced here and are named in
+  `not_covered`, as is the portable well (the wiki removed the item from the game).
+  `?profile=<name>&can_do=1` keeps only what the character can mix. No screen yet. Data from
+  the RuneScape Wiki.
 - **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
   reaching a level range in one skill costs and how long it takes. It takes a skill and
   a level range, converts it to XP with the shared XP curve, and ranks that skill's
