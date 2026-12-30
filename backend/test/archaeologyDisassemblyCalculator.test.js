@@ -4,6 +4,8 @@ const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The calculators read the feed's block averages for each output's volume (#1515).
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 const request = require('supertest');
 const app = require('../src/index');
@@ -794,5 +796,85 @@ describe('GET /api/calculators/archaeology/disassembly over the recorded fixture
         expect.stringContaining('master disassembler changes the mix')
       ])
     );
+  });
+});
+
+// --- Traded volume and liquidity (issue #1515) --------------------------------
+//
+// A collection is judged on its lead output: the item the player sells that
+// carries the most value per artefact. Over the fixture's priced collection
+// that is the Vintage components' large crate - the Praetorian hood expects 4
+// Vintage components (50% x 8), 25 to a crate, at the large crate's base the
+// better one - and never a smaller output that happens to trade.
+
+const livePricesMock = require('./livePricesMock');
+const liquidity = require('../src/services/liquidity');
+const archaeologyDisassembly = require('../src/services/archaeologyDisassembly');
+
+describe('GET /api/calculators/archaeology/disassembly: the lead output’s volume', () => {
+  const FETCHED_AT = '2026-12-17T22:01:00.000Z';
+
+  function feedWith(items) {
+    const entries = Object.fromEntries(
+      Object.entries(items).map(([id, [buyVolume, sellVolume]]) => [
+        id,
+        { buy: 1, sell: 1, buyVolume, sellVolume }
+      ])
+    );
+    livePricesMock.getAverages.mockImplementation(async (step) => ({
+      fetchedAt: FETCHED_AT,
+      blockTime: null,
+      items: step === '1h' ? entries : {}
+    }));
+  }
+
+  beforeEach(() => {
+    seedFixture();
+  });
+
+  it('carries the fields on every collection, over the lead output at the artefact rate', async () => {
+    feedWith({ 50169: [120000, 80000] });
+    const res = await calc({ artefacts_per_hour: 15 }).expect(200);
+    for (const row of res.body.collections) {
+      for (const field of ['volume', 'volume_reason', 'volume_item', 'output_per_hour', 'sell_through_minutes', 'liquidity', 'liquidity_reason']) {
+        expect(Object.prototype.hasOwnProperty.call(row, field)).toBe(true);
+      }
+    }
+    const priced = res.body.collections.find((row) => row.collection.name === 'Fixture Disassembly');
+    expect(priced.volume_item).toEqual({ id: 50169, name: 'Large crate (vintage components)' });
+    expect(priced.volume).toEqual({ one_hour: 200000, five_minute: null, fetched_at: FETCHED_AT });
+    // The mean Vintage crates per artefact over the collection's two priced
+    // artefacts (the Praetorian hood's 4 and the Venator dagger's 0.01, 25
+    // to a crate), times the 15 artefacts an hour.
+    const size = archaeologyDisassembly.familyFor('vintage').large_crate_size;
+    const vintageOf = (name) =>
+      res.body.collections[0].artefacts
+        .find((a) => a.name === name)
+        .special_components.find((c) => c.short_name === 'vintage').expected_per_artefact;
+    expect(priced.output_per_hour).toBeCloseTo(((vintageOf('Praetorian hood') + vintageOf('Venator dagger')) / 2 / size) * 15, 6);
+    expect(priced.output_per_hour).toBeCloseTo(0.0802 * 15, 6);
+    expect(priced.liquidity).toBe('liquid');
+    expect(priced.sell_through_minutes).toBe(0); // a fraction of a crate against 200,000 traded
+    // With no rate named, the volume alone.
+    const unRated = await calc({}).expect(200);
+    const unRatedRow = unRated.body.collections.find((row) => row.collection.name === 'Fixture Disassembly');
+    expect(unRatedRow.volume.one_hour).toBe(200000);
+    expect(unRatedRow.output_per_hour).toBeNull();
+    expect(unRatedRow.liquidity).toBeNull();
+    expect(unRatedRow.liquidity_reason).toBe(liquidity.LIQUIDITY_REASONS.noRate);
+  });
+
+  it('answers thin when the lead output did not trade, though a smaller output did', async () => {
+    // Only the Historic components' large crate traded: not the lead.
+    feedWith({ 50163: [120000, 80000] });
+    const res = await calc({ artefacts_per_hour: 15 }).expect(200);
+    const priced = res.body.collections.find((row) => row.collection.name === 'Fixture Disassembly');
+    expect(priced.volume).toBeNull();
+    expect(priced.volume_reason).toBe(liquidity.VOLUME_REASONS.notTraded);
+    expect(priced.liquidity).toBe('thin');
+    expect(priced.volume_item).toEqual({ id: 50169, name: 'Large crate (vintage components)' });
+    // A collection with no profit figure stays last of all.
+    const names = res.body.collections.map((row) => row.collection.name);
+    expect(names[names.length - 1]).toBe('Fixture Disassembly Unpriced');
   });
 });

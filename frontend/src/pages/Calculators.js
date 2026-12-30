@@ -28,6 +28,8 @@ import ItemName from '../components/ItemName';
 import { Field, Fieldset, Select, TextInput, Checkbox } from '../components/FormControls';
 import { AlertIcon, CoinsIcon } from '../components/icons';
 import Money from '../components/Money';
+import { VolumeFigure, LiquidityBadge, volumeColumn, liquidityColumn } from '../components/Liquidity';
+import { LIQUIDITY_LABEL, liquidityWords } from '../liquidity';
 import {
   ageOf,
   isStaleFigure,
@@ -58,6 +60,13 @@ import '../styles/Calculators.css';
 // form on the same shared controls, the answer as a strip of Stats and the
 // shared DataTable, and the route's assumptions and its "What this does not
 // cover" list last — the route's own words, never the page's.
+//
+// Every table that sells an output carries the two shared liquidity columns
+// beside it (components/Liquidity.js, issue #1515): the output's traded volume
+// from the reported-trade feed ("12.3k/h traded") and the Liquid / Slow / Thin
+// verdict at the player's rate, the sell-through time in the tooltip. A row
+// whose market did not trade ranks last (the route's own order); the alchemiser
+// sells nothing on the exchange and carries neither.
 
 // The alchemiser's charge-cost semantics: the same rule as the backend's
 // charge_cost, a non-negative number of gp, at most 1b. The field itself is
@@ -381,6 +390,10 @@ const SMITHING_COLUMNS = [
     render: (row) => <Money signed compact showUnit={false} value={row.profit_per_xp} />,
     className: (row) => trendClass(row.profit_per_xp)
   },
+  // The smithed item's market: its traded volume and, where a rate exists,
+  // the verdict (this table states none, so the volume alone).
+  volumeColumn,
+  liquidityColumn,
   {
     key: 'high_alch_value',
     label: 'High Alch (gp)',
@@ -441,7 +454,10 @@ const SMITHING_FROM_SCRATCH_COLUMNS = [
     numeric: true,
     render: (row) => <Money signed compact showUnit={false} value={row.profit_per_xp} />,
     className: (row) => trendClass(row.profit_per_xp)
-  }
+  },
+  // The bar's market: the smelted output the player sells.
+  volumeColumn,
+  liquidityColumn
 ];
 
 function Smithing() {
@@ -804,6 +820,10 @@ const MACHINE_COLUMNS = [
       </span>
     )
   },
+  // The output's market, beside it: how much of it traded in the last hour,
+  // and whether the market absorbs the machine's hourly output of it.
+  volumeColumn,
+  liquidityColumn,
   {
     key: 'charges',
     label: 'Charges (gp)',
@@ -913,9 +933,15 @@ function MachinesSection() {
                 label="Best profit per hour"
                 value={<Money signed value={best?.profit_per_hour} />}
                 hint={
-                  best
-                    ? `${best.input?.name ?? MISSING} → ${best.output?.name ?? MISSING} · ${best.profit_kind ?? ''}`
-                    : 'No priced conversion'
+                  best ? (
+                    // The verdict's sentence in words is the tooltip.
+                    <span title={liquidityWords(best)}>
+                      {best.input?.name ?? MISSING} → {best.output?.name ?? MISSING} · {best.profit_kind ?? ''}
+                      {best.liquidity ? ` · ${LIQUIDITY_LABEL[best.liquidity]} market` : ''}
+                    </span>
+                  ) : (
+                    'No priced conversion'
+                  )
                 }
               />
               <Stat label="Invention level" value={formatNumber(result.invention_level)} hint="wiki-stated" />
@@ -1014,6 +1040,10 @@ const DROPS_COLUMNS = [
     card: 'line',
     render: (row) => (row.price?.kind ? `${row.price.kind} · ${ageOf(row.price)}` : MISSING)
   },
+  // The drop's market at the kill rate: what traded in the last hour, and
+  // whether the market absorbs what an hour of killing drops of it.
+  volumeColumn,
+  liquidityColumn,
   {
     key: 'value',
     label: 'Value/kill (gp)',
@@ -1244,6 +1274,10 @@ const XP_COLUMNS = [
     render: (row) => <Money signed compact showUnit={false} value={row.profit_per_hour} />,
     className: (row) => trendClass(row.profit_per_hour)
   },
+  // The lead output's market at the method's action rate: the output that
+  // carries the most value per iteration, named in the tooltip.
+  volumeColumn,
+  liquidityColumn,
   {
     key: 'cost_per_xp',
     label: 'Cost per XP (gp)',
@@ -1465,7 +1499,10 @@ const DISASSEMBLY_COLUMNS = [
     label: 'Materials/hour',
     numeric: true,
     render: (row) => formatNumber(row.materials_per_hour)
-  }
+  },
+  // The component's market at the row's materials per hour.
+  volumeColumn,
+  liquidityColumn
 ];
 
 function DisassemblySection() {
@@ -1738,6 +1775,14 @@ function FarmingSection() {
                     : undefined
                 }
               />
+              {/* The crop's market: what traded in the last hour, and whether
+                  it absorbs an hour's yield at the run rate; the sentence in
+                  words is the tooltip. */}
+              <Stat
+                label="Traded/hour"
+                value={<VolumeFigure volume={data.volume} title={liquidityWords(data)} />}
+                hint={<LiquidityBadge liquidity={data.liquidity} title={liquidityWords(data)} />}
+              />
               <Stat
                 label="Expected yield"
                 value={formatNumber(data.yield?.expected)}
@@ -1862,7 +1907,11 @@ const ARCHAEOLOGY_COLUMNS = [
     numeric: true,
     render: (row) => <Money signed compact showUnit={false} value={row.profit_per_xp?.value} />,
     className: (row) => trendClass(row.profit_per_xp?.value)
-  }
+  },
+  // The hand-in's return and its market: chronotes trade nowhere, so the
+  // table says so rather than letting the profit read as sellable.
+  volumeColumn,
+  liquidityColumn
 ];
 
 function ArchaeologySection() {
@@ -2004,6 +2053,10 @@ const ARCHAEOLOGY_DISASSEMBLY_COLUMNS = [
     render: (row) => <Money signed compact showUnit={false} value={row.profit_per_hour?.value} />,
     className: (row) => trendClass(row.profit_per_hour?.value)
   },
+  // The lead output's market (the crate or component carrying the most
+  // value) at the artefact rate, named in the tooltip.
+  volumeColumn,
+  liquidityColumn,
   {
     key: 'excluded',
     label: 'Not disassemblable',

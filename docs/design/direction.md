@@ -112,6 +112,11 @@ route) — composed on the shared parts, the machines on the shared machine scaf
 all three layouts, with `CalculatorsSections.test.js` and `e2e/calculators-sections.spec.js`;
 the page's files stay clean under the lint rule. Their decisions join section 6.12.
 
+**Done in the liquidity slice** (issue #1515): traded volume and a Liquid / Slow / Thin
+verdict beside every calculator output, as two shared columns over one shared part
+(`components/Liquidity.js`) with the sell-through time in words as the tooltip; the
+decisions close section 6.12.
+
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
 remaining non-text-contrast gaps, and anything a slice discovers.
 
@@ -1058,6 +1063,32 @@ these before it draws.
 - **No new arrangement file**: Cards and Panels are the base composition and Ledger's
   one-line result strip already covers it; the page gained only layout-less pieces of its own
   (a cell's quiet second line, the boosts row).
+
+**Traded volume and liquidity** (issue #1515) join every table that sells an output, as two
+shared columns (`components/Liquidity.js`) beside the output:
+
+- **The volume is a figure in the mono face with its unit**, "12.3k/h traded" — the last
+  hour's traded quantity from the reported-trade feed, under the header "Traded volume".
+  An unknown volume is the em dash in the muted ink, never a 0; the tooltip says why (the
+  item did not trade in the hour, the feed is unavailable, the output is not in the
+  catalogue).
+- **The verdict is the one shared `Badge`**, under "Liquidity": Liquid in the success tone,
+  Slow in the warning tone, Thin in the error tone — colour answering the player's question,
+  "can I sell what I make?". No verdict (a per-item table with no rate, no feed, no item
+  the catalogue names) is the em dash, never an invented verdict.
+- **The tooltip is the sentence in words**: "Oak plank: ~3 days to sell 10k at this rate ·
+  5 traded in the last hour" — the sell-through time at the player's own rate, then what
+  traded; or the reason there is no verdict. The same sentence sits on the figure and the
+  badge. Durations read "under a minute", "~50 min", "~3 hr", "~3 days", then months.
+- **A thin row ranks after the others**, each group in the route's own profit order, and a
+  row with no profit figure stays last of all: the list's top is what the market takes.
+- **Where there is no table, the answer strip carries it as a `Stat`** (Farming's
+  "Traded/hour", the verdict badge under the figure), and the machines' lead `Stat` names
+  the best conversion's market in its hint. The alchemiser sells nothing on the exchange
+  and shows neither.
+- **No styling of its own**: the figure wears `Money`'s mono class, the badge is the shared
+  `Badge`, the unknown the shared `UnknownFigure`; in the cards arrangement both are lines
+  of the card.
 
 ### 6.13 What slices 7 and 10 retired
 

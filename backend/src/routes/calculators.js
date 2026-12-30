@@ -19,7 +19,18 @@ const wikiTitles = require('../services/wikiTitles');
 const { parseProfileQuery, loadProfile } = require('../services/profileFilter');
 const requirementLevels = require('../services/requirementLevels');
 const { buildXpPlan } = require('../services/xpCalculator');
+const liquidity = require('../services/liquidity');
 const xpCurve = require('../../../shared/xpCurve');
+
+// Every calculator row that sells an output carries the output's traded
+// volume and a liquidity verdict (services/liquidity.js, #1515): the row
+// fields `volume`, `volume_reason`, `volume_item`, `output_per_hour`,
+// `sell_through_minutes`, `liquidity` and `liquidity_reason`, read from the
+// feed's block averages - one bulk request per endpoint per calculator
+// request, the same cache the item page reads, never a request per item. A
+// list's profit order then ranks its thin rows last (`liquidity.thinLast`).
+// The alchemiser sells nothing on the exchange (its output is High Alch
+// coins), so it carries none of these.
 
 // Machine calculators: what an item nets when a player feeds it through an
 // Invention machine, as opposed to the plain per-cast High Alch table
@@ -570,9 +581,11 @@ router.get('/drops', async (req, res, next) => {
           .map((id) => String(id))
       )
     ];
-    const [mapping, latest] = await Promise.all([
+    const [mapping, latest, feed] = await Promise.all([
       weirdgloop.getItemMapping(),
-      weirdgloop.getLatestPrices(ids)
+      weirdgloop.getLatestPrices(ids),
+      // The drop lines' traded volume, from the feed's block averages.
+      liquidity.readFeed()
     ]);
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
     // The feed's own instants beside the prices (a warm cache read): a
@@ -693,7 +706,18 @@ router.get('/drops', async (req, res, next) => {
         wiki_stated_value: wikiStatedValue === null ? null : round2(wikiStatedValue),
         expected_value: expectedValue === null ? null : round2(expectedValue),
         included: excludedReason === null,
-        excluded_reason: excludedReason
+        excluded_reason: excludedReason,
+        // The line's traded volume and the verdict on selling what the kill
+        // rate drops of it: the expected quantity per kill (an excluded line
+        // states none) times the player's kills per hour.
+        ...liquidity.assess({
+          item: { id: item ? item.id : line.item_id, name: item ? item.name : line.item_name },
+          outputPerHour:
+            expectedValue !== null && killsPerHour.value !== undefined
+              ? rolls * rarity * quantity.value * killsPerHour.value
+              : null,
+          feed
+        })
       };
     });
 
@@ -970,8 +994,10 @@ router.get('/farming', async (req, res, next) => {
           : 'wiki-stated (seed requirement)';
 
     // Resolve every item this run needs against the catalogue, then price
-    // them all in one cached /latest call (the drops calculator's path).
-    const mapping = await weirdgloop.getItemMapping();
+    // them all in one cached /latest call (the drops calculator's path); the
+    // feed's block averages come in the same round of reads for the crop's
+    // volume.
+    const [mapping, feed] = await Promise.all([weirdgloop.getItemMapping(), liquidity.readFeed()]);
     const byName = new Map();
     const byId = new Map();
     for (const item of mapping) {
@@ -1069,6 +1095,10 @@ router.get('/farming', async (req, res, next) => {
     const runsPerHour = cycleMinutes === null ? null : 60 / cycleMinutes;
     const profitPerHour = profitPerRun === null || runsPerHour === null ? null : profitPerRun * runsPerHour;
 
+    // The crop the player sells, per hour: the expected yield of a run times
+    // the runs an hour, when both are stated (the volume's rate).
+    const cropOutputPerHour = boundedYield !== null && runsPerHour !== null ? boundedYield * runsPerHour : null;
+
     // The priced inputs that entered the profits: the run's seed, crop and
     // payment views. Each profit is as fresh as the stalest instant among
     // them (the archaeology totals' rule), honest unknowns when a profit has
@@ -1152,6 +1182,14 @@ router.get('/farming', async (req, res, next) => {
         ...totalAgeMeta(profitPerHour, profitInputs),
         runs_per_hour: round2(runsPerHour)
       },
+      // The crop's traded volume and the verdict on selling an hour's yield
+      // at the run rate (services/liquidity.js); the crop the catalogue
+      // resolved, else the stored id, else nothing the feed can key.
+      ...liquidity.assess({
+        item: { id: cropItem ? cropItem.id : cropId, name: cropItem ? cropItem.name : cropName },
+        outputPerHour: cropOutputPerHour,
+        feed
+      }),
       prices_known: pricesKnown,
       assumptions: [...FARMING_ASSUMPTIONS, PRICE_AGE_NOTE],
       not_covered: [...notCovered, ...FARMING_NOT_COVERED],
@@ -1331,9 +1369,10 @@ router.get('/archaeology', async (req, res, next) => {
       materialsByArtefact.get(row.artefact_page_name).push(row);
     }
 
-    // The catalogue and one cached /latest call for every priced item: the
-    // route's only upstream work (the price path, nothing else).
-    const mapping = await weirdgloop.getItemMapping();
+    // The catalogue and one cached /latest call for every priced item, and the
+    // feed's block averages for the hand-in's return: the route's only
+    // upstream work (the price path, nothing else).
+    const [mapping, feed] = await Promise.all([weirdgloop.getItemMapping(), liquidity.readFeed()]);
     const itemById = new Map(mapping.map((item) => [item.id, item]));
     const itemByName = new Map();
     for (const item of mapping) {
@@ -1499,6 +1538,16 @@ router.get('/archaeology', async (req, res, next) => {
         xp_note: totals.xpNote === '' ? null : totals.xpNote,
         unpriced,
         xp_missing_artefacts: totals.xpMissingArtefacts,
+        // The hand-in's return and its traded volume: the table states no
+        // rate, so the chronotes answer their volume and no verdict unless
+        // they did not trade at all - the thinnest market there is.
+        ...liquidity.assess({
+          item: chronotesItem
+            ? { id: chronotesItem.id, name: chronotesItem.name }
+            : { id: null, name: CHRONOTES_ITEM_NAME },
+          outputPerHour: null,
+          feed
+        }),
         chronotes_price: {
           item_id: chronotesItem ? chronotesItem.id : null,
           name: chronotesItem ? chronotesItem.name : CHRONOTES_ITEM_NAME,
@@ -1541,7 +1590,13 @@ router.get('/archaeology', async (req, res, next) => {
     });
 
     const ranked = archaeologyCost.rankCollections(rows.map((entry) => entry.rank));
-    let decorated = ranked.map((rankEntry) => rows.find((entry) => entry.rank === rankEntry).row);
+    // The priced collections in the module's profit order, then the thin
+    // ones; a collection with no figure stays last of all, as before.
+    let decorated = liquidity.thinLast(
+      ranked.map((rankEntry) => rows.find((entry) => entry.rank === rankEntry).row),
+      undefined,
+      (row) => row.profit_per_xp.value === null
+    );
 
     // Each collection's verdict reads its own stored level; can_do=1 keeps
     // only what the character can make, and the counts below recompute over
@@ -1855,10 +1910,11 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
       }
     }
 
-    // The catalogue and one cached /latest call for every priced item: the
-    // route's only upstream work (the price path, nothing else). A stored
-    // material's item id wins its resolution, as the collection tables do.
-    const mapping = await weirdgloop.getItemMapping();
+    // The catalogue and one cached /latest call for every priced item, and
+    // the feed's block averages for the components' volume: the route's only
+    // upstream work (the price path, nothing else). A stored material's item
+    // id wins its resolution, as the collection tables do.
+    const [mapping, feed] = await Promise.all([weirdgloop.getItemMapping(), liquidity.readFeed()]);
     const itemById = new Map(mapping.map((item) => [item.id, item]));
     const itemByName = new Map();
     for (const item of mapping) {
@@ -2130,6 +2186,44 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
           ? null
           : meanProfit * artefactsPerHour.value;
 
+      // The collection's outputs by the item the player sells (services/
+      // liquidity.js names the lead one): an ancient component sells inside
+      // the crate its price is based on, family.<size>_crate_size to a crate;
+      // a normal component sells as itself. Quantities are the mean per
+      // artefact of the priced ones - the row's own unit, so the rate scales
+      // them by the player's artefacts per hour - and the lead is the output
+      // carrying the most value, which the unit does not change.
+      const outputsByName = new Map();
+      const addOutput = (key, item, quantity, unitPrice) => {
+        if (!item) return;
+        const known = outputsByName.get(key) || { item: { id: item.id, name: item.name }, quantity: 0, unit_price: unitPrice };
+        known.quantity =
+          Number.isFinite(known.quantity) && Number.isFinite(quantity) ? known.quantity + quantity : null;
+        outputsByName.set(key, known);
+      };
+      for (const artefact of priced) {
+        for (const comp of artefact.special_components) {
+          const family = archaeologyDisassembly.familyFor(comp.short_name);
+          if (!family || !comp.price.basis) continue;
+          const small = comp.price.basis === 'small crate';
+          const crateName = small ? family.small_crate : family.large_crate;
+          const size = small ? family.small_crate_size : family.large_crate_size;
+          addOutput(
+            `crate:${crateName}`,
+            resolveItem(crateName),
+            Number.isFinite(comp.expected_per_artefact) && size > 0 ? comp.expected_per_artefact / size : null,
+            priceForName(crateName)
+          );
+        }
+        for (const comp of artefact.normal_components) {
+          addOutput(`component:${comp.name}`, resolveItem(comp.name), comp.expected_per_artefact, comp.price.value);
+        }
+      }
+      for (const output of outputsByName.values()) {
+        output.quantity = Number.isFinite(output.quantity) ? output.quantity / priced.length : null;
+      }
+      const lead = liquidity.leadOutput([...outputsByName.values()]);
+
       return {
         collection: {
           page_name: coll.page_name,
@@ -2140,6 +2234,16 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
         },
         artefacts,
         disassemblable_artefacts: priced.length,
+        // The lead output's traded volume and the verdict on selling the
+        // rate's worth of it; with no rate, the volume alone.
+        ...liquidity.assess({
+          item: lead ? lead.item : null,
+          outputPerHour:
+            lead && Number.isFinite(lead.quantity) && artefactsPerHour.value !== undefined
+              ? lead.quantity * artefactsPerHour.value
+              : null,
+          feed
+        }),
         profit_per_artefact: {
           value: meanProfit === null ? null : Math.round(meanProfit * 100) / 100,
           kind: 'live-computed',
@@ -2158,13 +2262,19 @@ router.get('/archaeology/disassembly', async (req, res, next) => {
       };
     });
 
-    const decorated = rankDisassemblyCollections(
-      rows.map((row) => ({
-        collection: row.collection,
-        profit_per_artefact: row.profit_per_artefact.value
-      }))
-    ).map((rankEntry) =>
-      rows.find((row) => row.collection.page_name === rankEntry.collection.page_name)
+    // The priced collections in profit order, then the thin ones: each group
+    // keeps the ranking's order; a collection with no figure stays last.
+    const decorated = liquidity.thinLast(
+      rankDisassemblyCollections(
+        rows.map((row) => ({
+          collection: row.collection,
+          profit_per_artefact: row.profit_per_artefact.value
+        }))
+      ).map((rankEntry) =>
+        rows.find((row) => row.collection.page_name === rankEntry.collection.page_name)
+      ),
+      undefined,
+      (row) => row.profit_per_artefact.value === null
     );
 
     const body = {
@@ -2200,7 +2310,7 @@ router.get('/smithing', async (req, res, next) => {
     const profileState = readProfile(req, res);
     if (profileState.handled) return;
 
-    const mapping = await weirdgloop.getItemMapping();
+    const [mapping, feed] = await Promise.all([weirdgloop.getItemMapping(), liquidity.readFeed()]);
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
     const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
 
@@ -2222,6 +2332,19 @@ router.get('/smithing', async (req, res, next) => {
       (name) => byName.get(String(name).toLowerCase())
     );
 
+    // Each row's output and its traded volume: the smithed item, the bar for
+    // a smelting recipe. The tables are per item and per XP - no rate - so a
+    // row that traded answers its volume and no verdict, and the thin rows
+    // (the outputs that did not trade) rank after the others; an unpriced row
+    // stays last of all, as before.
+    const barItem = byName.get(String(result.bar_name).toLowerCase()) || null;
+    const withVolume = (rows, itemOf) =>
+      liquidity.thinLast(
+        liquidity.decorate(rows, { itemOf, rateOf: () => null, feed }),
+        undefined,
+        (row) => !row.prices_known
+      );
+
     const body = {
       metal: result.metal,
       bar_name: result.bar_name,
@@ -2229,9 +2352,12 @@ router.get('/smithing', async (req, res, next) => {
       ...priceMeta(fetchedAt),
       scroll_modifier: result.scroll_modifier,
       high_alch_multiplier: result.high_alch_multiplier,
-      rows: result.rows,
+      rows: withVolume(result.rows, (row) => byName.get(String(row.name).toLowerCase()) || null),
       ranked_by: 'profit_per_xp',
-      from_scratch: fromScratch,
+      from_scratch: fromScratch && {
+        ...fromScratch,
+        rows: withVolume(fromScratch.rows, () => barItem)
+      },
       not_covered: result.not_covered,
       wiki: {
         page: smithingProfit.WIKI_PAGE,
@@ -2324,7 +2450,7 @@ router.get('/machines/:machine', async (req, res, next) => {
       chargeCostParam.value === undefined ? machine.defaultChargeCostGp : chargeCostParam.value;
     const chargeCostKind = chargeCostParam.value === undefined ? 'wiki-stated' : 'user-entered';
 
-    const mapping = await weirdgloop.getItemMapping();
+    const [mapping, feed] = await Promise.all([weirdgloop.getItemMapping(), liquidity.readFeed()]);
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
 
     const byName = new Map(mapping.map((entry) => [String(entry.name).toLowerCase(), entry]));
@@ -2414,7 +2540,14 @@ router.get('/machines/:machine', async (req, res, next) => {
         prices_known: pricesKnown,
         profit_per_item: round2(profitPerItem),
         profit_per_hour: round2(profitPerHour),
-        profit_kind: 'live-computed'
+        profit_kind: 'live-computed',
+        // The output's traded volume and the verdict on selling the machine's
+        // hourly output of it (services/liquidity.js).
+        ...liquidity.assess({
+          item: output ? { id: output.id, name: output.name } : { id: null, name: outputName },
+          outputPerHour: machine.itemsPerHour,
+          feed
+        })
       };
     });
 
@@ -2426,8 +2559,12 @@ router.get('/machines/:machine', async (req, res, next) => {
       if (bv === null) return -1;
       return bv - av;
     });
+    // The conversions in profit order, then the thin ones: a market that
+    // cannot absorb the machine's output ranks last, each group in order;
+    // an unpriced conversion stays last of all, as before.
+    const ordered = liquidity.thinLast(conversions, undefined, (c) => c.profit_per_hour === null);
 
-    const allPricesKnown = conversions.every((c) => c.prices_known);
+    const allPricesKnown = ordered.every((c) => c.prices_known);
 
     const body = {
       machine: machine.key,
@@ -2440,7 +2577,7 @@ router.get('/machines/:machine', async (req, res, next) => {
       wiki_stated_charge_cost_per_item_gp: machine.wikiStatedChargeCostPerItemGp,
       secondary_input: machine.secondaryInput,
       secondary_input_per_item: machine.secondaryInputPerItem,
-      conversions,
+      conversions: ordered,
       prices_known: allPricesKnown,
       charge_cost: chargeCost,
       warnings: [],
@@ -2497,21 +2634,48 @@ router.get('/xp', async (req, res, next) => {
     ).filter((row) => String(row.skill || '').toLowerCase() === wanted);
     // The wiki_titles cache is read once per request and handed to decoration;
     // per-requirement point queries here used to dominate the route's latency.
-    const itemsById = await loadItemIndex();
+    // The feed's block averages come in the same round of reads, for each
+    // method's output volume.
+    const [itemsById, feed] = await Promise.all([loadItemIndex(), liquidity.readFeed()]);
     const titlesByInput = wikiTitles.getCachedAll();
     const methods = rows.map((row) => decorateMethod(row, itemsById, titlesByInput));
 
-    res.json(
-      buildXpPlan({
-        skill: skill.value,
-        from: fromLevel,
-        to: toLevel,
-        methods,
-        curve: xpCurve,
-        priceMeta: priceMeta(weirdgloop.getCatalogueFetchedAt()),
-        now: Date.now()
+    const plan = buildXpPlan({
+      skill: skill.value,
+      from: fromLevel,
+      to: toLevel,
+      methods,
+      curve: xpCurve,
+      priceMeta: priceMeta(weirdgloop.getCatalogueFetchedAt()),
+      now: Date.now()
+    });
+    // Each method is judged on its lead output - the one carrying the most
+    // value per iteration - at the method's own action rate; a method whose
+    // output is thin ranks after the others, each group in the plan's order.
+    const decoratedById = new Map(methods.map((method) => [method.id, method]));
+    plan.methods = liquidity.thinLast(
+      plan.methods.map((row) => {
+        const method = decoratedById.get(row.id) || { outputs: [] };
+        const lead = liquidity.leadOutput(
+          (method.outputs || []).map((output) => ({
+            item: { id: output.id, name: output.name },
+            quantity: output.quantity,
+            unit_price: output.price
+          }))
+        );
+        const rate = row.iterations_per_hour;
+        return {
+          ...row,
+          ...liquidity.assess({
+            item: lead ? lead.item : null,
+            outputPerHour:
+              lead && rate !== null && Number.isFinite(lead.quantity) ? lead.quantity * rate : null,
+            feed
+          })
+        };
       })
     );
+    res.json(plan);
   } catch (error) {
     next(error);
   }
@@ -2573,9 +2737,23 @@ router.get('/disassembly', async (req, res, next) => {
          OR special_materials LIKE ? ESCAPE '\\'
     `).all(plainNeedle, jsonNeedle, plainNeedle, jsonNeedle);
     // Warm the catalogue; the shared id -> item index below is built with it
-    // (services/weirdgloop.js), never per request.
-    await weirdgloop.getItemMapping();
+    // (services/weirdgloop.js), never per request. The feed's block averages
+    // come in the same round of reads for the component's traded volume.
+    const [mapping, feed] = await Promise.all([weirdgloop.getItemMapping(), liquidity.readFeed()]);
     const byId = weirdgloop.getItemIndexCached().byId;
+    // The component every row makes, as the catalogue names it: the item
+    // whose volume the rows carry. A component the catalogue does not name
+    // answers no volume, with that reason.
+    const componentItem =
+      mapping.find(
+        (item) => item && item.name && String(item.name).trim().toLowerCase() === comp.toLowerCase()
+      ) || null;
+    const componentFields = (materialsPerHour) =>
+      liquidity.assess({
+        item: componentItem ? { id: componentItem.id, name: componentItem.name } : { id: null, name: comp },
+        outputPerHour: materialsPerHour,
+        feed
+      });
     const fetchedAt = weirdgloop.getCatalogueFetchedAt();
     const priceMeta = {
       kind: 'guide price (daily)',
@@ -2683,33 +2861,39 @@ router.get('/disassembly', async (req, res, next) => {
         };
       }
 
-      results.push(entry);
+      // The component's traded volume and the verdict on selling the
+      // materials this item yields in an hour (services/liquidity.js).
+      results.push({ ...entry, ...componentFields(entry.materials_per_hour) });
     }
 
-    // rank by cost per material ascending; unknowns last
-    results.sort((a, b) => {
-      const ca = a.cost_per_material;
-      const cb = b.cost_per_material;
-      if (ca == null && cb == null) return 0;
-      if (ca == null) return 1;
-      if (cb == null) return -1;
-      return ca - cb;
-    });
+    // rank by cost per material ascending; unknowns last; then the thin rows
+    const ranked = liquidity.thinLast(
+      results.sort((a, b) => {
+        const ca = a.cost_per_material;
+        const cb = b.cost_per_material;
+        if (ca == null && cb == null) return 0;
+        if (ca == null) return 1;
+        if (cb == null) return -1;
+        return ca - cb;
+      }),
+      undefined,
+      (row) => row.cost_per_material === null
+    );
 
     // No stored profile gives this component: an unknown component name, not
     // an empty answer.
-    if (results.length === 0) {
+    if (ranked.length === 0) {
       return badRequest(res, `no disassembly profile gives ${comp}`);
     }
 
-    const allKnown = results.every((r) => r.prices_known);
+    const allKnown = ranked.every((r) => r.prices_known);
 
     res.json({
       component: comp,
       invention_level: inventionLevel,
-      count: results.length,
+      count: ranked.length,
       prices_known: allKnown,
-      results,
+      results: ranked,
       not_covered: [
         'Disassembly XP is not computed.',
         'Augmented item levels beyond the x4 materials rule are not modelled.',

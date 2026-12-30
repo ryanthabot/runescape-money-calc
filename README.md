@@ -289,6 +289,30 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   method's own assumptions on that method. The Calculators page ships this as its
   Skill XP screen: pick a skill and a level range, and the skill's methods rank
   cheapest cost per XP first, with the wiki's stated profit beside the live one.
+- **Traded volume and liquidity** — every calculator row that sells an output
+  (the Invention machines, Smithing and its smelting view, the PvM drop lines, the
+  skill XP methods, Disassembly, Farming, Archaeology and its disassembly) carries
+  the output's traded volume and a verdict on whether the market takes what you
+  make: `volume: { one_hour, five_minute, fetched_at }` from the reported-trade
+  feed's 1-hour and 5-minute block averages (the same cached snapshots the item
+  page reads — one bulk request per endpoint per calculator request, never per
+  item), `output_per_hour` (what the row makes at your rate), `sell_through_minutes`
+  (how long the market takes to absorb an hour of that output: 60 × output per
+  hour ÷ the 1-hour volume) and `liquidity` — `liquid` when it is absorbed within
+  the hour, `slow` within a day, `thin` longer than a day or with no volume data
+  at all. These thresholds are the app's own rule, not the wiki's. An item the
+  feed did not list did not trade in the hour: `volume` is null with
+  `volume_reason` ("not traded in the last hour") and the verdict is `thin`, never
+  a 0 in disguise; a feed that cannot answer, or an output the catalogue cannot
+  name, answers no verdict with its reason. A row with no rate (the Smithing
+  tables are per item) states its volume and no verdict — none is invented. A row
+  with several outputs (a method, a disassembled artefact) is judged on the one
+  carrying the most value. In every list the thin rows rank after the others,
+  each group in the route's own order, and a row with no profit figure stays
+  last. The alchemiser sells nothing on the exchange and carries none of these.
+  The Calculators page shows the volume in the mono figure with its unit
+  ("12.3k/h traded") and the verdict as a Liquid / Slow / Thin badge, the
+  sell-through time in words as the tooltip ("~3 days to sell 10k at this rate").
 - **Buy planner** — `GET /api/buy_plan?itemId=&quantity=` splits a target purchase
   across the item's 4-hour Grand Exchange buy-limit windows: what to buy now, how many
   windows it takes, the last window's size and the estimated cost at the current guide
