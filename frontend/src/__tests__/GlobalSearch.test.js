@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useState } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import Dashboard from '../components/Dashboard';
@@ -193,6 +193,36 @@ describe('GlobalSearch', () => {
 
     await user.tab();
     expect(options[1]).toHaveFocus();
+  });
+
+  it('badges an item that matched by a nickname and leaves a name match plain', async () => {
+    api.searchAll.mockResolvedValue({
+      data: {
+        query: 'whip',
+        items: [
+          { id: 4151, name: 'Abyssal whip', matched_by: 'name' },
+          { id: 11698, name: 'Saradomin godsword', matched_by: 'nickname' }
+        ],
+        methods: [],
+        guides: []
+      }
+    });
+    const user = userEvent.setup();
+    renderApp();
+    await user.keyboard('{Control>}k{/Control}');
+    await user.type(screen.getByRole('combobox'), 'whip');
+    const options = await screen.findAllByRole('option');
+
+    // The nickname match wears the badge, and the badge is part of the
+    // option's name (its visible text, as words).
+    expect(within(options[0]).queryByText('Nickname')).toBeNull();
+    const badge = within(options[1]).getByText('Nickname');
+    expect(badge).toHaveClass('rs-badge');
+    expect(
+      screen.getByRole('option', { name: /^Saradomin godsword\s*Nickname$/ })
+    ).toBe(options[1]);
+    // The badge sits beside the name; the other groups' meta stays its own.
+    expect(within(options[1]).queryByText(/Built-in/)).toBeNull();
   });
 
   it('ignores a stale response that resolves after a newer one', async () => {

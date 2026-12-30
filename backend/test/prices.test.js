@@ -34,6 +34,15 @@ describe('GET /api/prices', () => {
     expect(res.body.prices['4151'].price).toBe(1600000);
   });
 
+  it('carries the canonical wiki page address beside the name', async () => {
+    // A list that resolves names here links them (item nicknames on
+    // Settings), the way search answers carry wiki_url. The address is
+    // pageUrl()'s, the app's one encoder.
+    const res = await request(app).get('/api/prices').query({ ids: '4151' });
+    expect(res.status).toBe(200);
+    expect(res.body.prices['4151'].wiki_url).toBe('https://runescape.wiki/w/Abyssal%20whip');
+  });
+
   it('omits unknown item ids', async () => {
     const res = await request(app).get('/api/prices').query({ ids: '4151,987654' });
     expect(res.status).toBe(200);

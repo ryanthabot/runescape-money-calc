@@ -1,10 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
-import { getApiErrorMessage, getStorage } from '../api';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createItemNickname,
+  deleteItemNickname,
+  getApiErrorMessage,
+  getItemNicknames,
+  getStorage,
+  renameItemNickname
+} from '../api';
+import { fromStoredUtc, formatDateLong } from '../dateTime';
 import { DEFAULT_LAYOUT, useLayout } from '../context/LayoutContext';
 import { useTheme } from '../context/ThemeContext';
 import Badge from '../components/Badge';
 import ChoiceCard from '../components/ChoiceCard';
 import Chip from '../components/Chip';
+import ConfirmModal from '../components/ConfirmModal';
 import {
   DataStatus,
   DataStatusSkeleton,
@@ -13,31 +22,48 @@ import {
   statusUpdatedAt,
   useMarketStatus
 } from '../components/DataStatus';
+import DataTable from '../components/DataTable';
+import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import { Field, Fieldset, TextInput } from '../components/FormControls';
+import ItemIcon, { itemIconUrl } from '../components/ItemIcon';
+import ItemName from '../components/ItemName';
+import ItemPicker from '../components/ItemPicker';
+import Modal from '../components/Modal';
 import Note from '../components/Note';
 import PageHeader from '../components/PageHeader';
 import PendingFigure from '../components/PendingFigure';
-import SkeletonStats from '../components/SkeletonStats';
 import Section from '../components/Section';
+import SkeletonStats from '../components/SkeletonStats';
 import Stat from '../components/Stat';
 import UnknownFigure from '../components/UnknownFigure';
+import { useCataloguePrices } from '../useCataloguePrices';
+import { useEditFocus } from '../useEditFocus';
 import WikiAttribution from '../components/WikiAttribution';
-import { CopyIcon, ExternalLinkIcon, FolderIcon, BarsIcon } from '../components/icons';
+import {
+  CopyIcon,
+  ExternalLinkIcon,
+  FolderIcon,
+  BarsIcon,
+  PlusIcon,
+  SearchIcon,
+  TrashIcon,
+  EditIcon
+} from '../components/icons';
 import { copyText } from '../clipboard';
 import '../styles/Settings.css';
 
 // Settings, in the direction (docs/design/direction.md, section 6.21): the
-// shared page header with the app's own status chip; then four regions, each
+// shared page header with the app's own status chip; then the regions, each
 // a Section in its layout's container — Appearance (the theme as two
 // press-chips, the layout as three choice cards with a preview each), Prices
-// (a strip of three Stats aging each kind of price the app reads), Your data
-// (the folder everything is kept in, with a Copy action, the archive's
-// coverage in words and the backup note)
-// and Sources (where the app's numbers come from). The page offers no refresh
-// and no interval: the backend exposes neither yet (section 6.21), and a
-// control that changes nothing would be a lie. An unknown figure is the em
-// dash with its reason, never 0.
+// (a strip of three Stats aging each kind of price the app reads), Nicknames
+// (the short names the player searches by, issue #533), Your data (the folder
+// everything is kept in, with a Copy action, the archive's coverage in words
+// and the backup note) and Sources (where the app's numbers come from). The
+// page offers no refresh and no interval: the backend exposes neither yet
+// (section 6.21), and a control that changes nothing would be a lie. An
+// unknown figure is the em dash with its reason, never 0.
 
 // The three kinds of price the app reads, in the order a player meets them.
 // Each tile ages its own kind by the moment the status route names for it;
@@ -154,6 +180,416 @@ const COPY_FAILED = 'Could not access the clipboard — select the folder and co
 // lands.
 const NO_FOLDER = Object.freeze({ attempt: null, status: 'loading', dir: null, error: null });
 
+// ---- Nicknames (issue #533) ----
+// The player's own item nicknames: the short names item search and Ctrl+K
+// match beside an item's own name (the community's ship with the app, these
+// live in the data folder). The list is the shared DataTable; a nickname is
+// added through the shared ItemPicker in the shared dialog, renamed in place
+// in its row, and removed through the shared danger dialog. The list's answer
+// belongs to one attempt, as the data folder's does: a mutation refetch keeps
+// the rows on screen while the region is busy, and never shows an older
+// attempt's answer over a newer one.
+
+const NO_NICKNAMES = Object.freeze({ attempt: null, status: 'loading', rows: [], error: null });
+
+const NICKNAME_MAX = 200; // parseName's cap, which the PUT and POST answers carry
+
+function NicknamesSection() {
+  const rootRef = useRef(null);
+
+  // The list, read once on mount and again after every mutation.
+  const [attempt, setAttempt] = useState(0);
+  const [list, setList] = useState(NO_NICKNAMES);
+  useEffect(() => {
+    let cancelled = false;
+    getItemNicknames().then(
+      (response) => {
+        if (cancelled) return;
+        setList({
+          attempt,
+          status: 'ready',
+          rows: (response.data && response.data.nicknames) || [],
+          error: null
+        });
+      },
+      (err) => {
+        if (cancelled) return;
+        console.error('Nickname list error:', err);
+        setList({
+          ...NO_NICKNAMES,
+          attempt,
+          status: 'error',
+          error: getApiErrorMessage(err, 'The nicknames could not be read.')
+        });
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
+  const refresh = useCallback(() => setAttempt((value) => value + 1), []);
+
+  // While a mutation's refetch is out the rows stay on screen and the region
+  // says it is busy; before the first answer, and after a failed one, there
+  // is nothing to keep.
+  const current =
+    list.attempt === attempt
+      ? list
+      : list.status === 'ready'
+        ? { ...list, attempt, refreshing: true }
+        : NO_NICKNAMES;
+  const rows = current.rows;
+
+  // The rows name items by id; their names and wiki pages come from the
+  // catalogue, one read for the whole list (the seam Saved and Frequent use).
+  const idsKey = rows.map((row) => row.api_item_id).join(',');
+  const ids = useMemo(() => (idsKey === '' ? [] : idsKey.split(',')), [idsKey]);
+  const {
+    prices,
+    loading: namesLoading,
+    error: namesError,
+    retry: retryNames
+  } = useCataloguePrices(ids);
+
+  const [notice, setNotice] = useState(null);
+
+  // Adding: the shared picker in the shared dialog, then the name.
+  const [adding, setAdding] = useState(null);
+  const openAdd = useCallback(
+    () => setAdding({ picked: null, nickname: '', saving: false, error: null }),
+    []
+  );
+
+  // Renaming: one row at a time, edited in place; the focus returns to the
+  // row's Rename button when the edit ends.
+  const [editing, setEditing] = useState(null);
+  useEditFocus(editing ? editing.id : null, rootRef);
+
+  // Removing: the shared danger dialog first.
+  const [removing, setRemoving] = useState(null);
+  const [removingBusy, setRemovingBusy] = useState(false);
+
+  const canSaveAdd = adding != null && adding.picked != null && adding.nickname.trim() !== '';
+
+  const saveAdd = async () => {
+    if (!adding || adding.saving || !canSaveAdd) return;
+    setAdding((prev) => (prev ? { ...prev, saving: true, error: null } : prev));
+    try {
+      await createItemNickname({ api_item_id: adding.picked.id, nickname: adding.nickname.trim() });
+      setAdding(null);
+      setNotice({ type: 'success', text: `Saved ${adding.nickname.trim()}.` });
+      refresh();
+    } catch (err) {
+      console.error('Nickname save error:', err);
+      setAdding((prev) =>
+        prev
+          ? { ...prev, saving: false, error: getApiErrorMessage(err, 'The nickname could not be saved.') }
+          : prev
+      );
+    }
+  };
+
+  const startRename = useCallback((row) => {
+    setEditing({ id: row.id, nickname: row.nickname, draft: row.nickname, saving: false, error: null });
+  }, []);
+
+  const saveRename = async () => {
+    if (!editing || editing.saving) return;
+    const nickname = editing.draft.trim();
+    if (nickname === '') {
+      setEditing((prev) => (prev ? { ...prev, error: 'Enter a nickname' } : prev));
+      return;
+    }
+    setEditing((prev) => (prev ? { ...prev, saving: true, error: null } : prev));
+    try {
+      await renameItemNickname(editing.id, { nickname });
+      setEditing(null);
+      setNotice({ type: 'success', text: `Renamed to ${nickname}.` });
+      refresh();
+    } catch (err) {
+      console.error('Nickname rename error:', err);
+      setEditing((prev) =>
+        prev
+          ? { ...prev, saving: false, error: getApiErrorMessage(err, 'The nickname could not be renamed.') }
+          : prev
+      );
+    }
+  };
+
+  const confirmRemove = async () => {
+    if (!removing || removingBusy) return;
+    setRemovingBusy(true);
+    try {
+      await deleteItemNickname(removing.id);
+      setRemoving(null);
+      setNotice({ type: 'success', text: `Removed ${removing.nickname}.` });
+      refresh();
+    } catch (err) {
+      console.error('Nickname delete error:', err);
+      setRemoving(null);
+      setNotice({
+        type: 'error',
+        text: getApiErrorMessage(err, 'The nickname could not be removed.')
+      });
+    } finally {
+      setRemovingBusy(false);
+    }
+  };
+
+  const isEditing = (row) => editing !== null && editing.id === row.id;
+
+  const columns = [
+    {
+      key: 'nickname',
+      label: 'Nickname',
+      sortable: true,
+      card: 'title',
+      value: (row) => row.nickname,
+      render: (row) =>
+        isEditing(row) ? (
+          <Field label="Nickname" error={editing.error} className="settings-nickname-edit">
+            <TextInput
+              autoFocus
+              size="sm"
+              maxLength={NICKNAME_MAX}
+              value={editing.draft}
+              onChange={(event) =>
+                setEditing((prev) => (prev ? { ...prev, draft: event.target.value, error: null } : prev))
+              }
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  saveRename();
+                } else if (event.key === 'Escape') {
+                  event.preventDefault();
+                  setEditing(null);
+                }
+              }}
+            />
+          </Field>
+        ) : (
+          row.nickname
+        )
+    },
+    {
+      key: 'item',
+      label: 'Item',
+      sortable: true,
+      card: 'line',
+      value: (row) => prices[String(row.api_item_id)]?.name,
+      render: (row) => {
+        if (namesLoading) return <PendingFigure short />;
+        // A failed read knows no name either: it is unknown, not missing.
+        if (namesError) return <UnknownFigure />;
+        const entry = prices[String(row.api_item_id)];
+        if (!entry || !entry.name) {
+          // An item the catalogue no longer lists: its id, never a name made up.
+          return <span className="rs-none">Item {row.api_item_id}</span>;
+        }
+        return (
+          <>
+            <ItemIcon src={itemIconUrl(entry.name)} name={entry.name} className="item-icon" />
+            <ItemName name={entry.name} wikiUrl={entry.wiki_url} className="item-name" />
+          </>
+        );
+      }
+    },
+    {
+      key: 'added',
+      label: 'Added',
+      sortable: true,
+      card: 'line',
+      value: (row) => fromStoredUtc(row.created_at)?.getTime(),
+      render: (row) => {
+        const date = fromStoredUtc(row.created_at);
+        return date ? formatDateLong(date) : <UnknownFigure />;
+      }
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      card: 'actions',
+      render: (row) =>
+        isEditing(row) ? (
+          <span className="rs-row-actions">
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm ds-btn--primary"
+              onClick={saveRename}
+              disabled={editing.saving}
+            >
+              {editing.saving && <span className="ds-btn-spinner" aria-hidden="true" />}
+              {editing.saving ? 'Saving…' : 'Save'}
+            </button>
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              onClick={() => setEditing(null)}
+              disabled={editing.saving}
+            >
+              Cancel
+            </button>
+          </span>
+        ) : (
+          <span className="rs-row-actions">
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              data-return-focus={row.id}
+              aria-label={`Rename ${row.nickname}`}
+              onClick={() => startRename(row)}
+            >
+              <EditIcon size={16} />
+              Rename
+            </button>
+            <button
+              type="button"
+              className="ds-btn ds-btn--sm"
+              aria-label={`Remove ${row.nickname}`}
+              onClick={() => setRemoving(row)}
+            >
+              <TrashIcon size={16} />
+              Remove
+            </button>
+          </span>
+        )
+    }
+  ];
+
+  const countText = `${rows.length} ${rows.length === 1 ? 'nickname' : 'nicknames'}`;
+
+  return (
+    <Section
+      className="settings-nicknames"
+      title="Nicknames"
+      caption="The short names item search and Ctrl+K match beside an item's own name. Yours are kept in your data folder."
+      action={
+        <button type="button" className="ds-btn ds-btn--primary" onClick={openAdd}>
+          <PlusIcon size={16} />
+          Add nickname
+        </button>
+      }
+      busy={current.refreshing}
+    >
+      {notice && (
+        <div
+          className={notice.type === 'success' ? 'success-message' : 'error-message'}
+          role={notice.type === 'success' ? 'status' : 'alert'}
+          aria-live={notice.type === 'success' ? 'polite' : 'assertive'}
+        >
+          {notice.text}
+        </div>
+      )}
+
+      {namesError && <ErrorState message={namesError} onRetry={retryNames} />}
+
+      <div ref={rootRef}>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          rowKey={(row) => row.id}
+          caption="Your item nicknames"
+          defaultSort={[{ name: 'nickname', direction: 'asc' }]}
+          maxSortKeys={1}
+          loading={current.status === 'loading'}
+          loadingLabel="Loading nicknames"
+          error={
+            current.status === 'error' ? (
+              <ErrorState message={current.error} onRetry={refresh} />
+            ) : null
+          }
+          empty={
+            <EmptyState
+              icon={SearchIcon}
+              title="No nicknames yet"
+              hint="Pick an item and give it a short name to find it in search and Ctrl+K."
+              actionLabel="Add a nickname"
+              onAction={openAdd}
+            />
+          }
+          summary={rows.length > 0 ? <span aria-live="polite">{countText}</span> : null}
+        />
+      </div>
+
+      {removing !== null && (
+        <ConfirmModal
+          title="Remove nickname?"
+          message={`Search will no longer match ${removing.nickname}. The item keeps its own name, and you can add the short name again.`}
+          confirmLabel="Remove"
+          busy={removingBusy}
+          onConfirm={confirmRemove}
+          onCancel={() => setRemoving(null)}
+        />
+      )}
+
+      {adding !== null && (
+        <Modal
+          size="lg"
+          title="Add a nickname"
+          icon={<PlusIcon size={20} />}
+          onClose={() => setAdding(null)}
+          busy={adding.saving}
+        >
+          <ItemPicker
+            onPick={(item) =>
+              setAdding((prev) => (prev ? { ...prev, picked: item, error: null } : prev))
+            }
+            onClose={() => setAdding(null)}
+            selectedId={adding.picked ? adding.picked.id : undefined}
+            pickLabel="Choose this item"
+            label="Find the item"
+          />
+          {adding.picked && (
+            <div className="settings-nickname-pick">
+              <span className="settings-nickname-pick-item">
+                <ItemIcon
+                  src={itemIconUrl(adding.picked.name)}
+                  name={adding.picked.name}
+                  className="item-icon"
+                />
+                <strong>{adding.picked.name}</strong>
+              </span>
+              <Field
+                label="Nickname"
+                hint={`The short name you will type to find ${adding.picked.name}.`}
+                error={adding.error}
+                className="settings-nickname-pick-name"
+              >
+                <TextInput
+                  autoFocus
+                  maxLength={NICKNAME_MAX}
+                  placeholder="e.g. whip"
+                  value={adding.nickname}
+                  onChange={(event) =>
+                    setAdding((prev) =>
+                      prev ? { ...prev, nickname: event.target.value, error: null } : prev
+                    )
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      saveAdd();
+                    }
+                  }}
+                />
+              </Field>
+              <button
+                type="button"
+                className="ds-btn ds-btn--primary"
+                onClick={saveAdd}
+                disabled={adding.saving || !canSaveAdd}
+              >
+                {adding.saving && <span className="ds-btn-spinner" aria-hidden="true" />}
+                {adding.saving ? 'Saving…' : 'Save nickname'}
+              </button>
+            </div>
+          )}
+        </Modal>
+      )}
+    </Section>
+  );
+}
+
 function Settings() {
   const { layout, setLayout, layouts } = useLayout();
   const { theme, setTheme } = useTheme();
@@ -223,7 +659,7 @@ function Settings() {
     <div className="settings-page">
       <PageHeader
         title="Settings"
-        subtitle="How the app looks, how fresh its prices are, and where your data lives."
+        subtitle="How the app looks, how fresh its prices are, the names you search by, and where your data lives."
         meta={<AppStatusChip />}
       />
 
@@ -293,6 +729,8 @@ function Settings() {
           </div>
         )}
       </Section>
+
+      <NicknamesSection />
 
       <Section
         className="settings-storage"

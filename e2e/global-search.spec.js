@@ -65,10 +65,14 @@ test('Ctrl+K finds an item by its community nickname', async ({ page }) => {
   await page.goto('/');
 
   // 'sgs' ships in the repository's community nickname file; the catalogue
-  // answer is the Saradomin godsword item page.
+  // answer is the Saradomin godsword item page. A nickname match is badged
+  // as such, so the option's name reads "Saradomin godsword Nickname".
   const dialog = await openPalette(page);
   await dialog.getByRole('combobox').fill('sgs');
-  await expect(dialog.getByRole('option', { name: 'Saradomin godsword' })).toBeVisible();
+  await expect(dialog.getByRole('option', { name: /Saradomin godsword/ })).toBeVisible();
+  await expect(
+    dialog.getByRole('option', { name: /Saradomin godsword/ }).getByText('Nickname')
+  ).toBeVisible();
   await page.keyboard.press('Enter');
 
   await expect(page).toHaveURL(/\/search\?item=11698/);
@@ -88,7 +92,7 @@ test('Ctrl+K finds an item by a nickname the player added', async ({ page }) => 
 
   const dialog = await openPalette(page);
   await dialog.getByRole('combobox').fill('my whip');
-  await expect(dialog.getByRole('option', { name: 'Abyssal whip' })).toBeVisible();
+  await expect(dialog.getByRole('option', { name: /Abyssal whip/ })).toBeVisible();
   await page.keyboard.press('Enter');
 
   await expect(page).toHaveURL(/\/search\?item=4151/);

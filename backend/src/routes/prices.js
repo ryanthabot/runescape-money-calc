@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const weirdgloop = require('../services/weirdgloop');
 const livePrices = require('../services/livePrices');
+const { pageUrl } = require('../services/wiki');
 
 const MAX_IDS = 100;
 
@@ -82,6 +83,11 @@ router.get('/', async (req, res, next) => {
         limit: item.limit || null,
         volume: item.volume || null,
         name: item.name,
+        // The item's canonical wiki page address, built by services/wiki's
+        // pageUrl() (the app's one encoder): a list that resolves names here
+        // can link them (item nicknames on Settings), the way the search
+        // answers carry wiki_url for their names.
+        wiki_url: item.name ? pageUrl(item.name) : null,
         // The /latest block's own instant for this item, whatever priced it;
         // null when the block carried none or never spoke for the id.
         timestamp: timestamps[id] || null,

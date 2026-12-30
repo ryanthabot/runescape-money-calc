@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as api from '../api';
 import { copyText } from '../clipboard';
+import { formatDateLong, fromStoredUtc } from '../dateTime';
 import { MarketStatusProvider } from '../components/DataStatus';
 import { LayoutProvider, LAYOUT_STORAGE_KEY } from '../context/LayoutContext';
 import { ThemeProvider } from '../context/ThemeContext';
@@ -18,7 +19,8 @@ import Settings from '../pages/Settings';
 
 const THEME_KEY = 'runescape-calc-theme';
 const DATA_DIR = 'C:\\Users\\Player\\AppData\\Roaming\\runescape-calc\\data';
-const SUBTITLE = 'How the app looks, how fresh its prices are, and where your data lives.';
+const SUBTITLE =
+  'How the app looks, how fresh its prices are, the names you search by, and where your data lives.';
 const COPY_FAILED = 'Could not access the clipboard — select the folder and copy it manually.';
 
 // A fixed local clock: 20 Dec 2026, 12:00. The chips age their figures
@@ -80,6 +82,7 @@ beforeEach(() => {
   pinClock();
   api.getMarketStatus.mockResolvedValue({ data: { ...STATUS } });
   api.getStorage.mockResolvedValue({ data: { data_dir: DATA_DIR } });
+  api.getItemNicknames.mockResolvedValue({ data: { count: 0, nicknames: [] } });
   copyText.mockResolvedValue(true);
 });
 
@@ -489,12 +492,345 @@ describe('Settings: Sources', () => {
   });
 });
 
+// ---- Nicknames (issue #533) ----
+// Two stored rows and the catalogue read that names their items. The stored
+// day is mid-day UTC, so the words the Added cell shows are the same day in
+// every timezone the suite can run in.
+const NICKNAMES = [
+  { id: 1, api_item_id: '4151', nickname: 'whippy', created_at: '2026-12-18 12:00:00' },
+  { id: 2, api_item_id: '1513', nickname: 'logs', created_at: '2026-12-19 12:00:00' }
+];
+const CATALOGUE = {
+  data: {
+    fetchedAt: ago(9 * MINUTE),
+    prices: {
+      4151: {
+        price: 1523456,
+        highalch: 72000,
+        lowalch: 48000,
+        limit: 4,
+        volume: 1234,
+        name: 'Abyssal whip',
+        wiki_url: 'https://runescape.wiki/w/Abyssal%20whip',
+        timestamp: null,
+        source: 'dump'
+      },
+      1513: {
+        price: 321,
+        highalch: 1,
+        lowalch: 0,
+        limit: 12000,
+        volume: null,
+        name: 'Magic logs',
+        wiki_url: 'https://runescape.wiki/w/Magic_logs',
+        timestamp: null,
+        source: 'dump'
+      }
+    }
+  }
+};
+
+const nicknamesRegion = () => region('settings-nicknames');
+const nicknameRow = (name) =>
+  within(nicknamesRegion()).getByRole('row', { name: new RegExp(name) });
+
+describe('Settings: Nicknames', () => {
+  // Each test stubs its own reads: an unstubbed second call answers the
+  // beforeEach default, and every Once stub is consumed by the page in the
+  // test that queues it.
+  const rejects422 = (message) =>
+    Object.assign(new Error(`Request failed with status code 422`), {
+      response: { data: { error: { message, status: 422 } } }
+    });
+  const rejects500 = () =>
+    Object.assign(new Error('Request failed with status code 500'), {
+      response: { data: { error: { message: 'Internal server error', status: 500 } } }
+    });
+
+  it('lists the player’s nicknames with the item named and linked, and the day each was added', async () => {
+    api.getItemNicknames.mockResolvedValue({
+      data: { count: NICKNAMES.length, nicknames: NICKNAMES }
+    });
+    api.getPrices.mockResolvedValue(CATALOGUE);
+    renderSettings();
+
+    expect(await screen.findByRole('row', { name: /whippy/ })).toBeInTheDocument();
+    const whipCell = nicknameRow('whippy');
+    expect(whipCell).toHaveTextContent('Abyssal whip');
+    const link = within(whipCell).getByRole('link', { name: 'Abyssal whip' });
+    expect(link).toHaveAttribute('href', 'https://runescape.wiki/w/Abyssal%20whip');
+    expect(link).toHaveAttribute('target', '_blank');
+    // The Added cell is formatDateLong of fromStoredUtc — the stored UTC day
+    // in the player's words.
+    expect(nicknameRow('logs')).toHaveTextContent(
+      formatDateLong(fromStoredUtc('2026-12-19 12:00:00'))
+    );
+    // The region names itself and what the list is for.
+    expect(within(nicknamesRegion()).getByRole('heading', { name: 'Nicknames' })).toBeInTheDocument();
+    expect(nicknamesRegion()).toHaveTextContent(/short names item search and Ctrl\+K match/);
+    // One catalogue read for the whole list.
+    expect(api.getPrices).toHaveBeenCalledWith(['4151', '1513']);
+    // The count rides the table's summary.
+    expect(within(nicknamesRegion()).getByText('2 nicknames')).toBeInTheDocument();
+  });
+
+  it('holds the list’s shape while it is read', () => {
+    api.getItemNicknames.mockReturnValue(new Promise(() => {}));
+    renderSettings();
+    expect(
+      within(nicknamesRegion()).getByRole('status', { name: 'Loading nicknames' })
+    ).toBeInTheDocument();
+    expect(within(nicknamesRegion()).queryByRole('row')).not.toBeInTheDocument();
+  });
+
+  it('a failed list read is the red plate with Retry, and the Retry reads it again', async () => {
+    api.getItemNicknames.mockRejectedValueOnce(rejects500()); // the mount read
+    api.getItemNicknames.mockResolvedValueOnce({
+      data: { count: NICKNAMES.length, nicknames: NICKNAMES }
+    }); // the Retry's read
+    api.getPrices.mockResolvedValue(CATALOGUE);
+    const user = userEvent.setup();
+    renderSettings();
+
+    const plate = await screen.findByRole('alert');
+    expect(plate).toHaveTextContent('Internal server error');
+
+    await user.click(within(plate).getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByRole('row', { name: /whippy/ })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('teaches the next action when there are none yet, and its action opens the shared dialog', async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    const empty = await screen.findByText('No nicknames yet');
+    expect(empty.closest('.empty-state')).not.toBeNull();
+    expect(screen.getByText(/Pick an item and give it a short name/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Add a nickname' }));
+    expect(screen.getByRole('dialog', { name: 'Add a nickname' })).toBeInTheDocument();
+    expect(api.getItemNicknames).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds a nickname through the shared picker: find the item, choose it, name it, save', async () => {
+    api.getItemNicknames.mockResolvedValue({
+      data: { count: NICKNAMES.length, nicknames: NICKNAMES }
+    });
+    api.getPrices.mockResolvedValue(CATALOGUE);
+    api.searchItems.mockResolvedValue({
+      data: {
+        count: 1,
+        items: [
+          {
+            id: 11698,
+            name: 'Saradomin godsword',
+            examine: 'A powerful sword.',
+            members: true,
+            icon: null,
+            wiki_url: 'https://runescape.wiki/w/Saradomin%20godsword'
+          }
+        ]
+      }
+    });
+    const user = userEvent.setup();
+    renderSettings();
+    await screen.findByRole('row', { name: /whippy/ });
+
+    await user.click(screen.getByRole('button', { name: 'Add nickname' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add a nickname' });
+
+    // The picker searches the catalogue within the dialog.
+    await user.type(within(dialog).getByLabelText('Find the item'), 'godsword');
+    await user.keyboard('{Enter}');
+    await user.click(within(dialog).getByRole('button', { name: 'Choose this item' }));
+
+    // The picked item is marked and named, and the name field waits for text.
+    const nameField = within(dialog).getByLabelText('Nickname');
+    expect(dialog.querySelector('.settings-nickname-pick-item')).toHaveTextContent(
+      'Saradomin godsword'
+    );
+    expect(screen.getByRole('button', { name: 'Save nickname' })).toBeDisabled();
+
+    await user.type(nameField, 'sgs mine');
+    await user.click(screen.getByRole('button', { name: 'Save nickname' }));
+
+    expect(api.createItemNickname).toHaveBeenCalledWith({ api_item_id: 11698, nickname: 'sgs mine' });
+    await waitFor(() => expect(api.getItemNicknames).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Add a nickname' })).not.toBeInTheDocument()
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved sgs mine.');
+  });
+
+  it('keeps the dialog open and says why when a save is refused', async () => {
+    api.searchItems.mockResolvedValue({
+      data: {
+        count: 1,
+        items: [{ id: 4151, name: 'Abyssal whip', icon: null, wiki_url: 'https://runescape.wiki/w/Abyssal%20whip' }]
+      }
+    });
+    api.createItemNickname.mockRejectedValue(rejects422('Nickname already saved for this item'));
+    const user = userEvent.setup();
+    renderSettings();
+
+    await user.click(screen.getByRole('button', { name: 'Add nickname' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add a nickname' });
+    await user.type(within(dialog).getByLabelText('Find the item'), 'whip');
+    await user.keyboard('{Enter}');
+    await user.click(within(dialog).getByRole('button', { name: 'Choose this item' }));
+    await user.type(within(dialog).getByLabelText('Nickname'), 'whippy');
+    await user.click(screen.getByRole('button', { name: 'Save nickname' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Nickname already saved for this item'
+    );
+    expect(screen.getByRole('dialog', { name: 'Add a nickname' })).toBeInTheDocument();
+    expect(api.getItemNicknames).toHaveBeenCalledTimes(1);
+  });
+
+  it('renames a nickname in place, refetches, and hands focus back to the row', async () => {
+    const renamed = NICKNAMES.map((row) =>
+      row.id === 1 ? { ...row, nickname: 'whipster' } : row
+    );
+    api.getItemNicknames.mockResolvedValueOnce({
+      data: { count: NICKNAMES.length, nicknames: NICKNAMES }
+    }); // the mount read
+    api.getItemNicknames.mockResolvedValueOnce({
+      data: { count: renamed.length, nicknames: renamed }
+    }); // the rename's refetch
+    api.getPrices.mockResolvedValue(CATALOGUE);
+    const user = userEvent.setup();
+    renderSettings();
+    await screen.findByRole('row', { name: /whippy/ });
+
+    await user.click(within(nicknameRow('whippy')).getByRole('button', { name: 'Rename whippy' }));
+    const field = screen.getByLabelText('Nickname');
+    expect(field).toHaveValue('whippy');
+    expect(field).toHaveFocus();
+
+    await user.clear(field);
+    await user.type(field, 'whipster');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(api.renameItemNickname).toHaveBeenCalledWith(1, { nickname: 'whipster' });
+    await waitFor(() => expect(api.getItemNicknames).toHaveBeenCalledTimes(2));
+    // The edit's input is gone and the row's own button has the focus again.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Rename whipster' })).toHaveFocus()
+    );
+    expect(screen.queryByLabelText('Nickname')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Renamed to whipster.');
+  });
+
+  it('says why in the field when a rename is refused, and Escape ends the edit without saving', async () => {
+    api.getItemNicknames.mockResolvedValue({
+      data: { count: NICKNAMES.length, nicknames: NICKNAMES }
+    });
+    api.getPrices.mockResolvedValue(CATALOGUE);
+    api.renameItemNickname.mockRejectedValue(rejects422('Nickname already saved for this item'));
+    const user = userEvent.setup();
+    renderSettings();
+    await screen.findByRole('row', { name: /logs/ });
+
+    await user.click(within(nicknameRow('logs')).getByRole('button', { name: 'Rename logs' }));
+    const field = screen.getByLabelText('Nickname');
+    await user.clear(field);
+    await user.type(field, 'whippy');
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nickname already saved for this item');
+    expect(screen.getByLabelText('Nickname')).toHaveValue('whippy');
+    expect(api.getItemNicknames).toHaveBeenCalledTimes(1);
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByLabelText('Nickname')).toBeNull();
+    expect(api.renameItemNickname).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes through the shared danger dialog, and the removal can be cancelled', async () => {
+    const after = NICKNAMES.filter((row) => row.id !== 1);
+    api.getItemNicknames.mockResolvedValueOnce({
+      data: { count: NICKNAMES.length, nicknames: NICKNAMES }
+    }); // the mount read
+    api.getItemNicknames.mockResolvedValueOnce({
+      data: { count: after.length, nicknames: after }
+    }); // the removal's refetch
+    api.getPrices.mockResolvedValue(CATALOGUE);
+    const user = userEvent.setup();
+    renderSettings();
+    await screen.findByRole('row', { name: /whippy/ });
+
+    await user.click(within(nicknameRow('whippy')).getByRole('button', { name: 'Remove whippy' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Remove nickname?' });
+    expect(dialog).toHaveTextContent(/Search will no longer match whippy/);
+
+    // Cancel removes nothing.
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('alertdialog', { name: 'Remove nickname?' })).not.toBeInTheDocument();
+    expect(api.deleteItemNickname).not.toHaveBeenCalled();
+
+    await user.click(within(nicknameRow('whippy')).getByRole('button', { name: 'Remove whippy' }));
+    await user.click(
+      within(screen.getByRole('alertdialog', { name: 'Remove nickname?' })).getByRole('button', {
+        name: 'Remove'
+      })
+    );
+    expect(api.deleteItemNickname).toHaveBeenCalledWith(1);
+    await waitFor(() => expect(api.getItemNicknames).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole('status')).toHaveTextContent('Removed whippy.');
+    expect(screen.queryByRole('row', { name: /whippy/ })).not.toBeInTheDocument();
+  });
+
+  it('says why when a removal fails', async () => {
+    api.getItemNicknames.mockResolvedValue({
+      data: { count: NICKNAMES.length, nicknames: NICKNAMES }
+    });
+    api.getPrices.mockResolvedValue(CATALOGUE);
+    api.deleteItemNickname.mockRejectedValue(rejects500());
+    const user = userEvent.setup();
+    renderSettings();
+    await screen.findByRole('row', { name: /logs/ });
+
+    await user.click(within(nicknameRow('logs')).getByRole('button', { name: 'Remove logs' }));
+    await user.click(
+      within(screen.getByRole('alertdialog', { name: 'Remove nickname?' })).getByRole('button', {
+        name: 'Remove'
+      })
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Internal server error');
+    // The row stays until the list says otherwise.
+    expect(nicknameRow('logs')).toBeInTheDocument();
+  });
+
+  it('answers a failed catalogue read with Retry, and the rows keep their names on it', async () => {
+    api.getItemNicknames.mockResolvedValue({
+      data: { count: NICKNAMES.length, nicknames: NICKNAMES }
+    });
+    api.getPrices.mockRejectedValueOnce(new Error('offline')); // the list's read
+    api.getPrices.mockResolvedValueOnce(CATALOGUE); // the Retry's read
+    const user = userEvent.setup();
+    renderSettings();
+    await screen.findByRole('row', { name: /whippy/ });
+
+    // A failed read knows no name: the em dash, never a made-up one.
+    expect(within(nicknameRow('whippy')).getByText('—')).toBeInTheDocument();
+    const retry = screen.getAllByRole('button', { name: 'Retry' })[0];
+    await user.click(retry);
+    expect(await within(nicknameRow('whippy')).findByRole('link', { name: 'Abyssal whip' })).toHaveAttribute(
+      'href',
+      'https://runescape.wiki/w/Abyssal%20whip'
+    );
+  });
+});
+
 // The same page in each layout's container: the regions are Sections (a Card,
 // a Panel or the Ledger sheet), and the wording never changes between them.
 describe('Settings in the three layouts', () => {
   const REGION_CLASSES = [
     'settings-appearance',
     'settings-prices',
+    'settings-nicknames',
     'settings-storage',
     'settings-sources'
   ];

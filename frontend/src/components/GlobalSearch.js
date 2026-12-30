@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getApiErrorMessage, searchAll } from '../api';
+import Badge from './Badge';
 import { isModalOpen } from './Modal';
 import { SearchIcon } from './icons';
 import '../styles/GlobalSearch.css';
@@ -36,6 +37,11 @@ function groupResults(results) {
   addGroup('items', 'Items', (results.items || []).map((item) => ({
     key: `item-${item.id}`,
     label: item.name,
+    // How the item matched, said where the name is: an item found by a short
+    // name (community or the player's own, the answer's matched_by) wears the
+    // neutral badge "Nickname"; a name match is the ordinary case and says
+    // nothing.
+    badge: item.matched_by === 'nickname' ? 'Nickname' : null,
     to: `/search?item=${item.id}`
   })));
   addGroup('methods', 'Methods', (results.methods || []).map((method) => ({
@@ -329,6 +335,7 @@ function GlobalSearchDialog({ onOpenChange }) {
                     onMouseEnter={() => highlightIndex(option.index)}
                   >
                     <span className="global-search-option-label">{option.label}</span>
+                    {option.badge && <Badge>{option.badge}</Badge>}
                     {option.meta && (
                       <span className="global-search-option-meta">{option.meta}</span>
                     )}

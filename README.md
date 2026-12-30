@@ -357,9 +357,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Search** — live RS3 item search with icons, alch values, buy limits, price history. Search
   matches nicknames too: the community's short names (`sgs`, `fsoa`, `ezk`, …) ship in
   `backend/src/data/item-nicknames.json` (checked against the live catalogue with
-  `npm run verify:nicknames --prefix backend`), the short names you add yourself are stored
-  locally through `POST /api/item_nicknames`, and each result says how it matched
-  (`matched_by: 'nickname' | 'name'`). The market home searches the Grand Exchange; a result
+  `npm run verify:nicknames --prefix backend`), and each result says how it matched
+  (`matched_by: 'nickname' | 'name'`). The short names you add yourself live on **Settings →
+  Nicknames**: pick an item through the shared picker, name it, rename it in place, remove it
+  — stored locally through `POST`/`PUT`/`DELETE /api/item_nicknames` (a rename keeps the row
+  and its item; a bad or already-taken name is answered 422). The market home searches the Grand Exchange; a result
   opens the item's own page (`/search?item=<id>`): both sides of the live market with their
   trade ages, the margin after tax and what to offer, the price chart with 7D / 1M /
   3M / 6M / 1Y ranges (each chip fetched at its own window, out to what the app has
@@ -390,7 +392,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   from the harvested wiki store with the age of the harvest that supplied them. An item
   with no stored bonuses answers an empty list, never zeros. No screen yet.
 - **Global search (Ctrl+K)** — one palette from any page over items, methods and guides, with
-  items found by name or nickname; arrow keys move, Enter opens the result, and the resulting
+  items found by name or nickname — a nickname match wears a **Nickname** badge beside the
+  item's name; arrow keys move, Enter opens the result, and the resulting
   URL (`?item=`, `?method=`, `?guide=`) can be refreshed or shared. While a modal dialog is
   open the shortcut is ignored: nothing takes focus above a dialog, and the palette returns
   once the dialog is closed.

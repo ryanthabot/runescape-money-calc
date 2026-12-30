@@ -45,6 +45,14 @@ export const getPrices = (ids) => api.get('/api/prices', { params: { ids: ids.jo
 // Live reported-trade prices: GET /api/prices/live?ids=a,b,c
 export const getLivePrices = (ids) => api.get('/api/prices/live', { params: { ids: ids.join(',') } });
 
+// Item nicknames: the player's own short names, kept beside the community's
+// shipped ones and matched by item search and Ctrl+K. PUT renames in place
+// (the row's id and item stay); 422 marks a bad or already-taken name.
+export const getItemNicknames = () => api.get('/api/item_nicknames');
+export const createItemNickname = (data) => api.post('/api/item_nicknames', data);
+export const renameItemNickname = (id, data) => api.put(`/api/item_nicknames/${id}`, data);
+export const deleteItemNickname = (id) => api.delete(`/api/item_nicknames/${id}`);
+
 // Saved items
 export const getSavedItems = () => api.get('/api/saved_items');
 export const getSavedGroups = () => api.get('/api/saved_items/groups');

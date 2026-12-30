@@ -75,6 +75,116 @@ describe('POST /api/item_nicknames', () => {
   });
 });
 
+describe('PUT /api/item_nicknames/:id', () => {
+  async function rename(id, body) {
+    return request(app).put(`/api/item_nicknames/${id}`).send(body);
+  }
+
+  it('renames a nickname and keeps the row id and its item', async () => {
+    const created = await postNickname({ api_item_id: 4151, nickname: 'whippy' });
+    const id = created.body.nickname.id;
+
+    const res = await rename(id, { nickname: 'flail' });
+    expect(res.status).toBe(200);
+    expect(res.body.message).toBe('Nickname renamed');
+    expect(res.body.nickname).toEqual(
+      expect.objectContaining({ id, api_item_id: '4151', nickname: 'flail' })
+    );
+
+    const list = await request(app).get('/api/item_nicknames');
+    const rows = list.body.nicknames.filter((row) => row.id === id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].nickname).toBe('flail');
+  });
+
+  it('trims the new name like POST does', async () => {
+    const created = await postNickname({ api_item_id: 1513, nickname: 'logs' });
+    const res = await rename(created.body.nickname.id, { nickname: '  magic logs  ' });
+    expect(res.status).toBe(200);
+    expect(res.body.nickname.nickname).toBe('magic logs');
+  });
+
+  it('answers a rename onto the row’s own name (any spelling) with the row', async () => {
+    const created = await postNickname({ api_item_id: 453, nickname: 'yew' });
+    const id = created.body.nickname.id;
+
+    const same = await rename(id, { nickname: 'yew' });
+    expect(same.status).toBe(200);
+    expect(same.body.nickname.id).toBe(id);
+
+    const respelt = await rename(id, { nickname: '  YEW  ' });
+    expect(respelt.status).toBe(200);
+    expect(respelt.body.nickname.id).toBe(id);
+  });
+
+  it('rejects a rename onto another row’s name for the same item with 422', async () => {
+    const first = await postNickname({ api_item_id: 4151, nickname: 'whippy' });
+    const second = await postNickname({ api_item_id: 4151, nickname: 'tenty' });
+
+    const res = await rename(second.body.nickname.id, { nickname: 'WHIPPY' });
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toBe('Nickname already saved for this item');
+
+    // The refused row keeps its own name.
+    const list = await request(app).get('/api/item_nicknames');
+    expect(list.body.nicknames.find((row) => row.id === second.body.nickname.id).nickname).toBe(
+      'tenty'
+    );
+    expect(list.body.nicknames.find((row) => row.id === first.body.nickname.id).nickname).toBe(
+      'whippy'
+    );
+  });
+
+  it('still allows the same name on a different item', async () => {
+    const whip = await postNickname({ api_item_id: 4151, nickname: 'whippy' });
+    const logs = await postNickname({ api_item_id: 1513, nickname: 'logs' });
+    const res = await rename(logs.body.nickname.id, { nickname: 'whippy' });
+    expect(res.status).toBe(200);
+    expect(res.body.nickname.nickname).toBe('whippy');
+    expect(res.body.nickname.api_item_id).toBe('1513');
+    expect(res.body.nickname.id).not.toBe(whip.body.nickname.id);
+  });
+
+  it('rejects a bad name with 422', async () => {
+    const created = await postNickname({ api_item_id: 4151, nickname: 'whippy' });
+    const id = created.body.nickname.id;
+    const cases = ['', '   ', 42, null, 'x'.repeat(201)];
+    for (const nickname of cases) {
+      const res = await rename(id, { nickname });
+      expect(res.status).toBe(422);
+      expect(res.body.error.message).toEqual(expect.any(String));
+    }
+    // A body with no nickname field at all is a bad name too.
+    const missing = await rename(id, {});
+    expect(missing.status).toBe(422);
+  });
+
+  it('answers 404 for an unknown or malformed id', async () => {
+    const missing = await rename(99999, { nickname: 'nothing' });
+    expect(missing.status).toBe(404);
+    expect(missing.body.error.message).toBe('Nickname not found');
+
+    const malformed = await rename('abc', { nickname: 'nothing' });
+    expect(malformed.status).toBe(404);
+  });
+
+  it('the renamed name is the one search matches from', async () => {
+    const created = await postNickname({ api_item_id: 4151, nickname: 'whippy' });
+    const id = created.body.nickname.id;
+    const renamed = await rename(id, { nickname: 'tenth whip' });
+    expect(renamed.status).toBe(200);
+
+    const found = await request(app).get('/api/search').query({ query: 'tenth whip' });
+    expect(found.status).toBe(200);
+    const match = found.body.items.find((item) => item.id === 4151);
+    expect(match).toBeDefined();
+    expect(match.matched_by).toBe('nickname');
+
+    const oldName = await request(app).get('/api/search').query({ query: 'whippy' });
+    expect(oldName.body.items.find((item) => item.id === 4151)).toBeUndefined();
+  });
+});
+
 describe('GET /api/item_nicknames and DELETE /api/item_nicknames/:id', () => {
   it('lists every stored nickname (local read)', async () => {
     const res = await request(app).get('/api/item_nicknames');
