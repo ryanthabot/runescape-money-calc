@@ -333,13 +333,17 @@ function eventLinkIn(text) {
 }
 
 function wikiPageUrl(title) {
+  // The app's one canonical pageUrl form (services/wiki.js pageUrl): each
+  // path segment encodeURIComponent-encoded - spaces as %20, never the wiki's
+  // underscore spelling - so a stored link renders the same way the shipped
+  // calendar's links do, and the offline link check accepts both.
   const path = String(title)
     .trim()
-    .replace(/ /g, '_')
     .split('/')
     .map((segment) => encodeURIComponent(segment))
-    .join('/');
-  return `https://runescape.wiki/w/${path.replace(/%3A/g, ':')}`;
+    .join('/')
+    .replace(/%3A/g, ':');
+  return `https://runescape.wiki/w/${path}`;
 }
 
 // Short plain text for a notes cell (references, templates and markup

@@ -33,7 +33,7 @@ function eventType(occurrences, extra = {}) {
   return {
     id: 'test-event',
     name: 'Test event',
-    wiki_url: 'https://runescape.wiki/w/Test_event',
+    wiki_url: 'https://runescape.wiki/w/Test%20event',
     occurrences,
     ...extra
   };
@@ -66,14 +66,14 @@ describe('listCalendar', () => {
       [
         occurrence('2026-06-01', '2026-06-03'),
         occurrence('2026-06-10', '2026-06-12'),
-        occurrence('2026-06-20', '2026-06-22', { wiki_url: 'https://runescape.wiki/w/Own_page' })
+        occurrence('2026-06-20', '2026-06-22', { wiki_url: 'https://runescape.wiki/w/Own%20page' })
       ],
       { id: 'test-event' }
     ),
     eventType([occurrence('2026-06-15', '2026-06-16')], {
       id: 'other-event',
       name: 'Other event',
-      wiki_url: 'https://runescape.wiki/w/Other_event'
+      wiki_url: 'https://runescape.wiki/w/Other%20event'
     })
   ];
 
@@ -88,14 +88,14 @@ describe('listCalendar', () => {
       start: '2026-06-10',
       end: '2026-06-12',
       status: 'current',
-      wiki_url: 'https://runescape.wiki/w/Test_event'
+      wiki_url: 'https://runescape.wiki/w/Test%20event'
     });
     expect(calendar.current[0].ends_in_seconds).toBe(
       Math.round((dayMs('2026-06-13') - now) / 1000)
     );
 
     expect(calendar.upcoming.map((entry) => entry.start)).toEqual(['2026-06-15', '2026-06-20']);
-    expect(calendar.upcoming[1].wiki_url).toBe('https://runescape.wiki/w/Own_page');
+    expect(calendar.upcoming[1].wiki_url).toBe('https://runescape.wiki/w/Own%20page');
     expect(calendar.upcoming[0].starts_in_seconds).toBe(
       Math.round((dayMs('2026-06-15') - now) / 1000)
     );
@@ -351,7 +351,7 @@ All times are in UTC.
         start: '2026-12-08',
         end: '2027-01-03',
         notes: '',
-        wiki_url: 'https://runescape.wiki/w/2026_Christmas_event'
+        wiki_url: 'https://runescape.wiki/w/2026%20Christmas%20event'
       }
     ]);
   });
@@ -368,7 +368,7 @@ All times are in UTC.
         start: '2027-12-08',
         end: '2028-01-03',
         notes: 'Runs into the new year.',
-        wiki_url: 'https://runescape.wiki/w/2027_Christmas_event'
+        wiki_url: 'https://runescape.wiki/w/2027%20Christmas%20event'
       }
     ]);
   });
@@ -385,7 +385,7 @@ All times are in UTC.
         start: '2027-12-08',
         end: '2028-01-03',
         notes: 'Runs until 5 January 2028.',
-        wiki_url: 'https://runescape.wiki/w/2027_Christmas_event'
+        wiki_url: 'https://runescape.wiki/w/2027%20Christmas%20event'
       }
     ]);
   });
@@ -489,7 +489,7 @@ All times are in UTC.
 | <ref>[[Update:Winter Update|announcement]]</ref>[[2026 Christmas event]] || [[8 December]] [[2026]] || [[3 January]] [[2027]]
 |}`;
     const [occurrence] = seasonalPatterns.parseEventTable(CITED_FIRST);
-    expect(occurrence.wiki_url).toBe('https://runescape.wiki/w/2026_Christmas_event');
+    expect(occurrence.wiki_url).toBe('https://runescape.wiki/w/2026%20Christmas%20event');
   });
 
   test('an unclosed ref in a dated cell keeps its dates out of the window', () => {
@@ -504,7 +504,7 @@ All times are in UTC.
       start: '2026-12-08',
       end: '2027-01-03',
       notes: 'Ends with a quest.',
-      wiki_url: 'https://runescape.wiki/w/2026_Christmas_event'
+      wiki_url: 'https://runescape.wiki/w/2026%20Christmas%20event'
     });
   });
 
@@ -523,7 +523,7 @@ All times are in UTC.
       start: '2026-12-08',
       end: '2027-01-03',
       notes: 'Notes.',
-      wiki_url: 'https://runescape.wiki/w/2026_Christmas_event'
+      wiki_url: 'https://runescape.wiki/w/2026%20Christmas%20event'
     });
   });
 
@@ -905,7 +905,7 @@ describe('mergeEventTypes', () => {
         end: '2027-01-18',
         announcement: '2027-01-02',
         notes: 'harvested',
-        wiki_url: 'https://runescape.wiki/w/2027_Double_XP'
+        wiki_url: 'https://runescape.wiki/w/2027%20Double%20XP'
       },
       // Not a day, and a type the file does not know: both ignored.
       { event_type_id: 'test-event', start: 'soon', end: '2027-01-01', notes: '' },
@@ -922,7 +922,7 @@ describe('mergeEventTypes', () => {
       start: '2027-01-08',
       end: '2027-01-18',
       notes: 'harvested',
-      wiki_url: 'https://runescape.wiki/w/2027_Double_XP'
+      wiki_url: 'https://runescape.wiki/w/2027%20Double%20XP'
     });
   });
 

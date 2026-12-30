@@ -3,6 +3,7 @@ useThrowawayDataDir();
 
 const seasonalEvents = require('../src/data/seasonal-events');
 const { validateEvents } = require('../src/services/seasonalPatterns');
+const { checkWikiLink, expectedHref } = require('../../e2e/link-check');
 
 // Shape of the shipped seasonal calendar (Vision Goal 9): the data file is
 // static game history read from the wiki, so this test is the only gate on its
@@ -23,7 +24,7 @@ describe('seasonal-events data file', () => {
 
   test('it carries the wiki attribution line and an access date', () => {
     expect(seasonalEvents.attribution).toBe('Data from the RuneScape Wiki');
-    expect(seasonalEvents.source_url).toBe('https://runescape.wiki/w/Double_XP');
+    expect(seasonalEvents.source_url).toBe('https://runescape.wiki/w/Double%20XP');
     expect(seasonalEvents.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
@@ -39,7 +40,11 @@ describe('seasonal-events data file', () => {
 
   // The holiday families reach back past 2019 (#862): every year the wiki's
   // Events navbox lists with a dated year page, down to each family's first
-  // event whose page states a real end date.
+  // event whose page states a real end date. The links carry the app's one
+  // canonical pageUrl form - spaces as %20, never the wiki's underscore
+  // spelling - because every URL in this file renders in a view, and the
+  // offline link check (e2e/link-check.js) answers unknown-title for any
+  // other form.
   test('each holiday family reaches back to the wiki\'s first dated event, every occurrence on its own year page', () => {
     const families = [
       { id: 'christmas-event', page: 'Christmas', oldest: 2005 },
@@ -53,9 +58,33 @@ describe('seasonal-events data file', () => {
       expect(Math.min(...years)).toBe(family.oldest);
       for (const occurrence of type.occurrences) {
         expect(occurrence.wiki_url).toMatch(
-          new RegExp(`^https://runescape\\.wiki/w/\\d{4}_${family.page}_event$`)
+          new RegExp(`^https://runescape\\.wiki/w/\\d{4}%20${family.page}%20event$`)
         );
       }
+    }
+  });
+
+  // Every URL in the file passes the offline link checker's full rule: the
+  // canonical pageUrl form of the title it names (the same gate the rendered
+  // view walks in e2e/link-check.spec.js, run here over the shipped data).
+  test('every wiki link in the file is the canonical pageUrl form of its title', () => {
+    const urls = new Set([seasonalEvents.source_url]);
+    for (const type of seasonalEvents.event_types) {
+      urls.add(type.wiki_url);
+      for (const occurrence of type.occurrences) {
+        if (occurrence.wiki_url) urls.add(occurrence.wiki_url);
+      }
+    }
+    expect(urls.size).toBeGreaterThan(60);
+    for (const url of urls) {
+      const title = decodeURIComponent(url.replace('https://runescape.wiki/w/', ''));
+      const result = checkWikiLink(
+        url,
+        { target: '_blank', rel: 'noopener noreferrer' },
+        new Set([title])
+      );
+      expect([url, result]).toEqual([url, { ok: true, title }]);
+      expect(url).toBe(expectedHref(title));
     }
   });
 
@@ -66,14 +95,14 @@ describe('seasonal-events data file', () => {
       start: '2005-12-19',
       end: '2006-01-04',
       notes: '',
-      wiki_url: 'https://runescape.wiki/w/2005_Christmas_event'
+      wiki_url: 'https://runescape.wiki/w/2005%20Christmas%20event'
     });
     expect(byId('christmas-event').occurrences.find((entry) => entry.start === '2017-12-11')).toEqual({
       announcement: null,
       start: '2017-12-11',
       end: '2018-01-08',
       notes: '',
-      wiki_url: 'https://runescape.wiki/w/2017_Christmas_event'
+      wiki_url: 'https://runescape.wiki/w/2017%20Christmas%20event'
     });
     // RuneScape's first holiday event was a one-day drop: a real window.
     expect(byId('halloween-event').occurrences.at(-1)).toEqual({
@@ -81,28 +110,28 @@ describe('seasonal-events data file', () => {
       start: '2001-10-31',
       end: '2001-10-31',
       notes: '',
-      wiki_url: 'https://runescape.wiki/w/2001_Halloween_event'
+      wiki_url: 'https://runescape.wiki/w/2001%20Halloween%20event'
     });
     expect(byId('halloween-event').occurrences.find((entry) => entry.start === '2018-10-08')).toEqual({
       announcement: null,
       start: '2018-10-08',
       end: '2018-11-05',
       notes: '',
-      wiki_url: 'https://runescape.wiki/w/2018_Halloween_event'
+      wiki_url: 'https://runescape.wiki/w/2018%20Halloween%20event'
     });
     expect(byId('easter-event').occurrences.at(-1)).toEqual({
       announcement: null,
       start: '2005-03-21',
       end: '2005-04-04',
       notes: '',
-      wiki_url: 'https://runescape.wiki/w/2005_Easter_event'
+      wiki_url: 'https://runescape.wiki/w/2005%20Easter%20event'
     });
     expect(byId('easter-event').occurrences.find((entry) => entry.start === '2017-04-10')).toEqual({
       announcement: null,
       start: '2017-04-10',
       end: '2017-05-15',
       notes: '',
-      wiki_url: 'https://runescape.wiki/w/2017_Easter_event'
+      wiki_url: 'https://runescape.wiki/w/2017%20Easter%20event'
     });
   });
 

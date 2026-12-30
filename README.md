@@ -160,6 +160,23 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   and a rune without one leaves the rune cost and profit unknown too, never free.
   The list loads in chunks as you scroll: a later chunk that fails leaves the rows on screen
   in place, with a Retry under them for that chunk.
+- **News & updates** — the market-intelligence page (`/news`, in the Market group), four tabs
+  over the app's own stores, never an upstream call on a view. **Warnings** — the items you
+  hold or watch that a stored game update names (`GET /api/news/warnings`): one row each with
+  the item's sprite and page link, its Held / Watched kinds, the `match` / `candidate` label
+  the matcher actually asserts, the announcement linked to Jagex's post with its age, and the
+  wiki Update page linked with the age of its cached text; announcements in the window with
+  no joined page are counted in a note, never guessed into warnings. **Feed** — Jagex's
+  official news RSS, newest first (`GET /api/news`), every row linked to the post, the
+  harvest's stamp the tab's age chip. **Updates** — how one announcement moved prices
+  (`GET /api/news/:id/impact`): pick an announcement and the page ranks the items that moved
+  5% or more across its 7-day window, each with its run-up beside it; one too recent to
+  measure, or outside the stored history, says so instead of an empty table. **Seasonal** —
+  the Double XP and holiday calendar with its wiki links, and one item's track record around
+  each event: per event type the hold rate and the mean run-up, during-window move and post
+  drift, labelled `Holding` (recommended) or `Broken` (never recommended) once at least three
+  of its windows are observed. Wiki-derived content carries the attribution line, and every
+  wiki link opens outside the app.
 - **Calculators** — Invention machine calculators at live prices: the alchemiser
   (`GET /api/calculators/alchemiser`) plus plank maker, automatic hide tanner and
   partial potion producer (`GET /api/calculators/machines/:machine`), each pricing
@@ -700,7 +717,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   post-window drift, each figure with its kind and age; occurrences the archive does not
   cover are listed as unobserved, never as 0. Each event type is labelled `holding`,
   `broken` or `insufficient_history` (at least three observations, and a hold rate of 0.6
-  to hold) - a broken pattern is labelled and never recommended. No screen yet.
+  to hold) - a broken pattern is labelled and never recommended. The News & updates page's
+  Seasonal tab shows the calendar and the track record.
 - Wiki harvests are stored locally too. Archaeology collections fill
   `archaeology_collections`, `archaeology_collection_artefacts`, `archaeology_artefacts`
   and `archaeology_artefact_materials` with each collection's chronotes, level, collector
@@ -807,7 +825,8 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   name still warns; announcements with no joined page
   surface as unjoined, never guessed. The harvest starts on
   `POST /api/news/updates/harvest` (`GET /api/news/updates/harvest-status` reports progress)
-  and the startup refresh (older than 7 days) - never on a GET. No UI yet.
+  and the startup refresh (older than 7 days) - never on a GET. The News & updates page's
+  Warnings tab shows them.
 
 `getItemMapping()` merges the sources into one item shape in
 `backend/src/services/itemData.js` (`mergeItemData`): the mapping supplies everything except
@@ -1031,7 +1050,7 @@ detail GET.
 │       ├── dateTime.js  # the one date/time formatter: en-US pinned, chart days in UTC
 │       ├── components/ # shared shell and controls (MoneyInput, EmptyState, …)
 │       └── pages/      # Search, Saved, Watchlist, Alerts, Frequent, Collections, Methods, Guides,
-│                       # Screener, HighAlch, Calculators, MyMethods, ShareImport, Trades
+│                       # Screener, HighAlch, News, Calculators, MyMethods, ShareImport, Trades
 └── shared/         # isomorphic method share codec (used by frontend + tests)
 ```
 

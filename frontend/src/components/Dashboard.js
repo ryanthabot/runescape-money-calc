@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import {
   CoinsIcon, SearchIcon, StarIcon, ClockIcon, FolderIcon, BookIcon, EyeIcon,
   BellIcon, TrendIcon, SparkleIcon, EditIcon, MoonIcon, SunIcon, MenuIcon, XIcon, InboxIcon,
-  SettingsIcon, CalculatorIcon, SwapIcon
+  SettingsIcon, CalculatorIcon, SwapIcon, NewsIcon
 } from './icons';
 import GlobalSearch from './GlobalSearch';
 import DataStatus, {
@@ -29,6 +29,7 @@ const NAV_SECTIONS = [
       { to: '/screener', text: 'Screener', Icon: TrendIcon },
       { to: '/alch', text: 'High Alch', Icon: SparkleIcon },
       { to: '/shops', text: 'Shop Deals', Icon: InboxIcon },
+      { to: '/news', text: 'News & updates', Icon: NewsIcon },
     ],
   },
   {

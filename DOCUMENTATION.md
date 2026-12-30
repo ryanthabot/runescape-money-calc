@@ -172,7 +172,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   of rows instead of the whole retained archive;
   a type needs `MIN_OBSERVATIONS` (3) observed occurrences before it is labelled
   `holding` or `broken` by `HOLD_RATE` (0.6, `holding` at or above it), and `broken` is
-  never recommended. A malformed data entry fails the shape test, not startup. No UI yet.
+  never recommended. A malformed data entry fails the shape test, not startup. The News &
+  updates page's Seasonal tab shows the calendar and an item's track record.
 
 - **Methods engine** (schema `003_methods.sql`, `routes/methods.js`, seeds in
   `src/data/seed-methods.json` + `services/methodsSeed.js`): 25 built-in seed skilling methods (plus wiki-harvested guides), every
@@ -609,7 +610,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   pagination, and starts no upstream call. The store only accumulates
   (upsert by `guid`, no deletion sweep), so an announcement that drops off the feed's recent
   window keeps its row. A malformed 200 body is a failed run: nothing is written and
-  `news_status` records the error. No UI yet.
+  `news_status` records the error. The News & updates page's Feed tab lists the store.
 - **Update impact** (`services/updateImpact.js`, `GET /api/news/:id/impact` on `routes/news.js`):
   for one stored announcement, the app's own price history is scanned in two named windows
   around its `pub_date` - `PRE_WINDOW_DAYS = 7` before (the run-up and speculation) and
@@ -625,7 +626,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   announcement not published yet, or a post window that has not elapsed - a Future Update)
   with the stated reason, or `insufficient_coverage` with the stored `coverage` range named
   when the announcement's window falls outside it. It is read-only and starts no upstream
-  work. No UI yet.
+  work. The News & updates page's Updates tab ranks the movers and says which of the three
+  states an announcement is in.
 - **Wiki Update index and update warnings** (`services/updateHarvest.js`, the pure matcher
   `services/updateMatcher.js`, schema `024_wiki_updates.sql`, routes beside the news feed's in
   `routes/news.js`): the wiki's Update namespace index — the `update` Bucket that
@@ -684,8 +686,8 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   canonical link) and the wiki Update page (title, link, matched URL, cached-text age); it also
   answers `unjoined` (the window's announcements with no joined page, never guessed into
   warnings), `announcements_checked` and `checked_at`. A watchlist and portfolio with no
-  matches answer `{ warnings: [], ... }` honestly. No UI yet: the warnings view waits for the
-  design lead.
+  matches answer `{ warnings: [], ... }` honestly. The News & updates page's Warnings tab
+  shows them.
 - **Share links** (`shared/methodCodec.js`): isomorphic base64url codec; methods encode
   into `…/share#RS3M1.<payload>` URLs (versioned, validated, utf8-safe) — zero server
   involvement; `/share` page decodes and saves. Import holds the codec's own caps:
