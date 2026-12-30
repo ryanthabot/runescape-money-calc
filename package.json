@@ -14,6 +14,7 @@
     "build:backend": "cd backend && npm ci --omit=dev",
     "rebuild:native": "node scripts/rebuild-native.js",
     "smoke:packaged": "node scripts/smoke-packaged.js",
+    "smoke:upgrade": "node scripts/upgrade-smoke.js",
     "build:desktop": "node scripts/build-desktop.js",
     "icon": "node desktop/build-icon.js"
   },

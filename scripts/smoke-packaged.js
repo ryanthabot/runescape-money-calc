@@ -548,9 +548,11 @@ module.exports = {
   healthUrl,
   pollUntilHealthy,
   parsePortOwner,
+  findFreePort,
   stopApp,
   waitForExit,
   startApp,
+  removeScratchDir,
   diagnoseBackendStart,
   main
 };
