@@ -1,0 +1,2886 @@
+{
+  "source": {
+    "accessed": "2026-12-29",
+    "note": "The Crafting money-maker transcribes the wiki's own static Crafting calculators (Calculator:Crafting/*): the gem-cutting, jewellery (its Gold, Silver and Cut gems tabs), untanned-hides (Tanner route), glass, clay (pottery) and battlestaves tables. One row per calculator row: the output item, its inputs, the wiki-stated Crafting level and XP per action. Names and quantities are the wiki rows' own; prices are never stored here.",
+    "pages": [
+      {
+        "page": "Calculator:Crafting/Gem cutting",
+        "page_id": 74640,
+        "revision_id": 37291231,
+        "revision_timestamp": "2026-11-23T21:37:32Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Gem_cutting"
+      },
+      {
+        "page": "Calculator:Crafting/Jewellery",
+        "page_id": 87816,
+        "revision_id": 37205951,
+        "revision_timestamp": "2026-10-13T11:32:06Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Jewellery"
+      },
+      {
+        "page": "Calculator:Crafting/Hides",
+        "page_id": 70280,
+        "revision_id": 37344434,
+        "revision_timestamp": "2026-12-14T23:11:38Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Hides"
+      },
+      {
+        "page": "Calculator:Crafting/Glass",
+        "page_id": 272193,
+        "revision_id": 37205949,
+        "revision_timestamp": "2026-10-13T11:27:49Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Glass"
+      },
+      {
+        "page": "Calculator:Crafting/Other",
+        "page_id": 277027,
+        "revision_id": 37207231,
+        "revision_timestamp": "2026-10-14T10:04:28Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Other"
+      },
+      {
+        "page": "Calculator:Crafting/Battlestaves",
+        "page_id": 91758,
+        "revision_id": 37205915,
+        "revision_timestamp": "2026-10-13T10:57:20Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Battlestaves"
+      }
+    ]
+  },
+  "boosts": {
+    "crystal_chisel": {
+      "double_chance": 0.02,
+      "recharge_coins": 1500,
+      "recharge_gems": 56,
+      "gems": [
+        "Sapphire",
+        "Emerald",
+        "Ruby",
+        "Diamond",
+        "Dragonstone"
+      ],
+      "note": "Calculator:Crafting/Gem cutting's crystal-chisel table, the only boost its own formula prices: a 2% chance of doubling the cut gem at a recharge cost of 1500 coins per 56 gems (1500/56 per gem), stated in the table's own footnote.",
+      "wiki": {
+        "page": "Calculator:Crafting/Gem cutting",
+        "page_id": 74640,
+        "revision_id": 37291231,
+        "revision_timestamp": "2026-11-23T21:37:32Z",
+        "url": "https://runescape.wiki/w/Calculator:Crafting/Gem_cutting"
+      }
+    },
+    "scroll_of_dexterity": {
+      "save_rule": "Saves one material when the item is crafted from three or more of the same material; the expected cost of the saved material and its tanning fee is multiplied by (1 - chance).",
+      "chances": {
+        "Snake hide (swamp)": 0.3,
+        "Green dragonhide": 0.25,
+        "Blue dragonhide": 0.2,
+        "Red dragonhide": 0.15,
+        "Black dragonhide": 0.1,
+        "Royal dragonhide": 0.05
+      },
+      "note": "The scroll of dexterity's stated per-material save chances (its page's table: Snakeskin 30%, green dragon leather 25%, blue 20%, red 15%, black 10%, royal 5%), keyed here by the hide each row buys - the tanner-route rows price the hide with its tanning fee, so the save applies to both. Materials the scroll page states no chance for (cowhide leathers, clay, molten glass, gems, orbs) are not affected. The wiki's own Hides calculator states the chance 'is not taken into account'; this route applies the stated chances where the item needs three or more of the same material.",
+      "wiki": {
+        "page": "Scroll of dexterity",
+        "page_id": 498826,
+        "revision_id": 37296464,
+        "revision_timestamp": "2026-11-26T00:55:48Z",
+        "url": "https://runescape.wiki/w/Scroll_of_dexterity"
+      }
+    },
+    "brooch_of_the_gods": {
+      "extra_chance": 0.05,
+      "needs_scroll": true,
+      "note": "The brooch of the gods increases the chance to save a material by an additive 5% (its page and the scroll page state it) and needs the scroll of dexterity read first; without the scroll it raises nothing.",
+      "wiki": {
+        "page": "Scroll of dexterity",
+        "page_id": 498826,
+        "revision_id": 37296464,
+        "revision_timestamp": "2026-11-26T00:55:48Z",
+        "url": "https://runescape.wiki/w/Scroll_of_dexterity"
+      }
+    }
+  },
+  "removed_boosts": {
+    "portable_crafter": {
+      "note": "The portable crafter (a 10% XP boost and a 10% chance to save a hide or clay per item, doubled by the brooch) is not priced: the wiki removed the item from the game on 23 November 2026 and marks its leather calculator Obsolete for exactly that, so the wiki's own formula no longer distinguishes it.",
+      "wiki": {
+        "page": "Portable crafter",
+        "page_id": 538942,
+        "revision_id": 37296375,
+        "revision_timestamp": "2026-11-25T23:11:16Z",
+        "url": "https://runescape.wiki/w/Portable_crafter"
+      }
+    },
+    "crafting_cape_perk": {
+      "note": "The Crafting cape's perk (unlimited thread while crafting leather or starbloom, and a 0.75% chance to cut all gems of one type in the backpack at once) changes no figure the calculators price: thread cost is excluded already and the mass cut changes how many gems are cut at once, not the profit per gem.",
+      "wiki": {
+        "page": "Crafting cape",
+        "page_id": 53471,
+        "revision_id": 37242574,
+        "revision_timestamp": "2026-11-13T21:41:38Z",
+        "url": "https://runescape.wiki/w/Crafting_cape"
+      }
+    }
+  },
+  "methods_outputs": [
+    "Green dragonhide body",
+    "Hard leather body",
+    "Air battlestaff"
+  ],
+  "tables": {
+    "gem_cutting": [
+      {
+        "output": "Opal",
+        "level": 1,
+        "xp": 15,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut opal",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": false
+      },
+      {
+        "output": "Jade",
+        "level": 13,
+        "xp": 20,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut jade",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": false
+      },
+      {
+        "output": "Red topaz",
+        "level": 16,
+        "xp": 25,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut red topaz",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": false
+      },
+      {
+        "output": "Sapphire",
+        "level": 20,
+        "xp": 50,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut sapphire",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": true
+      },
+      {
+        "output": "Emerald",
+        "level": 27,
+        "xp": 67.5,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut emerald",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": true
+      },
+      {
+        "output": "Ruby",
+        "level": 34,
+        "xp": 85,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut ruby",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": true
+      },
+      {
+        "output": "Diamond",
+        "level": 43,
+        "xp": 107.5,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut diamond",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": true
+      },
+      {
+        "output": "Dragonstone",
+        "level": 55,
+        "xp": 137.5,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut dragonstone",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": true
+      },
+      {
+        "output": "Moonstone",
+        "level": 67,
+        "xp": 167.5,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut moonstone",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": false
+      },
+      {
+        "output": "Onyx",
+        "level": 72,
+        "xp": 180,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut onyx",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": false
+      },
+      {
+        "output": "Hydrix",
+        "level": 79,
+        "xp": 197.5,
+        "inputs": [
+          {
+            "role": "uncut gem",
+            "name": "Uncut hydrix",
+            "quantity": 1
+          }
+        ],
+        "crystal_chisel_table": false
+      }
+    ],
+    "jewellery": [
+      {
+        "tab": "gold",
+        "output": "Gold ring",
+        "output_quantity": 1,
+        "level": 5,
+        "xp": 15,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "gold",
+        "output": "Gold necklace",
+        "output_quantity": 1,
+        "level": 6,
+        "xp": 20,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "gold",
+        "output": "Gold bracelet",
+        "output_quantity": 1,
+        "level": 7,
+        "xp": 25,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "gold",
+        "output": "Gold amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 8,
+        "xp": 30,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "gold",
+        "output": "Gold amulet",
+        "output_quantity": 1,
+        "level": 8,
+        "xp": 34,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "silver",
+        "output": "Unstrung symbol",
+        "output_quantity": 1,
+        "level": 16,
+        "xp": 50,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "silver",
+        "output": "Unblessed symbol",
+        "output_quantity": 1,
+        "level": 16,
+        "xp": 54,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "silver",
+        "output": "Unstrung emblem",
+        "output_quantity": 1,
+        "level": 17,
+        "xp": 50,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "silver",
+        "output": "Unpowered symbol",
+        "output_quantity": 1,
+        "level": 17,
+        "xp": 54,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "silver",
+        "output": "Silver sickle",
+        "output_quantity": 1,
+        "level": 18,
+        "xp": 50,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "silver",
+        "output": "Silver bolts (unf)",
+        "output_quantity": 10,
+        "level": 21,
+        "xp": 50,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "silver",
+        "output": "Tiara",
+        "output_quantity": 1,
+        "level": 23,
+        "xp": 52.5,
+        "inputs": [
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Lapis lazuli ring",
+        "output_quantity": 1,
+        "level": 11,
+        "xp": 38,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Lapis lazuli gem",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Opal ring",
+        "output_quantity": 1,
+        "level": 1,
+        "xp": 10,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Opal",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Opal necklace",
+        "output_quantity": 1,
+        "level": 16,
+        "xp": 11.5,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Opal",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Opal bracelet",
+        "output_quantity": 1,
+        "level": 22,
+        "xp": 12.5,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Opal",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Opal amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 27,
+        "xp": 15,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Opal",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Opal amulet",
+        "output_quantity": 1,
+        "level": 27,
+        "xp": 17.5,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Opal",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Jade ring",
+        "output_quantity": 1,
+        "level": 13,
+        "xp": 13,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Jade",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Jade necklace",
+        "output_quantity": 1,
+        "level": 25,
+        "xp": 15,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Jade",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Jade bracelet",
+        "output_quantity": 1,
+        "level": 29,
+        "xp": 17,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Jade",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Jade amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 34,
+        "xp": 20,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Jade",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Jade amulet",
+        "output_quantity": 1,
+        "level": 34,
+        "xp": 22.5,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Jade",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Topaz ring",
+        "output_quantity": 1,
+        "level": 16,
+        "xp": 15,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Red topaz",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Topaz necklace",
+        "output_quantity": 1,
+        "level": 32,
+        "xp": 20,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Red topaz",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Topaz bracelet",
+        "output_quantity": 1,
+        "level": 38,
+        "xp": 25,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Red topaz",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Topaz amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 45,
+        "xp": 30,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Red topaz",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Topaz amulet",
+        "output_quantity": 1,
+        "level": 45,
+        "xp": 32.5,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Red topaz",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Silver bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Sapphire ring",
+        "output_quantity": 1,
+        "level": 20,
+        "xp": 40,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Sapphire",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Sapphire necklace",
+        "output_quantity": 1,
+        "level": 22,
+        "xp": 55,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Sapphire",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Sapphire bracelet",
+        "output_quantity": 1,
+        "level": 23,
+        "xp": 60,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Sapphire",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Sapphire amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 24,
+        "xp": 65,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Sapphire",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Sapphire amulet",
+        "output_quantity": 1,
+        "level": 24,
+        "xp": 69,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Sapphire",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Emerald ring",
+        "output_quantity": 1,
+        "level": 27,
+        "xp": 55,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Emerald",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Emerald necklace",
+        "output_quantity": 1,
+        "level": 29,
+        "xp": 60,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Emerald",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Emerald bracelet",
+        "output_quantity": 1,
+        "level": 30,
+        "xp": 65,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Emerald",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Emerald amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 31,
+        "xp": 70,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Emerald",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Emerald amulet",
+        "output_quantity": 1,
+        "level": 31,
+        "xp": 74,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Emerald",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Ruby ring",
+        "output_quantity": 1,
+        "level": 34,
+        "xp": 70,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Ruby",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Ruby necklace",
+        "output_quantity": 1,
+        "level": 40,
+        "xp": 75,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Ruby",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Ruby bracelet",
+        "output_quantity": 1,
+        "level": 42,
+        "xp": 80,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Ruby",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Ruby amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 50,
+        "xp": 85,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Ruby",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Ruby amulet",
+        "output_quantity": 1,
+        "level": 50,
+        "xp": 89,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Ruby",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Diamond ring",
+        "output_quantity": 1,
+        "level": 43,
+        "xp": 85,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Diamond",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Diamond necklace",
+        "output_quantity": 1,
+        "level": 56,
+        "xp": 90,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Diamond",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Diamond bracelet",
+        "output_quantity": 1,
+        "level": 58,
+        "xp": 95,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Diamond",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Diamond amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 70,
+        "xp": 100,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Diamond",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Diamond amulet",
+        "output_quantity": 1,
+        "level": 70,
+        "xp": 104,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Diamond",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Dragonstone ring",
+        "output_quantity": 1,
+        "level": 55,
+        "xp": 100,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Dragonstone",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Dragonstone necklace",
+        "output_quantity": 1,
+        "level": 72,
+        "xp": 105,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Dragonstone",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Dragonstone bracelet",
+        "output_quantity": 1,
+        "level": 74,
+        "xp": 110,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Dragonstone",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Dragonstone amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 80,
+        "xp": 150,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Dragonstone",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Dragonstone amulet",
+        "output_quantity": 1,
+        "level": 80,
+        "xp": 154,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Dragonstone",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Moonstone ring",
+        "output_quantity": 1,
+        "level": 67,
+        "xp": 130,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Moonstone",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Ensouled bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Moonstone necklace",
+        "output_quantity": 1,
+        "level": 77,
+        "xp": 135,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Moonstone",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Ensouled bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Moonstone bracelet",
+        "output_quantity": 1,
+        "level": 79,
+        "xp": 140,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Moonstone",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Ensouled bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Moonstone amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 85,
+        "xp": 145,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Moonstone",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Ensouled bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Moonstone amulet",
+        "output_quantity": 1,
+        "level": 85,
+        "xp": 149,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Moonstone",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Ensouled bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Onyx ring",
+        "output_quantity": 1,
+        "level": 72,
+        "xp": 115,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Onyx",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Onyx necklace",
+        "output_quantity": 1,
+        "level": 82,
+        "xp": 120,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Onyx",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Onyx bracelet",
+        "output_quantity": 1,
+        "level": 84,
+        "xp": 125,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Onyx",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Onyx amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 90,
+        "xp": 165,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Onyx",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Onyx amulet",
+        "output_quantity": 1,
+        "level": 90,
+        "xp": 169,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Onyx",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Hydrix ring",
+        "output_quantity": 1,
+        "level": 79,
+        "xp": 130,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Hydrix",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Hydrix necklace",
+        "output_quantity": 1,
+        "level": 90,
+        "xp": 135,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Hydrix",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Hydrix bracelet",
+        "output_quantity": 1,
+        "level": 94,
+        "xp": 140,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Hydrix",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Hydrix amulet (unstrung)",
+        "output_quantity": 1,
+        "level": 99,
+        "xp": 180,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Hydrix",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "cut_gems",
+        "output": "Hydrix amulet",
+        "output_quantity": 1,
+        "level": 99,
+        "xp": 184,
+        "inputs": [
+          {
+            "role": "gem",
+            "name": "Hydrix",
+            "quantity": 1
+          },
+          {
+            "role": "bar",
+            "name": "Gold bar",
+            "quantity": 1
+          },
+          {
+            "role": "stringing",
+            "name": "Ball of wool",
+            "quantity": 1
+          }
+        ]
+      }
+    ],
+    "leather": [
+      {
+        "family": "Leather",
+        "output": "Leather gloves",
+        "level": 1,
+        "xp": 20,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 0
+      },
+      {
+        "family": "Leather",
+        "output": "Leather boots",
+        "level": 1,
+        "xp": 20,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 0
+      },
+      {
+        "family": "Leather",
+        "output": "Leather cowl",
+        "level": 1,
+        "xp": 40,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 0
+      },
+      {
+        "family": "Leather",
+        "output": "Leather vambraces",
+        "level": 1,
+        "xp": 20,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 0
+      },
+      {
+        "family": "Leather",
+        "output": "Leather body",
+        "level": 1,
+        "xp": 60,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 3
+          }
+        ],
+        "tanning_fee": 0
+      },
+      {
+        "family": "Leather",
+        "output": "Leather chaps",
+        "level": 1,
+        "xp": 40,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 0
+      },
+      {
+        "family": "Leather",
+        "output": "Leather shield",
+        "level": 1,
+        "xp": 80,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 4
+          }
+        ],
+        "tanning_fee": 0
+      },
+      {
+        "family": "Hard leather",
+        "output": "Hard leather body",
+        "level": 10,
+        "xp": 90,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 3
+          }
+        ],
+        "tanning_fee": 9
+      },
+      {
+        "family": "Hard leather",
+        "output": "Hard leather shield",
+        "level": 10,
+        "xp": 120,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 4
+          }
+        ],
+        "tanning_fee": 12
+      },
+      {
+        "family": "Hard leather",
+        "output": "Hard leather boots",
+        "level": 10,
+        "xp": 30,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 3
+      },
+      {
+        "family": "Hard leather",
+        "output": "Hard leather chaps",
+        "level": 10,
+        "xp": 60,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 6
+      },
+      {
+        "family": "Hard leather",
+        "output": "Hard leather cowl",
+        "level": 10,
+        "xp": 60,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 6
+      },
+      {
+        "family": "Hard leather",
+        "output": "Hard leather gloves",
+        "level": 10,
+        "xp": 30,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Cowhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 3
+      },
+      {
+        "family": "Snakeskin",
+        "output": "Snakeskin boots",
+        "level": 30,
+        "xp": 50,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Snake hide (swamp)",
+            "quantity": 6
+          }
+        ],
+        "tanning_fee": 120
+      },
+      {
+        "family": "Snakeskin",
+        "output": "Snakeskin vambraces",
+        "level": 30,
+        "xp": 50,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Snake hide (swamp)",
+            "quantity": 8
+          }
+        ],
+        "tanning_fee": 160
+      },
+      {
+        "family": "Snakeskin",
+        "output": "Snakeskin bandana",
+        "level": 30,
+        "xp": 100,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Snake hide (swamp)",
+            "quantity": 5
+          }
+        ],
+        "tanning_fee": 100
+      },
+      {
+        "family": "Snakeskin",
+        "output": "Snakeskin chaps",
+        "level": 30,
+        "xp": 100,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Snake hide (swamp)",
+            "quantity": 12
+          }
+        ],
+        "tanning_fee": 240
+      },
+      {
+        "family": "Snakeskin",
+        "output": "Snakeskin body",
+        "level": 30,
+        "xp": 150,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Snake hide (swamp)",
+            "quantity": 15
+          }
+        ],
+        "tanning_fee": 300
+      },
+      {
+        "family": "Green dragonhide",
+        "output": "Green dragonhide boots",
+        "level": 40,
+        "xp": 62,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Green dragonhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 20
+      },
+      {
+        "family": "Green dragonhide",
+        "output": "Green dragonhide vambraces",
+        "level": 40,
+        "xp": 62,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Green dragonhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 20
+      },
+      {
+        "family": "Green dragonhide",
+        "output": "Green dragonhide chaps",
+        "level": 40,
+        "xp": 124,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Green dragonhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 40
+      },
+      {
+        "family": "Green dragonhide",
+        "output": "Green dragonhide body",
+        "level": 40,
+        "xp": 186,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Green dragonhide",
+            "quantity": 3
+          }
+        ],
+        "tanning_fee": 60
+      },
+      {
+        "family": "Green dragonhide",
+        "output": "Green dragonhide shield",
+        "level": 40,
+        "xp": 248,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Green dragonhide",
+            "quantity": 4
+          }
+        ],
+        "tanning_fee": 80
+      },
+      {
+        "family": "Green dragonhide",
+        "output": "Green dragonhide coif",
+        "level": 40,
+        "xp": 124,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Green dragonhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 40
+      },
+      {
+        "family": "Blue dragonhide",
+        "output": "Blue dragonhide boots",
+        "level": 50,
+        "xp": 70,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Blue dragonhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 20
+      },
+      {
+        "family": "Blue dragonhide",
+        "output": "Blue dragonhide vambraces",
+        "level": 50,
+        "xp": 70,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Blue dragonhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 20
+      },
+      {
+        "family": "Blue dragonhide",
+        "output": "Blue dragonhide chaps",
+        "level": 50,
+        "xp": 140,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Blue dragonhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 40
+      },
+      {
+        "family": "Blue dragonhide",
+        "output": "Blue dragonhide body",
+        "level": 50,
+        "xp": 210,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Blue dragonhide",
+            "quantity": 3
+          }
+        ],
+        "tanning_fee": 60
+      },
+      {
+        "family": "Blue dragonhide",
+        "output": "Blue dragonhide shield",
+        "level": 50,
+        "xp": 280,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Blue dragonhide",
+            "quantity": 4
+          }
+        ],
+        "tanning_fee": 80
+      },
+      {
+        "family": "Blue dragonhide",
+        "output": "Blue dragonhide coif",
+        "level": 50,
+        "xp": 140,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Blue dragonhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 40
+      },
+      {
+        "family": "Red dragonhide",
+        "output": "Red dragonhide boots",
+        "level": 55,
+        "xp": 78,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Red dragonhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 20
+      },
+      {
+        "family": "Red dragonhide",
+        "output": "Red dragonhide vambraces",
+        "level": 55,
+        "xp": 78,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Red dragonhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 20
+      },
+      {
+        "family": "Red dragonhide",
+        "output": "Red dragonhide chaps",
+        "level": 55,
+        "xp": 156,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Red dragonhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 40
+      },
+      {
+        "family": "Red dragonhide",
+        "output": "Red dragonhide body",
+        "level": 55,
+        "xp": 234,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Red dragonhide",
+            "quantity": 3
+          }
+        ],
+        "tanning_fee": 60
+      },
+      {
+        "family": "Red dragonhide",
+        "output": "Red dragonhide shield",
+        "level": 55,
+        "xp": 312,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Red dragonhide",
+            "quantity": 4
+          }
+        ],
+        "tanning_fee": 80
+      },
+      {
+        "family": "Red dragonhide",
+        "output": "Red dragonhide coif",
+        "level": 55,
+        "xp": 156,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Red dragonhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 40
+      },
+      {
+        "family": "Black dragonhide",
+        "output": "Black dragonhide boots",
+        "level": 60,
+        "xp": 86,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Black dragonhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 20
+      },
+      {
+        "family": "Black dragonhide",
+        "output": "Black dragonhide vambraces",
+        "level": 60,
+        "xp": 86,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Black dragonhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 20
+      },
+      {
+        "family": "Black dragonhide",
+        "output": "Black dragonhide coif",
+        "level": 60,
+        "xp": 172,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Black dragonhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 40
+      },
+      {
+        "family": "Black dragonhide",
+        "output": "Black dragonhide chaps",
+        "level": 60,
+        "xp": 172,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Black dragonhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 40
+      },
+      {
+        "family": "Black dragonhide",
+        "output": "Black dragonhide body",
+        "level": 60,
+        "xp": 258,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Black dragonhide",
+            "quantity": 3
+          }
+        ],
+        "tanning_fee": 60
+      },
+      {
+        "family": "Black dragonhide",
+        "output": "Black dragonhide shield",
+        "level": 60,
+        "xp": 344,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Black dragonhide",
+            "quantity": 4
+          }
+        ],
+        "tanning_fee": 80
+      },
+      {
+        "family": "Royal dragonhide",
+        "output": "Royal dragonhide boots",
+        "level": 65,
+        "xp": 94,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Royal dragonhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 20
+      },
+      {
+        "family": "Royal dragonhide",
+        "output": "Royal dragonhide vambraces",
+        "level": 65,
+        "xp": 94,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Royal dragonhide",
+            "quantity": 1
+          }
+        ],
+        "tanning_fee": 20
+      },
+      {
+        "family": "Royal dragonhide",
+        "output": "Royal dragonhide chaps",
+        "level": 65,
+        "xp": 188,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Royal dragonhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 40
+      },
+      {
+        "family": "Royal dragonhide",
+        "output": "Royal dragonhide coif",
+        "level": 65,
+        "xp": 188,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Royal dragonhide",
+            "quantity": 2
+          }
+        ],
+        "tanning_fee": 40
+      },
+      {
+        "family": "Royal dragonhide",
+        "output": "Royal dragonhide body",
+        "level": 65,
+        "xp": 282,
+        "inputs": [
+          {
+            "role": "hide",
+            "name": "Royal dragonhide",
+            "quantity": 3
+          }
+        ],
+        "tanning_fee": 60
+      }
+    ],
+    "glass": [
+      {
+        "output": "Beer glass",
+        "level": 1,
+        "xp": 17.5,
+        "inputs": [
+          {
+            "role": "molten glass",
+            "name": "Molten glass",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Candle lantern (empty)",
+        "level": 4,
+        "xp": 19,
+        "inputs": [
+          {
+            "role": "molten glass",
+            "name": "Molten glass",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Oil lamp (empty)",
+        "level": 12,
+        "xp": 25,
+        "inputs": [
+          {
+            "role": "molten glass",
+            "name": "Molten glass",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Vial",
+        "level": 33,
+        "xp": 35,
+        "inputs": [
+          {
+            "role": "molten glass",
+            "name": "Molten glass",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Fishbowl",
+        "level": 42,
+        "xp": 42.5,
+        "inputs": [
+          {
+            "role": "molten glass",
+            "name": "Molten glass",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Unpowered orb",
+        "level": 46,
+        "xp": 52.5,
+        "inputs": [
+          {
+            "role": "molten glass",
+            "name": "Molten glass",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Lantern lens",
+        "level": 49,
+        "xp": 55,
+        "inputs": [
+          {
+            "role": "molten glass",
+            "name": "Molten glass",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Bomb vial",
+        "level": 54,
+        "xp": 55,
+        "inputs": [
+          {
+            "role": "molten glass",
+            "name": "Molten glass",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "output": "Empty light orb",
+        "level": 87,
+        "xp": 70,
+        "inputs": [
+          {
+            "role": "molten glass",
+            "name": "Molten glass",
+            "quantity": 1
+          }
+        ]
+      }
+    ],
+    "pottery": [
+      {
+        "tab": "clay",
+        "output": "Empty pot",
+        "level": 1,
+        "xp": 12.6,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Empty pot",
+        "level": 1,
+        "xp": 12.6,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Soft clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Pot (unfired)",
+        "level": 1,
+        "xp": 6.3,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Pot (unfired)",
+        "level": 1,
+        "xp": 6.3,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Soft clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Empty pot",
+        "level": 1,
+        "xp": 6.3,
+        "inputs": [
+          {
+            "role": "unfired item",
+            "name": "Pot (unfired)",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Pie dish",
+        "level": 7,
+        "xp": 25,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Pie dish",
+        "level": 7,
+        "xp": 25,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Soft clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Pie dish (unfired)",
+        "level": 7,
+        "xp": 15,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Pie dish (unfired)",
+        "level": 7,
+        "xp": 15,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Soft clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Pie dish",
+        "level": 7,
+        "xp": 10,
+        "inputs": [
+          {
+            "role": "unfired item",
+            "name": "Pie dish (unfired)",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Bowl",
+        "level": 8,
+        "xp": 33,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Bowl",
+        "level": 8,
+        "xp": 33,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Soft clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Bowl (unfired)",
+        "level": 8,
+        "xp": 18,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Bowl (unfired)",
+        "level": 8,
+        "xp": 18,
+        "inputs": [
+          {
+            "role": "clay",
+            "name": "Soft clay",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "tab": "clay",
+        "output": "Bowl",
+        "level": 8,
+        "xp": 15,
+        "inputs": [
+          {
+            "role": "unfired item",
+            "name": "Bowl (unfired)",
+            "quantity": 1
+          }
+        ]
+      }
+    ],
+    "battlestaves": [
+      {
+        "variant": "orb_and_staff",
+        "output": "Water battlestaff",
+        "level": 54,
+        "xp": 100,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Unpowered orb",
+            "quantity": 1
+          },
+          {
+            "role": "rune",
+            "name": "Cosmic rune",
+            "quantity": 3
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "variant": "orb_and_staff",
+        "output": "Earth battlestaff",
+        "level": 58,
+        "xp": 112.5,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Unpowered orb",
+            "quantity": 1
+          },
+          {
+            "role": "rune",
+            "name": "Cosmic rune",
+            "quantity": 3
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "variant": "orb_and_staff",
+        "output": "Fire battlestaff",
+        "level": 62,
+        "xp": 125,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Unpowered orb",
+            "quantity": 1
+          },
+          {
+            "role": "rune",
+            "name": "Cosmic rune",
+            "quantity": 3
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "variant": "orb_and_staff",
+        "output": "Air battlestaff",
+        "level": 66,
+        "xp": 137.5,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Unpowered orb",
+            "quantity": 1
+          },
+          {
+            "role": "rune",
+            "name": "Cosmic rune",
+            "quantity": 3
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "variant": "orb_and_naff",
+        "output": "Water battlestaff",
+        "level": 54,
+        "xp": 100,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Unpowered orb",
+            "quantity": 1
+          },
+          {
+            "role": "rune",
+            "name": "Cosmic rune",
+            "quantity": 3
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1,
+            "shop_price": 7000
+          }
+        ]
+      },
+      {
+        "variant": "orb_and_naff",
+        "output": "Earth battlestaff",
+        "level": 58,
+        "xp": 112.5,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Unpowered orb",
+            "quantity": 1
+          },
+          {
+            "role": "rune",
+            "name": "Cosmic rune",
+            "quantity": 3
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1,
+            "shop_price": 7000
+          }
+        ]
+      },
+      {
+        "variant": "orb_and_naff",
+        "output": "Fire battlestaff",
+        "level": 62,
+        "xp": 125,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Unpowered orb",
+            "quantity": 1
+          },
+          {
+            "role": "rune",
+            "name": "Cosmic rune",
+            "quantity": 3
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1,
+            "shop_price": 7000
+          }
+        ]
+      },
+      {
+        "variant": "orb_and_naff",
+        "output": "Air battlestaff",
+        "level": 66,
+        "xp": 137.5,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Unpowered orb",
+            "quantity": 1
+          },
+          {
+            "role": "rune",
+            "name": "Cosmic rune",
+            "quantity": 3
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1,
+            "shop_price": 7000
+          }
+        ]
+      },
+      {
+        "variant": "powered_orb_and_staff",
+        "output": "Water battlestaff",
+        "level": 54,
+        "xp": 100,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Water orb",
+            "quantity": 1
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "variant": "powered_orb_and_staff",
+        "output": "Earth battlestaff",
+        "level": 58,
+        "xp": 112.5,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Earth orb",
+            "quantity": 1
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "variant": "powered_orb_and_staff",
+        "output": "Fire battlestaff",
+        "level": 62,
+        "xp": 125,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Fire orb",
+            "quantity": 1
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "variant": "powered_orb_and_staff",
+        "output": "Air battlestaff",
+        "level": 66,
+        "xp": 137.5,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Air orb",
+            "quantity": 1
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "variant": "powered_orb_and_naff",
+        "output": "Water battlestaff",
+        "level": 54,
+        "xp": 100,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Water orb",
+            "quantity": 1
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1,
+            "shop_price": 7000
+          }
+        ]
+      },
+      {
+        "variant": "powered_orb_and_naff",
+        "output": "Earth battlestaff",
+        "level": 58,
+        "xp": 112.5,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Earth orb",
+            "quantity": 1
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1,
+            "shop_price": 7000
+          }
+        ]
+      },
+      {
+        "variant": "powered_orb_and_naff",
+        "output": "Fire battlestaff",
+        "level": 62,
+        "xp": 125,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Fire orb",
+            "quantity": 1
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1,
+            "shop_price": 7000
+          }
+        ]
+      },
+      {
+        "variant": "powered_orb_and_naff",
+        "output": "Air battlestaff",
+        "level": 66,
+        "xp": 137.5,
+        "inputs": [
+          {
+            "role": "orb",
+            "name": "Air orb",
+            "quantity": 1
+          },
+          {
+            "role": "staff",
+            "name": "Battlestaff",
+            "quantity": 1,
+            "shop_price": 7000
+          }
+        ]
+      }
+    ]
+  }
+}
