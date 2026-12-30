@@ -1,0 +1,47 @@
+# The upgrade end-to-end check (issue #1474): installs the previous
+# release's portable exe, seeds user data and an RS3M1 share link through its
+# own API, then applies the named release through
+# desktop/portable-updater.js's own path — download, SHA-256 verification
+# against the release digest, rename swap, detached relaunch — and asserts
+# every seeded row and the share link survive. The script is
+# scripts/upgrade-smoke.js; its unit tests are backend/test/upgrade-smoke.test.js.
+#
+# PROTECTED AREA: .github/workflows/** — this file goes to the owner to
+# merge; it runs on demand only and touches nothing else in the pipeline
+# (release.yml is unchanged).
+name: Upgrade smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_tag:
+        description: The release to upgrade FROM, for example v2.0.0-beta.2
+        required: true
+        type: string
+      to_tag:
+        description: The release to upgrade TO (default: the newest published release the updater would offer)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade-smoke:
+    name: Upgrade the previous release and keep the data
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # No dependencies to install: the script uses Node's own fetch.
+      - name: Run the upgrade smoke
+        run: |
+          args=(--from "${{ inputs.from_tag }}")
+          if [ -n "${{ inputs.to_tag }}" ]; then args+=(--to "${{ inputs.to_tag }}"); fi
+          node scripts/upgrade-smoke.js "${args[@]}"

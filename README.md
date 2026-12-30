@@ -86,6 +86,7 @@ pointer-only tooltip.
 ```bash
 npm install                # repo root — installs Electron tooling
 npm run build:desktop      # builds frontend + backend, checks the database driver under Electron, packages the exe, smoke-tests it
+npm run smoke:upgrade      # upgrade check: install the previous release from GitHub Releases, seed user data and a share link, apply the newer release through the app's own updater, assert both survive (add --from v… — see --help)
 ```
 
 The same two files land in `dist-desktop/`, next to `latest.yml` (the update feed).

@@ -2555,6 +2555,26 @@ Electron, straight from the built archive, and prints what it says.
 `build:backend` installs the backend's production dependencies only, so the backend tests need
 `npm ci --prefix backend` again afterwards.
 
+**The upgrade smoke test.** `scripts/upgrade-smoke.js --from <tag> [--to <tag>]` is Goal 10's
+end-to-end check: it reads the repository's public GitHub release list (no credentials),
+downloads the previous release's portable exe the way the updater does and verifies it against
+that release's digest, starts it on a scratch data folder, profile and port
+(`scripts/smoke-packaged.js`'s machinery), seeds user data through the app's own API — a saved
+item, a frequent-item view, a collection with two items, and a custom method whose RS3M1 share
+link is built and decoded through `shared/methodCodec.js` — stops the app, and hands the
+downloaded file to a real `createPortableUpdater` so the update goes through the updater's own
+path: check offers the release, download verifies its SHA-256 against the release digest, swap
+renames it into place and starts the detached helper. The helper's environment pins the same
+scratch data folder and a second free port, so the relaunched app is the new release on the
+same data; the script waits for `/api/health`, reads every seeded row back through the API and
+compares, naming any lost row, and the share link built from the upgraded method must still
+encode to the very code held before. The player's database under
+`%APPDATA%\runescape-calc\data` is never opened. On demand in CI through the
+`Upgrade smoke` workflow (`workflow_dispatch`, naming the previous tag); the pure parts —
+arguments, the release lookups, the download, the seeder, the share payload, the survival
+comparison, the updater driver — are covered in `backend/test/upgrade-smoke.test.js` with
+fakes, a loopback server and the real updater over fake `fetch`/`fs`.
+
 The pure parts of the scripts — argument parsing, the rebuild options and command, the poll
 loop against a local fake HTTP server, the port-owner lookup, the stop sequence and the
 diagnosis call — are covered in the backend Jest run (`backend/test/rebuild-native.test.js`,
