@@ -937,3 +937,150 @@ describe('stale /last90d volume entries in the catalogue merge (issue #1275)', (
     }
   });
 });
+
+// The per-item /latest path had neither of the two holds every other upstream
+// path in this client keeps. An id the exchange does not answer was never
+// written to latestCache, so every read that named it paid a fresh request —
+// the bug #1238 closed for the market indexes ("one /latest probe per
+// interval instead of one per read"), still open here. And a failed request
+// recorded nothing at all, so the catch in getLatestPrices swallowed it and
+// the very next read tried again: a retry with no back-off, while
+// getItemMapping (CATALOG_FAILURE_TTL) and livePrices (FAILURE_TTL_MS) hold
+// off for five minutes after the same outage. The routes that price a list —
+// Saved, Frequent, Watchlist, Collections, the item page, the calculators —
+// all read through this one door, so during an outage every page view was a
+// fresh attempt (through politeGet's four-retry loop) against a wiki that
+// had just refused the last one.
+describe('getLatestPrices holds what it asked for (the #1238 rule on the per-item path)', () => {
+  const latestCalls = (axiosMock) =>
+    axiosMock.get.mock.calls.filter(([url]) => url.endsWith('/latest')).length;
+
+  test('an id the exchange does not answer costs one /latest request per interval, not one per read', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      axiosMock.get.mockImplementation(async (url) => {
+        if (url === MAPPING_URL) return { data: MAPPING };
+        if (url.endsWith('/latest')) return { data: {} }; // the exchange knows neither id
+        throw new Error(`unexpected URL ${url}`);
+      });
+
+      // Five reads of two ids nobody has a quote for: one request, not five.
+      const reads = [];
+      for (let read = 0; read < 5; read += 1) {
+        reads.push(await service.getLatestPrices([4151, 995]));
+      }
+      expect(latestCalls(axiosMock)).toBe(1);
+      // The honest answer for an unanswered id is unknown — the same null a
+      // 0-priced entry stores (#1129) — never a price, and never absent one
+      // read and present the next.
+      for (const latest of reads) {
+        expect(latest[4151]).toBeNull();
+        expect(latest[995]).toBeNull();
+      }
+
+      // Inside the freshness window the held answer stands: no request.
+      clock += 5 * 60 * 1000 - 1;
+      await service.getLatestPrices([4151, 995]);
+      expect(latestCalls(axiosMock)).toBe(1);
+
+      // Past it the ids are asked again — once, and held again after that.
+      clock += 1;
+      await service.getLatestPrices([4151, 995]);
+      await service.getLatestPrices([4151, 995]);
+      expect(latestCalls(axiosMock)).toBe(2);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('a partial answer holds the ids it left out, and the next read asks for none of them', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === MAPPING_URL) return { data: MAPPING };
+      if (url.endsWith('/latest')) return { data: { 4151: { price: 1600000, volume: 42 } } };
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    const first = await service.getLatestPrices([4151, 995]);
+    const second = await service.getLatestPrices([4151, 995]);
+    expect(latestCalls(axiosMock)).toBe(1);
+    expect(first[4151]).toBe(1600000);
+    expect(first[995]).toBeNull();
+    expect(second[4151]).toBe(1600000);
+    expect(second[995]).toBeNull();
+  });
+
+  test('after a failed /latest request the next reads make none until the hold-off has passed', async () => {
+    let clock = Date.now();
+    const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => clock);
+    try {
+      const { service, axiosMock } = setup();
+      let failing = true;
+      axiosMock.get.mockImplementation(async (url) => {
+        if (url === MAPPING_URL) return { data: MAPPING };
+        if (url.endsWith('/latest')) {
+          // A 503, not a 429: politeGet throws a non-429 straight away, while
+          // a 429 would sleep through its own four-retry back-off (2+4+8+16 s
+          // per read on master) and the test would time out rather than count.
+          if (failing) throw Object.assign(new Error('Request failed with status code 503'), { response: { status: 503 } });
+          return { data: { 4151: { price: 1600000, volume: 42 } } };
+        }
+        throw new Error(`unexpected URL ${url}`);
+      });
+
+      // An outage: five reads of different pages' ids — Saved, the item page,
+      // the watchlist — cost ONE attempt between them, and none of them
+      // throws: the catalogue's guide prices price the rows, as they always
+      // did when the feed had no quote.
+      for (const ids of [[4151], [995], [4151, 995], [1038], [4151]]) {
+        const latest = await service.getLatestPrices(ids);
+        expect(latest[4151] == null).toBe(true);
+      }
+      expect(latestCalls(axiosMock)).toBe(1);
+
+      // A moment inside the hold-off: still no request.
+      clock += 5 * 60 * 1000 - 1;
+      await service.getLatestPrices([4151]);
+      expect(latestCalls(axiosMock)).toBe(1);
+
+      // Past it, the upstream is asked again — and an answer that lands
+      // clears the hold, so the ordinary freshness window governs from there.
+      clock += 1;
+      failing = false;
+      const recovered = await service.getLatestPrices([4151]);
+      expect(recovered[4151]).toBe(1600000);
+      expect(latestCalls(axiosMock)).toBe(2);
+      await service.getLatestPrices([4151]); // inside the window: no request
+      expect(latestCalls(axiosMock)).toBe(2);
+      // 995 never got an answer — the outage saw to that — so its first read
+      // since is the one probe the window allows, and the read after it is
+      // held: the hold-off is not a cache of ids the feed never spoke for.
+      const other = await service.getLatestPrices([995]);
+      expect(other[995]).toBeNull();
+      await service.getLatestPrices([995]);
+      expect(latestCalls(axiosMock)).toBe(3);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  test('the held-out answer never reaches the catalogue merge or the timestamps', async () => {
+    const { service, axiosMock } = setup();
+    axiosMock.get.mockImplementation(async (url) => {
+      if (url === MAPPING_URL) return { data: MAPPING };
+      if (url.endsWith('/latest')) return { data: {} };
+      throw new Error(`unexpected URL ${url}`);
+    });
+
+    await service.getLatestPrices([4151]);
+    // No timestamp is invented for an id the feed never spoke for — it is
+    // omitted, as it always was — ...
+    expect(service.getLatestTimestamps([4151])).not.toHaveProperty('4151');
+    // ...and the module's guide price still prices the item.
+    const items = await service.getItemMapping();
+    expect(items.find((item) => item.id === 4151).price).toBe(1523456);
+    expect(items.find((item) => item.id === 4151).volume).toBe(1234);
+  });
+});
