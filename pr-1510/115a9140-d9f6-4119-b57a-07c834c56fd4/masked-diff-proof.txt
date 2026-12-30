@@ -1,0 +1,30 @@
+Issue #1493 PR evidence — masked whole-diff proof
+==================================================
+Command: node diff-proof.js (git diff --unified=0 over backend/src/data/method-reviews.json + backend/src/data/method-reviews/)
+
+files in diff: 27 (26 batch files + the main ledger file)
+entry lines changed (masked-paired, i.e. differing only in the wikiRevisionId number): 355
+_review lines changed (the batch's re-key note appended): 26 x removed/added pairs = 52 diff lines
+offending entry lines (changed beyond the number): 0
+The only non-paired lines in the whole diff: the main file's 3 _format documentation lines
+(about, entry.wikiRevisionId, sourceState) - the intended docs update.
+
+Ground truth vs HEAD: 355 changed entries = 126 (first write pass, batches 021-033)
++ 229 (offset-based pass, batches 034-047+163); 0 entries changed beyond wikiRevisionId;
+0 before-image value mismatches (reconcile.js + ground-truth.js).
+
+Breakdown of the 355 re-keyed entries:
+  138 rule-only: the page's old-convention fingerprint recomputed over the fresh
+      harvest's rows equals the recorded value (content AND prices byte-unchanged
+      since the audit; only the rule moved).
+  217 price-only re-render: the page carries render-time computed figures that
+      re-rendered since the audit, but the page's latest wiki revision (checked
+      live through the revisions API, 143 suspect pages in 3 batches of 50)
+      predates the entry's reviewedAt, so only the render-time figures could
+      have moved.
+  Not re-keyed, named in the PR: 24 entries on 4 tablet pages genuinely edited
+  2026-12-29 18:29-18:36 UTC (after their 2026-12-28 audits), 1 entry whose stored
+  row's variant_key identity changed render-side with a byte-identical page
+  (Crafting decorated urns (no rune), matches no stored row), 2 entries whose
+  pages the harvest no longer yields (Buying items from farm shops, Buying
+  supplies from the Stonemason). Each lapses identically on master.

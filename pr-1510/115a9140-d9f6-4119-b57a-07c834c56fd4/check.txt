@@ -1,0 +1,21 @@
+Issue #1493 PR evidence — review-sweep.js check (live)
+=======================================================
+Command: RS_CALC_DATA_DIR=<scratch> node backend/scripts/review-sweep.js check --cache sweep-check-cache.json
+Exit code: 0
+
+Report tail:
+  "unchecked": [],
+  "pagesChecked": 3080,
+  "pagesFromCache": 0,
+  "pagesFetched": 3080,
+  "categoryMembers": 136,
+  "skippedInvocations": [],
+  "violations": [],
+  "ok": true
+
+0 violations, 0 unchecked entries, over 3,080 pages censused live (every
+verified entry's page: resolve + raw wikitext + listed-page rendered profits,
+all through the shared 5-requests-per-second politeness budget). The report's
+handReviewStanding list carries only documented hand-review disagreements
+(e.g. the batch-032 compost Exclude-block ruling), which the tool reports as
+standing hand reviews, never violations.
