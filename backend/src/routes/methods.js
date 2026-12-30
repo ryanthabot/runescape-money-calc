@@ -14,7 +14,7 @@ const { parseIdParam, parsePagination } = require('../middleware/queryParams');
 const { ensureSeeded } = require('../services/methodsSeed');
 const wikiHarvest = require('../services/wikiHarvest');
 const wikiTitles = require('../services/wikiTitles');
-const { decorateMethod, loadItemIndex } = require('../services/methodView');
+const { decorateMethod, loadItemIndex, loadPriceBasis } = require('../services/methodView');
 const requirementLevels = require('../services/requirementLevels');
 const { slugify } = require('../services/slugify');
 const { compareCodeUnits } = require('../services/compareCodeUnits');
@@ -401,7 +401,11 @@ router.get('/', async (req, res, next) => {
     // per-requirement point queries here used to dominate the list's latency.
     const itemsById = await loadItemIndex();
     const titlesByInput = wikiTitles.getCachedAll();
-    let methods = rows.map((row) => decorateMethod(row, itemsById, titlesByInput));
+    // The price basis is read once per request (one bulk live quote, cached
+    // by services/livePrices.js like the item page's — never per item) and
+    // prices every row on it (services/priceBasis.js, issue #1513).
+    const basis = await loadPriceBasis();
+    let methods = rows.map((row) => decorateMethod(row, itemsById, titlesByInput, basis));
 
     if (profile) {
       // The quest index is built once for the request, never per method.
@@ -443,7 +447,10 @@ router.get('/', async (req, res, next) => {
 
     const total = methods.length;
     const page = methods.slice(offset, offset + limit);
-    const body = { total, limit, offset, methods: page };
+    // The basis every figure on this answer is priced on, with the count of
+    // entries on each kind (over every row the request priced, not only the
+    // page: the sort priced them all).
+    const body = { total, limit, offset, methods: page, price_basis: basis.summary() };
     if (profile) body.profile = { name: profile.name };
     res.json(body);
   } catch (error) {
@@ -478,7 +485,8 @@ router.get('/:id', async (req, res, next) => {
       return res.status(404).json({ error: { message: 'Method not found', status: 404 } });
     }
     const itemsById = await loadItemIndex();
-    res.json({ method: decorateMethod(row, itemsById) });
+    const basis = await loadPriceBasis();
+    res.json({ method: decorateMethod(row, itemsById, null, basis), price_basis: basis.summary() });
   } catch (error) {
     next(error);
   }
@@ -498,9 +506,11 @@ router.post('/', async (req, res, next) => {
     // (debounced, fire-and-forget — the response never waits on the wiki API;
     // failures log and retry on the next trigger).
     wikiTitles.schedulePendingTitlesResolution();
+    const basis = await loadPriceBasis();
     res.status(201).json({
       message: 'Method created successfully',
-      method: decorateMethod(row, itemsById)
+      method: decorateMethod(row, itemsById, null, basis),
+      price_basis: basis.summary()
     });
   } catch (error) {
     next(error);
@@ -558,9 +568,11 @@ router.put('/:id', async (req, res, next) => {
     wikiTitles.schedulePendingTitlesResolution();
 
     const updated = getOne('SELECT * FROM methods WHERE id = ?', [id]);
+    const basis = await loadPriceBasis();
     res.json({
       message: 'Method updated successfully',
-      method: decorateMethod(updated, itemsById)
+      method: decorateMethod(updated, itemsById, null, basis),
+      price_basis: basis.summary()
     });
   } catch (error) {
     next(error);
@@ -620,9 +632,11 @@ router.post('/:id/duplicate', async (req, res, next) => {
       ]
     );
     const copy = getOne('SELECT * FROM methods WHERE id = ?', [Number(result.lastInsertRowid)]);
+    const basis = await loadPriceBasis();
     res.status(201).json({
       message: 'Method duplicated successfully',
-      method: decorateMethod(copy, itemsById)
+      method: decorateMethod(copy, itemsById, null, basis),
+      price_basis: basis.summary()
     });
   } catch (error) {
     next(error);

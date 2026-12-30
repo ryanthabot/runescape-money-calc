@@ -1,6 +1,8 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The methods and guides routes price their figures on the live feed (issue #1513): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 // The guides list must never start wiki work; the wiki client is a bare mock,
 // so a read that began a sync would surface in the no-wiki-work test below.
 jest.mock('../src/services/wiki', () => ({
@@ -100,12 +102,15 @@ describe('GET /api/guides without a profile', () => {
   it("answers exactly today's list: no profile fields, no annotation", async () => {
     const res = await list();
     expect(res.status).toBe(200);
-    // The whole body, key for key: nothing is added without profile params.
+    // The whole body, key for key: nothing is added without profile params —
+    // the price basis the live cross-check would carry (issue #1513) is null
+    // here, since none of these guides' pages has a harvested method.
     expect(res.body).toEqual({
       guides: expect.any(Array),
       total: 6,
       limit: 200,
-      offset: 0
+      offset: 0,
+      price_basis: null
     });
     for (const guide of res.body.guides) {
       expect(guide).not.toHaveProperty('can_do');

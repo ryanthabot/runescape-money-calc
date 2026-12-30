@@ -270,11 +270,13 @@ describe('Methods page with unknown prices (issue 243) and the after-tax figures
     );
     expect(within(tileByLabel(detail, "Wiki's profit / hour")).getByText('wiki-stated')).toHaveClass('rs-badge');
     // The line shows its tax and what it comes to after it; the totals agree.
+    // (These fixtures carry no basis fields — an older route's shape — so the
+    // kind·age and guide cells are the em dash; the price is still shown.)
     const outputs = Array.from(detail.querySelectorAll('tbody tr')).find((tr) =>
       tr.textContent.includes('Steel bar')
     );
     const outputCells = [...outputs.querySelectorAll('td')].map((td) => td.textContent);
-    expect(outputCells.slice(1)).toEqual(['1', '1,324', '1,324', '26', '1,298']);
+    expect(outputCells.slice(1)).toEqual(['1', '1,324', '—', '—', '1,324', '26', '1,298']);
     const totals = Array.from(detail.querySelectorAll('tfoot th')).map((th) => {
       const cells = [...th.parentElement.querySelectorAll('td')].map((td) => td.textContent);
       return `${th.textContent}: ${cells.join(' / ')}`;
@@ -324,8 +326,10 @@ describe('Methods page with unknown prices (issue 243) and the after-tax figures
       );
       return [...row.querySelectorAll('td')].map((td) => td.textContent).slice(1);
     };
-    expect(cellsOf('Iron arrow')).toEqual(['1', '45', '45', '0', '45']);
-    expect(cellsOf('Unpriced arrow')).toEqual(['1', '—', '—', '—', '—']);
+    // The fixtures carry no basis fields (an older route's shape), so the
+    // kind·age and guide cells read as the em dash beside each price.
+    expect(cellsOf('Iron arrow')).toEqual(['1', '45', '—', '—', '45', '0', '45']);
+    expect(cellsOf('Unpriced arrow')).toEqual(['1', '—', '—', '—', '—', '—', '—']);
     // The strip's tax is the route's own figure: unknown with the prices.
     expect(tileValue(container.querySelector('.method-detail'), 'Tax per iteration').textContent).toBe('—');
   });

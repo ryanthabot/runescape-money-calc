@@ -23,6 +23,15 @@ jest.mock('../src/services/weirdgloop', () => {
     getItemMapping: jest.fn().mockResolvedValue([...base.FIXTURE_ITEMS])
   };
 });
+// The methods and guides routes price their figures on the live feed (issue
+// #1513): answer it from the recorded fixture, never the network. The idle
+// refresh timer is the live service's own concern: a no-op here, like the
+// poller and backfill above.
+jest.mock('../src/services/livePrices', () => ({
+  ...require('./livePricesMock'),
+  startLiveRefresh: jest.fn(),
+  stopLiveRefresh: jest.fn()
+}));
 jest.mock('../src/services/wikiBucket', () => ({
   fetchAllRows: jest.fn(),
   buildQuery: jest.fn(),

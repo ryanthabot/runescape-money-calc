@@ -2,11 +2,15 @@ import { describe, it, expect } from 'vitest';
 import {
   PRICE_KIND,
   NOT_IN_CATALOGUE,
+  BASIS_LABEL,
   priceKind,
   cataloguePrice,
   watchlistPrice,
   priceAge,
-  pricesFetchedAt
+  pricesFetchedAt,
+  basisPrice,
+  methodBasisWords,
+  describePriceBasis
 } from '../priceKind';
 import { formatAge } from '../timeAgo';
 
@@ -162,5 +166,115 @@ describe('pricesFetchedAt', () => {
     expect(pricesFetchedAt([{ value: 100, fetched_at: 'not a date' }])).toBeNull();
     expect(pricesFetchedAt([{ value: null, fetched_at: 'not a date' }])).toBeNull();
     expect(pricesFetchedAt([{ value: 0, fetched_at: new Date(at).toISOString() }])).toBeNull();
+  });
+});
+
+// The methods and guides price their figures on the real-time basis (issue
+// #1513): a decorated entry names its kind and age with the guide price
+// beside, and a response says what its figures are priced on.
+
+describe('basisPrice (a method entry on the price basis)', () => {
+  it('reads the basis price with its kind and age, and the guide price beside', () => {
+    expect(
+      basisPrice({
+        price: 736,
+        price_kind: 'instant-buy',
+        price_time: '2026-12-17T22:24:50.000Z',
+        price_age_seconds: 190,
+        guide_price: 211
+      })
+    ).toEqual({ value: 736, kind: 'Instant buy', age: '3 min ago', kindAndAge: 'Instant buy · 3 min ago', guide: 211 });
+    expect(basisPrice({ price: 75000, price_kind: 'instant-sell', price_age_seconds: 321, guide_price: 1523456 })).toMatchObject(
+      { value: 75000, kind: 'Instant sell', kindAndAge: 'Instant sell · 5 min ago', guide: 1523456 }
+    );
+    // A guide-price fallback says so, and the guide price is the same figure.
+    expect(basisPrice({ price: 1324, price_kind: 'guide', price_age_seconds: 3600, guide_price: 1324 })).toMatchObject({
+      kindAndAge: 'Guide price (daily) · 1 hr ago',
+      guide: 1324
+    });
+    expect(basisPrice({ price: 500, price_kind: 'fixed-cost', price_age_seconds: null, guide_price: 800 })).toMatchObject({
+      kind: 'Wiki fixed cost',
+      age: '',
+      kindAndAge: 'Wiki fixed cost',
+      guide: 800
+    });
+  });
+
+  it('is unknown, never 0, and states no kind or age it was not given', () => {
+    expect(basisPrice({ price: null, price_kind: null, guide_price: null })).toEqual({
+      value: null,
+      kind: '',
+      age: '',
+      kindAndAge: '',
+      guide: null
+    });
+    // The catalogue's 0 is an unknown, whatever the kind says; so is a 0 guide.
+    expect(basisPrice({ price: 0, price_kind: 'guide', price_age_seconds: 5, guide_price: 0 })).toMatchObject({
+      value: null,
+      guide: null
+    });
+    // An entry from an older route (no basis fields): the price, nothing else.
+    expect(basisPrice({ price: 45, total: 45 })).toEqual({ value: 45, kind: '', age: '', kindAndAge: '', guide: null });
+    // A kind the words have not met: the price stands, no kind is guessed.
+    expect(basisPrice({ price: 45, price_kind: 'something-new', price_age_seconds: 5 })).toMatchObject({
+      value: 45,
+      kind: '',
+      kindAndAge: ''
+    });
+    expect(basisPrice(undefined).value).toBeNull();
+  });
+});
+
+describe('methodBasisWords', () => {
+  it('names the basis one method is on, and the items that fell back to the guide price', () => {
+    expect(methodBasisWords({ basis: 'realtime', counts: { guide: 0 } })).toBe('real-time prices');
+    expect(methodBasisWords({ basis: 'realtime', counts: { guide: 1 } })).toBe(
+      'real-time prices (1 item on the guide price)'
+    );
+    expect(methodBasisWords({ basis: 'realtime', counts: { guide: 3 } })).toBe(
+      'real-time prices (3 items on the guide price)'
+    );
+    expect(methodBasisWords({ basis: 'guide', counts: { guide: 3 } })).toBe('guide prices');
+  });
+
+  it('says nothing for no basis, or one it has not met', () => {
+    expect(methodBasisWords(undefined)).toBe('');
+    expect(methodBasisWords(null)).toBe('');
+    expect(methodBasisWords({ basis: 'something-new' })).toBe('');
+    expect(methodBasisWords({ basis: 'realtime' })).toBe('real-time prices');
+  });
+});
+
+describe('describePriceBasis (the header note of a list response)', () => {
+  const realtime = {
+    basis: 'realtime',
+    fetched_at: '2026-12-17T22:28:00.000Z',
+    counts: { 'instant-buy': 2, 'instant-sell': 1, guide: 1, 'fixed-cost': 0, unknown: 0 }
+  };
+
+  it('says the two-sided rule and how many items fell back to the guide price', () => {
+    expect(describePriceBasis(realtime)).toBe(
+      'Real-time prices: inputs at the instant-buy price, outputs at the instant-sell price; ' +
+        '1 of 4 items had no trade in the last 15 minutes and use the guide price.'
+    );
+    expect(describePriceBasis({ ...realtime, counts: { 'instant-buy': 2, 'instant-sell': 2, guide: 0 } })).toBe(
+      'Real-time prices: inputs at the instant-buy price, outputs at the instant-sell price, every item from a fresh trade.'
+    );
+  });
+
+  it('says why the guide price priced everything: nothing fresh, or no feed', () => {
+    expect(describePriceBasis({ basis: 'guide', fetched_at: '2026-12-18T10:00:00.000Z', counts: { guide: 3 } })).toBe(
+      'Guide prices: no item had a trade in the last 15 minutes, so every figure uses the daily guide price.'
+    );
+    expect(describePriceBasis({ basis: 'guide', fetched_at: null, counts: { guide: 3 } })).toBe(
+      'Guide prices: the real-time feed is unavailable, so every figure uses the daily guide price.'
+    );
+  });
+
+  it('is nothing for no basis, or one it has not met', () => {
+    expect(describePriceBasis(undefined)).toBeNull();
+    expect(describePriceBasis(null)).toBeNull();
+    expect(describePriceBasis({ basis: 'something-new', counts: {} })).toBeNull();
+    expect(BASIS_LABEL).toEqual({ realtime: 'Real-time prices', guide: 'Guide prices' });
   });
 });
