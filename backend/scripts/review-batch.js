@@ -112,6 +112,7 @@ const reviewLedger = require('../src/services/reviewLedger');
 const { ensureMethodColumns } = require('../src/services/methodsSeed');
 const { pageUrl } = require('../src/services/wiki');
 const { compareCodeUnits } = require('../src/services/compareCodeUnits');
+const dataDirGuard = require('./data-dir-guard');
 
 const DB_FILENAME = 'runescape_calc.db';
 const DEFAULT_BATCH_SIZE = 30;
@@ -124,9 +125,11 @@ const USAGE = `Usage:
   node backend/scripts/review-batch.js batch <n> [--size 30]
   node backend/scripts/review-batch.js validate [<file>] --batch <n> [--size 30] [--shipped]
 
-The data directory comes from RS_CALC_DATA_DIR (the same resolution the app
-uses: the environment variable, else %APPDATA%\\runescape-calc\\data, else
-backend/data).
+The data directory comes from RS_CALC_DATA_DIR. Without it the script
+refuses to run instead of falling through to the default directory
+(%APPDATA%\\runescape-calc\\data, else backend/data) - the app's real
+database; RS_CALC_ALLOW_DEFAULT_DATA_DIR=1 marks a default-directory run as
+deliberate (issue #1490).
 
   list      One JSON line per wiki-sourced row that still needs review
             (methods, variants, recipes, guides; never seeds, custom methods
@@ -259,17 +262,13 @@ function parseArgs(argv) {
 
 // --- Data directory ----------------------------------------------------------
 
-// Mirrors models/database.js's resolveDataDir (that module is not exported
-// and is protected, so this reads the same environment the app does instead
-// of opening anything).
+// models/database.js's resolution chain, under the issue #1490 guard
+// (scripts/data-dir-guard.js): an unset RS_CALC_DATA_DIR refuses instead of
+// falling through to the default directory - the app's real database - and
+// RS_CALC_ALLOW_DEFAULT_DATA_DIR=1 marks a default-directory run as
+// deliberate. The app's own start never comes through here.
 function resolveDataDir() {
-  if (process.env.RS_CALC_DATA_DIR) {
-    return path.resolve(process.env.RS_CALC_DATA_DIR);
-  }
-  if (process.platform === 'win32' && process.env.APPDATA) {
-    return path.join(process.env.APPDATA, 'runescape-calc', 'data');
-  }
-  return path.join(__dirname, '..', 'data');
+  return dataDirGuard.requireSafeDataDir().dataDir;
 }
 
 // The script's own handle, deliberately not models/database's cached opener:
@@ -894,10 +893,22 @@ function main(argv) {
     return;
   }
 
+  // The issue #1490 guard answers before anything opens: an unset
+  // RS_CALC_DATA_DIR without the deliberate override is a refusal (exit 2),
+  // never a fall-through to the default data directory.
+  let dataDir;
+  try {
+    dataDir = resolveDataDir();
+  } catch (error) {
+    console.error(`review-batch: ${error.message}`);
+    process.exitCode = 2;
+    return;
+  }
+
   if (args.command === 'list' || args.command === 'batch') {
     let db;
     try {
-      db = openDatabase(resolveDataDir(), { readonly: true });
+      db = openDatabase(dataDir, { readonly: true });
     } catch (error) {
       console.error(`review-batch: ${error.message}`);
       process.exitCode = 2;
@@ -917,7 +928,7 @@ function main(argv) {
     return;
   }
   const { code, report, error } = runValidate({
-    dataDir: resolveDataDir(),
+    dataDir,
     ledgerFile: args.ledger,
     batch: args.batch,
     size: args.size,

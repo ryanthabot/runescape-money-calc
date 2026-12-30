@@ -881,10 +881,14 @@ owns every row from just after the previous merged batch's last identityKey
 through the boundary its own `batch-<n>.json` records, so a row the wiki adds
 or removes mid-audit (issue #1424 restored a setup and shifted every later row
 by one) moves no merged batch's rows. A batch cut before its predecessor
-merges would cut the same rows twice — cut batch `n` only after batch `n-1`
+merges would cut the same rows twice - cut batch `n` only after batch `n-1`
 has merged; batches still validate independently in any merge state. The
 tooling is `backend/scripts/review-batch.js`; the ledger itself is described
-under Methods above and in DOCUMENTATION.md Part A.
+under Methods above and in DOCUMENTATION.md Part A. The tooling refuses to run
+without `RS_CALC_DATA_DIR` (issue #1490): unset, it would fall through to the
+default data directory - the app's real database - so set a scratch directory
+first, and set `RS_CALC_ALLOW_DEFAULT_DATA_DIR=1` only when a default-directory
+run is deliberate.
 
 The fast path is `backend/scripts/review-sweep.js`, the audit's scanner. After
 the step-1 harvest it sweeps every wiki-sourced row against its live wiki page
