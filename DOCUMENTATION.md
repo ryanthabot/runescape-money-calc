@@ -296,7 +296,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   hourly rate are its live Grand Exchange snapshot, not reviewed content, so they are
   excluded and a refresh that moves only them moves no recorded state — a verified entry
   stays verified with its review date; a change to a reviewed-content field still returns
-  the entry to `unreviewed`. The columns are added by an idempotent
+  the entry to `unreviewed`. An input or output entry hashes as its `{id, name, quantity}`
+  shape: the price figures the wiki itself computes at render time (an entry's
+  `fixed_cost`, recomputed by the wiki's price bot from the component GE prices on every
+  render) ride beside the reviewed shape in the stored row, never inside the fingerprint
+  (issue #1493), so a price-only re-render moves no recorded state either. The columns are added by an idempotent
   PRAGMA-guarded step (SQLite has no `ADD COLUMN IF NOT EXISTS`; the migration file records
   it the way `006_wiki_identity.sql` and `020_offer_reader_ingest.sql` do). Nothing is
   hidden, ranked or labelled by the status yet.

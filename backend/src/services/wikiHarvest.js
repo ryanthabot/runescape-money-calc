@@ -222,9 +222,33 @@ function variantKeyFromEntries(inputs, outputs) {
 // method's own shape (xp, iterations rate, intensity, the variant labels and
 // key). Deliberately left out: the wiki's stated profit, which is their live
 // Grand Exchange snapshot and moves on every refresh, so a price-only refresh
-// must not return a reviewed entry to unreviewed; and the identity/derived
-// fields (slug_base, wiki_url, wiki_page, wiki_page_id, source), since a
-// rename or a backfilled page id is not a content change.
+// must not return a reviewed entry to unreviewed; the price figures the wiki
+// itself computes at render time (issue #1493) — see priceBlindEntries below;
+// and the identity/derived fields (slug_base, wiki_url, wiki_page,
+// wiki_page_id, source), since a rename or a backfilled page id is not a
+// content change.
+
+// Strips the wiki's render-time computed price figures off one inputs/outputs
+// entry list, without mutating it (the same method objects are serialized
+// into the database by replaceWikiMethods, which needs the figures kept —
+// they price the method's live computation as a fallback). An entry's
+// reviewed content is its {id, name, quantity} shape (issue #1493): the wiki
+// computes an entry's fixed_cost from its components' GE prices when it
+// renders the page (a pricetype=calcvalue input, a value-priced fallback), so
+// every price re-render rewrites those figures with no edit to the page and
+// no change to what an audit reviews — the app recomputes prices live on
+// every request and never trusts the wiki's cached figure. Any future
+// price-derived entry field belongs in this strip, beside fixed_cost.
+function priceBlindEntries(list) {
+  if (!Array.isArray(list)) return list;
+  return list.map((entry) => {
+    if (!entry || typeof entry !== 'object' || entry.fixed_cost === undefined) return entry;
+    const blind = { ...entry };
+    delete blind.fixed_cost;
+    return blind;
+  });
+}
+
 function reviewedContent(m) {
   return {
     name: m.name ?? null,
@@ -233,8 +257,8 @@ function reviewedContent(m) {
     members: m.members ?? null,
     description: m.description ?? null,
     requirements: m.requirements ?? [],
-    inputs: m.inputs ?? [],
-    outputs: m.outputs ?? [],
+    inputs: priceBlindEntries(m.inputs ?? []),
+    outputs: priceBlindEntries(m.outputs ?? []),
     base_xp: m.base_xp ?? 0,
     iterations_per_hour: m.iterations_per_hour ?? null,
     intensity: m.intensity ?? null,
@@ -249,8 +273,9 @@ function reviewedContent(m) {
 // method on one wiki page, shared by all of that page's rows (any variant
 // change moves it for the whole page). Used as the row's recorded source
 // state; the ledger compares it to an entry's wikiRevisionId. Price-derived
-// figures are excluded (see reviewedContent), so the wiki's price bot
-// rewriting a stated profit never moves it.
+// figures are excluded (see reviewedContent and priceBlindEntries), so the
+// wiki's price bot rewriting a stated profit — or the render-time computed
+// component prices it recomputes on every render (#1493) — never moves it.
 function pageSourceRevisionId(pageMethods) {
   const sorted = (Array.isArray(pageMethods) ? pageMethods : [pageMethods])
     .map((m) => (m && typeof m === 'object' ? m : {}))
