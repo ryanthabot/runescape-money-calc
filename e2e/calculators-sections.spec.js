@@ -42,7 +42,36 @@ const MACHINES = {
       prices_known: true,
       profit_per_item: -54,
       profit_per_hour: -702,
-      profit_kind: 'live-computed'
+      profit_kind: 'live-computed',
+      // The output's market (issue #1515): 12,000 Oak planks traded in the
+      // hour against the 13 the machine makes - liquid.
+      volume: { one_hour: 12000, five_minute: 1100, fetched_at: FETCHED_AT },
+      volume_reason: null,
+      volume_item: { id: 8778, name: 'Oak plank' },
+      output_per_hour: 13,
+      sell_through_minutes: 0.07,
+      liquidity: 'liquid',
+      liquidity_reason: null
+    },
+    {
+      // The best profit per hour, on an output that did not trade in the
+      // hour: the route ranks it after the liquid conversion.
+      input: { id: 29557, name: 'Elder logs', icon: null, price: 5000, kind: 'guide price (daily)', fetched_at: FETCHED_AT, age_seconds: 30 },
+      output: { id: 32623, name: 'Elder plank', icon: null, price: 7000, kind: 'guide price (daily)', fetched_at: FETCHED_AT, age_seconds: 30 },
+      secondary_input: null,
+      charges: { per_item: 17.3, per_hour: 225, items_per_hour: 13, cost: 346, cost_default: 20, cost_kind: 'wiki-stated', wiki_stated_cost_per_item: 344.8 },
+      costs: { input: 5000, secondary: null, charges: 346, tax: 140, total: 5486 },
+      prices_known: true,
+      profit_per_item: 1514,
+      profit_per_hour: 19682,
+      profit_kind: 'live-computed',
+      volume: null,
+      volume_reason: 'not traded in the last hour',
+      volume_item: { id: 32623, name: 'Elder plank' },
+      output_per_hour: 13,
+      sell_through_minutes: null,
+      liquidity: 'thin',
+      liquidity_reason: null
     }
   ],
   prices_known: true,
@@ -98,7 +127,16 @@ const DROPS = {
       wiki_stated_value: 60,
       expected_value: 210,
       included: true,
-      excluded_reason: null
+      excluded_reason: null,
+      // The owner's case (issue #1515): a volume of 5 against the 300 an
+      // hour the kill rate drops of it.
+      volume: { one_hour: 5, five_minute: null, fetched_at: FETCHED_AT },
+      volume_reason: null,
+      volume_item: { id: 2138, name: 'Raw chicken' },
+      output_per_hour: 300,
+      sell_through_minutes: 3600,
+      liquidity: 'thin',
+      liquidity_reason: null
     },
     {
       item_name: 'Feather',
@@ -485,6 +523,80 @@ test('the Invention machines price every conversion beside the alchemiser', asyn
   await expect.poll(() => requests.machines.at(-1)?.charge_cost).toBe('40');
   await expect(page.getByText('user-entered').first()).toBeVisible();
   await settle(page);
+});
+
+test('every output shows its traded volume and liquidity verdict (issue #1515)', async ({ page }) => {
+  const requests = await answerCalculators(page);
+  // The evidence below reads the default layout in both themes; the harness
+  // opens in dark, so light is asked for by name before the first load.
+  await setPreference(page, 'runescape-calc-theme', 'light');
+  await page.goto('/calculators');
+
+  // The machines: the two shared columns beside the output, the volume in the
+  // mono figure with its unit, the verdict as the badge with the sell-through
+  // time in words as its tooltip. The route's order puts the liquid
+  // conversion first, though the thin one earns more.
+  const table = page.getByRole('table', {
+    name: 'Every conversion the Plank maker (machine) performs, best profit per hour first'
+  });
+  await expect(table.getByRole('columnheader', { name: 'Traded volume' })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Liquidity' })).toBeVisible();
+  const oak = table.getByRole('row', { name: /Oak logs/ });
+  await expect(oak.getByText('12k/h traded')).toBeVisible();
+  await expect(oak.getByText('Liquid')).toBeVisible();
+  await expect(oak.getByText('Liquid')).toHaveAttribute(
+    'title',
+    'Oak plank: under a minute to sell 13 at this rate · 12k traded in the last hour, 1.1k in the last 5 minutes'
+  );
+  const elder = table.getByRole('row', { name: /Elder logs/ });
+  await expect(elder.getByText('Thin')).toBeVisible();
+  await expect(elder.getByText('—').first()).toBeVisible();
+  await expect(elder.getByText('Thin')).toHaveAttribute(
+    'title',
+    'Elder plank was not traded in the last hour: whatever you make of it will take a long time to sell'
+  );
+  // The row order: liquid first, thin after, as the route ranked them.
+  const rows = table.getByRole('row');
+  await expect(rows.nth(1)).toContainText('Oak plank');
+  await expect(rows.nth(2)).toContainText('Elder plank');
+  // The strip names the best conversion's market.
+  await expect(page.getByText(/Oak logs → Oak plank · live-computed · Liquid market/)).toBeVisible();
+
+  // The drops at the kill rate: a volume of 5 against 300 made an hour is
+  // thin, "~2.5 days to sell 300 at this rate".
+  await page.getByLabel('Monster name').fill('Chicken');
+  await page.getByLabel('Kills per hour').fill('300');
+  const lines = page.getByRole('table', { name: /drop line/ });
+  const chicken = lines.getByRole('row', { name: /Raw chicken/ });
+  await expect(chicken.getByText('5/h traded')).toBeVisible();
+  await expect(chicken.getByText('Thin')).toHaveAttribute(
+    'title',
+    'Raw chicken: ~2.5 days to sell 300 at this rate · 5 traded in the last hour'
+  );
+  expect(requests.drops.at(-1)?.kills_per_hour).toBe('300');
+  await settle(page);
+
+  // The evidence for the pull request: the two changed sections in the
+  // default layout, light then dark. The theme is a pre-navigation
+  // preference, so the dark pass is a fresh load with the forms filled again.
+  const machinesSection = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Invention machines' })
+  });
+  const dropsSection = page.locator('section', { has: page.getByRole('heading', { name: 'PvM drop values' }) });
+  await machinesSection.screenshot({ path: path.join(SCREENSHOT_DIR, 'liquidity-light-machines.png') });
+  await dropsSection.screenshot({ path: path.join(SCREENSHOT_DIR, 'liquidity-light-drops.png') });
+
+  await setPreference(page, 'runescape-calc-theme', 'dark');
+  await page.goto('/calculators');
+  await expect(
+    page.getByRole('table', { name: /Every conversion the Plank maker \(machine\) performs/ })
+  ).toBeVisible();
+  await page.getByLabel('Monster name').fill('Chicken');
+  await page.getByLabel('Kills per hour').fill('300');
+  await expect(page.getByRole('table', { name: /drop line/ }).getByText('5/h traded')).toBeVisible();
+  await settle(page);
+  await machinesSection.screenshot({ path: path.join(SCREENSHOT_DIR, 'liquidity-dark-machines.png') });
+  await dropsSection.screenshot({ path: path.join(SCREENSHOT_DIR, 'liquidity-dark-drops.png') });
 });
 
 test('the drop calculator prices a monster and its kill rate', async ({ page }) => {

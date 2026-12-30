@@ -1431,6 +1431,70 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   item levels beyond the ×4 rule, machine specials, or a special's materials per hour beyond
   the wiki module's 3000 disassemblies an hour; its wiki sources are in the attribution table
   and the store keeps the wiki attribution line.
+- **Calculators: traded volume and liquidity** (`backend/src/services/liquidity.js`, a pure
+  module with one cached read; served by every selling row of
+  `backend/src/routes/calculators.js`; the shared parts
+  `frontend/src/components/Liquidity.js` over the words in `frontend/src/liquidity.js`;
+  issue #1515). The owner's question it answers: if the volume is 5 and someone makes
+  10,000, it is a waste of time. Every calculator row that sells an output — the
+  machines' conversions, the Smithing rows and their from-scratch smelting rows, the
+  PvM drop lines, the skill XP methods, the disassembly results, the Farming answer, the
+  Archaeology collections and the archaeology disassembly collections — carries
+  `volume: { one_hour, five_minute, fetched_at }` (the items traded on both sides in the
+  last hour and in the last 5-minute block, from the reported-trade feed's `/1h` and
+  `/5m` snapshots that `services/livePrices.js` already caches; `fetched_at` is the
+  `/1h` snapshot's fetch), `volume_reason`, `volume_item: { id, name }`,
+  `output_per_hour`, `sell_through_minutes`, `liquidity` and `liquidity_reason`. The
+  rule is the app's own, not the wiki's, and lives in the module alone:
+  `sell_through_minutes = 60 × output_per_hour / volume.one_hour`; `liquidity` is
+  `liquid` when that is within the hour, `slow` within a day, `thin` longer than a day
+  or with no volume data. The feed lists only the items that traded in a block, so an
+  item absent from `/1h` answers `volume: null` with `volume_reason: 'not traded in
+  the last hour'` and the verdict `thin` — never a 0 in disguise; a feed that cannot
+  answer (`live trade feed unavailable`) or an output the catalogue cannot name
+  (`output item not in the catalogue`) answers no verdict (`liquidity: null`) with
+  that reason, since a gap in what the app knows is not a market. A row with no rate
+  (the Smithing tables are per item and per XP) states its volume and no verdict
+  (`liquidity_reason: 'no actions-per-hour rate'`): none is invented. The rate is each
+  route's own: the machine's items per hour; the drop line's expected quantity per kill
+  times `kills_per_hour`; the crop's expected yield times the runs an hour; the
+  disassembly row's materials per hour; the method's lead output quantity times its
+  iterations per hour; the archaeology disassembly collection's lead output per
+  artefact (the mean over its priced artefacts) times `artefacts_per_hour`. A row
+  with several outputs is judged on its lead output, the one carrying the most value
+  (`leadOutput`): for the archaeology disassembly that is the material crate an
+  ancient component sells inside (family.<size>_crate_size components to a crate) or
+  the normal component itself, never the component that only trades in crates. The
+  Archaeology collections' output is chronotes, which trade nowhere, so every row
+  answers `thin` with that reason: the table's profit is in chronotes, not in a
+  sale. `readFeed()` reads the two block snapshots once per calculator request, in
+  parallel with the catalogue read, through `livePrices.getAverages` — one bulk
+  request per endpoint when its snapshot is older than its in-use interval and none
+  inside it, the same cache the item page and the scheduled refresh read, never a
+  request per item (`backend/test/calculatorsLiquidityFeed.test.js` pins it at the
+  axios door with the real client, and the offline guard's counters stay at zero).
+  Every ranked list keeps its own order and then moves its thin rows after the
+  others (`thinLast`, a stable partition: each group keeps the route's order; a row
+  with no profit figure stays last of all, as before). The alchemiser sells nothing on
+  the exchange (its output is High Alch coins) and carries none of these fields, and
+  reads no block endpoint. Pinned in `backend/test/liquidity.test.js` (the rule, over
+  the recorded `rs-live-1h.json` and `rs-live-5m.json`) and
+  `backend/test/calculatorsLiquidity.test.js` (every route: the acceptance figures —
+  a 1-hour volume of 12,000 and an output of 10,000/h answers `liquid` with
+  `sell_through_minutes` 50; a volume of 5 answers `thin` with its minutes; an item
+  with no feed data answers `null` volume with the reason and the verdict `thin`). The
+  page composes the shared parts only: `volumeColumn` ("Traded volume", the figure
+  `12.3k/h traded` in the mono face, an unknown the em dash) and `liquidityColumn`
+  (the shared `Badge`: Liquid in the success tone, Slow in the warning tone, Thin in
+  the error tone, no verdict the em dash), each with the sentence in words as its
+  tooltip (`liquidityWords`: "Oak plank: ~3 days to sell 10k at this rate · 5 traded in
+  the last hour", or the reason when there is no verdict); the Farming strip carries
+  them as a `Stat` (`Traded/hour`), the machines' lead `Stat` names the best
+  conversion's market. A new skill money-maker route adopts it with
+  `...liquidity.assess({ item, outputPerHour, feed })` spread into each row and
+  `liquidity.thinLast(rows, undefined, unknownOf)` over the ranked list, where `feed`
+  is `await liquidity.readFeed()` read in parallel with the catalogue; the Fletching,
+  Herblore, Cooking and Crafting money-maker routes in flight should do so.
 - **My Methods, Share import and the Calculators in the design direction** (slices 7 and 10
   of `docs/design/direction.md`, 2026-12-19; its section 6 holds every decision): the three
   pages are composed from the shared parts and their stylesheets keep only layout. **My

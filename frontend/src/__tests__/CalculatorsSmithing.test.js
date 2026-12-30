@@ -266,6 +266,7 @@ describe('Calculators (smithing)', () => {
     const table = await screen.findByRole('table', { name: /Smithing profit/ });
 
     // The unit lives in the header; the cell carries the bare compact figure.
+    // The item's market follows its profit columns (issue #1515).
     const headers = within(table).getAllByRole('columnheader').map((th) => th.textContent);
     expect(headers).toEqual([
       'Item',
@@ -274,6 +275,8 @@ describe('Calculators (smithing)', () => {
       'Bars',
       'Profit/item (gp)',
       'Profit/XP (gp)',
+      'Traded volume',
+      'Liquidity',
       'High Alch (gp)',
       'HA profit (gp)',
       'HA kind'
@@ -307,8 +310,14 @@ describe('Calculators (smithing)', () => {
     const row = within(table).getByRole('row', { name: /Bronze sword/ });
 
     const dashes = within(row).getAllByText('—');
-    expect(dashes).toHaveLength(4);
-    dashes.forEach((dash) => expect(dash).toHaveClass('rs-money', 'rs-figure--unknown'));
+    // The four gp figures the answer does not carry, and the two market cells
+    // of an answer that carries no liquidity fields (#1515): all the em dash
+    // in the muted ink, the money ones in Money's own shape.
+    expect(dashes).toHaveLength(6);
+    const moneyDashes = dashes.filter((dash) => dash.classList.contains('rs-money'));
+    expect(moneyDashes).toHaveLength(4);
+    moneyDashes.forEach((dash) => expect(dash).toHaveClass('rs-money', 'rs-figure--unknown'));
+    dashes.forEach((dash) => expect(dash).toHaveClass('rs-figure--unknown'));
   });
 
   // --- Issue #1184 ----------------------------------------------------------

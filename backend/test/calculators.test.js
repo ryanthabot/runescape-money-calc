@@ -4,6 +4,8 @@ const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The calculators read the feed's block averages for each output's volume (#1515).
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 
 const request = require('supertest');
 const app = require('../src/index');

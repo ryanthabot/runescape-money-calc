@@ -645,10 +645,13 @@ describe('Calculators (Invention machines)', () => {
     renderPage();
     const table = await screen.findByRole('table', { name: /Every conversion/ });
     const row = within(table).getByRole('row', { name: /Elder logs/ });
+    // The unpriced row's tax and both profit figures answer no figure at all
+    // (the money dashes); every dash on the row is the muted unknown.
     const dashes = within(row).getAllByText('—');
-    // The unpriced row's tax and both profit figures answer no figure at all.
-    expect(dashes.length).toBeGreaterThanOrEqual(3);
-    dashes.forEach((dash) => expect(dash).toHaveClass('rs-money', 'rs-figure--unknown'));
+    const moneyDashes = dashes.filter((dash) => dash.classList.contains('rs-money'));
+    expect(moneyDashes.length).toBeGreaterThanOrEqual(3);
+    moneyDashes.forEach((dash) => expect(dash).toHaveClass('rs-money', 'rs-figure--unknown'));
+    dashes.forEach((dash) => expect(dash).toHaveClass('rs-figure--unknown'));
     expect(within(row).queryByText('0')).not.toBeInTheDocument();
   });
 
@@ -734,10 +737,13 @@ describe('Calculators (PvM drops)', () => {
 
     const feather = within(table).getByRole('row', { name: /Feather/ });
     expect(within(feather).getByText('Excluded: rarity not exact')).toBeInTheDocument();
-    // Its value/kill and wiki-stated cells answer no figure, never 0.
+    // Its value/kill and wiki-stated cells answer no figure, never 0 (the
+    // money dashes); every dash on the row is the muted unknown.
     const dashes = within(feather).getAllByText('—');
-    expect(dashes.length).toBeGreaterThanOrEqual(2);
-    dashes.forEach((dash) => expect(dash).toHaveClass('rs-money', 'rs-figure--unknown'));
+    const moneyDashes = dashes.filter((dash) => dash.classList.contains('rs-money'));
+    expect(moneyDashes.length).toBeGreaterThanOrEqual(2);
+    moneyDashes.forEach((dash) => expect(dash).toHaveClass('rs-money', 'rs-figure--unknown'));
+    dashes.forEach((dash) => expect(dash).toHaveClass('rs-figure--unknown'));
 
     // The coverage summary says what entered the sum and what did not.
     expect(screen.getByText(/1 of 3 lines priced exactly/)).toBeInTheDocument();
