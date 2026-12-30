@@ -1623,6 +1623,44 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
   the rows the character can smith (best-first order preserved), and an unknown
   profile answers 404 before the catalogue is read.
+- **Calculators: Herblore money-maker** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/herbloreProfit.js`): `GET /api/calculators/skill/herblore` serves the
+  RuneScape Wiki's own Herblore potion calculator priced live — the "Making from clean herbs"
+  rows of `Calculator:Herblore/Potions` (its `/t` template over `Module:Herb calc row`) and the
+  "Clean herb to unfinished potion" rows of `Calculator:Herblore/Unfinished potions`
+  (`Template:UnfPotLine`), transcribed with their revisions in
+  `backend/src/data/herblore-potions.json`. Each row carries the wiki-stated level and XP per
+  action, its output item and quantity, and its priced inputs (vial, clean herb, secondary)
+  each with its own price view; profit per action is the wiki module's own arithmetic — potion
+  revenue less the vial, the herb and the secondary (the module subtracts a vial of water for
+  every row, including the rows whose base is another potion or a tar; the transcription
+  reproduces that and the assumptions say so) — profit per XP divides it by the XP, and profit
+  per hour multiplies it by the editable `?actions_per_hour=` (default 3000, the wiki's own
+  2-tick mix at 0.6 s per tick, labelled `actions_per_hour_kind`). The boost toggles are the
+  variants the wiki's formula distinguishes and states: `?scroll_of_cleansing=1` prices the
+  scroll's expected saving (x0.9 of the saved ingredient's cost, applied only where the
+  wiki table's own per-row scroll mode says — the vial never saves), `?brooch_of_the_gods=1`
+  raises it to x0.85 (the 15% chance; a 422 without the scroll, which it only amplifies), and
+  `?botanist_outfit=1` applies the modified botanist's mask worn with the full botanist's
+  outfit (x1.05 on the sale, x1.06 on the XP the rate divides by — the unfinished page's own
+  third column). Live prices ride the drops calculator's path (/latest first, then the
+  catalogue, then the store value, then an honest unknown, never a 0): an unpriced input or
+  output answers `prices_known: false` with null figures and its reason, and the row ranks
+  last. Rows rank best-first by profit per XP (`ranked_by` names the key). It complements
+  Methods: the four wiki rows Methods already features (the Herblore seeds' outputs — Attack
+  potion (3), Prayer potion (3), Super attack (3), Guam potion (unfinished)) are dropped from
+  the list and named in `not_covered`, and `services/herbloreProfit.js`'s `listRows()` feeds
+  the structural no-duplicate check (`backend/test/calculatorsNoMethodDuplicates.test.js`).
+  `not_covered` also states the portable well's absence (the wiki removed the item from the
+  game and from its own calculator), the scroll's tick-speed effect, the grimy-herb paths, the
+  wiki table's own 0-folding of N/A ingredients (this route refuses it), the hand-written
+  Sanfew serum row and the calculator hub's other Herblore categories. The recorded fixture
+  (`backend/test/fixtures/herblore-calculator-rows.json`) reproduces the wiki calculator's own
+  displayed rows in `backend/test/herbloreCalculator.test.js`, red when any input's price moves
+  by one coin. `?profile=` verdicts every row from its wiki-stated Herblore level
+  (`can_do=1` keeps only what the character can mix), an unknown profile 404 before the
+  catalogue is read. No screen yet (a later issue gives the Calculators page its surface).
+  Data from the RuneScape Wiki.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
@@ -1644,7 +1682,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
   and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
   services for their stored rows), each row naming the calculator, its label, the wiki page
-  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  it cites, its one skill and the items it produces. The test loads all seven calculators' rows
   and the seed + `wiki-mmg` methods the recorded harvest fixtures
   (`backend/test/fixtures/`) produce through the app's own services, and fails when a
   calculator row and a method share a wiki page (compared by the canonical title — the

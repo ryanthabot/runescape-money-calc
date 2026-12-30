@@ -1,0 +1,61 @@
+{
+  "recorded": "2026-12-29",
+  "recorded_by": "GET /api/calculators/skill/herblore's acceptance: the wiki calculator's rendered rows, recorded through the app's wiki client (services/wiki.js) under the shared politeness budget; tests never call the live wiki",
+  "potions": {
+    "page": "Calculator:Herblore/Potions",
+    "url": "https://runescape.wiki/w/Calculator:Herblore/Potions",
+    "revision": 36771106,
+    "revision_time": "2025-06-30T17:21:53Z",
+    "table": "Making from clean herbs",
+    "module": "Module:Herb calc row",
+    "module_revision": 36714215,
+    "row": {
+      "potion": "Energy potion (3)",
+      "level": 26,
+      "xp": 67.5,
+      "herb_item": "Clean harralander",
+      "herb_display": "Harralander",
+      "herb_price": 3071,
+      "unfinished_item": "Harralander potion (unfinished)",
+      "unfinished_price": 3428,
+      "secondary_item": "Chocolate dust",
+      "secondary_price": 1986,
+      "vial_item": "Vial of water",
+      "vial_price": 15,
+      "potion_price": 1142,
+      "profit": -3930,
+      "profit_per_xp": -58.22,
+      "profit_scroll": -3424.3,
+      "profit_per_xp_scroll": -50.73
+    },
+    "columns": "Potion | Level | XP | Herb | Herb price | Unfinished | Unf. price | Secondary | Sec. price | GE price | Profit | Profit per XP | Profit (SoC) | Profit/XP (SoC)"
+  },
+  "unfinished": {
+    "page": "Calculator:Herblore/Unfinished potions",
+    "url": "https://runescape.wiki/w/Calculator:Herblore/Unfinished_potions",
+    "revision": 37292430,
+    "revision_time": "2026-11-24T10:58:48Z",
+    "table": "Clean herb to unfinished potion",
+    "template": "Template:UnfPotLine",
+    "template_revision": 37292431,
+    "row": {
+      "potion": "Tarromin potion (unfinished)",
+      "level": 5,
+      "herb_item": "Clean tarromin",
+      "herb_price": 286,
+      "vial_item": "Vial of water",
+      "vial_price": 15,
+      "potion_price": 666,
+      "profit": 365,
+      "profit_scroll": 393.6,
+      "profit_scroll_botanist": 426.9
+    },
+    "columns": "Unfinished potion | Level | Vial | Clean herb price | Unf. potion price | Profit/Potion | Profit/Potion 2 (scroll of cleansing) | Profit/Potion 3 (scroll + modified botanist's mask)"
+  },
+  "notes": [
+    "The prices are the Grand Exchange guide prices the wiki's calculator rendered at access time (its {{GEP}} lookups); they are recorded here verbatim, displayed exactly as the rendered page shows them.",
+    "The potions table does not display the vial of water's own price column, but Module:Herb calc row subtracts it from every row's profit; the recorded 15 coins is the same render's guide price, stated in words on the unfinished page: 'A vial of water costs 15 coins.'",
+    "The potions table displays the herb under its sort name ('Harralander'); the item its formula prices is 'Clean harralander'.",
+    "The unfinished tab's third profit column stacks the scroll of cleansing's saving (x0.9 of the herb) with the modified botanist's mask (x1.05 on the sale, the full botanist's outfit assumed)."
+  ]
+}

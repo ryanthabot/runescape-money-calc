@@ -4,6 +4,7 @@ const weirdgloop = require('../services/weirdgloop');
 const inventionMachines = require('../services/inventionMachines');
 const smithingProfit = require('../services/smithingProfit');
 const farmingYield = require('../services/farmingYield');
+const herbloreProfit = require('../services/herbloreProfit');
 const seedYields = require('../data/farming-seed-yields.json');
 const disassemblyCost = require('../services/disassemblyCost');
 const { getAll, getOne, getDatabase } = require('../models/database');
@@ -856,7 +857,7 @@ function parseSeedsPlanted(raw) {
   return parsed;
 }
 
-function parseFarmingToggle(raw, fieldName) {
+function parseBoolToggle(raw, fieldName) {
   if (raw === undefined) return { ok: true, value: undefined };
   const value = String(raw).trim().toLowerCase();
   if (value === 'true' || value === '1') return { ok: true, value: true };
@@ -913,11 +914,11 @@ router.get('/farming', async (req, res, next) => {
     if (!compost.ok) return badRequest(res, compost.message);
     const seedsPlanted = parseSeedsPlanted(req.query.seeds_planted);
     if (!seedsPlanted.ok) return badRequest(res, seedsPlanted.message);
-    const secateurs = parseFarmingToggle(req.query.secateurs, 'secateurs');
+    const secateurs = parseBoolToggle(req.query.secateurs, 'secateurs');
     if (!secateurs.ok) return badRequest(res, secateurs.message);
-    const amulet = parseFarmingToggle(req.query.amulet, 'amulet');
+    const amulet = parseBoolToggle(req.query.amulet, 'amulet');
     if (!amulet.ok) return badRequest(res, amulet.message);
-    const ring = parseFarmingToggle(req.query.ring_of_whispers, 'ring_of_whispers');
+    const ring = parseBoolToggle(req.query.ring_of_whispers, 'ring_of_whispers');
     if (!ring.ok) return badRequest(res, ring.message);
     const outfit = parseFarmingChoice(req.query.outfit, OUTFITS, 'outfit');
     if (!outfit.ok) return badRequest(res, outfit.message);
@@ -1162,6 +1163,293 @@ router.get('/farming', async (req, res, next) => {
     // shape; the profile's name answers beside them.
     if (farmingVerdict) Object.assign(body, farmingVerdict);
     if (profileState.profile) body.profile = { name: profileState.profile.name };
+    res.json(body);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Herblore money-maker --------------------------------------------------
+//
+// GET /api/calculators/skill/herblore
+//
+// The wiki's own Herblore potion calculator transcribed and priced live:
+// Calculator:Herblore/Potions' "Making from clean herbs" rows (its /t
+// template over Module:Herb calc row) and Calculator:Herblore/Unfinished
+// potions' "Clean herb to unfinished potion" rows (Template:UnfPotLine),
+// transcribed with their wiki revisions in data/herblore-potions.json and
+// computed through services/herbloreProfit.js. Live prices ride the drops
+// calculator's path (/latest first, then the catalogue, then the store
+// value, then an honest unknown, never a 0); profits are computed per
+// request and never stored. The boost toggles are the variants the wiki's
+// own formula distinguishes and states: the scroll of cleansing (per-row
+// save modes, x0.9, x0.85 with the brooch of the gods) and the modified
+// botanist's mask worn with the botanist's outfit (x1.05 sale, x1.06 XP).
+// The portable well the issue's family once had is not priced: the wiki
+// removed the item from the game and from its calculator (not_covered says
+// so). It complements Methods: the potions Methods already features are
+// dropped from the list and named in not_covered, so the structural
+// no-duplicate check (test/calculatorsNoMethodDuplicates.test.js, which
+// reads services/herbloreProfit.js's listRows()) stays green.
+
+// Required positive actions-per-hour assumption with a default (the wiki's
+// own 2-tick mix timing): the per-hour figure's rate, never a measured rate.
+function parseActionsPerHour(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(str)) {
+    return { ok: false, message: 'actions_per_hour must be a positive number' };
+  }
+  const value = Number(str);
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_KILLS_PER_HOUR) {
+    return {
+      ok: false,
+      message: `actions_per_hour must be greater than 0 and at most ${MAX_KILLS_PER_HOUR}`
+    };
+  }
+  return { ok: true, value };
+}
+
+// A price view shaped for a named figure (the farmingPrice shape): the view's
+// own kind and age, with the catalogue fallback's kind when the /latest feed
+// did not answer this item.
+function herblorePriceFigure(view) {
+  return { value: view.value, kind: view.kind, fetched_at: view.fetched_at, age_seconds: view.age_seconds };
+}
+
+router.get('/skill/herblore', async (req, res, next) => {
+  try {
+    const actionsPerHourParam = parseActionsPerHour(req.query.actions_per_hour);
+    if (!actionsPerHourParam.ok) return badRequest(res, actionsPerHourParam.message);
+    const scroll = parseBoolToggle(req.query.scroll_of_cleansing, 'scroll_of_cleansing');
+    if (!scroll.ok) return badRequest(res, scroll.message);
+    const brooch = parseBoolToggle(req.query.brooch_of_the_gods, 'brooch_of_the_gods');
+    if (!brooch.ok) return badRequest(res, brooch.message);
+    const botanist = parseBoolToggle(req.query.botanist_outfit, 'botanist_outfit');
+    if (!botanist.ok) return badRequest(res, botanist.message);
+    const scrollOfCleansing = scroll.value === undefined ? false : scroll.value;
+    const broochOfTheGods = brooch.value === undefined ? false : brooch.value;
+    const botanistOutfit = botanist.value === undefined ? false : botanist.value;
+    // The wiki's own dependency: the brooch of the gods only raises the
+    // scroll's saving chance, so it answers nothing without the scroll.
+    if (broochOfTheGods && !scrollOfCleansing) {
+      return unprocessable(
+        res,
+        "brooch_of_the_gods needs the scroll of cleansing: the brooch only raises the scroll's own saving chance"
+      );
+    }
+
+    // The profile is local data: an unknown name answers 404 before the
+    // catalogue is read.
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
+
+    const transcribed = herbloreProfit.rows();
+
+    // Resolve every item this run prices against the catalogue, then price
+    // them all in one cached /latest call (the drops calculator's path).
+    const mapping = await weirdgloop.getItemMapping();
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    const byName = new Map();
+    for (const item of mapping) {
+      if (item && item.name) byName.set(String(item.name).trim().toLowerCase(), item);
+    }
+    const pricedNames = new Set();
+    for (const row of transcribed) {
+      pricedNames.add(row.output);
+      pricedNames.add(row.herb);
+      if (row.secondary) pricedNames.add(row.secondary);
+      pricedNames.add(row.vial);
+    }
+    const itemsByName = new Map();
+    for (const name of pricedNames) {
+      itemsByName.set(String(name).trim().toLowerCase(), byName.get(String(name).trim().toLowerCase()) || null);
+    }
+    const priceIds = [
+      ...new Set(
+        [...itemsByName.values()].filter(Boolean).map((item) => String(item.id))
+      )
+    ];
+    const latestById = await weirdgloop.getLatestPrices(priceIds);
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(priceIds);
+
+    const viewsByName = new Map();
+    for (const [key, item] of itemsByName) {
+      viewsByName.set(
+        key,
+        item
+          ? priceView(item, latestById[String(item.id)], fetchedAt, latestTimestamps[String(item.id)])
+          : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' }
+      );
+    }
+    const viewForName = (name) =>
+      viewsByName.get(String(name).trim().toLowerCase()) || {
+        ...UNKNOWN_PRICE_META,
+        value: null,
+        kind: 'unknown'
+      };
+    const priceForName = (name) => viewForName(name).value;
+    // Why a name has no price: the catalogue does not know the item at all,
+    // or it knows it and the item carries no price (the wiki's N/A items).
+    const unpricedReason = (name) =>
+      itemsByName.get(String(name).trim().toLowerCase())
+        ? 'no Grand Exchange price'
+        : 'not in the item catalogue';
+
+    const actionsPerHour =
+      actionsPerHourParam.value === undefined
+        ? herbloreProfit.DEFAULT_ACTIONS_PER_HOUR
+        : actionsPerHourParam.value;
+    const actionsPerHourKind =
+      actionsPerHourParam.value === undefined
+        ? "default (the wiki's own 2-tick mix at 0.6 s per tick)"
+        : 'user-entered assumption';
+
+    const rows = transcribed.map((row) => {
+      const figure = herbloreProfit.computeRow(row, {
+        priceForName,
+        actionsPerHour,
+        scrollOfCleansing,
+        broochOfTheGods,
+        botanistOutfit
+      });
+
+      const outputView = viewForName(row.output);
+      const inputViews = figure.inputs.map((input) => viewForName(input.name));
+      const inputs = figure.inputs.map((input) => ({
+        slot: input.slot,
+        name: input.name,
+        quantity: input.quantity,
+        price: herblorePriceFigure(viewForName(input.name)),
+        // The saving multiplier the boost state applies to this ingredient
+        // (1 when the boost state saves nothing here).
+        save_multiplier: input.save_multiplier,
+        cost: round2(input.cost)
+      }));
+      const unpriced = [
+        ...figure.inputs.filter((input) => input.unit_price === null).map((input) => ({
+          name: input.name,
+          reason: unpricedReason(input.name)
+        })),
+        ...(figure.output.unit_price === null
+          ? [{ name: row.output, reason: unpricedReason(row.output) }]
+          : [])
+      ];
+
+      return {
+        kind: figure.kind,
+        label: figure.label,
+        wiki_page: herbloreProfit.wikiPageFor(row),
+        wiki_url: pageUrl(herbloreProfit.wikiPageFor(row)),
+        level: figure.level,
+        xp_per_action:
+          figure.xp_per_action === null
+            ? null
+            : { value: figure.xp_per_action, kind: 'wiki-stated' },
+        scroll_mode: {
+          value: figure.scroll_mode,
+          label: herbloreProfit.SCROLL_MODES[figure.scroll_mode] || null
+        },
+        unfinished: figure.unfinished,
+        output: {
+          name: figure.output.name,
+          quantity: figure.output.quantity,
+          price: herblorePriceFigure(outputView)
+        },
+        inputs,
+        revenue_per_action: {
+          value: round2(figure.revenue),
+          kind: 'live-computed',
+          ...totalAgeMeta(figure.revenue, [outputView])
+        },
+        cost_per_action: {
+          value: round2(figure.cost_per_action),
+          kind: 'live-computed',
+          ...totalAgeMeta(figure.cost_per_action, inputViews)
+        },
+        profit_per_action: {
+          value: round2(figure.profit),
+          kind: 'live-computed',
+          ...totalAgeMeta(figure.profit, [outputView, ...inputViews])
+        },
+        profit_per_xp: {
+          value: round2(figure.profit_per_xp),
+          kind: 'live-computed'
+        },
+        profit_per_hour: {
+          value: round2(figure.profit_per_hour),
+          kind: 'live-computed (assumed actions per hour)',
+          actions_per_hour: actionsPerHour,
+          ...totalAgeMeta(figure.profit_per_hour, [outputView, ...inputViews])
+        },
+        prices_known: figure.prices_known,
+        unpriced
+      };
+    });
+    // The boost state's own stated effects, served beside the rows (the
+    // per-input save_multiplier carries the row-mode detail; an empty list is
+    // the plain state).
+    const boostEffects = [];
+    if (scrollOfCleansing) {
+      boostEffects.push({
+        boost: 'scroll_of_cleansing',
+        save_multiplier: broochOfTheGods
+          ? herbloreProfit.SCROLL_SAVE_BROOCH
+          : herbloreProfit.SCROLL_SAVE,
+        kind: 'wiki-stated'
+      });
+    }
+    if (botanistOutfit) {
+      boostEffects.push({
+        boost: 'botanist_outfit',
+        sale_multiplier: herbloreProfit.MASK_SALE_MULTIPLIER,
+        xp_multiplier: herbloreProfit.MASK_XP_MULTIPLIER,
+        kind: 'wiki-stated'
+      });
+    }
+
+    // Rank best-first by profit per XP (the money-maker lists' convention),
+    // priced rows before unpriced; labels break ties in the one machine-read
+    // string order (services/compareCodeUnits.js — never localeCompare).
+    rows.sort((a, b) => {
+      if (a.prices_known !== b.prices_known) return a.prices_known ? -1 : 1;
+      const aKey = a.prices_known ? a.profit_per_xp.value : null;
+      const bKey = b.prices_known ? b.profit_per_xp.value : null;
+      if (aKey === null && bKey === null) return compareCodeUnits(a.label, b.label);
+      if (aKey === null) return 1;
+      if (bKey === null) return -1;
+      return bKey - aKey || compareCodeUnits(a.label, b.label);
+    });
+
+    const body = {
+      boosts: {
+        scroll_of_cleansing: scrollOfCleansing,
+        brooch_of_the_gods: broochOfTheGods,
+        botanist_outfit: botanistOutfit
+      },
+      boost_effects: boostEffects,
+      actions_per_hour: actionsPerHour,
+      actions_per_hour_kind: actionsPerHourKind,
+      ranked_by: 'profit_per_xp',
+      count: rows.length,
+      unpriced_rows: rows.filter((row) => !row.prices_known).length,
+      rows,
+      assumptions: [...herbloreProfit.ASSUMPTIONS, PRICE_AGE_NOTE],
+      not_covered: [...herbloreProfit.NOT_COVERED],
+      wiki: herbloreProfit.WIKI
+    };
+    // Each row's verdict reads its own stored Herblore level; can_do=1 keeps
+    // only what the character can mix, best-first order preserved.
+    if (profileState.profile) {
+      body.rows = profileVerdicts(body.rows, profileState.profile, (row) =>
+        skillRequirements('Herblore', row.level)
+      );
+      if (profileState.canDo) body.rows = body.rows.filter((row) => row.can_do);
+      body.count = body.rows.length;
+      body.unpriced_rows = body.rows.filter((row) => !row.prices_known).length;
+      body.profile = { name: profileState.profile.name };
+    }
     res.json(body);
   } catch (error) {
     next(error);
