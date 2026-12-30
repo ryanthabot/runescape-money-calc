@@ -11,13 +11,31 @@ vi.mock('../api', async (importOriginal) => {
   return mockApi(await importOriginal());
 });
 
+const NOW_ISO = new Date().toISOString();
+
+// The answer's basis (issue #1514): the recorded feed has no fresh trade of
+// these items, so everything is on the guide price and the answer says so.
+const GUIDE_BASIS = {
+  basis: 'guide',
+  assumptions:
+    'Inputs are priced at the instant-buy price (what a buyer paid) and outputs at the ' +
+    'instant-sell price (what a seller received); an item with no trade in the last 15 minutes ' +
+    'uses its guide price.',
+  fetched_at: '2026-12-17T22:28:00.000Z',
+  guide_fetched_at: '2026-12-18T00:00:00.000Z',
+  counts: { 'instant-buy': 0, 'instant-sell': 0, guide: 3, 'fixed-cost': 0, unknown: 0 }
+};
+
 const SMITHING_RESULT = {
   metal: 'bronze',
   bar_name: 'Bronze bar',
   bar_price: 100,
+  bar_price_view: { value: 100, kind: 'guide', guide_price: 100, fetched_at: NOW_ISO, age_seconds: 0 },
   kind: 'guide price (daily)',
-  fetched_at: new Date().toISOString(),
+  fetched_at: NOW_ISO,
   age_seconds: 0,
+  price_basis: GUIDE_BASIS,
+  assumptions: ['Inputs are priced at the instant-buy price.', "A price's age is its own source's."],
   scroll_modifier: 0.02,
   high_alch_multiplier: 0.6,
   rows: [
@@ -28,6 +46,8 @@ const SMITHING_RESULT = {
       bars: 2,
       prices_known: true,
       profit_kind: 'live-computed',
+      price_kind: 'guide price (daily)',
+      price_age: { fetched_at: NOW_ISO, age_seconds: 0 },
       profit_per_item: 300,
       profit_per_xp: 10,
       high_alch_value: 60,
@@ -40,6 +60,7 @@ const SMITHING_RESULT = {
   from_scratch: {
     bar_name: 'Bronze bar',
     bar_price: 100,
+    bar_price_view: { value: 100, kind: 'guide', guide_price: 100, fetched_at: NOW_ISO, age_seconds: 0 },
     ranked_by: 'profit_per_xp',
     count: 1,
     assumptions: [
@@ -60,6 +81,8 @@ const SMITHING_RESULT = {
         ],
         ore_cost: 50,
         bar_price: 100,
+        price_kind: 'guide price (daily)',
+        price_age: { fetched_at: NOW_ISO, age_seconds: 0 },
         profit_per_bar: 50,
         profit_per_xp: 6.67,
         prices_known: true,
@@ -152,9 +175,81 @@ describe('Calculators (smithing)', () => {
   it('labels its figures with their kind and age', async () => {
     renderPage();
     await screen.findByText('Bronze sword');
-    // The catalogue snapshot's own kind and age, then the rows' profit kind.
-    expect(screen.getByText(/guide price \(daily\) · just now/)).toBeInTheDocument();
-    expect(screen.getByText(/profit figures: live-computed/)).toBeInTheDocument();
+    // What the figures are priced on (the answer's basis, the sentence
+    // Methods' header carries too), how old the prices are, and the rows'
+    // profit kind.
+    expect(
+      screen.getByText(
+        'Guide prices: no item had a trade in the last 15 minutes, so every figure uses the daily guide price. ' +
+          'Prices as of just now. Profit figures: live-computed.'
+      )
+    ).toBeInTheDocument();
+  });
+
+  // --- Issue #1514: the price basis ----------------------------------------
+
+  it('carries the Real-time / Guide basis note in the page header, from the answer that landed', async () => {
+    renderPage();
+    const badge = await screen.findByText('Guide prices', { selector: '.rs-badge' });
+    expect(badge).toHaveAttribute('data-basis', 'guide');
+    expect(badge).toHaveAttribute('title', GUIDE_BASIS.assumptions);
+    // The note under the header (the Smithing caption carries the sentence
+    // too).
+    expect(
+      screen.getAllByText(/Guide prices: no item had a trade in the last 15 minutes, so every figure uses the daily guide price\./).some((el) => el.closest('.rs-note'))
+    ).toBe(true);
+    // On the guide basis the figures are the guide prices', which the shell's
+    // own chip ages; no second live chip.
+    expect(screen.queryByText('Real-time prices', { selector: '.rs-badge' })).not.toBeInTheDocument();
+  });
+
+  it('names the real-time basis when a trade priced any item, with its note and its age chip', async () => {
+    api.getSmithingCalc.mockResolvedValue({
+      data: {
+        ...SMITHING_RESULT,
+        kind: 'real-time prices',
+        age_seconds: 190,
+        price_basis: {
+          ...GUIDE_BASIS,
+          basis: 'realtime',
+          fetched_at: '2026-12-17T22:28:00.000Z',
+          counts: { 'instant-buy': 2, 'instant-sell': 1, guide: 1, 'fixed-cost': 0, unknown: 0 }
+        },
+        rows: [
+          {
+            ...SMITHING_RESULT.rows[0],
+            price_kind: 'real-time prices',
+            price_age: { fetched_at: '2026-12-17T22:24:50.000Z', age_seconds: 190 }
+          }
+        ]
+      }
+    });
+    renderPage();
+    await screen.findByText('Bronze sword');
+    const badge = screen.getByText('Real-time prices', { selector: '.rs-badge' });
+    expect(badge).toHaveAttribute('data-basis', 'realtime');
+    expect(
+      screen.getByText(
+        /Real-time prices: inputs at the instant-buy price, outputs at the instant-sell price; 1 of 4 items had no trade in the last 15 minutes and use the guide price\. Prices as of 3 min ago\. Profit figures: live-computed\./
+      )
+    ).toBeInTheDocument();
+    // The row's own figures: priced on the real-time prices, as old as their
+    // stalest input.
+    const table = screen.getByRole('table', { name: /Smithing profit/ });
+    expect(within(table).getByText('real-time prices · 3 min ago')).toBeInTheDocument();
+  });
+
+  it('an older answer without a basis keeps the one figure\'s kind and age in its caption', async () => {
+    api.getSmithingCalc.mockResolvedValue({
+      data: { ...SMITHING_RESULT, price_basis: undefined, rows: [{ ...SMITHING_RESULT.rows[0], price_kind: undefined, price_age: undefined }] }
+    });
+    renderPage();
+    await screen.findByText('Bronze sword');
+    expect(screen.getByText(/Prices: guide price \(daily\) · just now\. Profit figures: live-computed\./)).toBeInTheDocument();
+    // Nothing to badge or note in the header, and the row has no basis to state.
+    expect(screen.queryByText('Guide prices', { selector: '.rs-badge' })).not.toBeInTheDocument();
+    const table = screen.getByRole('table', { name: /Smithing profit/ });
+    expect(within(table).getAllByText('—')).toHaveLength(1);
   });
 
   it('names the table for the order the answer says it is ranked by', async () => {
@@ -266,12 +361,15 @@ describe('Calculators (smithing)', () => {
     const table = await screen.findByRole('table', { name: /Smithing profit/ });
 
     // The unit lives in the header; the cell carries the bare compact figure.
+    // The priced-on column says what each row's figures are priced on and
+    // how old they are.
     const headers = within(table).getAllByRole('columnheader').map((th) => th.textContent);
     expect(headers).toEqual([
       'Item',
       'Level',
       'XP',
       'Bars',
+      'Kind\u00A0·\u00A0age',
       'Profit/item (gp)',
       'Profit/XP (gp)',
       'High Alch (gp)',
@@ -280,6 +378,7 @@ describe('Calculators (smithing)', () => {
     ]);
 
     const row = within(table).getByRole('row', { name: /Bronze sword/ });
+    expect(within(row).getByText('guide price (daily) · just now')).toBeInTheDocument();
     const perItem = within(row).getByText('+300');
     expect(perItem).toHaveClass('rs-money', 'trend-positive');
     expect(within(row).getByText('+10')).toHaveClass('rs-money', 'trend-positive');
@@ -294,10 +393,14 @@ describe('Calculators (smithing)', () => {
         rows: [
           {
             ...SMITHING_RESULT.rows[0],
+            prices_known: false,
             profit_per_item: null,
             profit_per_xp: null,
             high_alch_value: null,
-            high_alch_profit: null
+            high_alch_profit: null,
+            // An unpriced row has no basis or age to state either.
+            price_kind: null,
+            price_age: null
           }
         ]
       }
@@ -307,8 +410,12 @@ describe('Calculators (smithing)', () => {
     const row = within(table).getByRole('row', { name: /Bronze sword/ });
 
     const dashes = within(row).getAllByText('—');
-    expect(dashes).toHaveLength(4);
-    dashes.forEach((dash) => expect(dash).toHaveClass('rs-money', 'rs-figure--unknown'));
+    // The four money figures, and the priced-on cell beside them.
+    expect(dashes).toHaveLength(5);
+    const moneyDashes = dashes.filter((dash) => dash.classList.contains('rs-money'));
+    expect(moneyDashes).toHaveLength(4);
+    moneyDashes.forEach((dash) => expect(dash).toHaveClass('rs-figure--unknown'));
+    dashes.filter((dash) => !dash.classList.contains('rs-money')).forEach((dash) => expect(dash).toHaveClass('rs-figure--unknown'));
   });
 
   // --- Issue #1184 ----------------------------------------------------------

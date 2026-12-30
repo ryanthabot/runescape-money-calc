@@ -1,16 +1,31 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The calculators price their figures on the live feed (issue #1514): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 jest.mock('../src/services/wikiBucket', () => ({ fetchAllRows: jest.fn() }));
 
 const request = require('supertest');
 const app = require('../src/index');
 const weirdgloop = require('../src/services/weirdgloop');
+const livePrices = require('../src/services/livePrices');
 const { fetchAllRows } = require('../src/services/wikiBucket');
 const farmingSeedHarvest = require('../src/services/farmingSeedHarvest');
 const farmingYield = require('../src/services/farmingYield');
 const { getDatabase } = require('../src/models/database');
 const FIXTURE = require('./fixtures/farming-seeds.json');
+
+// The live feed answers one item trading at `price` on both sides a minute
+// ago against the real clock this suite runs (the recorded fixture's entry
+// shape), so the basis prices that item from the trade; everything else
+// falls back to the guide price.
+function feedTrade(id, price) {
+  const at = new Date(Date.now() - 60 * 1000).toISOString();
+  livePrices.getLatest.mockResolvedValueOnce({
+    fetchedAt: new Date().toISOString(),
+    items: { [String(id)]: { buy: price, buyTime: at, sell: price, sellTime: at } }
+  });
+}
 
 // The live-sampled Potato seed row recorded for #298, and a catalogue that can
 // price its seed, crop and one payment. The flower protections are planted,
@@ -103,24 +118,31 @@ describe('GET /api/calculators/farming', () => {
     expect(withSecateurs.body.profit_per_run.value).not.toBe(without.body.profit_per_run.value);
   });
 
-  it('prices from /latest first, then the catalogue, with kind and age', async () => {
-    weirdgloop.getLatestPrices.mockResolvedValueOnce({ '5309': 300 });
+  it('prices a seed that traded at instant-buy, else at the guide price - with kind and age', async () => {
+    feedTrade(5309, 300);
     const res = await request(app)
       .get('/api/calculators/farming')
       .query({ seed: 'Potato seed' })
       .expect(200);
 
+    // The seed is bought: a fresh trade prices it at the instant-buy price
+    // with the trade's own instant, the guide price beside it.
     expect(res.body.prices.seed).toMatchObject({
       id: 5309,
       name: 'Potato seed',
       price: 300,
-      kind: 'latest',
-      // The feed entry carries no timestamp, so the price has no instant -
-      // never the catalogue's, which describes the guide prices.
-      fetched_at: null,
-      age_seconds: null
+      kind: 'instant-buy',
+      guide_price: 200,
+      age_seconds: 60
     });
-    expect(res.body.prices.crop).toMatchObject({ id: 1942, price: 1000, kind: 'dump' });
+    expect(res.body.prices.seed.fetched_at).not.toBeNull();
+    // The crop did not trade: sold at the guide price, saying so, aged by
+    // the catalogue snapshot's fetch.
+    expect(res.body.prices.crop).toMatchObject({ id: 1942, price: 1000, kind: 'guide' });
+    expect(res.body.price_basis).toMatchObject({
+      basis: 'realtime',
+      counts: { 'instant-buy': 1, 'instant-sell': 0, guide: 2, 'fixed-cost': 0, unknown: 0 }
+    });
   });
 
   it('answers prices_known: false and null figures, naming the unknown price', async () => {
@@ -190,13 +212,14 @@ describe('GET /api/calculators/farming', () => {
   it('starts no harvest or sync, only the cached pricing path', async () => {
     fetchAllRows.mockClear();
     weirdgloop.getItemMapping.mockClear();
-    weirdgloop.getLatestPrices.mockClear();
+    livePrices.getLatest.mockClear();
 
     await request(app).get('/api/calculators/farming').query({ seed: 'Potato seed' }).expect(200);
 
     expect(fetchAllRows).not.toHaveBeenCalled();
+    // The catalogue, and the live feed's one cached bulk read — never per item.
     expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(1);
-    expect(weirdgloop.getLatestPrices).toHaveBeenCalledTimes(1);
+    expect(livePrices.getLatest).toHaveBeenCalledTimes(1);
   });
 
   it('guards a positional null options object (never throws on null.x)', () => {

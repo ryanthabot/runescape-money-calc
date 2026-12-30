@@ -11,7 +11,7 @@ const DERIVED_HIGH_ALCH_KIND = `derived floor(value × ${HIGH_ALCH_MULTIPLIER})`
 // granted beyond the shared not_covered list.
 const FROM_SCRATCH_ASSUMPTIONS = [
   'Smelting at a furnace never fails: one set of ores always yields one bar.',
-  'The ores are bought at their current catalogue prices; mining them yourself is not priced.'
+  'The ores are bought and the bar sold; mining the ores yourself is not priced.'
 ];
 
 function metals() {
@@ -40,6 +40,61 @@ function knownPrice(value) {
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
+// The price view of one item on one side of a row's calculation (issue
+// #1514): `{ value, kind, guide_price, fetched_at, age_seconds }`, the shape
+// routes/calculators.js's priceView answers on the request's price basis. A
+// caller with no basis (the unit tests) gets the guide price alone.
+const UNKNOWN_VIEW = Object.freeze({
+  value: null,
+  kind: 'unknown',
+  guide_price: null,
+  fetched_at: null,
+  age_seconds: null
+});
+
+function guideView(item) {
+  const price = knownPrice(item && item.price);
+  return {
+    value: price,
+    kind: price === null ? 'unknown' : 'guide',
+    guide_price: price,
+    fetched_at: null,
+    age_seconds: null
+  };
+}
+
+// The view for `item` on `side` ('buy' for an input the player buys, 'sell'
+// for an output the player sells): the caller's basis-backed pricer when it
+// handed one in, else the guide price alone.
+function viewFor(priceFor, item, side) {
+  if (typeof priceFor === 'function') return priceFor(item, side);
+  return item ? guideView(item) : { ...UNKNOWN_VIEW };
+}
+
+// What a row's figures are priced on and how old they are — the price-age
+// doctrine's total rule, as every calculator's totals carry it: `price_kind`
+// is 'real-time prices' when any of the row's prices came from a trade, the
+// guide price's words otherwise; `price_age` is the age of the stalest
+// priced input, honest unknowns when a priced input carries no instant. An
+// unpriced row (nothing priced) answers null on both.
+function priceBasisOf(views) {
+  const priced = views.filter((view) => view && view.value !== null);
+  if (priced.length === 0) return { price_kind: null, price_age: null };
+  const traded = priced.some((view) => view.kind === 'instant-buy' || view.kind === 'instant-sell');
+  const priceKind = traded ? 'real-time prices' : 'guide price (daily)';
+  let stalest = null;
+  for (const view of priced) {
+    if (!view.fetched_at || !Number.isFinite(view.age_seconds)) {
+      return { price_kind: priceKind, price_age: { fetched_at: null, age_seconds: null } };
+    }
+    if (stalest === null || view.age_seconds > stalest.age_seconds) stalest = view;
+  }
+  return {
+    price_kind: priceKind,
+    price_age: { fetched_at: stalest.fetched_at, age_seconds: stalest.age_seconds }
+  };
+}
+
 
 const NOT_COVERED = [
   'Per-hour rates are not covered (no actions-per-hour assumption is applied).',
@@ -51,20 +106,30 @@ const NOT_COVERED = [
   'High-alch profit is computed per item (high-alch value minus the single item price); the wiki module multiplies the item price by amount for multi-output rows.'
 ];
 
-function computeRows(metal, getItem) {
+// One metal's buy-bars rows. `getItem` resolves a name against the
+// catalogue; `priceFor(item, side)` is the caller's basis-backed pricer
+// (routes/calculators.js hands the request's), and without it every price is
+// the catalogue's guide price alone — the unit tests' shape. The bars and the
+// base item are bought; the item the row smiths is sold, and bought again
+// for its High Alch profit (the player buys an item to alchemise it).
+function computeRows(metal, getItem, priceFor) {
   const metalRows = getRows(metal);
   if (!metalRows) return null;
   const barName = ucfirst(metal) + ' bar';
-  const barItem = typeof getItem === 'function' ? getItem(barName) : null;
-  const barPrice = knownPrice(barItem && barItem.price);
+  const lookup = typeof getItem === 'function' ? getItem : () => null;
+  const barItem = lookup(barName);
+  const barView = viewFor(priceFor, barItem, 'buy');
+  const barPrice = barView.value;
 
   const computed = metalRows.map((r) => {
     const amount = Number.isFinite(r.amount) ? r.amount : 1;
-    const item = typeof getItem === 'function' ? getItem(r.name) : null;
-    const itemPrice = knownPrice(item && item.price);
-    const beforeItem =
-      r.name_before && typeof getItem === 'function' ? getItem(r.name_before) : null;
-    const beforePrice = knownPrice(beforeItem && beforeItem.price);
+    const item = lookup(r.name);
+    const itemPriceView = viewFor(priceFor, item, 'sell');
+    const itemPrice = itemPriceView.value;
+    const itemBuyView = viewFor(priceFor, item, 'buy');
+    const beforeItem = r.name_before ? lookup(r.name_before) : null;
+    const beforeView = r.name_before ? viewFor(priceFor, beforeItem, 'buy') : null;
+    const beforePrice = beforeView ? beforeView.value : null;
 
     let unpricedReason = null;
     if (itemPrice === null) unpricedReason = 'item price unknown';
@@ -110,8 +175,8 @@ function computeRows(metal, getItem) {
           ? 'wiki-stated'
           : 'cannot be alchemised';
     const highAlchProfit =
-      highAlchValue !== null && itemPrice !== null
-        ? highAlchValue - itemPrice
+      highAlchValue !== null && itemBuyView.value !== null
+        ? highAlchValue - itemBuyView.value
         : null;
 
     return {
@@ -126,6 +191,11 @@ function computeRows(metal, getItem) {
       item_price: itemPrice,
       before_price: r.name_before ? beforePrice : null,
       bar_price: barPrice,
+      // Each price the row used, with its kind and age: the smithed item sold
+      // and bought, the base item and the bars bought; and, over them, what
+      // the row's figures are priced on and how old they are.
+      prices: { item: itemPriceView, item_buy: itemBuyView, before: beforeView, bar: barView },
+      ...priceBasisOf([itemPriceView, itemBuyView, beforeView, barView]),
       profit_per_item: profitPerItem,
       profit_per_xp: profitPerXp,
       profit_kind: 'live-computed',
@@ -151,6 +221,7 @@ function computeRows(metal, getItem) {
     metal,
     bar_name: barName,
     bar_price: barPrice,
+    bar_price_view: barView,
     scroll_modifier: SCROLL_MODIFIER,
     high_alch_multiplier: HIGH_ALCH_MULTIPLIER,
     rows: computed,
@@ -211,18 +282,21 @@ function parseStoredJson(text) {
 }
 
 // One metal's from-scratch view: for each recipe-bucket row producing the
-// metal's bar, the ore inputs priced at current catalogue prices through the
-// same getItem lookup the buy-bars rows use. The row's profit is the bar's
-// proceeds less the ore cost (smelting itself never fails at a furnace, so
-// one ore set always yields the one bar the row prices). Computed live on
-// every request, never stored; the recipe's wiki-stated level and XP ride
-// beside the live profit as a cross-check.
-function computeFromScratch(metal, methodRows, getItem) {
+// metal's bar, the ore inputs bought and the bar sold — at the request's
+// price basis through `priceFor(item, side)` when the caller hands one in,
+// else at the catalogue's guide price through the same getItem lookup the
+// buy-bars rows use. The row's profit is the bar's proceeds less the ore
+// cost (smelting itself never fails at a furnace, so one ore set always
+// yields the one bar the row prices). Computed live on every request, never
+// stored; the recipe's wiki-stated level and XP ride beside the live profit
+// as a cross-check.
+function computeFromScratch(metal, methodRows, getItem, priceFor) {
   if (!metal || !data.metals || !data.metals[metal]) return null;
   const barName = ucfirst(metal) + ' bar';
   const lookup = typeof getItem === 'function' ? getItem : () => null;
   const barItem = lookup(barName);
-  const barPrice = knownPrice(barItem && barItem.price);
+  const barView = viewFor(priceFor, barItem, 'sell');
+  const barPrice = barView.value;
 
   const rows = (Array.isArray(methodRows) ? methodRows : [])
     // Only rows whose outputs name this metal's bar: another metal's recipe,
@@ -241,9 +315,10 @@ function computeFromScratch(metal, methodRows, getItem) {
         .map((entry) => {
           const quantity = Number.isFinite(entry.quantity) ? entry.quantity : null;
           const item = lookup(entry.name);
-          const unitPrice = knownPrice(item && item.price);
+          const view = viewFor(priceFor, item, 'buy');
+          const unitPrice = view.value;
           const cost = unitPrice !== null && quantity !== null ? unitPrice * quantity : null;
-          return { name: entry.name, quantity, unit_price: unitPrice, cost };
+          return { name: entry.name, quantity, unit_price: unitPrice, cost, price: view };
         });
 
       let unpricedReason = null;
@@ -271,6 +346,10 @@ function computeFromScratch(metal, methodRows, getItem) {
         inputs,
         ore_cost: oreCost,
         bar_price: barPrice,
+        // The bar's sold price with its kind and age (each ore's rides on it),
+        // and, over them, what the row's figures are priced on and how old.
+        bar_price_view: barView,
+        ...priceBasisOf([barView, ...inputs.map((input) => input.price)]),
         profit_per_bar: profitPerBar,
         profit_per_xp: profitPerXp,
         prices_known: pricesKnown,
@@ -295,6 +374,7 @@ function computeFromScratch(metal, methodRows, getItem) {
   return {
     bar_name: barName,
     bar_price: barPrice,
+    bar_price_view: barView,
     ranked_by: 'profit_per_xp',
     count: rows.length,
     assumptions: FROM_SCRATCH_ASSUMPTIONS,

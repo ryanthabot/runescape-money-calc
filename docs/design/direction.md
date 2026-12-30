@@ -1023,6 +1023,21 @@ these before it draws.
   warning `Badge` and a sentence; the page stylesheet lays them out and paints nothing.
 - **Only Ledger keeps an arrangement file** for this page: the result strip becomes one line,
   each figure beside its label with no plate. Cards and Panels are the base composition.
+- **The price basis (issue #1514)**: every calculator's prices are the real-time basis's, and the
+  page shows it the way Methods does. The page header (`Calculators()`'s own `PageHeader`, so
+  the note survives whatever order the seven surfaces land in) carries a neutral `Badge` —
+  `Real-time prices` or `Guide prices`, `data-basis` saying which, the rule as its tooltip —
+  from the answer that landed last (every calculator answer carries its `price_basis`, and
+  they share one live snapshot; a section reports its answer's basis up through `onBasis` as
+  it lands), the live snapshot's `PageDataStatus` on the real-time basis, and the one-sentence
+  `Note` under the header (`describePriceBasis`, the Methods words). A priced line's kind and
+  age (`priceMeta` in `components/MachineCalculator.js`) is worded through the shared
+  `priceKind` — `Instant buy · 3 min ago`, `Guide price (daily) · 1 hr ago` — never the
+  seam's raw kind. Sources and limits states the rule in the API's own sentence. The Smithing
+  table carries a `Kind · age` column saying what each row is priced on and how old (the
+  answer's `price_kind` and `price_age`, the stalest priced input's age; the em dash for an
+  unpriced row), and its caption is the basis sentence, how old the prices are, and the
+  profit figures' kind.
 
 ### 6.13 What slices 7 and 10 retired
 
