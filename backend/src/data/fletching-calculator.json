@@ -1,0 +1,331 @@
+{
+  "source": {
+    "page": "Calculator:Fletching/Items",
+    "page_id": 66949,
+    "revision_id": 37235652,
+    "revision_timestamp": "2026-11-10T07:20:12Z",
+    "accessed": "2026-12-29",
+    "url": "https://runescape.wiki/w/Calculator:Fletching/Items"
+  },
+  "boosts": {
+    "portable_fletcher": {
+      "input_cost_factor": 0.9,
+      "xp_factor": 1.1,
+      "note": "The calculator's own portable-fletcher columns: every input at 0.9 of its Grand Exchange price and every XP figure over 1.1."
+    }
+  },
+  "arrow_scratch_rule": {
+    "shafts_cut_xp": 1,
+    "note": "The calculator's scratch column (Head + feather + shaft) divides by the row's XP column plus this shaft-cutting XP; checked against every arrow row of the recorded revision."
+  },
+  "notes": [
+    "The calculator's willow longbow (unstrung) row divides by 25 where its own XP column states 41.5; the transcription prices every row with the XP its column states.",
+    "The calculator's Maple longbow (unstrung), Iron arrow, Headless shaft and Flighted ogre arrow rows are not transcribed: the first three are money-makers Methods already prices and the ogre row is internally inconsistent (see the route's not_covered)."
+  ],
+  "tables": {
+    "bows": [
+      { "output": "Shortbow (unstrung)", "level": 5, "xp": 5, "inputs": [{ "role": "log", "name": "Logs", "quantity": 1 }] },
+      { "output": "Longbow (unstrung)", "level": 10, "xp": 10, "inputs": [{ "role": "log", "name": "Logs", "quantity": 1 }] },
+      { "output": "Oak shortbow (unstrung)", "level": 20, "xp": 16.5, "inputs": [{ "role": "log", "name": "Oak logs", "quantity": 1 }] },
+      { "output": "Oak longbow (unstrung)", "level": 25, "xp": 25, "inputs": [{ "role": "log", "name": "Oak logs", "quantity": 1 }] },
+      { "output": "Willow shortbow (unstrung)", "level": 35, "xp": 33.3, "inputs": [{ "role": "log", "name": "Willow logs", "quantity": 1 }] },
+      { "output": "Willow longbow (unstrung)", "level": 40, "xp": 41.5, "inputs": [{ "role": "log", "name": "Willow logs", "quantity": 1 }] },
+      { "output": "Maple shortbow (unstrung)", "level": 50, "xp": 50, "inputs": [{ "role": "log", "name": "Maple logs", "quantity": 1 }] },
+      { "output": "Yew shortbow (unstrung)", "level": 65, "xp": 67.5, "inputs": [{ "role": "log", "name": "Yew logs", "quantity": 1 }] },
+      { "output": "Yew longbow (unstrung)", "level": 70, "xp": 75, "inputs": [{ "role": "log", "name": "Yew logs", "quantity": 1 }] },
+      { "output": "Magic shortbow (unstrung)", "level": 80, "xp": 83.3, "inputs": [{ "role": "log", "name": "Magic logs", "quantity": 1 }] },
+      { "output": "Magic longbow (unstrung)", "level": 85, "xp": 91.5, "inputs": [{ "role": "log", "name": "Magic logs", "quantity": 1 }] },
+      { "output": "Elder shortbow (unstrung)", "level": 90, "xp": 101.2, "inputs": [{ "role": "log", "name": "Elder logs", "quantity": 1 }] },
+      { "output": "Elder longbow (unstrung)", "level": 95, "xp": 116.4, "inputs": [{ "role": "log", "name": "Elder logs", "quantity": 1 }] },
+      { "output": "Eternal magic shortbow (unstrung)", "level": 100, "xp": 90, "inputs": [{ "role": "log", "name": "Eternal magic logs", "quantity": 1 }] }
+    ],
+    "stocks": [
+      { "output": "Wooden stock", "level": 9, "xp": 6, "inputs": [{ "role": "log", "name": "Logs", "quantity": 1 }] },
+      { "output": "Oak stock", "level": 24, "xp": 16, "inputs": [{ "role": "log", "name": "Oak logs", "quantity": 1 }] },
+      { "output": "Willow stock", "level": 39, "xp": 22, "inputs": [{ "role": "log", "name": "Willow logs", "quantity": 1 }] },
+      { "output": "Teak stock", "level": 46, "xp": 27, "inputs": [{ "role": "log", "name": "Teak logs", "quantity": 1 }] },
+      { "output": "Maple stock", "level": 54, "xp": 32, "inputs": [{ "role": "log", "name": "Maple logs", "quantity": 1 }] },
+      { "output": "Mahogany stock", "level": 61, "xp": 41, "inputs": [{ "role": "log", "name": "Mahogany logs", "quantity": 1 }] },
+      { "output": "Yew stock", "level": 69, "xp": 50, "inputs": [{ "role": "log", "name": "Yew logs", "quantity": 1 }] },
+      { "output": "Magic stock", "level": 92, "xp": 100, "inputs": [{ "role": "log", "name": "Magic logs", "quantity": 1 }] }
+    ],
+    "arrows": [
+      {
+        "output": "Bronze arrow",
+        "level": 1,
+        "xp": 1.3,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Bronze arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Bronze arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Steel arrow",
+        "level": 20,
+        "xp": 5,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Steel arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Steel arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Mithril arrow",
+        "level": 30,
+        "xp": 7.5,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Mithril arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Mithril arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Adamant arrow",
+        "level": 40,
+        "xp": 10,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Adamant arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Adamant arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Rune arrow",
+        "level": 50,
+        "xp": 12.5,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Rune arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Rune arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Broad arrow",
+        "level": 52,
+        "xp": 15,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Broad arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Broad arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Orikalkum arrow",
+        "level": 60,
+        "xp": 15,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Orikalkum arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Orikalkum arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Dragon arrow",
+        "level": 60,
+        "xp": 15,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Dragon arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Dragon arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Necronium arrow",
+        "level": 70,
+        "xp": 16.2,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Necronium arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Necronium arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Dark arrow",
+        "level": 70,
+        "xp": 17.5,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Dark arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Dark arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Bane arrow",
+        "level": 80,
+        "xp": 17.5,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Bane arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Bane arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Elder rune arrow",
+        "level": 90,
+        "xp": 18.7,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Elder rune arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Elder rune arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Stalker arrow",
+        "level": 95,
+        "xp": 17.5,
+        "scratch_available": false,
+        "note": "Dark arrows are used in place of headless shafts when making stalker arrows (the calculator's footnote); it states no from-scratch figures for the row.",
+        "scratch_inputs": [],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Stalker essence", "quantity": 1 },
+          { "role": "headless shaft", "name": "Dark arrow", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Primal arrow",
+        "level": 100,
+        "xp": 20,
+        "scratch_inputs": [
+          { "role": "arrowtip", "name": "Primal arrowheads", "quantity": 1 },
+          { "role": "shaft", "name": "Shaft", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ],
+        "headless_inputs": [
+          { "role": "arrowtip", "name": "Primal arrowheads", "quantity": 1 },
+          { "role": "headless shaft", "name": "Headless shaft", "quantity": 1 }
+        ]
+      }
+    ],
+    "bolts": [
+      {
+        "output": "Bronze bolts",
+        "level": 3,
+        "xp": 0.5,
+        "inputs": [
+          { "role": "unf", "name": "Bronze bolts (unf)", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Iron bolts",
+        "level": 13,
+        "xp": 1.5,
+        "inputs": [
+          { "role": "unf", "name": "Iron bolts (unf)", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Blurite bolts",
+        "level": 16,
+        "xp": 1,
+        "note": "The calculator states no Grand Exchange price for blurite bolts (unf) or blurite bolts.",
+        "inputs": [
+          { "role": "unf", "name": "Blurite bolts (unf)", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Steel bolts",
+        "level": 23,
+        "xp": 3.5,
+        "inputs": [
+          { "role": "unf", "name": "Steel bolts (unf)", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Mithril bolts",
+        "level": 33,
+        "xp": 5,
+        "inputs": [
+          { "role": "unf", "name": "Mithril bolts (unf)", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Adamant bolts",
+        "level": 43,
+        "xp": 7,
+        "inputs": [
+          { "role": "unf", "name": "Adamant bolts (unf)", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Rune bolts",
+        "level": 53,
+        "xp": 10,
+        "inputs": [
+          { "role": "unf", "name": "Rune bolts (unf)", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Broad-tipped bolts",
+        "level": 55,
+        "xp": 3,
+        "inputs": [
+          { "role": "unf", "name": "Unfinished broad bolts", "quantity": 1 },
+          { "role": "feather", "name": "Feather", "quantity": 1 }
+        ]
+      },
+      {
+        "output": "Ascension bolts",
+        "level": 90,
+        "xp": 20,
+        "note": "Ascension shards are fletched directly; the calculator states no feather for the row.",
+        "inputs": [{ "role": "unf", "name": "Ascension shard", "quantity": 1 }]
+      }
+    ]
+  }
+}
