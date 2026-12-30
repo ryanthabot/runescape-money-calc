@@ -101,7 +101,7 @@ call from `e2e/fixtures/` with nock and runs against a throwaway `RS_CALC_DATA_D
 
 - Tests run against throwaway databases: `backend/test/setup.js` sets `RS_CALC_DATA_DIR` to a fresh temp directory and must be called before the app is required. New test files do the same.
 - Tests never call live APIs: `backend/jest.config.js` runs the offline guard (`backend/test/offlineGuard.setup.js`) before every suite, which rejects any real outbound connection that is not loopback. Suites answer upstream from their own axios or whole-service stubs (loopback stays open for supertest); never remove or route around the guard.
-- Never open, modify or delete the user's real database under `%APPDATA%\runescape-calc\data` from a script or tool. To run against a database, set `RS_CALC_DATA_DIR` to a scratch directory.
+- Never open, modify or delete the user's real database under `%APPDATA%\runescape-calc\data` from a script or tool. To run against a database, set `RS_CALC_DATA_DIR` to a scratch directory. The audit and harvest tooling under `backend/scripts/` enforces this itself: with `RS_CALC_DATA_DIR` unset it refuses to run rather than fall back to the default directory, and `RS_CALC_ALLOW_DEFAULT_DATA_DIR=1` marks a default-directory run as deliberate (the app's own start is unaffected).
 - Never commit secrets, personal paths, screenshots, logs, agent artifacts or databases.
 - Every behaviour change comes with tests (backend: Jest + Supertest; frontend: Vitest + Testing Library via `npm test --prefix frontend`; end-to-end: Playwright via `npm run test:e2e`; regression test for bug fixes).
 - One issue, one pull request. Update the docs in the same pull request when behaviour or architecture changes.

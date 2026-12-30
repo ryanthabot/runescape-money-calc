@@ -198,9 +198,12 @@ const USAGE = `Usage:
   node backend/scripts/review-sweep.js check [--cache <file>]
   node backend/scripts/review-sweep.js compare [--report <file>] [--cache <file>]
 
-The data directory comes from RS_CALC_DATA_DIR (the same resolution the app
-uses); build it by hand first per README step 1 (a methods harvest and a
-guides sync on a scratch directory). The scan never writes outside --out and
+The data directory comes from RS_CALC_DATA_DIR; build it by hand first per
+README step 1 (a methods harvest and a guides sync on a scratch directory).
+An unset RS_CALC_DATA_DIR refuses to run instead of falling through to the
+default directory - the app's real database; RS_CALC_ALLOW_DEFAULT_DATA_DIR=1
+marks a default-directory run as deliberate (issue #1490). The scan never
+writes outside --out and
 the cache/report files; check writes nothing; compare writes only its
 --report and --cache files.
 
@@ -1882,7 +1885,18 @@ async function main(argv) {
     process.exitCode = args.errors.length > 0 ? 2 : 0;
     return;
   }
-  const dataDir = resolveDataDir();
+  // The issue #1490 guard (review-batch.js's resolveDataDir) answers before
+  // any command runs: an unset RS_CALC_DATA_DIR without the deliberate
+  // override is a refusal (exit 2), never a fall-through to the default
+  // data directory.
+  let dataDir;
+  try {
+    dataDir = resolveDataDir();
+  } catch (error) {
+    console.error(`review-sweep: ${error.message}`);
+    process.exitCode = 2;
+    return;
+  }
   if (args.command === 'scan') {
     const { code, report, error } = await runScan({ ...args, dataDir });
     if (error) {
