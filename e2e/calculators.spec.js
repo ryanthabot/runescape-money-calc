@@ -70,21 +70,26 @@ test('the alchemiser calculator prices an item and follows the charge assumption
 
   // The editable assumption starts empty on the wiki's default: the figure is
   // the field's ghost text, the hint states it, and the chip beside the label
-  // names its kind.
+  // names its kind. The hint's wording is the alchemiser's own — the machines
+  // section beside it carries a hint of the same shape, so these read within
+  // the alchemiser's section.
+  const alchemiserSection = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Invention alchemiser' })
+  });
   const chargeInput = page.getByLabel('Machine charge cost (gp per charge)');
   const kindChip = page.locator('.ds-field', { has: chargeInput }).locator('.ds-field-meta');
   await expect(chargeInput).toHaveValue('');
   await expect(chargeInput).toHaveAttribute('placeholder', '20 (wiki default)');
-  await expect(page.getByText(/Using the wiki-stated estimate/)).toBeVisible();
+  await expect(alchemiserSection.getByText(/Using the wiki-stated estimate/)).toBeVisible();
   await expect(kindChip).toHaveText('wiki-stated');
   await expect(page.getByRole('group', { name: 'Assumptions' })).toBeVisible();
 
   // A short money form applies like anywhere else, and the kind follows it.
   await chargeInput.fill('500k');
-  await expect(page.getByText('Using your assumption of 500,000 gp per charge')).toBeVisible();
+  await expect(alchemiserSection.getByText('Using your assumption of 500,000 gp per charge')).toBeVisible();
   await expect(kindChip).toHaveText('user-entered');
   await page.getByRole('button', { name: 'Reset to wiki default' }).click();
-  await expect(page.getByText(/Using the wiki-stated estimate/)).toBeVisible();
+  await expect(alchemiserSection.getByText(/Using the wiki-stated estimate/)).toBeVisible();
   await expect(chargeInput).toHaveValue('');
   await expect(chargeInput).toHaveAttribute('placeholder', '20 (wiki default)');
   // Reset leaves with the edit, so the focus returns to the field.
@@ -97,9 +102,6 @@ test('the alchemiser calculator prices an item and follows the charge assumption
   );
   await expect(page.getByText('Data from the RuneScape Wiki')).toBeVisible();
   // The alchemiser's own limits: the page carries one such list per section.
-  const alchemiserSection = page.locator('section', {
-    has: page.getByRole('heading', { name: 'Invention alchemiser' })
-  });
   await expect(alchemiserSection.getByText('What this does not cover')).toBeVisible();
 
   // Accessible: no serious or critical axe violations on the screen.

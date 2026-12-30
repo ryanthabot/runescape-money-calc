@@ -430,7 +430,31 @@ async function answerCalculators(page) {
   });
   await page.route('**/api/calculators/archaeology/disassembly*', (route) => {
     record(requests.archaeologyDisassembly, route);
-    return route.fulfill(json(200, ARCHAEOLOGY_DISASSEMBLY));
+    // A rate in the request prices the hour from it, as the route does;
+    // without one the per-hour figure stays unasked.
+    const params = Object.fromEntries(new URL(route.request().url()).searchParams);
+    const rate = Number(params.artefacts_per_hour);
+    const body =
+      Number.isFinite(rate) && rate > 0
+        ? {
+            ...ARCHAEOLOGY_DISASSEMBLY,
+            artefacts_per_hour: rate,
+            collections: ARCHAEOLOGY_DISASSEMBLY.collections.map((row) => ({
+              ...row,
+              profit_per_hour:
+                row.profit_per_artefact.value === null
+                  ? null
+                  : {
+                      value: Math.round(row.profit_per_artefact.value * rate * 100) / 100,
+                      artefacts_per_hour: rate,
+                      kind: 'live-computed (assumed artefacts per hour)',
+                      fetched_at: FETCHED_AT,
+                      age_seconds: 120
+                    }
+            }))
+          }
+        : ARCHAEOLOGY_DISASSEMBLY;
+    return route.fulfill(json(200, body));
   });
   return requests;
 }
@@ -551,14 +575,16 @@ test('the archaeology calculator ranks every stored collection', async ({ page }
   await expect(table.getByRole('row', { name: /Zarosian IV/ })).toBeVisible();
   expect(requests.archaeology[0]).toEqual({});
   await expect(table.getByRole('columnheader', { name: 'Chronotes (wiki-stated)' })).toBeVisible();
-  await expect(page.getByText(/Zarosian IV · live-computed/)).toBeVisible();
+  // The strip names the best collection with its kind — scoped: the
+  // disassembly screen's strip names the same collection.
+  await expect(archaeologySection.getByText(/Zarosian IV · live-computed/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Chronotes on the RuneScape Wiki' })).toBeVisible();
   await expect(page.getByText('The Grand Exchange sale tax is not subtracted.')).toBeVisible();
 
   // The optional collection filter narrows the request (exact: the table's
-  // own name contains the word too, and the disassembly screen has a filter
-  // of its own).
-  await archaeologySection.getByLabel('Collection').fill('Zarosian IV');
+  // own aria-label contains the word too, and the disassembly screen has a
+  // filter of its own).
+  await archaeologySection.getByLabel('Collection', { exact: true }).fill('Zarosian IV');
   await expect.poll(() => requests.archaeology.at(-1)?.collection).toBe('Zarosian IV');
   await settle(page);
 });
@@ -620,7 +646,7 @@ test('the route-only calculators are accessible in both themes and every layout'
       await page.getByLabel('Kills per hour').fill('300');
       await page.getByLabel('Component').fill('Simple components');
       await page.getByLabel('Seed name').fill('Potato seed');
-      await archaeologySection.getByLabel('Collection').fill('Zarosian IV');
+      await archaeologySection.getByLabel('Collection', { exact: true }).fill('Zarosian IV');
       await disassemblySection.getByLabel('Artefacts per hour').fill('15');
       await disassemblySection.getByLabel('Invention level').fill('90');
 
