@@ -1460,9 +1460,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   with "Save to My Methods" as its one primary action and "Share onward" opening the same
   share dialog; a wiki address in the link that is not a runescape.wiki page is the Wiki URL
   field's error. **The Calculators page** is the alchemiser and the Smithing screen as
-  shared `Section`s, and — since the route-calculators slice — six more `Section`s, one
+  shared `Section`s, and — since the route-calculators slice — seven more `Section`s, one
   per route-only calculator (the Invention machines beside the alchemiser, then PvM
-  drops, skill XP, disassembly, Farming and Archaeology), each a small form on the
+  drops, skill XP, disassembly, Farming, Archaeology and the archaeology disassembly
+  money-maker), each a small form on the
   shared controls, a strip of `Stat`s, the route's rows as the shared `DataTable`, and
   the route's assumptions and "What this does not cover" last. The alchemiser's: the item
   picker and the assumptions at the left, a result strip of two `Stat`s at the right (profit

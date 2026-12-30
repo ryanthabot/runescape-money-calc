@@ -105,10 +105,11 @@ section 3 is left.
 from the header to one logged trade, on the shared parts, with the browser-image seam the
 component tests mock and the e2e drives for real. Its decisions are in section 6.25.
 
-**Done in the route-calculators slice** (issue #1471): the Calculators page's six
-route-only calculators — the Invention machines beside the alchemiser, then PvM drops,
-Skill XP, Disassembly, Farming and Archaeology — composed on the shared parts, in all
-three layouts, with `CalculatorsSections.test.js` and `e2e/calculators-sections.spec.js`;
+**Done in the route-calculators slice** (issue #1471): the Calculators page's route-only
+calculators — the Invention machines beside the alchemiser, then PvM drops, Skill XP,
+Disassembly, Farming, Archaeology and the archaeology disassembly money-maker (#1497's
+route) — composed on the shared parts, the machines on the shared machine scaffold, in
+all three layouts, with `CalculatorsSections.test.js` and `e2e/calculators-sections.spec.js`;
 the page's files stay clean under the lint rule. Their decisions join section 6.12.
 
 **Left for the owner or for later** (section 5): bundled fonts, the desktop icon, the two
@@ -1035,8 +1036,10 @@ these before it draws.
 - **One route is one section, in the Smithing screen's shape**: a small form on the shared
   controls, a strip of `Stat`s, the shared `DataTable` under it, then the route's
   `assumptions` and its `not_covered` list ("What this does not cover"). One component per
-  route in the page file — the alchemiser's own working is still inline above them — so a
-  later scaffold extraction lifts each section whole.
+  route in the page file — and the machines compose the shared machine scaffold (#1495):
+  the machines' one money assumption is the scaffold's `useMachineCalc` and assumption
+  field, the machine subject standing in for the alchemiser's picked item, so the family's
+  debounce, refused entry, kept answer and retry are the scaffold's, never the page's.
 - **Typed names apply after the charge-cost field's short pause** (a monster, a component, a
   seed, a collection filter); a count the page would not send (a junk kill rate, a level) is
   refused at the field and pauses the requests, keeping the last answer, as the refused
@@ -1044,8 +1047,8 @@ these before it draws.
 - **The machines are a `Select`, like the Smithing metal**, with the alchemiser's
   charge-cost field reused (the route takes the same parameter, and the section's field is
   named for itself — the alchemiser's group owns the generic "Assumptions" name). The route
-  answers no `not_covered` of its own, so the section states its limits the way the
-  alchemiser's does.
+  serves the machines' own `not_covered` (#1492); the section renders the served list once
+  an answer is in, the way the alchemiser's does, over a pre-answer copy of its own.
 - **The result strips are regions named for their answer** ("Machine answer", "Drop
   answer", …), never the generic "Result" the alchemiser's region is — six sections cannot
   share one region name.

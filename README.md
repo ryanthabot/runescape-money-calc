@@ -3,7 +3,8 @@
 A self-contained **RS3 money-making calculator** for your desktop: live Grand Exchange
 prices, ranked skilling methods, wiki money-making guides, a market screener, a
 high-alch calculator, Invention machine, drop, skill XP, disassembly, Farming and
-Archaeology calculators, and your own custom methods with one-click share links.
+Archaeology (costs and disassembly) calculators, and your own custom methods with
+one-click share links.
 
 The app is its own server: open the `.exe`, everything runs locally. Close the window
 and it minimizes to the **system tray**, where it keeps collecting market data hourly.

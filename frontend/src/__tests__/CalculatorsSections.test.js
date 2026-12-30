@@ -11,7 +11,7 @@ vi.mock('../api', async (importOriginal) => {
   return mockApi(await importOriginal());
 });
 
-// Recorded-shaped answers for the six route-only calculators. Each section
+// Recorded-shaped answers for the route-only calculators. Each section
 // must render its rows with their kind and age, the route's assumptions and
 // its not_covered list, and never fold an unknown into 0.
 
@@ -465,6 +465,124 @@ const ARCHAEOLOGY_RESULT = {
   wiki: { page: 'Chronotes', url: 'https://runescape.wiki/w/Chronotes', accessed: '2026-12-20' }
 };
 
+// The archaeology disassembly money-maker's answer: one collection priced
+// whole, one artefact kept out of the mean with its reason, and no per-hour
+// figure until the player names a rate.
+const ARCHAEOLOGY_DISASSEMBLY_RESULT = {
+  collections: [
+    {
+      collection: {
+        page_name: 'Zarosian IV',
+        name: 'Zarosian IV',
+        level: 96,
+        chronotes: 300,
+        wiki_url: 'https://runescape.wiki/w/Zarosian_IV'
+      },
+      artefacts: [
+        {
+          name: 'Zarosian artefact',
+          item_id: 49801,
+          wiki_url: 'https://runescape.wiki/w/Zarosian_artefact',
+          archaeology_level: 96,
+          xp_per_artefact: { value: 2000, kind: 'wiki-stated' },
+          disassembly_profile: {
+            category: 'archaeology',
+            invention_level: null,
+            augmented: false,
+            rolls: 8,
+            junk: 0,
+            master_modifier: null
+          },
+          special_components: [
+            {
+              short_name: 'Ancient spartan',
+              name: 'Ancient spartan components',
+              quantity: 2,
+              price: {
+                value: 40000,
+                basis: 'small crate',
+                kind: 'live-computed (material crate)',
+                fetched_at: FETCHED_AT,
+                age_seconds: 120
+              },
+              value: { value: 80000, kind: 'live-computed', fetched_at: FETCHED_AT, age_seconds: 120 }
+            }
+          ],
+          normal_components: [],
+          crate_pricing: {
+            padded_parts: { value: 1200, kind: 'dump', fetched_at: FETCHED_AT, age_seconds: 120 },
+            protective_components: { value: 300, kind: 'dump', fetched_at: FETCHED_AT, age_seconds: 120 }
+          },
+          ancient_components_value: {
+            small_crates: { value: 80000, kind: 'live-computed (wiki basis)', fetched_at: FETCHED_AT, age_seconds: 120 },
+            large_crates: { value: 70000, kind: 'live-computed (wiki basis)', fetched_at: FETCHED_AT, age_seconds: 120 },
+            best: { value: 80000, kind: 'live-computed (wiki basis)', fetched_at: FETCHED_AT, age_seconds: 120 }
+          },
+          normal_components_value: { value: 0, kind: 'live-computed', fetched_at: FETCHED_AT, age_seconds: 120 },
+          components_value: { value: 80000, kind: 'live-computed', fetched_at: FETCHED_AT, age_seconds: 120 },
+          materials_cost: { value: 10000, kind: 'live-computed', fetched_at: FETCHED_AT, age_seconds: 120 },
+          wiki_stated_materials_cost: { value: 9500, kind: 'wiki-stated' },
+          profit_per_artefact: { value: 70000, kind: 'live-computed', fetched_at: FETCHED_AT, age_seconds: 120 },
+          wiki_basis_profit_per_artefact: { value: 70500, kind: 'live-computed (wiki basis)', fetched_at: FETCHED_AT, age_seconds: 120 },
+          profit_per_xp: { value: 35.25, kind: 'live-computed (wiki basis)' },
+          prices_known: true,
+          unpriced: []
+        },
+        {
+          name: 'Unprofiled artefact',
+          item_id: null,
+          wiki_url: 'https://runescape.wiki/w/Unprofiled_artefact',
+          archaeology_level: 90,
+          xp_per_artefact: null,
+          excluded_reason: 'no disassembly profile for this artefact in the store (run POST /api/disassembly/harvest)'
+        }
+      ],
+      disassemblable_artefacts: 1,
+      profit_per_artefact: { value: 70000, kind: 'live-computed', fetched_at: FETCHED_AT, age_seconds: 120 },
+      profit_per_hour: null,
+      prices_known: true
+    },
+    {
+      collection: {
+        page_name: 'Avernic collection',
+        name: 'Avernic',
+        level: 69,
+        chronotes: 200,
+        wiki_url: 'https://runescape.wiki/w/Avernic_collection'
+      },
+      artefacts: [],
+      disassemblable_artefacts: 0,
+      profit_per_artefact: {
+        value: null,
+        kind: 'live-computed',
+        fetched_at: null,
+        age_seconds: null
+      },
+      profit_per_hour: null,
+      prices_known: false
+    }
+  ],
+  ranked_by: 'profit_per_artefact',
+  count: 2,
+  prices_known: true,
+  invention_level: 1,
+  artefacts_per_hour: null,
+  assumptions: [
+    'Every artefact is excavated, restored (its restoration materials bought at live prices) and then disassembled; nothing is handed in for chronotes.'
+  ],
+  not_covered: [
+    'Chronotes are not priced here: handing restored artefacts to a collector or the museum is the collection-cost calculator\u2019s figure (GET /api/calculators/archaeology), and chronotes per hour from excavating is the wiki\u2019s separate Chronotes calculator.',
+    'Only restored artefacts are disassembled - damaged artefacts are not modelled (only restored artefacts disassemble).'
+  ],
+  wiki: {
+    page: 'Calculator:Archaeology/Disassembly profit',
+    url: 'https://runescape.wiki/w/Calculator:Archaeology/Disassembly%20profit',
+    module: 'Module:Restoration profit',
+    module_url: 'https://runescape.wiki/w/Module:Restoration%20profit',
+    accessed: '2026-12-29'
+  }
+};
+
 function renderPage() {
   return render(
     <MemoryRouter>
@@ -733,7 +851,10 @@ describe('Calculators (disassembly)', () => {
     await userEvent.type(screen.getByLabelText('Component'), 'Simple components');
     await screen.findByRole('table', { name: /cost per material/ }, { timeout: 2000 });
 
-    await userEvent.type(screen.getByLabelText('Invention level'), '90');
+    // Scoped to this section: the archaeology disassembly screen has an
+    // Invention level field of its own.
+    const section = screen.getByRole('heading', { name: 'Disassembly' }).closest('section');
+    await userEvent.type(within(section).getByLabelText('Invention level'), '90');
     await screen.findByText('90', { selector: '.stat-value' }, { timeout: 2000 });
     expect(api.getDisassemblyCalc).toHaveBeenLastCalledWith({
       component: 'Simple components',
@@ -863,9 +984,140 @@ describe('Calculators (archaeology)', () => {
   it('narrows the answer to one collection', async () => {
     renderPage();
     await screen.findByRole('table', { name: /Collections ranked by profit per XP/ });
-    await userEvent.type(screen.getByLabelText('Collection'), 'Zarosian IV');
+    // Scoped to this section: the archaeology disassembly screen has a
+    // collection filter of its own.
+    const section = screen.getByRole('heading', { name: 'Archaeology', level: 3 }).closest('section');
+    await userEvent.type(within(section).getByLabelText('Collection'), 'Zarosian IV');
     await waitFor(() =>
       expect(api.getArchaeologyCalc).toHaveBeenLastCalledWith({ collection: 'Zarosian IV' })
     );
+  });
+});
+
+describe('Calculators (archaeology disassembly)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-layout');
+    api.getApiErrorMessage.mockImplementation((err, fallback) => err?.message || fallback);
+    api.getSmithingCalc.mockResolvedValue({ data: SMITHING_MINIMAL });
+    api.getArchaeologyDisassemblyCalc.mockResolvedValue({ data: ARCHAEOLOGY_DISASSEMBLY_RESULT });
+  });
+
+  const disassemblySection = () =>
+    screen.getByRole('heading', { name: 'Archaeology disassembly' }).closest('section');
+
+  it('ranks every stored collection by profit per artefact on mount', async () => {
+    renderPage();
+    // No rate or level typed: the route's own defaults are asked, nothing else.
+    expect(api.getArchaeologyDisassemblyCalc).toHaveBeenCalledWith({});
+
+    const table = await within(disassemblySection()).findByRole('table', {
+      name: 'Collections ranked by profit per artefact'
+    });
+    const row = within(table).getByRole('row', { name: /Zarosian IV/ });
+    // The ranked figure is signed, coloured Money under its unit header; the
+    // per-hour cell answers no figure until a rate is named — never 0.
+    const profit = within(row).getByText('+70k');
+    expect(profit).toHaveClass('rs-money');
+    expect(profit.closest('td')).toHaveClass('trend-positive');
+    const dashes = within(row).getAllByText('—');
+    expect(dashes.length).toBeGreaterThanOrEqual(1);
+    expect(within(row).queryByText('0')).not.toBeInTheDocument();
+
+    // The kept-out artefact is listed with its reason, not folded into the
+    // mean, and the count says how many of the collection's artefacts remain.
+    expect(within(row).getByText(/1 of 2 artefacts disassemble/)).toBeInTheDocument();
+    expect(within(row).getByText(/no disassembly profile/)).toBeInTheDocument();
+
+    // The strip names the best collection with its kind and age, and teaches
+    // the per-hour rate; the route's own limits close the section.
+    expect(within(disassemblySection()).getByText(/Zarosian IV · live-computed/)).toBeInTheDocument();
+    expect(within(disassemblySection()).getByText('Enter your artefacts per hour')).toBeInTheDocument();
+    expect(within(disassemblySection()).getByText(/Chronotes are not priced here/)).toBeInTheDocument();
+    expect(
+      within(disassemblySection()).getByRole('link', {
+        name: 'The disassembly calculator on the RuneScape Wiki'
+      })
+    ).toHaveAttribute('href', 'https://runescape.wiki/w/Calculator:Archaeology/Disassembly%20profit');
+  });
+
+  it('sends the rate and level assumptions and prices the hour', async () => {
+    renderPage();
+    await within(disassemblySection()).findByRole('table', { name: /profit per artefact/ });
+
+    await userEvent.type(screen.getByLabelText('Artefacts per hour'), '15');
+    await waitFor(() =>
+      expect(api.getArchaeologyDisassemblyCalc).toHaveBeenLastCalledWith({
+        artefacts_per_hour: 15
+      })
+    );
+    await userEvent.type(within(disassemblySection()).getByLabelText('Invention level'), '90');
+    await waitFor(() =>
+      expect(api.getArchaeologyDisassemblyCalc).toHaveBeenLastCalledWith({
+        artefacts_per_hour: 15,
+        invention_level: 90
+      })
+    );
+    await userEvent.type(within(disassemblySection()).getByLabelText('Collection'), 'Zarosian IV');
+    await waitFor(() =>
+      expect(api.getArchaeologyDisassemblyCalc).toHaveBeenLastCalledWith({
+        collection: 'Zarosian IV',
+        artefacts_per_hour: 15,
+        invention_level: 90
+      })
+    );
+  });
+
+  it('fills the per-hour figure from the answer once a rate is in', async () => {
+    api.getArchaeologyDisassemblyCalc
+      .mockResolvedValueOnce({ data: ARCHAEOLOGY_DISASSEMBLY_RESULT })
+      .mockResolvedValue({
+        data: {
+          ...ARCHAEOLOGY_DISASSEMBLY_RESULT,
+          artefacts_per_hour: 15,
+          collections: ARCHAEOLOGY_DISASSEMBLY_RESULT.collections.map((row) => ({
+            ...row,
+            profit_per_hour:
+              row.profit_per_artefact.value === null
+                ? null
+                : {
+                    value: row.profit_per_artefact.value * 15,
+                    artefacts_per_hour: 15,
+                    kind: 'live-computed (assumed artefacts per hour)',
+                    fetched_at: FETCHED_AT,
+                    age_seconds: 120
+                  }
+          }))
+        }
+      });
+    renderPage();
+    await within(disassemblySection()).findByRole('table', { name: /profit per artefact/ });
+
+    await userEvent.type(screen.getByLabelText('Artefacts per hour'), '15');
+
+    // The per-hour stat carries the assumption and its kind; the row's
+    // per-hour cell carries the signed figure.
+    expect(
+      await screen.findByText(/15 artefacts an hour · live-computed \(assumed artefacts per hour\)/)
+    ).toBeInTheDocument();
+    const row = within(disassemblySection()).getByRole('row', { name: /Zarosian IV/ });
+    expect(within(row).getByText('+1.05m')).toHaveClass('rs-money');
+  });
+
+  it('refuses a rate that is not a number and never sends it', async () => {
+    renderPage();
+    await within(disassemblySection()).findByRole('table', { name: /profit per artefact/ });
+
+    const input = screen.getByLabelText('Artefacts per hour');
+    await userEvent.type(input, 'fast');
+    expect(screen.getByText('Enter a number of artefacts per hour, like 15')).toBeInTheDocument();
+
+    const calls = api.getArchaeologyDisassemblyCalc.mock.calls.length;
+    // Waiting past the debounce: no further request goes out with the junk rate.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(api.getArchaeologyDisassemblyCalc.mock.calls.length).toBe(calls);
+    // The answer on hand stays, and names the figures it was computed with.
+    expect(within(disassemblySection()).getByText(/Invention level 1 and no artefacts-per-hour rate/)).toBeInTheDocument();
   });
 });
