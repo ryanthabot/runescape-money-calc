@@ -117,11 +117,20 @@ const IDLE_ANSWER = { key: null, status: 'idle', result: null, error: null, defa
 // error and keeps the wiki's default and constants; Retry asks again for the
 // same request. The machine supplies the request itself, which answer fields
 // hold the wiki's default and its constants, and the fallback error message.
+//
+// A machine without an item picker (the machines family: one Select picks the
+// machine, the route prices every conversion it performs) passes `paramsOf`
+// and `matchesOf` instead of relying on the item defaults: `paramsOf` builds
+// the request's params from the subject and the applied assumption, and
+// `matchesOf` says whether an answer belongs to the subject asked for now.
+// The defaults keep the item machines' request shape exactly.
 export function useMachineCalc({
   selected,
   request,
   readAssumption,
   assumptionParam = 'charge_cost',
+  paramsOf,
+  matchesOf,
   defaultCostOf = () => null,
   constantsOf = (data) => data,
   errorMessage,
@@ -154,8 +163,19 @@ export function useMachineCalc({
   // closure was rebuilt.
   const machineFns = useRef(null);
   useEffect(() => {
-    machineFns.current = { request, assumptionParam, defaultCostOf, constantsOf, errorMessage };
+    machineFns.current = { request, assumptionParam, paramsOf, matchesOf, defaultCostOf, constantsOf, errorMessage };
   });
+
+  // The item machines' request shape: the picked item's id, with the
+  // assumption only when one is in use. A machine's own paramsOf replaces it.
+  const defaultParamsOf = (subject, value, param) => {
+    const params = { itemId: subject.id };
+    if (value !== null) params[param] = value;
+    return params;
+  };
+  // An answer belongs to the subject it was asked for: the item machines
+  // match on the answer's item id.
+  const defaultMatchesOf = (result, subject) => result?.item?.id === subject.id;
 
   const applied = readAssumption(appliedReport);
   const invalid = applied.kind === 'invalid';
@@ -168,9 +188,10 @@ export function useMachineCalc({
   useEffect(() => {
     if (!selected || invalid) return undefined;
     let cancelled = false;
-    const params = { itemId: selected.id };
-    if (value !== null) params[machineFns.current.assumptionParam] = value;
-    machineFns.current.request(params).then(
+    const current = machineFns.current;
+    const params = (current.paramsOf || defaultParamsOf)(selected, value, current.assumptionParam);
+    const owns = current.matchesOf || defaultMatchesOf;
+    current.request(params).then(
       (response) => {
         if (cancelled) return;
         const data = response.data;
@@ -179,8 +200,8 @@ export function useMachineCalc({
           status: 'ready',
           result: data,
           error: null,
-          defaultCost: machineFns.current.defaultCostOf(data),
-          constants: machineFns.current.constantsOf(data)
+          defaultCost: current.defaultCostOf(data),
+          constants: current.constantsOf(data)
         });
       },
       (err) => {
@@ -189,11 +210,11 @@ export function useMachineCalc({
           key: requestKey,
           status: 'error',
           // A failed recalculation leaves the last answer on screen, under the
-          // error, so the player keeps their place; another item's failure
+          // error, so the player keeps their place; another subject's failure
           // has no answer to keep.
-          result: prev.result && prev.result.item.id === selected.id ? prev.result : null,
+          result: prev.result && owns(prev.result, selected) ? prev.result : null,
           error: {
-            message: getApiErrorMessage(err, machineFns.current.errorMessage),
+            message: getApiErrorMessage(err, current.errorMessage),
             status: err?.response?.status
           },
           defaultCost: prev.defaultCost,
@@ -208,7 +229,8 @@ export function useMachineCalc({
 
   // What is on screen, derived from the answer on hand and the request the
   // form asks for now.
-  const result = selected && answer.result && answer.result.item.id === selected.id ? answer.result : null;
+  const owns = matchesOf || defaultMatchesOf;
+  const result = selected && answer.result && owns(answer.result, selected) ? answer.result : null;
   const settled = answer.key === requestKey;
   const failed = settled && answer.status === 'error';
   // A request is out (the effect above sends it) and its answer has not landed.

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import * as api from '../api';
 import {
   MachineItemPicker,
@@ -15,6 +15,7 @@ import {
 } from '../components/MachineCalculator';
 import { CoinsIcon } from '../components/icons';
 import Money from '../components/Money';
+import ErrorState from '../components/ErrorState';
 import { formatNumber } from '../money';
 import { LayoutProvider } from '../context/LayoutContext';
 
@@ -411,5 +412,125 @@ describe('MachineCalculator (the machine scaffold, through a stub machine)', () 
     expect(screen.getByText('Search for an item')).toBeInTheDocument();
     expect(stubRequest).not.toHaveBeenCalled();
     expect(screen.queryByRole('table', { name: /How the stub machine/ })).not.toBeInTheDocument();
+  });
+});
+
+// The machines family's shape: one Select picks the machine subject (there is
+// no item picker), the route prices every conversion it performs, and the
+// answer belongs to the subject it names. The section passes paramsOf and
+// matchesOf so the same plumbing — debounce, refused entry, kept answer,
+// retry — serves it without an item.
+const FAMILY_NAMES = { 'plank-maker': 'Plank maker', 'hide-tanner': 'Hide tanner' };
+const familyRequest = vi.fn((machine, params) =>
+  Promise.resolve({
+    data: {
+      machine,
+      name: FAMILY_NAMES[machine],
+      charges: { cost_default: 20 },
+      assumptions: { charge_cost_gp: params.charge_cost ?? 20 },
+      warnings: []
+    }
+  })
+);
+
+function StubMachineFamily() {
+  const [machine, setMachine] = useState('plank-maker');
+  const selected = useMemo(() => ({ id: machine }), [machine]);
+  const calc = useMachineCalc({
+    selected,
+    request: (params) => familyRequest(machine, params),
+    readAssumption: readStubCost,
+    assumptionParam: 'charge_cost',
+    paramsOf: (_subject, value, param) => (value === null ? {} : { [param]: value }),
+    matchesOf: (result, subject) => result?.machine === subject.id,
+    defaultCostOf: (data) => data.charges.cost_default,
+    constantsOf: (data) => data,
+    errorMessage: 'Unable to price this machine.'
+  });
+  const { assumption, result } = calc;
+
+  return (
+    <div>
+      <button type="button" onClick={() => setMachine('hide-tanner')}>
+        Switch machine
+      </button>
+
+      <MachineAssumptionField
+        id="family-cost"
+        label="Charge cost (gp per charge)"
+        unit="gp per charge"
+        assumption={assumption}
+        defaultCost={calc.defaultCost}
+        boundsMessage="Enter a charge cost from 0 to 1b gp, like 20 or 19.5"
+      />
+
+      <section aria-label="Family answer">
+        {result && <h4>{result.name}</h4>}
+        {calc.failed && <ErrorState message={calc.error.message} onRetry={calc.retry} />}
+        {calc.paused && !result && <p>Enter a valid charge cost to price this machine.</p>}
+        {calc.kept && <p>These figures use the last answer.</p>}
+      </section>
+    </div>
+  );
+}
+
+describe('MachineCalculator (useMachineCalc without an item picker)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    familyRequest.mockClear();
+  });
+
+  it('asks for the subject alone and shows the answer that names it', async () => {
+    render(
+      <MemoryRouter>
+        <StubMachineFamily />
+      </MemoryRouter>
+    );
+
+    // The machine subject's request carries the assumption only: no itemId.
+    await waitFor(() => expect(familyRequest).toHaveBeenCalledWith('plank-maker', {}));
+    expect(await screen.findByRole('heading', { name: 'Plank maker' })).toBeInTheDocument();
+
+    // The typed assumption is a new request carrying it.
+    const input = screen.getByLabelText(/charge cost/i);
+    await userEvent.type(input, '40');
+    await waitFor(
+      () => expect(familyRequest).toHaveBeenLastCalledWith('plank-maker', { charge_cost: 40 }),
+      { timeout: 2000 }
+    );
+  });
+
+  it('hides another subject\u2019s answer while its own is on the way', async () => {
+    render(
+      <MemoryRouter>
+        <StubMachineFamily />
+      </MemoryRouter>
+    );
+    await screen.findByRole('heading', { name: 'Plank maker' });
+
+    // The switch asks for the other machine; the plank maker's answer, whose
+    // machine names another subject, never shows under it.
+    await userEvent.click(screen.getByRole('button', { name: 'Switch machine' }));
+    expect(await screen.findByRole('heading', { name: 'Hide tanner' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Plank maker' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the last answer when the entry is refused, and says so', async () => {
+    render(
+      <MemoryRouter>
+        <StubMachineFamily />
+      </MemoryRouter>
+    );
+    await screen.findByRole('heading', { name: 'Plank maker' });
+
+    const input = screen.getByLabelText(/charge cost/i);
+    await userEvent.type(input, '2b');
+    await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'), { timeout: 2000 });
+
+    // The refused entry is never sent; the answer on hand stays.
+    expect(familyRequest).toHaveBeenLastCalledWith('plank-maker', {});
+    expect(screen.getByRole('heading', { name: 'Plank maker' })).toBeInTheDocument();
+    expect(await screen.findByText('These figures use the last answer.')).toBeInTheDocument();
   });
 });

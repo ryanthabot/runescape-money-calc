@@ -132,6 +132,40 @@ export const getAlchemiserCalc = (params) => api.get('/api/calculators/alchemise
 // Smithing profit calculator.
 export const getSmithingCalc = (params) => api.get('/api/calculators/smithing', { params });
 
+// PvM drop calculator: value per kill and - at the player's own kill rate -
+// per hour, from the harvested drop tables. `monster` is required,
+// `kills_per_hour` optional.
+export const getDropsCalc = (params) => api.get('/api/calculators/drops', { params });
+
+// Skill XP calculator: what a level range costs and how long it takes, ranked
+// by cost per XP. `skill` is required; `from`/`to` default to 1 and the cap.
+export const getXpCalc = (params) => api.get('/api/calculators/xp', { params });
+
+// One Invention machine beside the alchemiser: every conversion it performs,
+// priced live and ranked by profit per hour. `params` carries the optional
+// `charge_cost`, as the alchemiser's does.
+export const getMachineCalc = (machine, params) =>
+  api.get(`/api/calculators/machines/${encodeURIComponent(machine)}`, { params });
+
+// Invention disassembly: the cheapest item per component at an Invention
+// level. `component` is required; `invention_level` defaults to 1 (no
+// junk-reduction research).
+export const getDisassemblyCalc = (params) => api.get('/api/calculators/disassembly', { params });
+
+// Farming money-maker: one seed through the wiki's harvest-lives yield
+// formulation, priced live. `seed` is required; the rest are assumptions.
+export const getFarmingCalc = (params) => api.get('/api/calculators/farming', { params });
+
+// Archaeology collection costs, ranked by profit per XP. `collection`
+// optionally narrows the answer to one collection.
+export const getArchaeologyCalc = (params) => api.get('/api/calculators/archaeology', { params });
+
+// Archaeology disassembly money-maker: every collection's artefacts excavated,
+// restored and disassembled, ranked by profit per artefact. `collection` is an
+// optional filter; `artefacts_per_hour` and `invention_level` are assumptions.
+export const getArchaeologyDisassemblyCalc = (params) =>
+  api.get('/api/calculators/archaeology/disassembly', { params });
+
 // Methods (seed + custom + wiki-harvested)
 export const getMethods = (params) => api.get('/api/methods', { params });
 export const getMethod = (id) => api.get(`/api/methods/${id}`);
