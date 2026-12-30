@@ -119,6 +119,28 @@ describe('pageSourceRevisionId', () => {
     expect(gone).toBe(cheap);
   });
 
+  // The defect #1493 fixes: the wiki computes an entry's fixed_cost from its
+  // components' GE prices at render time, so a price re-render rewrites the
+  // stored figures with no edit to the page. The entry's {id, name, quantity}
+  // shape is the reviewed content; the price rides beside it.
+  it('does not move when only an entry fixed_cost changes, and hashes the shape beside it', () => {
+    const cheap = pageSourceRevisionId([
+      mmgMethod({ inputs: [{ id: 1511, name: 'Logs', quantity: 1, fixed_cost: 252291.80357143 }] })
+    ]);
+    const dear = pageSourceRevisionId([
+      mmgMethod({ inputs: [{ id: 1511, name: 'Logs', quantity: 1, fixed_cost: 254184.60119048 }] })
+    ]);
+    const bare = pageSourceRevisionId([mmgMethod({ inputs: [{ id: 1511, name: 'Logs', quantity: 1 }] })]);
+    expect(dear).toBe(cheap);
+    // The strip is price-blind, not shape-blind: the same entry without the
+    // price field hashes to the same value.
+    expect(bare).toBe(cheap);
+    // ...but the quantity beside it is still reviewed content.
+    expect(
+      pageSourceRevisionId([mmgMethod({ inputs: [{ id: 1511, name: 'Logs', quantity: 2, fixed_cost: 252291.80357143 }] })])
+    ).not.toBe(cheap);
+  });
+
   it('does not move for identity or derived fields either', () => {
     const base = pageSourceRevisionId([mmgMethod()]);
     for (const renamed of [

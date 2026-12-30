@@ -78,6 +78,16 @@ function mmgData(prices) {
   };
 }
 
+// The same guide with one more input the wiki prices at render time: a
+// `pricetype` other than gemw carries the wiki's own per-unit value, which the
+// harvest stores as the entry's fixed_cost — the figure the wiki's price bot
+// recomputes from the component GE prices on every render (issue #1493).
+function mmgDataWithComputedCost(cost, prices) {
+  const data = mmgData(prices);
+  data.inputs = [...data.inputs, { name: 'Coins', qty: 1, isph: false, pricetype: 'calcvalue', value: cost }];
+  return data;
+}
+
 function resetFixtures() {
   MMG_ROWS = [{ page_name: MMG_PAGE, json: JSON.stringify(mmgData(1500000)) }];
   RECIPE_ROWS = [
@@ -330,6 +340,51 @@ describe('the method and recipe source state (issue #1308)', () => {
     const after = methodRow(MMG_PAGE);
     expect(after.wiki_revision_id).toBe(first); // the fingerprint did not move
     expect(after.stated_profit).toBe(987654); // the stated profit did
+  });
+
+  // Issue #1493: the wiki computes an entry's fixed_cost from its components'
+  // GE prices when it renders the page (a pricetype=calcvalue input), so a
+  // price re-render rewrites those stored figures with no edit to the page.
+  // The reviewed content is the entry's {id, name, quantity} shape — the
+  // render-time price rides beside it, never in it — so two harvests that
+  // differ only in the computed costs must leave the fingerprint (and every
+  // reviewed row's status) unchanged.
+  it('keeps the fingerprint and status across a harvest that only moves the render-time computed costs', async () => {
+    MMG_ROWS = [{ page_name: MMG_PAGE, json: JSON.stringify(mmgDataWithComputedCost(252291.80357143)) }];
+    await harvest();
+    const row = methodRow(MMG_PAGE);
+    const first = row.wiki_revision_id;
+    expect(first).toBeGreaterThan(0);
+    // The render-time figure itself does store, beside the reviewed shape.
+    expect(JSON.parse(row.inputs)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'Coins', fixed_cost: 252291.80357143 })])
+    );
+
+    const entry = verifiedEntry('method', MMG_PAGE, first);
+    reviewLedger.applyReviewLedger({ ledger: { version: 1, entries: [entry] } });
+    expect(methodRow(MMG_PAGE)).toMatchObject({
+      review_status: 'verified',
+      reviewed_at: '2026-12-28',
+      review_reason: null
+    });
+
+    // The wiki re-renders: its computed component price moves, nothing else.
+    MMG_ROWS = [{ page_name: MMG_PAGE, json: JSON.stringify(mmgDataWithComputedCost(254184.60119048)) }];
+    await harvest(); // the harvest's own ledger apply is the empty fixture
+    reviewLedger.applyReviewLedger({ ledger: { version: 1, entries: [entry] } });
+
+    const after = methodRow(MMG_PAGE);
+    expect(after.wiki_revision_id).toBe(first); // the fingerprint did not move
+    expect(JSON.parse(after.inputs)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'Coins', fixed_cost: 254184.60119048 })])
+    ); // the render-time figure did
+    // The reviewed row keeps its verified status with its review date.
+    expect(after).toMatchObject({
+      review_status: 'verified',
+      reviewed_at: '2026-12-28',
+      review_reason: null,
+      duplicate_of: null
+    });
   });
 
   it('keeps a verified method entry verified through a price-only harvest', async () => {

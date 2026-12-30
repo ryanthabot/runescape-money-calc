@@ -2,7 +2,7 @@
   "batch": 34,
   "reviewer": "factory-audit",
   "reviewedAt": "2026-12-28",
-  "_review": "Audit batch 34 of the Goal 2 full audit (issue #1400), run 2026-12-28 against a fresh scratch RS_CALC_DATA_DIR: methods harvest + guides sync run by hand through the app's own services (methods harvest done, 3441 recipes + 820 MMG methods, stage complete; guides sync 596/596, 0 errors), then the whole harvest run a second time into an independent scratch directory. The worksheet came from 'node backend/scripts/review-batch.js batch 34' with RS_CALC_REVIEW_LEDGER pointed at a folder-less copy of the main ledger, so the list is the original, unshrunk one (4857 rows) and this batch owns original rows 991-1020. The batch is all methods: 30 kind: method identities across 16 distinct \"Money making guide/...\" pages (21 version-labelled rows across 7 pages and 9 label-less rows across 9 pages, whose identity carries the input/output-hash variantKey so it names that stored occurrence exactly). Every page was re-read live through backend/src/services/wiki.js and compared with the stored row, and the whole harvest was run a second time into an independent scratch directory: all 30 identities match the stored rows on every reviewed-content field (name, skill, category, members flag, requirements, inputs/outputs with quantities, description, base xp, hourly rate, intensity, variant labels and key), every page id matches, no page redirects or is missing (the wiki's own title resolution), and the recorded page fingerprint (services/wikiHarvest.js pageSourceRevisionId, recomputed for every row) equals the stored value on all 16 pages in both harvests; no stated profit moved between the two harvests, so the price-only case the fingerprint excludes never arose. The whole wikitext of every page was scanned for every template invocation (1723 invocations across the 16 pages; the census matches every {{...}} opening exactly once at any nesting depth and reconciles with the balanced Mmgtable extractor on all 16 pages; the six flag words were also scanned byte-level case-insensitively over the same wikitexts — 'obsolete' matches once, inside the Cleanup banner text quoted below, 'cleanup' and 'mmgwarning' once each on their pages): {{Obsolete}}, {{Outdated}}, {{Under construction}}, {{Incomplete}} and {{Rfd}} appear on none of the 16 pages; {{Cleanup}} appears on one page (Killing TzekHaar-Jad, quoted in that entry's reason) and {{MMGWarning}} on one page (Killing Telos, the Warden — the wiki's risk caution, not a flag, quoted in those entries' notes). The Mmgtable Exclude check found |Exclude = Yes on none of the 35 tables (16 pages), and none of the 16 pages is listed in the live Category:Obsolete money making guides (135 members today), so the TzekHaar-Jad row is outdated on the Cleanup banner alone. Templates the census met beyond the issue's list, none of them maintenance or notice templates: the parser functions #expr:, #var:, #vardefine: and #ifexpr: (the tables' computation plumbing), layout and link helpers (Action bar, coins/Coins/MmgCoins, Elder Trove T3 value, External, GEP, GEPrice, min, plink, SpellCost, var — the {{var|Name|Value}} definitions the Nex, Angel of Death page's tables reference through {{#var:...}}, Vorago rotations, x), the requirement chip helper mmgreq inside the Mmgtable parameters, one citation helper (CiteTwitter), one transcluded strategy page (:Vindicta/Strategies), and the {{{!}}}-style wiki-table escape (a parameter reference, not a template invocation) building a collapsible puzzle-solutions table on Killing The Barrows Brothers (High-Level). An in-batch duplicate check (the same method on two pages) found none: the 30 identities are 30 distinct rows over 16 distinct pages, and the only page this batch shares with a merged batch is Killing K'ril Tsutsaroth, whose AFK Necromancy variant was batch 033's row — distinct variants of the one page, which is the intended variant folding, not a duplicate. Counts: 29 verified, 1 outdated, 0 duplicate, 0 unreviewed.",
+  "_review": "Audit batch 34 of the Goal 2 full audit (issue #1400), run 2026-12-28 against a fresh scratch RS_CALC_DATA_DIR: methods harvest + guides sync run by hand through the app's own services (methods harvest done, 3441 recipes + 820 MMG methods, stage complete; guides sync 596/596, 0 errors), then the whole harvest run a second time into an independent scratch directory. The worksheet came from 'node backend/scripts/review-batch.js batch 34' with RS_CALC_REVIEW_LEDGER pointed at a folder-less copy of the main ledger, so the list is the original, unshrunk one (4857 rows) and this batch owns original rows 991-1020. The batch is all methods: 30 kind: method identities across 16 distinct \"Money making guide/...\" pages (21 version-labelled rows across 7 pages and 9 label-less rows across 9 pages, whose identity carries the input/output-hash variantKey so it names that stored occurrence exactly). Every page was re-read live through backend/src/services/wiki.js and compared with the stored row, and the whole harvest was run a second time into an independent scratch directory: all 30 identities match the stored rows on every reviewed-content field (name, skill, category, members flag, requirements, inputs/outputs with quantities, description, base xp, hourly rate, intensity, variant labels and key), every page id matches, no page redirects or is missing (the wiki's own title resolution), and the recorded page fingerprint (services/wikiHarvest.js pageSourceRevisionId, recomputed for every row) equals the stored value on all 16 pages in both harvests; no stated profit moved between the two harvests, so the price-only case the fingerprint excludes never arose. The whole wikitext of every page was scanned for every template invocation (1723 invocations across the 16 pages; the census matches every {{...}} opening exactly once at any nesting depth and reconciles with the balanced Mmgtable extractor on all 16 pages; the six flag words were also scanned byte-level case-insensitively over the same wikitexts — 'obsolete' matches once, inside the Cleanup banner text quoted below, 'cleanup' and 'mmgwarning' once each on their pages): {{Obsolete}}, {{Outdated}}, {{Under construction}}, {{Incomplete}} and {{Rfd}} appear on none of the 16 pages; {{Cleanup}} appears on one page (Killing TzekHaar-Jad, quoted in that entry's reason) and {{MMGWarning}} on one page (Killing Telos, the Warden — the wiki's risk caution, not a flag, quoted in those entries' notes). The Mmgtable Exclude check found |Exclude = Yes on none of the 35 tables (16 pages), and none of the 16 pages is listed in the live Category:Obsolete money making guides (135 members today), so the TzekHaar-Jad row is outdated on the Cleanup banner alone. Templates the census met beyond the issue's list, none of them maintenance or notice templates: the parser functions #expr:, #var:, #vardefine: and #ifexpr: (the tables' computation plumbing), layout and link helpers (Action bar, coins/Coins/MmgCoins, Elder Trove T3 value, External, GEP, GEPrice, min, plink, SpellCost, var — the {{var|Name|Value}} definitions the Nex, Angel of Death page's tables reference through {{#var:...}}, Vorago rotations, x), the requirement chip helper mmgreq inside the Mmgtable parameters, one citation helper (CiteTwitter), one transcluded strategy page (:Vindicta/Strategies), and the {{{!}}}-style wiki-table escape (a parameter reference, not a template invocation) building a collapsible puzzle-solutions table on Killing The Barrows Brothers (High-Level). An in-batch duplicate check (the same method on two pages) found none: the 30 identities are 30 distinct rows over 16 distinct pages, and the only page this batch shares with a merged batch is Killing K'ril Tsutsaroth, whose AFK Necromancy variant was batch 033's row — distinct variants of the one page, which is the intended variant folding, not a duplicate. Counts: 29 verified, 1 outdated, 0 duplicate, 0 unreviewed. Re-keyed 2026-12-30 (issue #1493): the recorded fingerprint no longer hashes the wiki's render-time computed component prices — services/wikiHarvest.js reviewedContent (issue #1493) now hashes each input/output entry as its {id, name, quantity} shape with fixed_cost stripped, because the wiki computes those figures from the components' GE prices on every render, so a price re-render moved hand fingerprints with no content change (178 entries lapsed across 17 batches in one 90-minute window on 2026-12-29 — PR #1485's measured evidence, and the durable fix was filed as this issue). The whole affected set is re-keyed here from ONE fresh harvest through the app's own services on a scratch RS_CALC_DATA_DIR (methods harvest done: 3,441 recipes + 884 MMG methods, stage complete, 2026-12-30 00:01 UTC; guides sync 596/596, 0 errors) — the harvest is the one writer of methods.wiki_revision_id, so every re-keyed value is that harvest's own stored fingerprint for the page (the #1334 re-key rule: one harvest, one writer, values recorded on every harvest). No reviewed content moved for any re-keyed entry of this batch: each re-keyed page either recomputes the recorded value byte-for-byte under the old convention (the page's stored content AND prices are unchanged since its audit) or the page's latest wiki revision — checked live through the revisions API — predates the entry's reviewedAt, so only the render-time figures could have moved. Entries not touched: pages without render-time figures recompute to their recorded values under the new rule and were left alone; statuses, reviewers, reviewed dates, reasons, duplicateOf pointers and histories are untouched, and no entry changed apart from the wikiRevisionId number.",
   "entries": [
     {
       "kind": "method",
@@ -15,7 +15,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 1881919554,
+      "wikiRevisionId": 219423551,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -38,7 +38,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 1881919554,
+      "wikiRevisionId": 219423551,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -62,7 +62,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 757663109,
+      "wikiRevisionId": 1353165546,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -86,7 +86,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 1045850996,
+      "wikiRevisionId": 414841207,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -110,7 +110,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 1124792920,
+      "wikiRevisionId": 3894457442,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -133,7 +133,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3622800760,
+      "wikiRevisionId": 4181052698,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -156,7 +156,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3622800760,
+      "wikiRevisionId": 4181052698,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -179,7 +179,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3622800760,
+      "wikiRevisionId": 4181052698,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -202,7 +202,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3622800760,
+      "wikiRevisionId": 4181052698,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -226,7 +226,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 2075093420,
+      "wikiRevisionId": 3110234765,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -250,7 +250,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3228578429,
+      "wikiRevisionId": 2460839436,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -274,7 +274,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3655044581,
+      "wikiRevisionId": 754925709,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -297,7 +297,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 976755072,
+      "wikiRevisionId": 3537252630,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -320,7 +320,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 976755072,
+      "wikiRevisionId": 3537252630,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -343,7 +343,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 976755072,
+      "wikiRevisionId": 3537252630,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -367,7 +367,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3514032162,
+      "wikiRevisionId": 2898276819,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -390,7 +390,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3066971346,
+      "wikiRevisionId": 863481934,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -413,7 +413,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3066971346,
+      "wikiRevisionId": 863481934,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -436,7 +436,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3066971346,
+      "wikiRevisionId": 863481934,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -459,7 +459,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3066971346,
+      "wikiRevisionId": 863481934,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -483,7 +483,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 357872772,
+      "wikiRevisionId": 2344821838,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -507,7 +507,7 @@
       "status": "outdated",
       "reviewer": null,
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 4113098529,
+      "wikiRevisionId": 1945846458,
       "reason": "The wiki flags the page {{Cleanup|This guide has been made obsolete as of the 14 July 2025 update \"Minions that respawn when failing Igneous waves will no longer drop loot after the first time.\" And should be made historical}}: the wiki says the guide is obsolete as of the 14 July 2025 loot change and should be made historical, so it no longer offers the method as playable.",
       "duplicateOf": null,
       "history": [
@@ -530,7 +530,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 61515916,
+      "wikiRevisionId": 462315048,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -553,7 +553,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 61515916,
+      "wikiRevisionId": 462315048,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -576,7 +576,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 61515916,
+      "wikiRevisionId": 462315048,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -599,7 +599,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3936786247,
+      "wikiRevisionId": 1946073031,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -622,7 +622,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3936786247,
+      "wikiRevisionId": 1946073031,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -645,7 +645,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3936786247,
+      "wikiRevisionId": 1946073031,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -668,7 +668,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3496562480,
+      "wikiRevisionId": 3544223026,
       "reason": null,
       "duplicateOf": null,
       "history": [
@@ -691,7 +691,7 @@
       "status": "verified",
       "reviewer": "factory-audit",
       "reviewedAt": "2026-12-28",
-      "wikiRevisionId": 3496562480,
+      "wikiRevisionId": 3544223026,
       "reason": null,
       "duplicateOf": null,
       "history": [
