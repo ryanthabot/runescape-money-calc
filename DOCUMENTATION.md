@@ -1623,6 +1623,41 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
   the rows the character can smith (best-first order preserved), and an unknown
   profile answers 404 before the catalogue is read.
+- **Calculators: Fletching money-maker** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/fletchingProfit.js`): `GET /api/calculators/skill/fletching?table=&portable_fletcher=&arrow_parts=&actions_per_hour=`
+  serves the wiki's own static Fletching calculator (`Calculator:Fletching/Items`, transcribed with
+  its page id, revision and access date in `backend/src/data/fletching-calculator.json`): one row
+  per calculator action across its unstrung-bow, stock, arrow and bolt tables — the output item,
+  its inputs (a log for bows and stocks; an arrow variant's inputs; an unf bolt plus a feather,
+  none for ascension shards), the wiki-stated XP per action, and the cost, profit per action and
+  profit per XP (the calculator's own "Coins/XP" column) at live catalogue prices through the
+  drops calculator's path (`/latest` first, then the catalogue, then the item's value, then an
+  honest unknown) with each figure's kind and the age of the source that answered it; every
+  computed figure ages by the stalest instant among the priced inputs that entered it (the farming
+  profits' rule). `portable_fletcher=true` serves the boost the calculator's own formula
+  distinguishes — its portable-fletcher columns: every input at 0.9 of its price, every XP figure
+  over 1.1 (the XP figure keeps its wiki-stated base beside it). `arrow_parts=headless` prices the
+  arrow table from a bought headless shaft (the calculator's "Head + headless shaft" columns)
+  instead of shaft, feather and arrowheads plus the shaft-cutting XP (its scratch rule); the
+  stalker row, which the calculator prices through one variant only (dark arrows in place of
+  headless shafts), answers the other variant unpriced with its reason. `actions_per_hour=` states
+  profit per hour against the player's own assumption; without it no per-hour figure is stated,
+  like the drops calculator's kills per hour. Rows rank priced-best-first by profit per XP across
+  the served tables with unpriced last; `table=` limits the answer to one table (bows, stocks,
+  arrows or bolts; junk is 400, as are junk `portable_fletcher`, `arrow_parts` and
+  `actions_per_hour`). An unknown price answers null for every figure that needs it with
+  `prices_known: false` and its reason, never a folded 0 (the catalogue's 0 "no price" encoding
+  included). It complements Methods and never duplicates one: the calculator's maple longbow
+  (unstrung), iron arrow and headless shaft rows are Methods' own money-makers and are not
+  transcribed, and `not_covered` names them beside the calculator's other tables (stringing,
+  strung crossbows, brutal arrows, tipped and Bakriminel bolts, darts), its boosts outside the
+  portable fletcher's factors, and its willow longbow (unstrung) row whose own formula divides by
+  25 against its stated XP 41.5 (the transcription prices with the stated XP). The recorded
+  fixture `backend/test/fixtures/fletching-calculator.json` (the calculator's answer at revision
+  37235652, read through the app's wiki client under the politeness budget) reproduces one bow,
+  arrow and bolt sample row at its recorded prices in `backend/test/fletchingCalculator.test.js`,
+  red when any input's price changes by one coin. The GET starts no harvest, only the cached
+  pricing path. Data from the RuneScape Wiki.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
@@ -1641,10 +1676,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   calculator page waits for the design lead.
 - **Calculators: no duplicate of Methods, checked structurally**
   (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
-  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
-  and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
+  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`,
+  `services/smithingProfit.js` and `services/fletchingProfit.js` for the data files; `listRows()`
+  on the four harvest
   services for their stored rows), each row naming the calculator, its label, the wiki page
-  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  it cites, its one skill and the items it produces. The test loads all seven calculators' rows
   and the seed + `wiki-mmg` methods the recorded harvest fixtures
   (`backend/test/fixtures/`) produce through the app's own services, and fails when a
   calculator row and a method share a wiki page (compared by the canonical title — the
@@ -2270,6 +2306,7 @@ from documented RuneScape Wiki sources
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
 | Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
 | Archaeology disassembly money-maker | `https://runescape.wiki/w/Calculator:Archaeology/Disassembly_profit` — `Module:Restoration profit` (read 2026-12-29): the material-crate valuation (crate price less the Padded parts and Protective components a made crate costs, per the crate's component count, better crate winning) and the band rounding transcribed in `services/archaeologyDisassembly.js`, the crate sizes and auxiliary-part quantities in `backend/src/data/archaeology-crate-components.json`; served by `GET /api/calculators/archaeology/disassembly` over the `archaeology_*` and `disassembly_items` stores; recorded pins at calculator revision 37207467 |
+| Fletching items calculator | `https://runescape.wiki/w/Calculator:Fletching/Items` (read 2026-12-29, revision 37235652): the unstrung-bow, stock, arrow and bolt tables' per-action rows, the arrow scratch rule (the row's XP plus the shaft-cutting XP) and the portable-fletcher factors (every input at 0.9 of its price, every XP figure over 1.1) transcribed in `backend/src/data/fletching-calculator.json`; served by `GET /api/calculators/skill/fletching`; recorded pins at calculator revision 37235652 in `backend/test/fixtures/fletching-calculator.json` |
 | community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one

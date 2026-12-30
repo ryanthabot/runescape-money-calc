@@ -262,6 +262,23 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   artefacts cannot be priced, and an artefact with no disassembly profile is listed
   with its reason. Chronotes, excavation-speed mechanics and damaged artefacts are
   not covered. No screen yet. Data from the RuneScape Wiki.
+- **Fletching money-maker** — `GET
+  /api/calculators/skill/fletching?table=&portable_fletcher=&arrow_parts=&actions_per_hour=`
+  transcribes the wiki's own static Fletching calculator (`Calculator:Fletching/Items`, its page
+  id, revision and access date stored beside the rows in `backend/src/data/fletching-calculator.json`):
+  one row per calculator action across its unstrung-bow, stock, arrow and bolt tables — the
+  output item, its inputs, the wiki-stated XP per action, and the cost, profit per action and
+  profit per XP (the calculator's own "Coins/XP" column) at live catalogue prices, each figure
+  with its kind and age. `portable_fletcher=true` serves the boost the calculator's formula
+  distinguishes (every input at 0.9 of its price, every XP figure over 1.1); `arrow_parts=headless`
+  prices an arrow from a bought headless shaft instead of shaft, feather and arrowheads;
+  `actions_per_hour=` states the per-hour figure against the player's own assumption. An unknown
+  price answers null figures with `prices_known: false`, never 0. The calculator's rows Methods
+  already prices (maple longbow (unstrung), iron arrow, headless shaft) are not transcribed and
+  `not_covered` names them beside the calculator's other tables (stringing, strung crossbows,
+  brutal arrows, tipped and Bakriminel bolts, darts). Its rendered sample rows are pinned in
+  `backend/test/fixtures/fletching-calculator.json` (revision 37235652). No screen yet. Data from
+  the RuneScape Wiki.
 - **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
   reaching a level range in one skill costs and how long it takes. It takes a skill and
   a level range, converts it to XP with the shared XP curve, and ranks that skill's

@@ -6,6 +6,7 @@ const smithingProfit = require('../services/smithingProfit');
 const farmingYield = require('../services/farmingYield');
 const seedYields = require('../data/farming-seed-yields.json');
 const disassemblyCost = require('../services/disassemblyCost');
+const fletchingProfit = require('../services/fletchingProfit');
 const { getAll, getOne, getDatabase } = require('../models/database');
 const { pageUrl } = require('../services/wiki');
 const { badRequest, parseIntParam } = require('../middleware/queryParams');
@@ -2260,6 +2261,244 @@ router.get('/smithing', async (req, res, next) => {
       }
       body.profile = { name: profileState.profile.name };
     }
+    res.json(body);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Fletching money-maker -------------------------------------------------
+//
+// GET /api/calculators/skill/fletching?table=&portable_fletcher=&arrow_parts=&actions_per_hour=
+//
+// The wiki's own static Fletching calculator (Calculator:Fletching/Items)
+// transcribed in backend/src/data/fletching-calculator.json and priced live:
+// per row the output item, its inputs (a log for bows and stocks, an arrow
+// variant's inputs, an unf bolt plus a feather), the wiki-stated XP per
+// action, and the profit per action and per XP — the calculator's own
+// "Coins/XP" column — at current catalogue prices through the drops
+// calculator's path. portable_fletcher=true serves the boost the calculator's
+// own formula distinguishes (its portable-fletcher columns: every input at
+// 0.9 of its price, every XP figure over 1.1); arrow_parts chooses the arrow
+// table's purchase variant (the calculator prices arrows from scratch —
+// arrowheads, a shaft and a feather — or from a bought headless shaft).
+// Profit per hour is stated only against the player's own actions-per-hour
+// assumption, like the drops calculator's kills per hour. It complements
+// Methods and never duplicates one: the calculator rows Methods already
+// prices (its maple longbow (unstrung), iron arrow and headless shaft rows)
+// are not transcribed, and not_covered names them.
+
+const FLETCHING_WIKI = {
+  page: fletchingProfit.WIKI_PAGE,
+  url: 'https://runescape.wiki/w/Calculator:Fletching/Items',
+  revision_id: fletchingProfit.data.source.revision_id,
+  revision_timestamp: fletchingProfit.data.source.revision_timestamp,
+  accessed: fletchingProfit.data.source.accessed
+};
+
+// Optional actions-per-hour assumption: a positive number (decimals are a
+// real assumption, like the methods' actions per hour and the drops
+// calculator's kills per hour). Absent means no per-hour figure at all.
+const MAX_ACTIONS_PER_HOUR = 1000000;
+
+function parseActionsPerHour(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(str)) {
+    return { ok: false, message: 'actions_per_hour must be a positive number' };
+  }
+  const value = Number(str);
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_ACTIONS_PER_HOUR) {
+    return {
+      ok: false,
+      message: `actions_per_hour must be greater than 0 and at most ${MAX_ACTIONS_PER_HOUR}`
+    };
+  }
+  return { ok: true, value };
+}
+
+// One figure's view from the price view that answered it: the value with its
+// own kind and the age of its source; an unknown price keeps its kind and
+// answers no instant (the unknown price's own shape).
+function fletchingFigure(view, value) {
+  if (value === null || value === undefined) {
+    return {
+      value: null,
+      kind: view ? view.kind : 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    };
+  }
+  return { value, kind: view.kind, fetched_at: view.fetched_at, age_seconds: view.age_seconds };
+}
+
+router.get('/skill/fletching', async (req, res, next) => {
+  try {
+    const tableParam = parseFarmingChoice(req.query.table, fletchingProfit.tables(), 'table');
+    if (!tableParam.ok) return badRequest(res, tableParam.message);
+    const portable = parseFarmingToggle(req.query.portable_fletcher, 'portable_fletcher');
+    if (!portable.ok) return badRequest(res, portable.message);
+    const parts = parseFarmingChoice(req.query.arrow_parts, ['scratch', 'headless'], 'arrow_parts');
+    if (!parts.ok) return badRequest(res, parts.message);
+    const actionsPerHour = parseActionsPerHour(req.query.actions_per_hour);
+    if (!actionsPerHour.ok) return badRequest(res, actionsPerHour.message);
+
+    const tables = tableParam.value === undefined ? fletchingProfit.tables() : [tableParam.value];
+    const options = {
+      arrowParts: parts.value === undefined ? 'scratch' : parts.value,
+      portableFletcher: portable.value === undefined ? false : portable.value,
+      actionsPerHour: actionsPerHour.value
+    };
+
+    // The names the served rows price: the rows are composed once with a
+    // collecting lookup so the /latest call covers exactly them, whatever the
+    // table, variant and boost choices.
+    const wanted = new Set();
+    for (const table of tables) {
+      fletchingProfit.computeRows(table, (name) => {
+        wanted.add(name);
+        return null;
+      }, options);
+    }
+
+    // The catalogue and one cached /latest call for every priced item: the
+    // route's only upstream work (the price path, nothing else).
+    const mapping = await weirdgloop.getItemMapping();
+    const byName = new Map();
+    for (const item of mapping) {
+      if (item && item.name) byName.set(String(item.name).trim().toLowerCase(), item);
+    }
+    const itemsByName = new Map();
+    const ids = [];
+    for (const name of wanted) {
+      const item = byName.get(String(name).trim().toLowerCase()) || null;
+      itemsByName.set(name, item);
+      if (item) ids.push(String(item.id));
+    }
+    const latestById = await weirdgloop.getLatestPrices(ids);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
+
+    // One price view per priced name, kept beside its value: each computed
+    // figure below ages by the stalest instant among the views that entered
+    // it (the farming profits' rule), never by the catalogue's unconditionally.
+    const viewsByName = new Map();
+    for (const [name, item] of itemsByName) {
+      viewsByName.set(
+        name,
+        item
+          ? priceView(item, latestById[String(item.id)], fetchedAt, latestTimestamps[String(item.id)])
+          : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' }
+      );
+    }
+    const priceFor = (name) => {
+      const view = viewsByName.get(name);
+      return view ? view.value : null;
+    };
+
+    const rows = [];
+    for (const table of tables) {
+      const result = fletchingProfit.computeRows(table, priceFor, options);
+      if (!result) continue;
+      for (const computed of result.rows) {
+        const outputItem = itemsByName.get(computed.output_name) || null;
+        const inputViews = computed.inputs.map((input) => viewsByName.get(input.name) || null);
+        const ageViews = [...inputViews, viewsByName.get(computed.output_name)].filter(Boolean);
+
+        rows.push({
+          table: computed.table,
+          label: computed.label,
+          variant: computed.variant,
+          level: computed.level,
+          note: computed.note,
+          output: {
+            id: outputItem ? outputItem.id : null,
+            name: computed.output_name,
+            icon: getIconUrl(outputItem && outputItem.icon, computed.output_name),
+            wiki_url: pageUrl(computed.output_name),
+            price: fletchingFigure(viewsByName.get(computed.output_name), computed.output_price)
+          },
+          inputs: computed.inputs.map((input, i) => {
+            const item = itemsByName.get(input.name) || null;
+            return {
+              role: input.role,
+              name: input.name,
+              id: item ? item.id : null,
+              icon: getIconUrl(item && item.icon, input.name),
+              wiki_url: pageUrl(input.name),
+              quantity: input.quantity,
+              price: fletchingFigure(inputViews[i], input.price),
+              cost: input.cost === null ? null : round2(input.cost)
+            };
+          }),
+          xp_per_action: {
+            value: computed.xp,
+            base_xp: computed.base_xp,
+            kind:
+              computed.xp === null
+                ? null
+                : computed.portable_fletcher
+                  ? 'live-computed (wiki-stated × 1.1 portable fletcher)'
+                  : 'wiki-stated'
+          },
+          cost: {
+            value: computed.cost === null ? null : round2(computed.cost),
+            kind: 'live-computed',
+            ...totalAgeMeta(computed.cost, ageViews)
+          },
+          profit_per_action: {
+            value: computed.profit === null ? null : round2(computed.profit),
+            kind: 'live-computed',
+            ...totalAgeMeta(computed.profit, ageViews)
+          },
+          profit_per_xp: {
+            value: computed.profit_per_xp === null ? null : round2(computed.profit_per_xp),
+            kind: 'live-computed',
+            ...totalAgeMeta(computed.profit_per_xp, ageViews)
+          },
+          profit_per_hour:
+            actionsPerHour.value === undefined
+              ? null
+              : {
+                  value: computed.profit_per_hour === null ? null : round2(computed.profit_per_hour),
+                  actions_per_hour: actionsPerHour.value,
+                  kind: 'live-computed (assumed actions per hour)',
+                  ...totalAgeMeta(computed.profit_per_hour, ageViews)
+                },
+          prices_known: computed.prices_known,
+          unpriced_reason: computed.unpriced_reason
+        });
+      }
+    }
+
+    // One ranked list across the served tables: priced rows before unpriced
+    // ones, best profit per XP first (the service ranks each table; the
+    // merged answer ranks globally).
+    rows.sort((a, b) => {
+      if (a.prices_known !== b.prices_known) return a.prices_known ? -1 : 1;
+      if (!a.prices_known) return 0;
+      return b.profit_per_xp.value - a.profit_per_xp.value;
+    });
+
+    const body = {
+      skill: 'Fletching',
+      table: tableParam.value === undefined ? 'all' : tableParam.value,
+      arrow_parts: options.arrowParts,
+      portable_fletcher: options.portableFletcher,
+      actions_per_hour: actionsPerHour.value === undefined ? null : actionsPerHour.value,
+      rows,
+      count: rows.length,
+      ranked_by: 'profit_per_xp',
+      prices_known: rows.length > 0 && rows.every((row) => row.prices_known),
+      assumptions: [
+        ...fletchingProfit.ASSUMPTIONS,
+        PRICE_AGE_NOTE,
+        ...(options.portableFletcher ? [fletchingProfit.PORTABLE_ASSUMPTION] : [])
+      ],
+      not_covered: fletchingProfit.NOT_COVERED,
+      wiki: FLETCHING_WIKI
+    };
     res.json(body);
   } catch (error) {
     next(error);

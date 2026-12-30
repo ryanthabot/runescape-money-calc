@@ -1,0 +1,66 @@
+{
+  "source": {
+    "page": "Calculator:Fletching/Items",
+    "page_id": 66949,
+    "namespace": "Calculator",
+    "revision_id": 37235652,
+    "revision_timestamp": "2026-11-10T07:20:12Z",
+    "accessed": "2026-12-29",
+    "url": "https://runescape.wiki/w/Calculator:Fletching/Items",
+    "how_recorded": "One-off read through the app's own wiki client (backend/src/services/wiki.js, apiGet action=parse prop=wikitext|text) under the shared politeness budget; the rendered figures are the calculator's own columns at the record instant. Tests never call the live wiki."
+  },
+  "prices_at_record_time": {
+    "Maple logs": 297,
+    "Maple shortbow (unstrung)": 363,
+    "Rune arrowheads": 108,
+    "Shaft": 26,
+    "Feather": 9,
+    "Headless shaft": 54,
+    "Rune arrow": 151,
+    "Rune bolts (unf)": 174,
+    "Rune bolts": 125
+  },
+  "sample_rows": [
+    {
+      "table": "Unstrung bows",
+      "output": "Maple shortbow (unstrung)",
+      "level": 50,
+      "xp": 50,
+      "inputs": { "Maple logs": 1 },
+      "rendered": {
+        "input_prices": { "Maple logs": 297 },
+        "sale_price": 363,
+        "coins_per_xp": 1.32,
+        "coins_per_xp_portable": 1.74
+      }
+    },
+    {
+      "table": "Basic arrows",
+      "output": "Rune arrow",
+      "level": 50,
+      "xp": 12.5,
+      "inputs": { "Rune arrowheads": 1, "Shaft": 1, "Feather": 1 },
+      "rendered": {
+        "input_prices": { "Rune arrowheads": 108, "Shaft": 26, "Feather": 9, "Headless shaft": 54 },
+        "sale_price": 151,
+        "coins_per_xp_scratch": 0.59,
+        "coins_per_xp_headless": -0.88,
+        "coins_per_xp_scratch_portable": 1.5,
+        "coins_per_xp_headless_portable": 0.38
+      }
+    },
+    {
+      "table": "Basic bolts",
+      "output": "Rune bolts",
+      "level": 53,
+      "xp": 10,
+      "inputs": { "Rune bolts (unf)": 1, "Feather": 1 },
+      "rendered": {
+        "input_prices": { "Rune bolts (unf)": 174, "Feather": 9 },
+        "sale_price": 125,
+        "coins_per_xp": -5.8,
+        "coins_per_xp_portable": -3.61
+      }
+    }
+  ]
+}
