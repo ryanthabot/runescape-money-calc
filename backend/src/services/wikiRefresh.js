@@ -24,6 +24,7 @@ const geCatalogueHarvest = require('./geCatalogueHarvest');
 const newsHarvest = require('./newsHarvest');
 const updateHarvest = require('./updateHarvest');
 const farmingSeedHarvest = require('./farmingSeedHarvest');
+const cookingHarvest = require('./cookingHarvest');
 const seasonalHarvest = require('./seasonalHarvest');
 const wikiTitles = require('./wikiTitles');
 const reviewLedger = require('./reviewLedger');
@@ -151,12 +152,22 @@ function refreshGeCatalogue() {
 }
 
 // Harvest Farming seeds when the last run is missing or older than the
-// threshold and no run is in flight. Returns true when a harvest started.
+// threshold and no run in flight. Returns true when a harvest started.
 function refreshFarmingSeeds() {
   if (farmingSeedHarvest.isRunning()) return false;
   if (!isStale(harvestStatus.lastSuccessAt(farmingSeedHarvest.getFarmingSeedHarvestStatus()))) return false;
   console.log('[wiki-refresh] farming seed harvest is stale or missing — starting background harvest');
   farmingSeedHarvest.runFarmingSeedHarvest(); // fire-and-forget; failures land in farming_seeds_status
+  return true;
+}
+
+// Harvest the Cooking foods when the last run is missing or older than the
+// threshold and no run is in flight. Returns true when a harvest started.
+function refreshCookingFoods() {
+  if (cookingHarvest.isRunning()) return false;
+  if (!isStale(harvestStatus.lastSuccessAt(cookingHarvest.getCookingHarvestStatus()))) return false;
+  console.log('[wiki-refresh] cooking food harvest is stale or missing — starting background harvest');
+  cookingHarvest.runCookingHarvest(); // fire-and-forget; failures land in cooking_foods_status
   return true;
 }
 
@@ -245,6 +256,11 @@ function startWikiRefresh() {
     console.error('[wiki-refresh] farming seed refresh could not start:', err.message);
   }
   try {
+    refreshCookingFoods();
+  } catch (err) {
+    console.error('[wiki-refresh] cooking food refresh could not start:', err.message);
+  }
+  try {
     refreshSeasonal();
   } catch (err) {
     console.error('[wiki-refresh] seasonal refresh could not start:', err.message);
@@ -264,4 +280,4 @@ function startWikiRefresh() {
   }
 }
 
-module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue, refreshUpdates, refreshNews, refreshFarmingSeeds, refreshSeasonal };
+module.exports = { REFRESH_MAX_AGE_MS, startWikiRefresh, refreshShops, refreshDrops, refreshArchaeology, refreshBonuses, refreshDisassembly, refreshGeCatalogue, refreshUpdates, refreshNews, refreshFarmingSeeds, refreshCookingFoods, refreshSeasonal };

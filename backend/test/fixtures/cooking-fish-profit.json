@@ -1,0 +1,262 @@
+{
+  "note": "Recorded live 2026-12-29 from runescape.wiki's rendered Calculator:Cooking/Fish profit/template (the table Calculator:Cooking/Fish profit renders through it): the wiki calculator's own rows at its Grand Exchange prices of that instant — raw value, cooked value and the stated Profit/Loss, which is cooked value minus raw value. Recorded with no boosts ticked (the calculator's default multiplier 1); the Modified sous chef's toque toggle adds 5% to the cooked value (Module:Exchange _price multiplies the price, unrounded).",
+  "recorded_at": "2026-12-29",
+  "wiki": {
+    "page": "Calculator:Cooking/Fish profit",
+    "url": "https://runescape.wiki/w/Calculator:Cooking/Fish%20profit",
+    "revision_id": 37291372,
+    "template_page": "Calculator:Cooking/Fish profit/template",
+    "template_url": "https://runescape.wiki/w/Calculator:Cooking/Fish%20profit/template",
+    "template_revision_id": 36531996
+  },
+  "rows": [
+    {
+      "level": 1,
+      "raw_name": "Raw shrimps",
+      "raw_value": 948,
+      "cooked_name": "Shrimps",
+      "cooked_value": 698,
+      "profit": -250
+    },
+    {
+      "level": 1,
+      "raw_name": "Raw anchovies",
+      "raw_value": 707,
+      "cooked_name": "Anchovies",
+      "cooked_value": 605,
+      "profit": -102
+    },
+    {
+      "level": 1,
+      "raw_name": "Raw sardine",
+      "raw_value": 485,
+      "cooked_name": "Sardine",
+      "cooked_value": 12,
+      "profit": -473
+    },
+    {
+      "level": 1,
+      "raw_name": "Raw crayfish",
+      "raw_value": 364,
+      "cooked_name": "Crayfish",
+      "cooked_value": 148,
+      "profit": -216
+    },
+    {
+      "level": 5,
+      "raw_name": "Raw herring",
+      "raw_value": 465,
+      "cooked_name": "Herring",
+      "cooked_value": 17,
+      "profit": -448
+    },
+    {
+      "level": 10,
+      "raw_name": "Raw mackerel",
+      "raw_value": 205,
+      "cooked_name": "Mackerel",
+      "cooked_value": 15,
+      "profit": -190
+    },
+    {
+      "level": 15,
+      "raw_name": "Raw trout",
+      "raw_value": 515,
+      "cooked_name": "Trout",
+      "cooked_value": 124,
+      "profit": -391
+    },
+    {
+      "level": 18,
+      "raw_name": "Raw cod",
+      "raw_value": 1320,
+      "cooked_name": "Cod",
+      "cooked_value": 552,
+      "profit": -768
+    },
+    {
+      "level": 20,
+      "raw_name": "Raw pike",
+      "raw_value": 663,
+      "cooked_name": "Pike",
+      "cooked_value": 67,
+      "profit": -596
+    },
+    {
+      "level": 25,
+      "raw_name": "Raw salmon",
+      "raw_value": 306,
+      "cooked_name": "Salmon",
+      "cooked_value": 91,
+      "profit": -215
+    },
+    {
+      "level": 28,
+      "raw_name": "Slimy eel",
+      "raw_value": 207,
+      "cooked_name": "Cooked slimy eel",
+      "cooked_value": 249,
+      "profit": 42
+    },
+    {
+      "level": 30,
+      "raw_name": "Raw karambwan",
+      "raw_value": 8358,
+      "cooked_name": "Cooked karambwan",
+      "cooked_value": 4706,
+      "profit": -3652
+    },
+    {
+      "level": 30,
+      "raw_name": "Raw tuna",
+      "raw_value": 205,
+      "cooked_name": "Tuna",
+      "cooked_value": 103,
+      "profit": -102
+    },
+    {
+      "level": 35,
+      "raw_name": "Raw rainbow fish",
+      "raw_value": 1337,
+      "cooked_name": "Rainbow fish",
+      "cooked_value": 377,
+      "profit": -960
+    },
+    {
+      "level": 38,
+      "raw_name": "Raw cave eel",
+      "raw_value": 4755,
+      "cooked_name": "Cave eel",
+      "cooked_value": 238,
+      "profit": -4517
+    },
+    {
+      "level": 40,
+      "raw_name": "Raw lobster",
+      "raw_value": 219,
+      "cooked_name": "Lobster",
+      "cooked_value": 100,
+      "profit": -119
+    },
+    {
+      "level": 43,
+      "raw_name": "Raw bass",
+      "raw_value": 2152,
+      "cooked_name": "Bass",
+      "cooked_value": 123,
+      "profit": -2029
+    },
+    {
+      "level": 45,
+      "raw_name": "Raw swordfish",
+      "raw_value": 231,
+      "cooked_name": "Swordfish",
+      "cooked_value": 122,
+      "profit": -109
+    },
+    {
+      "level": 52,
+      "raw_name": "Raw desert sole",
+      "raw_value": 370,
+      "cooked_name": "Desert sole",
+      "cooked_value": 80,
+      "profit": -290
+    },
+    {
+      "level": 60,
+      "raw_name": "Raw catfish",
+      "raw_value": 218,
+      "cooked_name": "Catfish",
+      "cooked_value": 67,
+      "profit": -151
+    },
+    {
+      "level": 62,
+      "raw_name": "Raw monkfish",
+      "raw_value": 2144,
+      "cooked_name": "Monkfish",
+      "cooked_value": 2399,
+      "profit": 255
+    },
+    {
+      "level": 72,
+      "raw_name": "Raw beltfish",
+      "raw_value": 872,
+      "cooked_name": "Beltfish",
+      "cooked_value": 121,
+      "profit": -751
+    },
+    {
+      "level": 72,
+      "raw_name": "Raw green blubber jellyfish",
+      "raw_value": 371,
+      "cooked_name": "Green blubber jellyfish",
+      "cooked_value": 313,
+      "profit": -58
+    },
+    {
+      "level": 80,
+      "raw_name": "Raw shark",
+      "raw_value": 257,
+      "cooked_name": "Shark",
+      "cooked_value": 204,
+      "profit": -53
+    },
+    {
+      "level": 82,
+      "raw_name": "Raw sea turtle",
+      "raw_value": 970,
+      "cooked_name": "Sea turtle",
+      "cooked_value": 341,
+      "profit": -629
+    },
+    {
+      "level": 84,
+      "raw_name": "Raw great white shark",
+      "raw_value": 1222,
+      "cooked_name": "Great white shark",
+      "cooked_value": 721,
+      "profit": -501
+    },
+    {
+      "level": 88,
+      "raw_name": "Raw cavefish",
+      "raw_value": 477,
+      "cooked_name": "Cavefish",
+      "cooked_value": 357,
+      "profit": -120
+    },
+    {
+      "level": 91,
+      "raw_name": "Raw manta ray",
+      "raw_value": 523,
+      "cooked_name": "Manta ray",
+      "cooked_value": 548,
+      "profit": 25
+    },
+    {
+      "level": 93,
+      "raw_name": "Raw rocktail",
+      "raw_value": 827,
+      "cooked_name": "Rocktail",
+      "cooked_value": 607,
+      "profit": -220
+    },
+    {
+      "level": 95,
+      "raw_name": "Raw blue blubber jellyfish",
+      "raw_value": 5426,
+      "cooked_name": "Blue blubber jellyfish",
+      "cooked_value": 4907,
+      "profit": -519
+    },
+    {
+      "level": 99,
+      "raw_name": "Raw sailfish",
+      "raw_value": 7202,
+      "cooked_name": "Sailfish",
+      "cooked_value": 2156,
+      "profit": -5046
+    }
+  ]
+}

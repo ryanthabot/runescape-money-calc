@@ -227,6 +227,24 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   seed's stored Farming level against a stored character (`&can_do=1` answers 404 for a
   seed the character cannot grow yet) and defaults the yield input to the character's
   own level, an explicit `?level=` still winning over it. Data from the RuneScape Wiki.
+- **Cooking money-maker** — `GET
+  /api/calculators/skill/cooking?level=&facility=&gauntlets=&cook_o_matic=&toque=&actions_per_hour=`
+  prices every raw → cooked food the wiki's own cooking calculators document (the recipe
+  bucket's Category:Food with conditional burn immunity — the data Cooking/Burn level's
+  table renders) at live prices: profit per action is the cooked food's value less the raw
+  food's — the wiki's Calculator:Cooking/Fish profit column, with its own assumptions
+  stated — and per hour at an actions-per-hour assumption the route defaults from the
+  wiki-stated ticks and the player can set. The toggles choose which wiki-stated stop-burn
+  level governs each food — a range or a fire, cooking gauntlets, the Cook-o-matic 25 — and
+  the modified sous chef's toque adds the calculator's stated +5% to the cooked value. With
+  `?level=` given, a food still burning at that level answers null figures with the level
+  that stops the burning (the wiki states no numeric burn chance, so none is invented).
+  The cooked foods Methods already carries as curated seeds (swordfish, sharks) are listed
+  as covered by Methods and not priced again. Every figure carries its kind and age; an
+  unknown price answers `prices_known: false` and nulls, never 0; `assumptions` and
+  `not_covered` state the rest (burnt food, the cape's and kitchen's burn chances, urn and
+  Bonfire XP, the sale tax). `?profile=<name>` checks each food's stored Cooking level.
+  `POST /api/cooking/harvest` re-harvests the store. Data from the RuneScape Wiki.
 - **Archaeology collections** — `GET /api/calculators/archaeology?collection=` transcribes the
   wiki's own collection-cost table (`Module:Archaeology collection costs`, the cost table on
   the Chronotes page) over the harvested `archaeology_*` store: per collection the materials
@@ -301,11 +319,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   parent labels spanning their subquests), so a method behind an uncompleted quest is
   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
   character can do; an unknown profile is 404. The guides list, the machine calculators
-  and the four skill money-makers take the same parameters (see Guides, Calculators):
+  and the five skill money-makers take the same parameters (see Guides, Calculators):
   the drop calculator's monster versions (a members-only monster is one the profile
   cannot check — membership is not stored — so it is reported, never filtered), the
   farming seed's stored level (the character's own level then defaults the yield
-  input), the archaeology collections and the smithing rows. Item-possession filtering
+  input), the archaeology collections, the smithing rows and the cooking foods. Item-possession filtering
   is out of scope: the app holds no inventory data. The profile's screen waits for the
   design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
@@ -741,6 +759,18 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   `GET /api/farming/harvest-status` reports progress; the startup refresh runs it when the
   stored stamp is older than 7 days. `GET /api/calculators/farming` serves the store (it
   reads it only, never starting a harvest). Data from the RuneScape Wiki.
+- Cooking food data fills `cooking_foods` from the wiki's `recipe` bucket rows in
+  Category:Food with conditional burn immunity — the same data the wiki's Cooking/Burn level
+  table renders: each recipe's raw and cooked foods resolved to item-catalogue ids where
+  possible, the Cooking level, XP and ticks, and the per-variant stop-burn levels verbatim
+  (range, fire, cooking gauntlets on either, the Cook-o-matic 25; "Never" and "Unknown"
+  kept as stated). Rows follow the wiki module's own rules (the never-burning Bake Pie
+  spell and non-Cooking recipes are skipped), and one page repeats per raw food and
+  facility, so the identity is the page/raw/facility triple. `POST /api/cooking/harvest`
+  re-harvests it and `GET /api/cooking/harvest-status` reports progress; the startup refresh
+  runs it when the stored stamp is older than 7 days. `GET /api/calculators/skill/cooking`
+  serves the store priced live (it reads it only, never starting a harvest). Data from the
+  RuneScape Wiki.
 - Curated price tables (Goal 5): Jagex's own GE category taxonomy fills `ge_category_items` —
   every tradeable item's membership in exactly one of the 51 documented categories —
   harvested from the Grand Exchange catalogue when the startup refresh finds the stored

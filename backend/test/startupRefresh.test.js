@@ -372,14 +372,16 @@ describe('startup wiki refresh', () => {
     expect(geTables.last_success.harvested_at).toBeTruthy();
     const farmingSeeds = await waitForStatus('/api/farming/harvest-status', 'done');
     expect(farmingSeeds.last_success.harvested_at).toBeTruthy();
+    const cookingFoods = await waitForStatus('/api/cooking/harvest-status', 'done');
+    expect(cookingFoods.last_success.harvested_at).toBeTruthy();
 
     // One methods harvest (one item-index build), one guides sync (one index
-    // fetch), one shop, drop, archaeology, equipment bonuses, disassembly and
-    // farming seed harvest (one item-index build each). The GE catalogue walk
-    // fetches no item index — its rows carry the ids the read route joins
-    // with — but its removal labelling reads the catalogue once (diff against
-    // the fresh membership).
-    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(8);
+    // fetch), one shop, drop, archaeology, equipment bonuses, disassembly,
+    // farming seed and cooking food harvest (one item-index build each). The
+    // GE catalogue walk fetches no item index — its rows carry the ids the
+    // read route joins with — but its removal labelling reads the catalogue
+    // once (diff against the fresh membership).
+    expect(weirdgloop.getItemMapping).toHaveBeenCalledTimes(9);
     expect(mockFetchGuideIndex).toHaveBeenCalledTimes(1);
     expect(geCatalogue.fetchWholeCatalogue).toHaveBeenCalledTimes(1);
     // The Update index kick ran with them (its own suite pins the sweep).

@@ -35,6 +35,7 @@ const dropHarvest = require('../src/services/dropHarvest');
 const archaeologyHarvest = require('../src/services/archaeologyHarvest');
 const disassemblyHarvest = require('../src/services/disassemblyHarvest');
 const archaeologyDisassembly = require('../src/services/archaeologyDisassembly');
+const cookingHarvest = require('../src/services/cookingHarvest');
 const wikiHarvest = require('../src/services/wikiHarvest');
 const methodsSeed = require('../src/services/methodsSeed');
 const { decodeWikiPageFromUrl } = methodsSeed;
@@ -48,12 +49,18 @@ afterAll(() => wikiTitles.cancelPendingTitlesResolution());
 // --- The recorded fixture set ------------------------------------------------
 //
 // The same recordings the area's own suites use: the money making guide rows
-// the methods harvest imports, the infobox_seed rows the farming store holds
-// and the King Black Dragon dropsline rows the drops store holds.
+// the methods harvest imports, the infobox_seed rows the farming store holds,
+// the King Black Dragon dropsline rows the drops store holds and the
+// Category:Food with conditional burn immunity recipe rows the cooking store
+// holds (issue #1480).
 
 const MMG_ROWS = require('./fixtures/mmg-abyssal-beasts.json');
 const FARMING_ROWS = require('./fixtures/farming-seeds.json').rows;
 const KBD_ROWS = require('./fixtures/dropsline-kbd.json');
+// The recipe-bucket answer the cooking store harvests (issue #1480): the
+// same recorded rows the cooking harvest suite uses. The methods harvest
+// reads the same table, so the mock answers it to both.
+const COOKING_ROWS = require('./fixtures/cooking-foods.json').rows;
 
 // The monster row behind the recorded drop lines, as the lines state the page
 // themselves ("Dropped from": "King Black Dragon#Members", "Drop level": 276).
@@ -178,7 +185,8 @@ function calculatorRows() {
     ...dropHarvest.listRows(),
     ...archaeologyHarvest.listRows(),
     ...disassemblyHarvest.listRows(),
-    ...archaeologyDisassembly.listRows()
+    ...archaeologyDisassembly.listRows(),
+    ...cookingHarvest.listRows()
   ];
 }
 
@@ -190,7 +198,8 @@ beforeAll(async () => {
     if (table === 'infobox_seed') return FARMING_ROWS;
     if (table === 'infobox_monster') return KBD_MONSTER_ROWS;
     if (table === 'dropsline') return KBD_ROWS;
-    return []; // recipe: the fixture set is seed + wiki-mmg only
+    if (table === 'recipe') return COOKING_ROWS; // the cooking store's recorded answer
+    return [];
   });
 
   // The methods the fixtures produce: the built-in seeds, then the harvest's
@@ -199,6 +208,10 @@ beforeAll(async () => {
   await wikiHarvest.runMethodsHarvest();
   await farmingSeedHarvest.runFarmingSeedHarvest();
   await dropHarvest.runDropHarvest();
+  // The cooking store harvests the same recorded recipe rows; its loader
+  // needs the seeds' Cooking outputs seeded (done above) to apply the
+  // structural exclusion.
+  await cookingHarvest.runCookingHarvest();
 });
 
 describe('the fixture set is really there', () => {
@@ -230,6 +243,11 @@ describe('the fixture set is really there', () => {
     expect(Array.isArray(archaeologyHarvest.listRows())).toBe(true);
     expect(Array.isArray(disassemblyHarvest.listRows())).toBe(true);
     expect(Array.isArray(archaeologyDisassembly.listRows())).toBe(true);
+
+    // The cooking store holds the recorded recipe rows; the loader serves
+    // them minus the pairs the curated Cooking seeds already produce.
+    expect(getAll('SELECT store_key FROM cooking_foods')).toHaveLength(155);
+    expect(cookingHarvest.listRows()).toHaveLength(151);
   });
 
   it('loads every calculator\'s rows in the shared shape', () => {
