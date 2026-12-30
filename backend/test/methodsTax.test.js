@@ -22,6 +22,8 @@ jest.mock('../src/services/weirdgloop', () => {
     getItemMapping: jest.fn().mockResolvedValue([...base.FIXTURE_ITEMS, BOND])
   };
 });
+// The methods and guides routes price their figures on the live feed (issue #1513): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 // Keep the suite offline: no test here may reach the wiki.
 jest.mock('../src/services/wikiBucket', () => ({
   fetchAllRows: jest.fn().mockResolvedValue([]),

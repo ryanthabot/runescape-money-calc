@@ -18,6 +18,8 @@ jest.mock('../src/services/weirdgloop', () => {
     getItemMapping: jest.fn().mockResolvedValue([...base.FIXTURE_ITEMS, ...extras])
   };
 });
+// The methods and guides routes price their figures on the live feed (issue #1513): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 jest.mock('../src/services/wikiBucket', () => ({
   fetchAllRows: jest.fn(),
   buildQuery: jest.fn(),
@@ -43,6 +45,11 @@ const wiki = require('../src/services/wiki');
 afterAll(() => wikiTitles.cancelPendingTitlesResolution());
 
 const SEED_COUNT = 25;
+
+// A decorated entry's basis fields when the feed has no fresh trade for the
+// item (the recorded fixture's trades are days old at the real clock): the
+// guide price, labelled as the guide price and aged by the catalogue's fetch.
+const GUIDE = { price_kind: 'guide', price_time: '2026-12-18T00:00:00.000Z', price_age_seconds: expect.any(Number) };
 
 // production_json / json arrive from the Bucket as JSON STRINGS.
 function recipeRow(pageName, production) {
@@ -335,9 +342,11 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     expect(steel.members).toBe(false);
     expect(steel.source).toBe('wiki-recipe');
     expect(steel.requirements).toEqual([{ type: 'skill', label: 'Smithing 30', wiki: null }]);
+    // The entries carry the basis price with its kind and age and the guide
+    // price beside; with no fresh trade in the feed each is the guide price.
     expect(steel.inputs).toEqual([
-      { id: 440, name: 'Iron ore', quantity: 1, price: 545, total: 545, wiki_url: 'https://runescape.wiki/w/Iron%20ore' },
-      { id: 453, name: 'Coal', quantity: 2, price: 167, total: 334, wiki_url: 'https://runescape.wiki/w/Coal' }
+      { id: 440, name: 'Iron ore', quantity: 1, price: 545, ...GUIDE, guide_price: 545, total: 545, wiki_url: 'https://runescape.wiki/w/Iron%20ore' },
+      { id: 453, name: 'Coal', quantity: 2, price: 167, ...GUIDE, guide_price: 167, total: 334, wiki_url: 'https://runescape.wiki/w/Coal' }
     ]);
     expect(steel.outputs).toEqual([
       {
@@ -345,6 +354,8 @@ describe('POST /api/methods/harvest (wiki import)', () => {
         name: 'Steel bar',
         quantity: 1,
         price: 1324,
+        ...GUIDE,
+        guide_price: 1324,
         total: 1324,
         wiki_url: 'https://runescape.wiki/w/Steel%20bar',
         tax: 26,
@@ -440,8 +451,8 @@ describe('POST /api/methods/harvest (wiki import)', () => {
     const runes = await findBySlug('mmg-money-making-guide-crafting-test-runes');
     expect(runes.iterations_per_hour).toBe(50);
     expect(runes.inputs).toEqual([
-      { id: 1737, name: 'Wool', quantity: 20, price: 100, total: 2000, wiki_url: 'https://runescape.wiki/w/Wool' },
-      { id: 1759, name: 'Ball of wool', quantity: 1, price: 200, total: 200, wiki_url: 'https://runescape.wiki/w/Ball%20of%20wool' }
+      { id: 1737, name: 'Wool', quantity: 20, price: 100, ...GUIDE, guide_price: 100, total: 2000, wiki_url: 'https://runescape.wiki/w/Wool' },
+      { id: 1759, name: 'Ball of wool', quantity: 1, price: 200, ...GUIDE, guide_price: 200, total: 200, wiki_url: 'https://runescape.wiki/w/Ball%20of%20wool' }
     ]);
     expect(runes.outputs).toEqual([
       {
@@ -449,6 +460,8 @@ describe('POST /api/methods/harvest (wiki import)', () => {
         name: 'Limpwurt root',
         quantity: 8,
         price: 933,
+        ...GUIDE,
+        guide_price: 933,
         total: 7464,
         wiki_url: 'https://runescape.wiki/w/Limpwurt%20root',
         tax: 18,

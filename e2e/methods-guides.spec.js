@@ -106,6 +106,13 @@ test('Methods: the list ranks the methods, and the compare panel holds several w
   await expect(header.getByText('Wiki methods')).toBeVisible();
   await expect(header.getByText(/\d+ methods?/)).toBeVisible();
   await expect(header.getByRole('button', { name: 'Harvest from wiki' })).toBeVisible();
+  // The price basis (issue #1513): the recorded feed's trades are older than
+  // the 15-minute window, so every figure here is on the guide price and the
+  // header says so — a Guide prices badge and the one-sentence note under it.
+  await expect(header.locator('.rs-badge', { hasText: 'Guide prices' })).toHaveAttribute('data-basis', 'guide');
+  await expect(
+    page.getByText(/Guide prices: no item had a trade in the last 15 minutes, so every figure uses the daily guide price\./)
+  ).toBeVisible();
 
   // In the table arrangement every figure column carries its unit, and the
   // wiki's stated figure stands beside the live ones.

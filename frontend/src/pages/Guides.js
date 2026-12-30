@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   getGuides, getGuide, syncGuides, getGuidesSyncStatus,
   updateGuide, refreshGuide, duplicateGuide, resetGuide, deleteGuide,
@@ -7,9 +7,10 @@ import {
 } from '../api';
 import { formatNumber } from '../money';
 import { useAppLayout } from '../context/LayoutContext';
+import { BASIS_ASSUMPTION, BASIS_LABEL, describePriceBasis, methodBasisWords } from '../priceKind';
 import Badge from '../components/Badge';
 import DataTable, { arrangementForLayout } from '../components/DataTable';
-import DataStatus from '../components/DataStatus';
+import DataStatus, { PageDataStatus } from '../components/DataStatus';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
@@ -43,10 +44,15 @@ import '../styles/Guides.css';
 // Guides: the RuneScape Wiki's money-making guides, each with the profit it
 // states an hour. The page is composed from the shared parts
 // (docs/design/direction.md, section 6.16): the page header with the sync's
-// stamp as a chip, the filters as the shared toolbar, the list as the shared
-// DataTable, the open guide in a reading pane beside it, and the editor as
-// the shared dialog. The stated profit is the wiki's claim, labelled as
-// theirs; a guide that states none shows the em dash, never 0.
+// stamp as a chip and the price basis as a badge and a note, the filters as
+// the shared toolbar, the list as the shared DataTable, the open guide in a
+// reading pane beside it, and the editor as the shared dialog. The stated
+// profit is the wiki's claim, labelled as theirs; a guide that states none
+// shows the em dash, never 0. Beside it stands the live cross-check (issue
+// #1513): the figure the page's harvested method makes an hour on the
+// real-time basis — inputs at instant-buy, outputs at instant-sell, the guide
+// price as the shown fallback — labelled live-computed, or nothing where the
+// page has no method to price.
 
 const PAGE_SIZE = 20;
 
@@ -81,13 +87,15 @@ const DEFAULT_SORT = 'profit_hr_stated';
 
 // A list answer belongs to one query and one attempt: an answer to anything
 // older is kept but never shown, so a new query, a retry, or the reload after
-// a sync reads as loading until its own answer lands.
+// a sync reads as loading until its own answer lands. `priceBasis` is the
+// response's `price_basis`: what its cross-checked figures are priced on.
 const NO_LIST = Object.freeze({
   key: null,
   attempt: null,
   status: 'idle',
   guides: [],
   total: 0,
+  priceBasis: null,
   message: null
 });
 
@@ -124,8 +132,14 @@ function guideToForm(guide) {
   };
 }
 
+// The live cross-check's figure for a list row: what the page's first
+// harvested setup makes an hour after tax (the detail names every variant),
+// or nothing where the page has no method to price.
+const liveAfterTax = (guide) => guide.cross_check?.variants?.[0]?.profit_per_hour_after_tax ?? null;
+
 // The list's columns. The stated profit is the wiki's claim: the plain ink,
-// its kind in the header, and the em dash where the wiki states none.
+// its kind in the header, and the em dash where the wiki states none. The
+// live figure beside it is computed from the real-time prices.
 const COLUMNS = [
   {
     key: 'name',
@@ -182,6 +196,13 @@ const COLUMNS = [
     }
   },
   {
+    key: 'live',
+    label: 'Live / hour after tax (gp)',
+    numeric: true,
+    card: 'line',
+    render: (guide) => <Money value={liveAfterTax(guide)} signed compact showUnit={false} />
+  },
+  {
     key: 'profit_hr_stated',
     label: 'Wiki stated / hour (gp)',
     numeric: true,
@@ -215,7 +236,31 @@ function GuideDetail({ guide, busyAction, lastCopy, message, onEdit, onRefresh, 
         {guide.wiki_url && <WikiLink href={guide.wiki_url} className="ds-btn" />}
       </header>
 
-      <ul className="stat-strip" aria-label="The figure the guide states">
+      <ul className="stat-strip" aria-label="The figures of the guide">
+        {/* The live cross-check first: what the page's harvested setups make
+            an hour after tax on the real-time basis, each variant its own
+            tile (the page may hold several), each with a way into Methods. */}
+        {(guide.cross_check?.variants || []).map((variant, index, variants) => (
+          <li key={variant.method_id}>
+            <Stat
+              label={
+                variants.length > 1
+                  ? `Live profit / hour after tax · ${variant.version || variant.name}`
+                  : 'Live profit / hour after tax'
+              }
+              value={<Money value={variant.profit_per_hour_after_tax} signed />}
+              hint={
+                <>
+                  <Badge>live-computed</Badge>
+                  <span>
+                    {methodBasisWords(variant.price_basis) || 'guide prices'}, GE tax taken off ·{' '}
+                    <Link to={`/methods?method=${variant.method_id}`}>Open in Methods</Link>
+                  </span>
+                </>
+              }
+            />
+          </li>
+        ))}
         <li>
           <Stat
             label="Wiki stated profit / hour"
@@ -534,6 +579,7 @@ function Guides() {
           status: 'ready',
           guides,
           total: data.total || 0,
+          priceBasis: data.price_basis || null,
           message: null
         });
         // Accumulate the categories seen across reads; a set that only grows
@@ -570,6 +616,12 @@ function Guides() {
   const loading = current.status === 'idle';
   const guides = current.status === 'ready' ? current.guides : [];
   const total = current.total;
+  // What the cross-checked figures are priced on: the response's basis, and
+  // the one sentence that says it (the header's badge and note). Nothing when
+  // no guide on the page had a method to price.
+  const priceBasis = current.status === 'ready' ? current.priceBasis : null;
+  const basisNote = describePriceBasis(priceBasis);
+  const basisLabel = priceBasis && BASIS_LABEL[priceBasis.basis] ? BASIS_LABEL[priceBasis.basis] : null;
 
   // On mount, read the last run's outcome: a sync already running is
   // followed, its failure is shown, and its stamp ages the guides on screen.
@@ -937,13 +989,28 @@ function Guides() {
         meta={
           <>
             {/* The age of the guides on screen, and the sync's own failure
-                when its last attempt failed. */}
+                when its last attempt failed; beside them, what the live
+                cross-check's figures are priced on. */}
             <DataStatus
               updatedAt={sync.lastSync}
               failed={sync.error !== null}
               unavailable={sync.statusUnavailable && sync.error === null}
               label="Wiki guides"
             />
+            {/* The cross-checked figures age by the instant that struck them:
+                the live snapshot on the real-time basis, the guide prices'
+                own fetch on the guide basis. */}
+            {priceBasis && (
+              <PageDataStatus
+                updatedAt={priceBasis.basis === 'realtime' ? priceBasis.fetched_at : priceBasis.guide_fetched_at}
+                label={basisLabel}
+              />
+            )}
+            {basisLabel && guides.length > 0 && (
+              <Badge title={priceBasis.assumptions || BASIS_ASSUMPTION} data-basis={priceBasis.basis}>
+                {basisLabel}
+              </Badge>
+            )}
             <span className="guides-count" aria-live="polite">
               {countText}
             </span>
@@ -958,6 +1025,12 @@ function Guides() {
           ) : null
         }
       />
+
+      {/* The basis of the live cross-check in one breath: inputs at
+          instant-buy, outputs at instant-sell, the guide price where no fresh
+          trade stood — or the guide price for everything when the feed could
+          not price. */}
+      {basisNote && guides.length > 0 && !loading && <Note>{basisNote}</Note>}
 
       {sync.running && (
         <Note

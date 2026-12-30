@@ -1,6 +1,8 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The methods and guides routes price their figures on the live feed (issue #1513): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 // Keep the suite offline: no test here may reach the wiki, so the bucket
 // client is stubbed to empty result sets (and a read starting a harvest
 // would show up as a failure the moment one of these tests asserts on it).
@@ -64,9 +66,34 @@ describe('GET /api/methods (seeding + decoration)', () => {
     expect(steel.category).toBe('processing');
     expect(steel.members).toBe(false);
     expect(steel.source).toBe('seed');
+    // Every entry carries its price with its kind and age, and the guide
+    // price beside: with no fresh trade in the feed (the recorded fixture's
+    // trades are days old) each one is the guide price, labelled so.
     expect(steel.inputs).toEqual([
-      { id: 440, name: 'Iron ore', quantity: 1, price: 545, total: 545, wiki_url: 'https://runescape.wiki/w/Iron%20ore' },
-      { id: 453, name: 'Coal', quantity: 2, price: 167, total: 334, wiki_url: 'https://runescape.wiki/w/Coal' }
+      {
+        id: 440,
+        name: 'Iron ore',
+        quantity: 1,
+        price: 545,
+        price_kind: 'guide',
+        price_time: '2026-12-18T00:00:00.000Z',
+        price_age_seconds: expect.any(Number),
+        guide_price: 545,
+        total: 545,
+        wiki_url: 'https://runescape.wiki/w/Iron%20ore'
+      },
+      {
+        id: 453,
+        name: 'Coal',
+        quantity: 2,
+        price: 167,
+        price_kind: 'guide',
+        price_time: '2026-12-18T00:00:00.000Z',
+        price_age_seconds: expect.any(Number),
+        guide_price: 167,
+        total: 334,
+        wiki_url: 'https://runescape.wiki/w/Coal'
+      }
     ]);
     expect(steel.outputs).toEqual([
       {
@@ -74,12 +101,17 @@ describe('GET /api/methods (seeding + decoration)', () => {
         name: 'Steel bar',
         quantity: 1,
         price: 1324,
+        price_kind: 'guide',
+        price_time: '2026-12-18T00:00:00.000Z',
+        price_age_seconds: expect.any(Number),
+        guide_price: 1324,
         total: 1324,
         wiki_url: 'https://runescape.wiki/w/Steel%20bar',
         tax: 26,
         totalAfterTax: 1298
       }
     ]);
+    expect(steel.price_basis).toMatchObject({ basis: 'guide', fetched_at: '2026-12-17T22:00:00.000Z' });
     expect(steel.profitPerIteration).toBe(STEEL.profitPerIteration);
     expect(steel.profitPerHour).toBe(STEEL.profitPerHour);
     expect(steel.xpPerHour).toBe(STEEL.xpPerHour);

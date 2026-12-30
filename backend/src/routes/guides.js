@@ -18,6 +18,8 @@ const { parseProfileQuery, loadProfile } = require('../services/profileFilter');
 const requirementLevels = require('../services/requirementLevels');
 const { ensureReviewColumns } = require('../services/reviewLedger');
 const { copyName } = require('../services/copyName');
+const { ensureMethodColumns } = require('../services/methodsSeed');
+const { decorateMethod, loadItemIndex, loadPriceBasis } = require('../services/methodView');
 
 // The background sync machinery (state machine, cursor resume, upserts)
 // lives in services/guideSync.js; the router only maps HTTP onto it.
@@ -206,7 +208,16 @@ router.get('/', async (req, res, next) => {
       }
     }
 
-    const body = { guides, total, limit: parsedLimit.value, offset: parsedOffset.value };
+    // The stated profit beside one computed from the live market: the page's
+    // wiki-mmg setups on the request's one price basis (issue #1513).
+    const checked = await attachCrossCheck(guides);
+    const body = {
+      guides: checked.guides,
+      total,
+      limit: parsedLimit.value,
+      offset: parsedOffset.value,
+      price_basis: checked.price_basis
+    };
     if (profile) body.profile = { name: profile.name };
     res.json(body);
   } catch (error) {
@@ -219,6 +230,89 @@ function selectGuides(whereSql, params, orderSql, limit, offset, itemsById = nul
     `SELECT ${LIST_COLUMNS} FROM guides ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
     [...params, limit, offset]
   ).map((row) => toPublicGuide(row, { itemsById }));
+}
+
+// ---------------------------------------------------------------------------
+// The live cross-check of a guide's stated profit (issue #1513). A guide is
+// one wiki page, and the methods harvest stores that page's money-making
+// setups as `wiki-mmg` methods (one per variant: a level tier, a version),
+// each with inputs and outputs. The cross-check decorates those methods on
+// the request's one price basis — real-time prices, inputs at instant-buy
+// and outputs at instant-sell, the guide price as the shown fallback
+// (services/priceBasis.js) — so the figure the wiki states stands beside one
+// computed from what the market pays now. The live quote is read once per
+// request, never per guide. A page whose setups were never harvested, or
+// have nothing to price, answers `cross_check: null`: the stated figure is
+// then the only one, as before.
+// ---------------------------------------------------------------------------
+
+// A guide and a method are the same page when their wiki page ids agree, or
+// — while either has no page id yet — when their titles do (the review
+// ledger's own rule, services/reviewLedger.js).
+function methodIsPage(method, guide) {
+  if (guide.wiki_page_id != null && method.wiki_page_id === guide.wiki_page_id) return true;
+  return method.wiki_page === guide.wiki_key && (method.wiki_page_id == null || guide.wiki_page_id == null);
+}
+
+// `guides` are public guides (toPublicGuide). Answers the same guides with
+// `cross_check` on each ({ variants: [...] } or null) and the request's
+// price basis over every variant it priced (null when it priced none).
+async function attachCrossCheck(guides) {
+  const withNone = () => guides.map((guide) => ({ ...guide, cross_check: null }));
+  const pageGuides = guides.filter((guide) => guide.origin !== 'copy' && guide.wiki_key);
+  if (pageGuides.length === 0) return { guides: withNone(), price_basis: null };
+
+  const ids = pageGuides.map((guide) => guide.id);
+  const pageIdById = new Map(
+    getAll(`SELECT id, wiki_page_id FROM guides WHERE id IN (${ids.map(() => '?').join(', ')})`, ids).map(
+      (row) => [row.id, row.wiki_page_id]
+    )
+  );
+  const keys = [...new Set(pageGuides.map((guide) => guide.wiki_key))];
+  const pageIds = [...new Set([...pageIdById.values()].filter((id) => id != null))];
+  const where = [`wiki_page IN (${keys.map(() => '?').join(', ')})`];
+  const params = [...keys];
+  if (pageIds.length > 0) {
+    where.push(`wiki_page_id IN (${pageIds.map(() => '?').join(', ')})`);
+    params.push(...pageIds);
+  }
+  // The identity columns the harvest adds at runtime (a database that has
+  // never run the methods seed has no wiki_page yet); idempotent.
+  ensureMethodColumns(getDatabase());
+  const rows = getAll(
+    `SELECT * FROM methods WHERE source = 'wiki-mmg' AND is_seed_visible = 1 AND (${where.join(' OR ')}) ORDER BY id`,
+    params
+  );
+  if (rows.length === 0) return { guides: withNone(), price_basis: null };
+
+  const itemsById = await loadItemIndex();
+  const titlesByInput = wikiTitles.getCachedAll();
+  const basis = await loadPriceBasis();
+  const decorated = rows.map((row) => {
+    const method = decorateMethod(row, itemsById, titlesByInput, basis);
+    return {
+      row,
+      variant: {
+        method_id: method.id,
+        name: method.name,
+        version: method.version,
+        stated_profit: method.stated_profit,
+        profit_per_hour: method.profitPerHour,
+        profit_per_hour_after_tax: method.profitPerHourAfterTax,
+        prices_known: method.prices_known,
+        price_basis: method.price_basis
+      }
+    };
+  });
+
+  return {
+    guides: guides.map((guide) => {
+      const page = { wiki_key: guide.wiki_key, wiki_page_id: pageIdById.get(guide.id) ?? null };
+      const variants = decorated.filter((entry) => methodIsPage(entry.row, page)).map((entry) => entry.variant);
+      return variants.length === 0 ? { ...guide, cross_check: null } : { ...guide, cross_check: { variants } };
+    }),
+    price_basis: basis.summary()
+  };
 }
 
 router.get('/sync-status', (req, res) => {
@@ -255,7 +349,10 @@ router.get('/:id', async (req, res, next) => {
     const row = getGuideOr404(req, res);
     if (!row) return;
     const itemsById = wikiTitles.loadItemsByIdCached();
-    res.json(toPublicGuide(row, { includeRaw: req.query.raw === '1', itemsById }));
+    const [guide] = (
+      await attachCrossCheck([toPublicGuide(row, { includeRaw: req.query.raw === '1', itemsById })])
+    ).guides;
+    res.json(guide);
   } catch (error) {
     next(error);
   }

@@ -135,11 +135,14 @@
   overflow-wrap: anywhere;
 }
 
-/* The two tables: the outputs carry two columns more, so they take more of
-   the row; one under the other when the panel is narrow. */
+/* The two tables: the outputs carry two columns more (the tax and the total
+   after it), so they take more of the row; one under the other when the panel
+   is narrow — both grew two columns with the price basis (the kind and age of
+   the price, and the guide price beside it), so the row needs a wider window
+   to hold both without scrolling a frame sideways. */
 .method-io {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
   gap: var(--space-4);
 }
 
@@ -170,7 +173,7 @@
   gap: var(--space-2);
 }
 
-@media (max-width: 70rem) {
+@media (max-width: 80rem) {
   .method-io {
     grid-template-columns: minmax(0, 1fr);
   }

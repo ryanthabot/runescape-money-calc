@@ -1,6 +1,8 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The methods and guides routes price their figures on the live feed (issue #1513): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 // Keep the suite offline: the bucket client is stubbed to empty result sets, so
 // a read that started wiki work would show up in the no-upstream test.
 jest.mock('../src/services/wikiBucket', () => ({

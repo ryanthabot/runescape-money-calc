@@ -1,6 +1,8 @@
 const { useThrowawayDataDir } = require('./setup');
 useThrowawayDataDir();
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The methods and guides routes price their figures on the live feed (issue #1513): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 // Saving a method triggers a background pending-titles pass through the real
 // wiki client - answer it from this stub instead of the network.
 jest.mock('axios', () => {

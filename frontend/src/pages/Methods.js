@@ -24,6 +24,7 @@ import Tabs from '../components/Tabs';
 import UnknownFigure from '../components/UnknownFigure';
 import WikiLink from '../components/WikiLink';
 import { ShareLinkDialog } from '../components/MethodShare';
+import { BASIS_ASSUMPTION, BASIS_LABEL, basisPrice, describePriceBasis, methodBasisWords } from '../priceKind';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -38,12 +39,15 @@ import '../styles/Methods.css';
 
 // Methods: what every method makes an hour. The page is composed from the
 // shared parts (docs/design/direction.md, section 6.16): the page header with
-// the harvest's stamp as a chip, the filters as the shared toolbar, the list
-// as the shared DataTable (the after-tax figure beside the before-tax one and
-// the figure the wiki states), and the compare panel — a Section whose open
-// methods are Tabs — pinned over the foot of the page while any is open. The
-// profit is computed live on the backend from the catalogue's guide prices;
-// an unknown figure is an em dash, never 0.
+// the harvest's stamp as a chip and the price basis as a badge and a note,
+// the filters as the shared toolbar, the list as the shared DataTable (the
+// after-tax figure beside the before-tax one and the figure the wiki states),
+// and the compare panel — a Section whose open methods are Tabs — pinned over
+// the foot of the page while any is open. The profit is computed live on the
+// backend on the real-time basis (issue #1513): inputs at their instant-buy
+// price, outputs at their instant-sell price, the guide price as the shown
+// fallback and always shown beside as the daily reference; an unknown figure
+// is an em dash, never 0.
 
 const PAGE_SIZE = 20;
 
@@ -130,13 +134,15 @@ const HARVEST_FAILED_MESSAGE = 'Wiki method harvest failed — try again in a mo
 
 // A list answer belongs to one query and one attempt: an answer to anything
 // older is kept but never shown, so a new query, a retry, or the reload after
-// a harvest reads as loading until its own answer lands.
+// a harvest reads as loading until its own answer lands. `priceBasis` is the
+// response's `price_basis`: what its figures are priced on.
 const NO_LIST = Object.freeze({
   key: null,
   attempt: null,
   status: 'idle',
   methods: [],
   total: 0,
+  priceBasis: null,
   message: null
 });
 
@@ -316,14 +322,18 @@ const COLUMNS = [
 ];
 
 // One side of a method (its inputs or its outputs) as the shared table, in
-// the page's order: the item (its wiki link), the quantity, the unit price
-// and the line's totals. Only Grand-Exchange-priced outputs pay the sale tax,
-// so the outputs carry the tax and the total after it. A total row closes
-// each table; an unpriced line is the em dash and makes its total unknown.
-// `taxComputed` says whether the route works the tax out at all: a route that
-// answers without the after-tax fields leaves those cells unknown too, never
-// the before-tax figure in their place. The figures are in full (a player
-// checks a line's exact price), the unit once in each header.
+// the page's order: the item (its wiki link), the quantity, the price the
+// calculation used with its kind and age, the guide price beside it as the
+// daily reference, and the line's totals. The price is the real-time one — an
+// input at its instant-buy price, an output at its instant-sell price — and
+// the guide price where the item had no fresh trade, saying so. Only
+// Grand-Exchange-priced outputs pay the sale tax, so the outputs carry the tax
+// and the total after it. A total row closes each table; an unpriced line is
+// the em dash and makes its total unknown. `taxComputed` says whether the
+// route works the tax out at all: a route that answers without the after-tax
+// fields leaves those cells unknown too, never the before-tax figure in their
+// place. The figures are in full (a player checks a line's exact price), the
+// unit once in each header.
 const ioColumns = ({ afterTax = false, taxComputed = true }) => [
   {
     key: 'item',
@@ -339,9 +349,27 @@ const ioColumns = ({ afterTax = false, taxComputed = true }) => [
   },
   {
     key: 'price',
-    label: 'Unit price (gp)',
+    label: 'Price (gp)',
     numeric: true,
-    render: (item) => <Money value={priced(item.price)} showUnit={false} />
+    render: (item) => <Money value={basisPrice(item).value} showUnit={false} />
+  },
+  {
+    // The label keeps to one line in a card's receipt (the spaces do not
+    // break), where the figure beside it is long.
+    key: 'basis',
+    label: 'Kind\u00A0·\u00A0age',
+    card: 'line',
+    render: (item) => {
+      const { value, kindAndAge } = basisPrice(item);
+      return value === null || !kindAndAge ? <UnknownFigure /> : kindAndAge;
+    }
+  },
+  {
+    key: 'guide',
+    label: 'Guide (gp)',
+    numeric: true,
+    card: 'line',
+    render: (item) => <Money value={basisPrice(item).guide} showUnit={false} />
   },
   {
     key: 'total',
@@ -405,6 +433,11 @@ function MethodDetail({ method, duplicating, message, onDuplicate, onShare }) {
   const outputColumns = ioColumns({ afterTax: true, taxComputed });
   const rate = method.iterations_per_hour;
   const rateKind = SOURCE_KIND[method.source] || 'stated rate';
+  // What this method's figures are priced on: the real-time prices, naming
+  // any item that fell back to the guide price, or the guide prices when none
+  // priced from a trade. Empty for an older route that says nothing.
+  const basisWords = methodBasisWords(method.price_basis);
+  const priceWords = basisWords || 'guide prices';
 
   return (
     <div className="method-detail">
@@ -426,8 +459,8 @@ function MethodDetail({ method, duplicating, message, onDuplicate, onShare }) {
       {method.description && <p className="method-description">{method.description}</p>}
 
       {/* The answers, each with its kind: the live figures computed from the
-          catalogue's guide prices (aged by the page's chip), and the wiki's
-          own stated figure beside them. */}
+          real-time prices (what this method's own basis says, and any item on
+          the guide price), and the wiki's own stated figure beside them. */}
       <ul className="stat-strip" aria-label="What the method makes">
         <li>
           <Stat
@@ -436,7 +469,7 @@ function MethodDetail({ method, duplicating, message, onDuplicate, onShare }) {
             hint={
               <>
                 <Badge>live-computed</Badge>
-                <span>guide prices, GE tax taken off</span>
+                <span>{priceWords}, GE tax taken off</span>
               </>
             }
           />
@@ -457,7 +490,7 @@ function MethodDetail({ method, duplicating, message, onDuplicate, onShare }) {
           <Stat
             label="Profit / hour before tax"
             value={<Money value={method.profitPerHour} signed />}
-            hint={<span>live-computed · no tax taken off</span>}
+            hint={<span>live-computed · {priceWords} · no tax taken off</span>}
           />
         </li>
         <li>
@@ -509,7 +542,7 @@ function MethodDetail({ method, duplicating, message, onDuplicate, onShare }) {
             columns={INPUT_COLUMNS}
             footer={
               <tr>
-                <th scope="row" colSpan={3}>
+                <th scope="row" colSpan={5}>
                   Inputs total
                 </th>
                 <td className="data-table-num">
@@ -527,7 +560,7 @@ function MethodDetail({ method, duplicating, message, onDuplicate, onShare }) {
             columns={outputColumns}
             footer={
               <tr>
-                <th scope="row" colSpan={3}>
+                <th scope="row" colSpan={5}>
                   Outputs total
                 </th>
                 <td className="data-table-num">
@@ -792,6 +825,7 @@ function Methods() {
           status: 'ready',
           methods: data.methods || [],
           total: data.total || 0,
+          priceBasis: data.price_basis || null,
           message: null
         });
         // The open tabs take the fresh copy of their method (its prices); a
@@ -831,6 +865,11 @@ function Methods() {
   const loading = current.status === 'idle';
   const methods = current.status === 'ready' ? current.methods : [];
   const total = current.total;
+  // What the list's figures are priced on: the response's basis, and the one
+  // sentence that says it (the header's badge and note).
+  const priceBasis = current.status === 'ready' ? current.priceBasis : null;
+  const basisNote = describePriceBasis(priceBasis);
+  const basisLabel = priceBasis && BASIS_LABEL[priceBasis.basis] ? BASIS_LABEL[priceBasis.basis] : null;
 
   // On mount, read the last run's outcome: a harvest already running is
   // followed, its failure is shown, and its stamp ages the wiki methods on
@@ -1157,7 +1196,7 @@ function Methods() {
           <>
             {/* The age of the wiki methods on screen, and the harvest's own
                 failure when its last attempt failed; the live figures are the
-                catalogue's guide prices, aged by the page chip. */}
+                real-time prices, aged by the chip beside the guide prices'. */}
             <DataStatus
               updatedAt={harvest.lastHarvest}
               failed={harvest.error !== null}
@@ -1165,6 +1204,19 @@ function Methods() {
               label="Wiki methods"
             />
             <PageDataStatus updatedAt={guidePricesUpdatedAt(status)} label="Guide prices" />
+            {/* The figures themselves age by the live snapshot when the
+                real-time basis priced them; on the guide basis they are the
+                guide prices, which the chip above already ages. */}
+            {priceBasis?.basis === 'realtime' && (
+              <PageDataStatus updatedAt={priceBasis.fetched_at} label={BASIS_LABEL.realtime} />
+            )}
+            {/* What every figure on the page is priced on: a fact, in the
+                neutral badge, the rule as its tooltip. */}
+            {basisLabel && methods.length > 0 && (
+              <Badge title={priceBasis.assumptions || BASIS_ASSUMPTION} data-basis={priceBasis.basis}>
+                {basisLabel}
+              </Badge>
+            )}
             {/* How wide the screen is. */}
             <span className="methods-count" aria-live="polite">
               {loading ? 'Loading methods…' : countText}
@@ -1180,6 +1232,11 @@ function Methods() {
           ) : null
         }
       />
+
+      {/* The basis in one breath: inputs at instant-buy, outputs at
+          instant-sell, the guide price where no fresh trade stood — or the
+          guide price for everything when the feed could not price. */}
+      {basisNote && methods.length > 0 && !loading && <Note>{basisNote}</Note>}
 
       {harvest.running && (
         <Note

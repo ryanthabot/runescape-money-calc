@@ -96,28 +96,43 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
 - **Methods** — 25 built-in seed skilling methods (fletching, herblore, crafting,
   summoning, smithing, runecrafting, cooking, firemaking, divination, gathering) plus
   wiki-harvested money-making guides, ranked by **live profit per hour**, with full
-  input/output price breakdowns, XP rates, and requirements. A method with any unpriced
-  entry shows no profit figure (—) rather than one built on a guessed zero. Grand Exchange
-  outputs also carry the sale tax (2% per item, rounded down; items below 50 gp and bonds
-  exempt) and their total after tax, and every method reports its profit per iteration and
-  per hour after tax beside the before-tax figures. The list is a table (or cards): profit
-  per hour after tax beside the before-tax figure and the figure the wiki states, each
-  labelled with its kind, sortable by profit, profit per iteration, XP or name, filtered
-  by source, skill and members. Open methods into the **Compare** panel — up to eight as
-  tabs, flipped with the arrow keys, closed with its one Close button or Escape — which
+  input/output price breakdowns, XP rates, and requirements. Every money figure is
+  computed on **real-time prices** (the owner's decision): an input is bought at its
+  instant-buy price (what a buyer paid) and an output sold at its instant-sell price
+  (what a seller received), from the wiki's reported-trade feed; the daily **guide
+  price** is shown beside every price as the reference, and an item with no trade in
+  the last 15 minutes is priced at its guide price and labelled so — never a silent
+  mix. The page header says which basis the figures are on (`Real-time prices` or
+  `Guide prices`, when the feed is unavailable) with the rule in one sentence. A
+  method with any unpriced entry shows no profit figure (—) rather than one built on a
+  guessed zero. Grand Exchange outputs also carry the sale tax (2% per item, rounded
+  down; items below 50 gp and bonds exempt) and their total after tax, and every
+  method reports its profit per iteration and per hour after tax beside the
+  before-tax figures. The list is a table (or cards): profit per hour after tax
+  beside the before-tax figure and the figure the wiki states, each labelled with its
+  kind, sortable by profit, profit per iteration, XP or name, filtered by source,
+  skill and members. Open methods into the **Compare** panel — up to eight as tabs,
+  flipped with the arrow keys, closed with its one Close button or Escape — which
   stays pinned over the foot of the page while the list scrolls on above it; each open
-  method shows its figures with their kind (live-computed or wiki-stated), its inputs and
-  outputs with the tax each sale pays, its requirements as chips linking to the wiki, and
-  Duplicate / Share actions. Wiki-sourced methods and recipes also carry a review status
-  from the method review ledger (`verified`, `outdated`, `duplicate` or `unreviewed`),
-  re-applied after every harvest. `GET /api/methods?profile=<name>&can_do=1` narrows the
-  list to what a stored character can do (see Player profile).
+  method shows its figures with their kind (live-computed or wiki-stated), its inputs
+  and outputs with the real-time price each line was priced at (its kind and how long
+  ago it traded), the guide price beside it, the tax each sale pays, its requirements
+  as chips linking to the wiki, and Duplicate / Share actions. Wiki-sourced methods
+  and recipes also carry a review status from the method review ledger (`verified`,
+  `outdated`, `duplicate` or `unreviewed`), re-applied after every harvest.
+  `GET /api/methods?profile=<name>&can_do=1` narrows the list to what a stored
+  character can do (see Player profile).
 - **Guides** — money-making guides synced straight from runescape.wiki (a full pass over the
   index on first sync, refreshable). Modify any guide (the original is snapshotted), reset it back to the
   wiki version, or duplicate it into an independent copy. The list is a table (or cards) of
   the wiki's stated profit per hour, labelled as the wiki's own figure, with an em dash
-  where a guide states none; picking a guide opens it in a reading pane beside the list and
-  names it in the address (`/guides?guide=<id>`), so a refresh keeps it. The editor is a
+  where a guide states none — and beside it the **live cross-check**: what the same
+  wiki page's harvested setup makes an hour after tax on the real-time prices (its
+  input at instant-buy, its output at instant-sell), or the em dash where the page has
+  no setup to price. Picking a guide opens it in a reading pane beside the list and
+  names it in the address (`/guides?guide=<id>`), so a refresh keeps it; the pane
+  shows the live figure (one per variant where a page has several, each with a link
+  into Methods) beside the stated one. The editor is a
   dialog on the app's form controls: the stated profit accepts the short forms (`500k`,
   `1.5m`), requirements are added and removed in place, and a failed save keeps the edit
   with a Retry. Wiki content never goes silently
@@ -576,7 +591,14 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   technology what the refresh changed. Two more consumers read the same cached snapshots:
   `GET /api/market/offer_hint` turns one item's quotes into a what-to-offer hint, and the
   flip finder `GET /api/market/flips` ranks the catalogue by after-tax profit per 4-hour
-  buy-limit window with fill-time estimates and risk labels.
+  buy-limit window with fill-time estimates and risk labels. The **price basis** of every
+  methods and guides figure is this feed too (`backend/src/services/priceBasis.js`, the
+  owner's decision of 2026-12-29): an input is priced at its instant-buy price and an
+  output at its instant-sell price, the guide price is the daily reference shown beside,
+  and an item with no trade in the last 15 minutes falls back to the guide price and says
+  so (`price_kind: 'guide'`); each list request reads the cached `/latest` snapshot once,
+  never per item, and an unavailable feed prices everything on the guide price and says
+  so (`price_basis.basis: 'guide'`) rather than failing.
 - [WeirdGloop exchange history](https://api.weirdgloop.org/exchange/history/rs) — per-item
   `/latest` prices and `/last90d` history (RS3's daily guide prices; the reported-trade feed
   above is the live bid/ask-like view). Its index ids (`GE Common Trade Index`, `GE Food

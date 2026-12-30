@@ -6,6 +6,8 @@ useThrowawayDataDir();
 process.env.RS_CALC_ALLOWED_ORIGIN = 'https://extra.example';
 
 jest.mock('../src/services/weirdgloop', () => require('./weirdgloopMock'));
+// The methods and guides routes price their figures on the live feed (issue #1513): answer it from the recorded fixture, never the network.
+jest.mock('../src/services/livePrices', () => require('./livePricesMock'));
 // No upstream traffic: the harvest and the sync must never be requested by a
 // refused cross-site post, but if they are (the bug) they stay in-process.
 jest.mock('../src/services/wikiBucket', () => ({
