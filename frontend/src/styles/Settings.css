@@ -130,6 +130,39 @@
   gap: var(--space-2);
 }
 
+/* ---- Nicknames (issue 533) ----
+   The list is the shared DataTable and the add dialog the shared Modal with
+   the shared picker, so the page arranges only two things: the picked item
+   and its name on one wrapped row of the dialog (the collection add dialog's
+   arrangement), and the inline rename's field, which keeps its cell from
+   collapsing. */
+
+.settings-nickname-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
+}
+
+.settings-nickname-pick-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+}
+
+.settings-nickname-pick-name {
+  min-width: 12rem;
+  flex: 1 1 16rem;
+}
+
+.settings-nickname-edit {
+  min-width: 10rem;
+}
+
 /* ---- Sources ----
    One source to a line group: its name (the link that opens it), what the
    app reads from it, and under the wiki's the credit the licence asks for. */

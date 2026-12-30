@@ -1090,11 +1090,15 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   page address), checked against the live catalogue by `npm run verify:nicknames` so a wiki
   rename cannot silently strand one; the player's own live in the `item_nicknames` table
   (`POST /api/item_nicknames`, 422-validated, 404 for unknown items, duplicate pair
-  idempotent, `GET`/`DELETE` like saved items). `GET /api/search` and the Ctrl+K palette
+  idempotent, `GET`/`DELETE` like saved items, and `PUT /api/item_nicknames/:id` renaming a
+  row in place — the id and its item stay, a bad name or a name another row of the same item
+  already holds is 422). The player's nicknames are managed on the Settings page's Nicknames
+  section (added through the shared `ItemPicker` in a dialog, renamed inline, removed through
+  `ConfirmModal`). `GET /api/search` and the Ctrl+K palette
   (`GET /api/search/all`) rank exact nickname matches first, nickname prefixes next, then
   catalogue-name matches, deduped, and every item carries `matched_by`
-  (`'nickname' | 'name'`) so the answer says how it matched. No UI affordance yet — the API
-  makes it possible, a later issue makes it visible.
+  (`'nickname' | 'name'`) so the answer says how it matched; the palette wears that answer as
+  a neutral **Nickname** badge on a nickname match.
 - **Money formatting** (`frontend/src/money.js`): one set of rules on every page
   instead of 13 local copies. Anything that is not a finite number shows `—`
   (never `0` or `NaN`), zero is a value (`0 gp`), gp is whole, full form has
@@ -2292,7 +2296,11 @@ hold on the price path: an item no source prices — no `/latest` entry, no cata
 value — answers `price: null` with `source: 'unknown'` from `GET /api/prices`, never a
 fabricated 0 labelled as a dump price; and a cold-catalogue outage answers 502 for every
 request inside the 5-minute negative-cache window ("Item data unavailable (upstream failed
-recently)"), not a bare 500. `GET /api/prices` answers every figure with its age beside it
+recently)"), not a bare 500. Each priced entry carries the item's `name` and, beside it,
+`wiki_url` — the canonical page address from services/wiki's `pageUrl()`, the app's one
+encoder — so a list that resolves names here (the Settings page's nicknames) links them,
+the way the search answers carry `wiki_url` for theirs. `GET /api/prices` answers every
+figure with its age beside it
 (the vision: no price is shown without its kind and age): the per-item `timestamp` is the ISO
 instant the `/latest` block recorded for the item — the feed's own instant whenever the block
 spoke for the item, whatever ended up pricing it (read from the cache through
@@ -2706,6 +2714,12 @@ Runescape-Calc/
 
 **Frequent items** — `GET /` (is_pinned DESC, last_searched DESC), `PUT /:id/pin` (toggle),
 `DELETE /:id`, `DELETE /` (clears **unpinned** only).
+
+**Item nicknames** — `GET /` (newest first; a local read, no upstream call), `POST /`
+(201; the item must be in the catalogue, else 404; a repeated pair answers 200 with the
+stored row), `PUT /:id` (rename: the row's id and item stay; 422 for a bad name and for a
+name another row of the same item already holds, 404 for an unknown or malformed id),
+`DELETE /:id`.
 
 **Collections** — `GET /` (N+1: one COUNT per collection, collections.js:16-26), `GET /:id`
 (items by sort_order), `POST /`, `PUT /:id` (rename/notes; **`.trim()` throws 500 on non-string**,

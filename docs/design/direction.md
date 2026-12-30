@@ -2920,3 +2920,80 @@ light and dark, Cards, Ledger and Panels: the Trades header with the entry actio
 capture step, the crop step with its box, the reading skeleton, the confirm form, the
 could-not-read state — axe over the whole document, zero serious or critical violations
 on every one (the spec's own scans cover the crop and confirm dialogs).
+
+### 6.26 The Settings page's Nicknames
+
+Issue #533 brought the item nicknames' UI home to this page (the API half — `POST`/`GET`/
+`DELETE /api/item_nicknames` — shipped with search nicknames part 1; this slice added
+`PUT /api/item_nicknames/:id`, the rename). The player's own short names are the page's first
+region with anything of the player's in it, and the page's story grew a fourth question: the
+header's subtitle now reads "How the app looks, how fresh its prices are, **the names you
+search by,** and where your data lives." (6.21's three, in their order, with the new one
+between Prices and Your data — the region sits there, the questions in the page's order.)
+*Set aside*: leaving the subtitle at three (a header that omits a region would be the lie the
+direction keeps declining to tell) and a fifth question for Sources (the sources are the
+app's facts, not the page's story).
+
+- **The region is a `Section` of its own — Nicknames** — between Prices and Your data: the
+  player's content sits with what it belongs to (its rows live in the data folder Your data
+  introduces next), and Appearance keeps its place as the page's first control. The caption
+  says what the names do and where they are kept ("The short names item search and Ctrl+K
+  match beside an item's own name. Yours are kept in your data folder."). The head's action is
+  **Add nickname**, the shared primary button with the set's `PlusIcon` — the one action that
+  adds a row. *Set aside*: a fifth Prices-style tile or a note (nicknames are not a freshness
+  fact); a row of its own under Appearance (a region named for its content reads beside the
+  page's facts, not the looks).
+- **The list is the shared `DataTable`**, sortable by one key (the nickname), in the table
+  arrangement on every layout — a personal list of a few rows needs no arrangement switch —
+  with the count in the toolbar's summary and the region `busy` while a mutation's refetch is
+  out, the old rows staying on screen. Three columns: **Nickname** (the title cell, the word
+  the player types), **Item** (sprite and name, resolved from the catalogue through
+  `useCataloguePrices`, the Saved and Frequent seam — `GET /api/prices` now carries
+  `wiki_url` beside `name`, so the row's item links the wiki the way every item mentioned
+  anywhere does; an id the catalogue no longer knows is its muted id, a failed read the em
+  dash) and **Added** (the stored UTC day in words, `fromStoredUtc` + `formatDateLong`).
+  The row's own actions are **Rename** and **Remove** in the shared `.rs-row-actions`.
+  *Set aside*: a plain list (`ul`) — the list is a table of rows with per-row actions and a
+  sort, which is what the shared table is for; a fourth column of guide prices (a nickname
+  row is not a price view).
+- **Adding is the collection add dialog's composition**: **Add nickname** opens the shared
+  `Modal` `size="lg"` titled **Add a nickname**, the shared `ItemPicker` inside it ("Find the
+  item"), and a picked item marks its row, names itself under the picker with its sprite, and
+  asks for the **Nickname** in a `Field` whose hint says what the name is for ("The short
+  name you will type to find Abyssal whip."), with **Save nickname** the block's primary —
+  off until an item is picked and the name is not blank. A refused save keeps the dialog open
+  with the backend's reason in the field's error line; a saved one closes it, and the page
+  says so in its own notice ("Saved speed whip."), the list read again beneath. Enter in the
+  name field saves. *Set aside*: a nickname field above the picker (a name needs its item
+  first); a second dialog for the name (one dialog, one flow).
+- **Renaming is in place**: the row's **Rename** turns the nickname cell into the shared
+  field (the label row of a table edit, as Saved's quantity is), Enter saves, Escape ends the
+  edit, the focus returns to the row's Rename button when the edit ends (`useEditFocus`), and
+  a refused rename — a bad name, or a name another row of the same item already holds, the
+  backend's 422 — stays open with the reason in the field. The page says "Renamed to …" once
+  the list has been read again.
+- **Removing is the shared danger dialog**: **Remove** opens `ConfirmModal` ("Remove
+  nickname?") whose message says the consequence in the flow's own words ("Search will no
+  longer match speed stick. The item keeps its own name, and you can add the short name
+  again."), focus lands on Cancel, and a confirmed removal closes it, says "Removed …", and
+  reads the list again; a failed removal closes the dialog and the page's notice carries the
+  error (the collections' rule).
+- **The empty state teaches the next action**: "No nicknames yet — Pick an item and give it a
+  short name to find it in search and Ctrl+K", with **Add a nickname** opening the same
+  dialog; the list read is the table's own skeleton, and a failed one its red plate with
+  Retry, keeping the region's shape. The list's answers belong to one attempt (the data
+  folder's rule): a refetch never shows an older answer, and a failed read never empties the
+  rows.
+- **The palette's half of the issue is one badge**: the Ctrl+K items group reads each item's
+  `matched_by`, and a match by a nickname — community or the player's own — wears the neutral
+  **Nickname** badge beside the name, the badge part of the option's accessible name (its
+  visible text, as words, the Ranked list's rule); a name match says nothing, the ordinary
+  case. *Set aside*: a gold badge (nothing is selected); a badge on name matches too (the
+  default needs no label); hiding the badge from assistive technology (how an item matched is
+  information, not decoration).
+
+**Evidence**, in section 6.7's shape: the end-to-end flow spec drives the whole round trip
+through the UI alone — add, palette find with the badge (an axe scan over the open palette at
+that moment, zero blocking violations), rename, find by the new name, remove, no match again
+— with the list captured light and dark in Cards; the Settings page's own accessibility spec
+scans the page with the new region in every layout and both themes as before.
