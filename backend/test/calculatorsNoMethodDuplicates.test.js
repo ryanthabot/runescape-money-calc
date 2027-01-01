@@ -30,6 +30,7 @@ jest.mock('axios', () => {
 const { getAll } = require('../src/models/database');
 const inventionMachines = require('../src/services/inventionMachines');
 const smithingProfit = require('../src/services/smithingProfit');
+const miningProfit = require('../src/services/miningProfit');
 const farmingSeedHarvest = require('../src/services/farmingSeedHarvest');
 const dropHarvest = require('../src/services/dropHarvest');
 const archaeologyHarvest = require('../src/services/archaeologyHarvest');
@@ -174,6 +175,7 @@ function calculatorRows() {
   return [
     ...inventionMachines.listRows(),
     ...smithingProfit.listRows(),
+    ...miningProfit.listRows(),
     ...farmingSeedHarvest.listRows(),
     ...dropHarvest.listRows(),
     ...archaeologyHarvest.listRows(),
@@ -257,6 +259,12 @@ describe('the fixture set is really there', () => {
       0
     );
     expect(byCalculator.get('smithing')).toBe(smithingRows);
+    // The mining transcription is covered through its served set: the loader
+    // carries the single-output rocks (the multi-output and output-less
+    // rocks are the route's own named not-covered set) minus the rows whose
+    // output Methods already features.
+    expect(byCalculator.get('mining')).toBe(miningProfit.listRows().length);
+    expect(miningProfit.listRows()).toHaveLength(miningProfit.servedRocks().length);
     // The drops row is the recorded page, and carries no Slayer skill — the
     // recorded monster states no Slayer level for it.
     const dropsRow = rows.find((row) => row.calculator === 'drops');

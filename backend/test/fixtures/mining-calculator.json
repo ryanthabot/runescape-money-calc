@@ -1,0 +1,4142 @@
+{
+ "source": {
+  "how_recorded": "One-off read through the app's own wiki client (backend/src/services/wiki.js, action=parse) under the shared politeness budget: the calculator's answers read by invoking Calculator:Mining/Rate/template with the recorded parameters (the wiki's own form mechanism, the module's answer rendered server-side), the catalogue prices through services/weirdgloop.js's getItemMapping. Tests never call the live wiki.",
+  "accessed": "2027-01-01",
+  "pages": [
+   {
+    "page": "Calculator:Mining",
+    "page_id": 171467,
+    "revision_id": 37190363,
+    "revision_timestamp": "2026-09-28T19:36:28Z",
+    "url": "https://runescape.wiki/w/Calculator:Mining"
+   },
+   {
+    "page": "Calculator:Mining/Rate",
+    "page_id": 733051,
+    "revision_id": 37179406,
+    "revision_timestamp": "2026-09-18T15:34:56Z",
+    "url": "https://runescape.wiki/w/Calculator:Mining/Rate"
+   },
+   {
+    "page": "Calculator:Mining/Rate/template",
+    "page_id": 733056,
+    "revision_id": 29781213,
+    "revision_timestamp": "2019-09-19T08:50:33Z",
+    "url": "https://runescape.wiki/w/Calculator:Mining/Rate/template"
+   },
+   {
+    "page": "Module:Mining Rate Calculator Module",
+    "page_id": 733057,
+    "revision_id": 37179407,
+    "revision_timestamp": "2026-09-18T15:37:18Z",
+    "url": "https://runescape.wiki/w/Module:Mining_Rate_Calculator_Module"
+   },
+   {
+    "page": "Module:MS Data",
+    "page_id": 733060,
+    "revision_id": 37368565,
+    "revision_timestamp": "2026-12-30T06:57:29Z",
+    "url": "https://runescape.wiki/w/Module:MS_Data"
+   },
+   {
+    "page": "Varrock armour",
+    "page_id": 37721,
+    "revision_id": 36607456,
+    "revision_timestamp": "2024-12-13T23:43:06Z",
+    "url": "https://runescape.wiki/w/Varrock_armour",
+    "cited_for": "the double-ore effect the route's varrock_armour toggle applies and the not_covered line's outfit and diary context"
+   },
+   {
+    "page": "Stone spirits",
+    "page_id": 700871,
+    "revision_id": 37171403,
+    "revision_timestamp": "2026-09-05T15:53:10Z",
+    "url": "https://runescape.wiki/w/Stone_spirit",
+    "cited_for": "the stone spirits the route's stone_spirits toggle doubles the yield with and prices as the row's input"
+   },
+   {
+    "page": "Magic golem outfit",
+    "page_id": 687646,
+    "revision_id": 37347577,
+    "revision_timestamp": "2026-12-17T06:57:36Z",
+    "url": "https://runescape.wiki/w/Magic_golem_outfit",
+    "cited_for": "the outfit's stated +5% critical hit chance and +1 rockertunity multiplier and the golden mining suit's +1% XP per piece the not_covered line names"
+   },
+   {
+    "page": "Obsidian golem",
+    "page_id": 687832,
+    "revision_id": 37220889,
+    "revision_timestamp": "2026-10-27T16:39:15Z",
+    "url": "https://runescape.wiki/w/Obsidian_golem",
+    "cited_for": "the golem familiars' stated damage bonuses (+7 obsidian golem, +10 lava titan, +12 gargoyle) the not_covered line names"
+   }
+  ]
+ },
+ "calculator_answers": [
+  {
+   "id": "default",
+   "page": "Calculator:Mining/Rate/template",
+   "page_id": 733056,
+   "revision_id": 29781213,
+   "module_page": "Module:Mining Rate Calculator Module",
+   "module_revision_id": 37179407,
+   "params": "mining_level=99|str_level=99|pickaxe=Earth and Song|method=4-Ticking",
+   "row_count": 51,
+   "records": [
+    {
+     "level": 1,
+     "rock": "Copper",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 70350,
+      "avg": 88200,
+      "max": 106050
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1650,
+     "ore_value": 679800,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 818700
+    },
+    {
+     "level": 1,
+     "rock": "Tin",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 70350,
+      "avg": 88200,
+      "max": 106050
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1650,
+     "ore_value": 919050,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 1057950
+    },
+    {
+     "level": 1,
+     "rock": "Clay",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 630000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 630000
+    },
+    {
+     "level": 1,
+     "rock": "Rune essence",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 6000,
+     "ore_value": 1248000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1248000
+    },
+    {
+     "level": 1,
+     "rock": "Shooting Star",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 100800,
+      "avg": 127800,
+      "max": 154800
+     },
+     "spirits_used": null,
+     "ore_per_hour": null,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 1,
+     "rock": "Common gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 2741325,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2741325
+    },
+    {
+     "level": 10,
+     "rock": "Iron",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 88800,
+      "max": 107250
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1575,
+     "ore_value": 732375,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 871275
+    },
+    {
+     "level": 10,
+     "rock": "Limestone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 68400,
+      "avg": 86850,
+      "max": 105149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 2016000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2016000
+    },
+    {
+     "level": 10,
+     "rock": "Blurite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 20,
+     "rock": "Coal",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 72600,
+      "avg": 91500,
+      "max": 110399
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1575,
+     "ore_value": 315000,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 453900
+    },
+    {
+     "level": 20,
+     "rock": "Silver",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 804000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 804000
+    },
+    {
+     "level": 20,
+     "rock": "Daeyalt",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 72450,
+      "avg": 91950,
+      "max": 111450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 20,
+     "rock": "Uncommon gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 412800,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 412800
+    },
+    {
+     "level": 23,
+     "rock": "Rare gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": null,
+     "ore_per_hour": 245.7,
+     "ore_value": 258820.38,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 258820.38
+    },
+    {
+     "level": 25,
+     "rock": "Precious gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 840.7,
+     "ore_value": 391429.92,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 391429.92
+    },
+    {
+     "level": 30,
+     "rock": "Mithril",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 76800,
+      "avg": 96300,
+      "max": 115649
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1463.4,
+     "ore_value": 1059501.6,
+     "geode_chance": "15%",
+     "geodes_per_hour": 209.06,
+     "gp_per_hour": 1253090.6
+    },
+    {
+     "level": 35,
+     "rock": "Sandstone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 72450,
+      "avg": 91950,
+      "max": 111450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 1006500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1006500
+    },
+    {
+     "level": 40,
+     "rock": "Adamantite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 78900,
+      "avg": 99000,
+      "max": 118950
+     },
+     "spirits_used": null,
+     "ore_per_hour": 924.2,
+     "ore_value": 1602562.8,
+     "geode_chance": "15%",
+     "geodes_per_hour": 132.03,
+     "gp_per_hour": 1724821.8
+    },
+    {
+     "level": 40,
+     "rock": "Luminite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 78900,
+      "avg": 99000,
+      "max": 118950
+     },
+     "spirits_used": null,
+     "ore_per_hour": 924.2,
+     "ore_value": 1755980,
+     "geode_chance": "15%",
+     "geodes_per_hour": 132.03,
+     "gp_per_hour": 1878239
+    },
+    {
+     "level": 40,
+     "rock": "Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 1363500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1363500
+    },
+    {
+     "level": 40,
+     "rock": "Perfect Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 10050,
+      "avg": 12750,
+      "max": 15450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 45,
+     "rock": "Granite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 798.7,
+     "ore_value": 4634856.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 4634856.1
+    },
+    {
+     "level": 46,
+     "rock": "Rubium",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 50,
+     "rock": "Runite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 81150,
+      "avg": 101550,
+      "max": 122100
+     },
+     "spirits_used": null,
+     "ore_per_hour": 585.3,
+     "ore_value": 1306974.9,
+     "geode_chance": "15%",
+     "geodes_per_hour": 83.62,
+     "gp_per_hour": 1384406.9
+    },
+    {
+     "level": 50,
+     "rock": "Mineral deposit",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 76500,
+      "avg": 97050,
+      "max": 117600
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 1006500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1006500
+    },
+    {
+     "level": 60,
+     "rock": "Orichalcite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 80850,
+      "avg": 102000,
+      "max": 123000
+     },
+     "spirits_used": null,
+     "ore_per_hour": 343.3,
+     "ore_value": 1136323,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1237862
+    },
+    {
+     "level": 60,
+     "rock": "Drakolith",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 80850,
+      "avg": 102000,
+      "max": 123000
+     },
+     "spirits_used": null,
+     "ore_per_hour": 343.3,
+     "ore_value": 1328227.7,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1429766.7
+    },
+    {
+     "level": 68,
+     "rock": "Lava Flow Mine",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1.5,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 70,
+     "rock": "Necrite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 264.1,
+     "ore_value": 1271641.5,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1350689.5
+    },
+    {
+     "level": 70,
+     "rock": "Phasmatite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 264.1,
+     "ore_value": 1140383.8,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1219431.8
+    },
+    {
+     "level": 70,
+     "rock": "Concentrated Coal",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 3302.7,
+     "ore_value": 660540,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 866065
+    },
+    {
+     "level": 73,
+     "rock": "Living rock remains",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": null,
+     "ore_per_hour": 2703.4,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 75,
+     "rock": "Soft clay",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 820500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 820500
+    },
+    {
+     "level": 75,
+     "rock": "Solid crystal",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": null,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 75,
+     "rock": "Prifddinas gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": null,
+     "ore_per_hour": 277.8,
+     "ore_value": 277074.39,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 277074.39
+    },
+    {
+     "level": 80,
+     "rock": "Banite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 85050,
+      "avg": 107250,
+      "max": 129300
+     },
+     "spirits_used": null,
+     "ore_per_hour": 211.5,
+     "ore_value": 1101069,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1161228
+    },
+    {
+     "level": 80,
+     "rock": "Concentrated Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": null,
+     "ore_per_hour": 2129.9,
+     "ore_value": 1936079.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1936079.1
+    },
+    {
+     "level": 80,
+     "rock": "Lava Flow Mine Geyser",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": null,
+     "ore_per_hour": null,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 81,
+     "rock": "Red sandstone (Oo'glog)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": null,
+     "ore_per_hour": 456.4,
+     "ore_value": 6820441.6,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 6820441.6
+    },
+    {
+     "level": 81,
+     "rock": "Red sandstone (Sophanem)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": null,
+     "ore_per_hour": 491.5,
+     "ore_value": 7344976,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 7344976
+    },
+    {
+     "level": 85,
+     "rock": "Meteorite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 94650,
+      "avg": 120000,
+      "max": 145500
+     },
+     "spirits_used": null,
+     "ore_per_hour": 532.5,
+     "ore_value": 1195462.5,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1195462.5
+    },
+    {
+     "level": 81,
+     "rock": "Crystal-flecked sandstone (Ithell)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": null,
+     "ore_per_hour": 399.3,
+     "ore_value": 3057440.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 3057440.1
+    },
+    {
+     "level": 81,
+     "rock": "Crystal-flecked sandstone (Meilyr)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": null,
+     "ore_per_hour": 425.9,
+     "ore_value": 3261116.3,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 3261116.3
+    },
+    {
+     "level": 89,
+     "rock": "Seren stone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 120899,
+      "avg": 153300,
+      "max": 185700
+     },
+     "spirits_used": null,
+     "ore_per_hour": 159.7,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 90,
+     "rock": "Light animica",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 89700,
+      "avg": 112350,
+      "max": 135000
+     },
+     "spirits_used": null,
+     "ore_per_hour": 183.9,
+     "ore_value": 908649.9,
+     "geode_chance": "15%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 987646.9
+    },
+    {
+     "level": 90,
+     "rock": "Dark animica",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 89700,
+      "avg": 112350,
+      "max": 135000
+     },
+     "spirits_used": null,
+     "ore_per_hour": 183.9,
+     "ore_value": 937890,
+     "geode_chance": "15%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1016887
+    },
+    {
+     "level": 90,
+     "rock": "Salty crabletine",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": null,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 90,
+     "rock": "Salty crablet",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": null,
+     "ore_per_hour": 266.2,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 97,
+     "rock": "Alaea crablet",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 151200,
+      "avg": 191700,
+      "max": 232200
+     },
+     "spirits_used": null,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 88,
+     "rock": "Calcified fungus",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": null,
+     "ore_per_hour": 177.5,
+     "ore_value": 411090,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 411090
+    },
+    {
+     "level": 92,
+     "rock": "Enriched calcified fungus",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 84600,
+      "avg": 107250,
+      "max": 129899
+     },
+     "spirits_used": null,
+     "ore_per_hour": 168.1,
+     "ore_value": 316196.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 316196.1
+    }
+   ]
+  },
+  {
+   "id": "spirits",
+   "page": "Calculator:Mining/Rate/template",
+   "page_id": 733056,
+   "revision_id": 29781213,
+   "module_page": "Module:Mining Rate Calculator Module",
+   "module_revision_id": 37179407,
+   "params": "mining_level=99|str_level=99|pickaxe=Earth and Song|method=4-Ticking|spirits=1",
+   "row_count": 51,
+   "records": [
+    {
+     "level": 1,
+     "rock": "Copper",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 70350,
+      "avg": 88200,
+      "max": 106050
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3300,
+     "ore_value": 1359600,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 1461000
+    },
+    {
+     "level": 1,
+     "rock": "Tin",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 70350,
+      "avg": 88200,
+      "max": 106050
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3300,
+     "ore_value": 1838100,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 1831500
+    },
+    {
+     "level": 1,
+     "rock": "Clay",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 630000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 630000
+    },
+    {
+     "level": 1,
+     "rock": "Rune essence",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 6000,
+     "ore_value": 1248000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1248000
+    },
+    {
+     "level": 1,
+     "rock": "Shooting Star",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 100800,
+      "avg": 127800,
+      "max": 154800
+     },
+     "spirits_used": 0,
+     "ore_per_hour": null,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 1,
+     "rock": "Common gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 2741325,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2741325
+    },
+    {
+     "level": 10,
+     "rock": "Iron",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 88800,
+      "max": 107250
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3150,
+     "ore_value": 1464750,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 1591650
+    },
+    {
+     "level": 10,
+     "rock": "Limestone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 68400,
+      "avg": 86850,
+      "max": 105149
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 2016000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2016000
+    },
+    {
+     "level": 10,
+     "rock": "Blurite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 20,
+     "rock": "Coal",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 72600,
+      "avg": 91500,
+      "max": 110399
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3150,
+     "ore_value": 630000,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 750900
+    },
+    {
+     "level": 20,
+     "rock": "Silver",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3000,
+     "ore_value": 1608000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1507500
+    },
+    {
+     "level": 20,
+     "rock": "Daeyalt",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 72450,
+      "avg": 91950,
+      "max": 111450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 20,
+     "rock": "Uncommon gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 412800,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 412800
+    },
+    {
+     "level": 23,
+     "rock": "Rare gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 245.7,
+     "ore_value": 258820.38,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 258820.38
+    },
+    {
+     "level": 25,
+     "rock": "Precious gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 840.7,
+     "ore_value": 391429.92,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 391429.92
+    },
+    {
+     "level": 30,
+     "rock": "Mithril",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 76800,
+      "avg": 96300,
+      "max": 115649
+     },
+     "spirits_used": 1394,
+     "ore_per_hour": 2926.8,
+     "ore_value": 2119003.2,
+     "geode_chance": "15%",
+     "geodes_per_hour": 209.06,
+     "gp_per_hour": 1936212.2
+    },
+    {
+     "level": 35,
+     "rock": "Sandstone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 72450,
+      "avg": 91950,
+      "max": 111450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 1006500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1006500
+    },
+    {
+     "level": 40,
+     "rock": "Adamantite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 78900,
+      "avg": 99000,
+      "max": 118950
+     },
+     "spirits_used": 881,
+     "ore_per_hour": 1848.5,
+     "ore_value": 3205299,
+     "geode_chance": "15%",
+     "geodes_per_hour": 132.03,
+     "gp_per_hour": 3295842
+    },
+    {
+     "level": 40,
+     "rock": "Luminite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 78900,
+      "avg": 99000,
+      "max": 118950
+     },
+     "spirits_used": 881,
+     "ore_per_hour": 1848.5,
+     "ore_value": 3512150,
+     "geode_chance": "15%",
+     "geodes_per_hour": 132.03,
+     "gp_per_hour": 3063521
+    },
+    {
+     "level": 40,
+     "rock": "Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3000,
+     "ore_value": 2727000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1590000
+    },
+    {
+     "level": 40,
+     "rock": "Perfect Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 10050,
+      "avg": 12750,
+      "max": 15450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 45,
+     "rock": "Granite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 798.7,
+     "ore_value": 4634856.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 4634856.1
+    },
+    {
+     "level": 46,
+     "rock": "Rubium",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 50,
+     "rock": "Runite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 81150,
+      "avg": 101550,
+      "max": 122100
+     },
+     "spirits_used": 558,
+     "ore_per_hour": 1170.7,
+     "ore_value": 2614173.1,
+     "geode_chance": "15%",
+     "geodes_per_hour": 83.62,
+     "gp_per_hour": 1703945.1
+    },
+    {
+     "level": 50,
+     "rock": "Mineral deposit",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 76500,
+      "avg": 97050,
+      "max": 117600
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 1006500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1006500
+    },
+    {
+     "level": 60,
+     "rock": "Orichalcite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 80850,
+      "avg": 102000,
+      "max": 123000
+     },
+     "spirits_used": 327,
+     "ore_per_hour": 686.7,
+     "ore_value": 2272977,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2297998
+    },
+    {
+     "level": 60,
+     "rock": "Drakolith",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 80850,
+      "avg": 102000,
+      "max": 123000
+     },
+     "spirits_used": 327,
+     "ore_per_hour": 686.7,
+     "ore_value": 2656842.3,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2562181.3
+    },
+    {
+     "level": 68,
+     "rock": "Lava Flow Mine",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1.5,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 70,
+     "rock": "Necrite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": 252,
+     "ore_per_hour": 528.2,
+     "ore_value": 2543283,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2551519
+    },
+    {
+     "level": 70,
+     "rock": "Phasmatite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": 252,
+     "ore_per_hour": 528.2,
+     "ore_value": 2280767.6,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2287239.6
+    },
+    {
+     "level": 70,
+     "rock": "Concentrated Coal",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": 3270,
+     "ore_per_hour": 6605.4,
+     "ore_value": 1321080,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1487365
+    },
+    {
+     "level": 73,
+     "rock": "Living rock remains",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 2703.4,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 75,
+     "rock": "Soft clay",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 820500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 820500
+    },
+    {
+     "level": 75,
+     "rock": "Solid crystal",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 75,
+     "rock": "Prifddinas gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 277.8,
+     "ore_value": 277074.39,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 277074.39
+    },
+    {
+     "level": 80,
+     "rock": "Banite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 85050,
+      "avg": 107250,
+      "max": 129300
+     },
+     "spirits_used": 193,
+     "ore_per_hour": 423.1,
+     "ore_value": 2202658.6,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2133700.6
+    },
+    {
+     "level": 80,
+     "rock": "Concentrated Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": 2130,
+     "ore_per_hour": 4259.9,
+     "ore_value": 3872249.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2257709.1
+    },
+    {
+     "level": 80,
+     "rock": "Lava Flow Mine Geyser",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": 0,
+     "ore_per_hour": null,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 81,
+     "rock": "Red sandstone (Oo'glog)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 456.4,
+     "ore_value": 6820441.6,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 6820441.6
+    },
+    {
+     "level": 81,
+     "rock": "Red sandstone (Sophanem)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 491.5,
+     "ore_value": 7344976,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 7344976
+    },
+    {
+     "level": 85,
+     "rock": "Meteorite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 94650,
+      "avg": 120000,
+      "max": 145500
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 532.5,
+     "ore_value": 1195462.5,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1195462.5
+    },
+    {
+     "level": 81,
+     "rock": "Crystal-flecked sandstone (Ithell)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 399.3,
+     "ore_value": 3057440.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 3057440.1
+    },
+    {
+     "level": 81,
+     "rock": "Crystal-flecked sandstone (Meilyr)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 425.9,
+     "ore_value": 3261116.3,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 3261116.3
+    },
+    {
+     "level": 89,
+     "rock": "Seren stone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 120899,
+      "avg": 153300,
+      "max": 185700
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 159.7,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 90,
+     "rock": "Light animica",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 89700,
+      "avg": 112350,
+      "max": 135000
+     },
+     "spirits_used": 168,
+     "ore_per_hour": 367.9,
+     "ore_value": 1817793.9,
+     "geode_chance": "15%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1805398.9
+    },
+    {
+     "level": 90,
+     "rock": "Dark animica",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 89700,
+      "avg": 112350,
+      "max": 135000
+     },
+     "spirits_used": 168,
+     "ore_per_hour": 367.9,
+     "ore_value": 1876290,
+     "geode_chance": "15%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1867759
+    },
+    {
+     "level": 90,
+     "rock": "Salty crabletine",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 90,
+     "rock": "Salty crablet",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 266.2,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 97,
+     "rock": "Alaea crablet",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 151200,
+      "avg": 191700,
+      "max": 232200
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 88,
+     "rock": "Calcified fungus",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 177.5,
+     "ore_value": 411090,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 411090
+    },
+    {
+     "level": 92,
+     "rock": "Enriched calcified fungus",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 84600,
+      "avg": 107250,
+      "max": 129899
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 168.1,
+     "ore_value": 316196.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 316196.1
+    }
+   ]
+  },
+  {
+   "id": "varrock_1",
+   "page": "Calculator:Mining/Rate/template",
+   "page_id": 733056,
+   "revision_id": 29781213,
+   "module_page": "Module:Mining Rate Calculator Module",
+   "module_revision_id": 37179407,
+   "params": "mining_level=99|str_level=99|pickaxe=Earth and Song|method=4-Ticking|varrock=Varrock armour 1",
+   "row_count": 51,
+   "records": [
+    {
+     "level": 1,
+     "rock": "Copper",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "14%",
+     "xp_per_hour": {
+      "min": 70350,
+      "avg": 88200,
+      "max": 106050
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1710,
+     "ore_value": 704520,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 843420
+    },
+    {
+     "level": 1,
+     "rock": "Tin",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "14%",
+     "xp_per_hour": {
+      "min": 70350,
+      "avg": 88200,
+      "max": 106050
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1710,
+     "ore_value": 952470,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 1091370
+    },
+    {
+     "level": 1,
+     "rock": "Clay",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 630000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 630000
+    },
+    {
+     "level": 1,
+     "rock": "Rune essence",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 6000,
+     "ore_value": 1248000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1248000
+    },
+    {
+     "level": 1,
+     "rock": "Shooting Star",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 100800,
+      "avg": 127800,
+      "max": 154800
+     },
+     "spirits_used": null,
+     "ore_per_hour": null,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 1,
+     "rock": "Common gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 2741325,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2741325
+    },
+    {
+     "level": 10,
+     "rock": "Iron",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "9%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 88800,
+      "max": 107250
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1635,
+     "ore_value": 760275,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 899175
+    },
+    {
+     "level": 10,
+     "rock": "Limestone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 68400,
+      "avg": 86850,
+      "max": 105149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 2016000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2016000
+    },
+    {
+     "level": 10,
+     "rock": "Blurite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 20,
+     "rock": "Coal",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "9%",
+     "xp_per_hour": {
+      "min": 72600,
+      "avg": 91500,
+      "max": 110399
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1635,
+     "ore_value": 327000,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 465900
+    },
+    {
+     "level": 20,
+     "rock": "Silver",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 804000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 804000
+    },
+    {
+     "level": 20,
+     "rock": "Daeyalt",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 72450,
+      "avg": 91950,
+      "max": 111450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 20,
+     "rock": "Uncommon gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 412800,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 412800
+    },
+    {
+     "level": 23,
+     "rock": "Rare gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": null,
+     "ore_per_hour": 245.7,
+     "ore_value": 258820.38,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 258820.38
+    },
+    {
+     "level": 25,
+     "rock": "Precious gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 840.7,
+     "ore_value": 391429.92,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 391429.92
+    },
+    {
+     "level": 30,
+     "rock": "Mithril",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 76800,
+      "avg": 96300,
+      "max": 115649
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1463.4,
+     "ore_value": 1059501.6,
+     "geode_chance": "15%",
+     "geodes_per_hour": 209.06,
+     "gp_per_hour": 1253090.6
+    },
+    {
+     "level": 35,
+     "rock": "Sandstone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 72450,
+      "avg": 91950,
+      "max": 111450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 1006500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1006500
+    },
+    {
+     "level": 40,
+     "rock": "Adamantite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 78900,
+      "avg": 99000,
+      "max": 118950
+     },
+     "spirits_used": null,
+     "ore_per_hour": 924.2,
+     "ore_value": 1602562.8,
+     "geode_chance": "15%",
+     "geodes_per_hour": 132.03,
+     "gp_per_hour": 1724821.8
+    },
+    {
+     "level": 40,
+     "rock": "Luminite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 78900,
+      "avg": 99000,
+      "max": 118950
+     },
+     "spirits_used": null,
+     "ore_per_hour": 924.2,
+     "ore_value": 1755980,
+     "geode_chance": "15%",
+     "geodes_per_hour": 132.03,
+     "gp_per_hour": 1878239
+    },
+    {
+     "level": 40,
+     "rock": "Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 1363500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1363500
+    },
+    {
+     "level": 40,
+     "rock": "Perfect Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 10050,
+      "avg": 12750,
+      "max": 15450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 45,
+     "rock": "Granite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 798.7,
+     "ore_value": 4634856.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 4634856.1
+    },
+    {
+     "level": 46,
+     "rock": "Rubium",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 50,
+     "rock": "Runite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 81150,
+      "avg": 101550,
+      "max": 122100
+     },
+     "spirits_used": null,
+     "ore_per_hour": 585.3,
+     "ore_value": 1306974.9,
+     "geode_chance": "15%",
+     "geodes_per_hour": 83.62,
+     "gp_per_hour": 1384406.9
+    },
+    {
+     "level": 50,
+     "rock": "Mineral deposit",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 76500,
+      "avg": 97050,
+      "max": 117600
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 1006500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1006500
+    },
+    {
+     "level": 60,
+     "rock": "Orichalcite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 80850,
+      "avg": 102000,
+      "max": 123000
+     },
+     "spirits_used": null,
+     "ore_per_hour": 343.3,
+     "ore_value": 1136323,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1237862
+    },
+    {
+     "level": 60,
+     "rock": "Drakolith",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 80850,
+      "avg": 102000,
+      "max": 123000
+     },
+     "spirits_used": null,
+     "ore_per_hour": 343.3,
+     "ore_value": 1328227.7,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1429766.7
+    },
+    {
+     "level": 68,
+     "rock": "Lava Flow Mine",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1.5,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 70,
+     "rock": "Necrite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 264.1,
+     "ore_value": 1271641.5,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1350689.5
+    },
+    {
+     "level": 70,
+     "rock": "Phasmatite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "5%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 264.1,
+     "ore_value": 1140383.8,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1219431.8
+    },
+    {
+     "level": 70,
+     "rock": "Concentrated Coal",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "9%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 3328.8,
+     "ore_value": 665760,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 871285
+    },
+    {
+     "level": 73,
+     "rock": "Living rock remains",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": null,
+     "ore_per_hour": 2703.4,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 75,
+     "rock": "Soft clay",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": null,
+     "ore_per_hour": 1500,
+     "ore_value": 820500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 820500
+    },
+    {
+     "level": 75,
+     "rock": "Solid crystal",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": null,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 75,
+     "rock": "Prifddinas gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": null,
+     "ore_per_hour": 277.8,
+     "ore_value": 277074.39,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 277074.39
+    },
+    {
+     "level": 80,
+     "rock": "Banite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 85050,
+      "avg": 107250,
+      "max": 129300
+     },
+     "spirits_used": null,
+     "ore_per_hour": 211.5,
+     "ore_value": 1101069,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1161228
+    },
+    {
+     "level": 80,
+     "rock": "Concentrated Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": null,
+     "ore_per_hour": 2129.9,
+     "ore_value": 1936079.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1936079.1
+    },
+    {
+     "level": 80,
+     "rock": "Lava Flow Mine Geyser",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": null,
+     "ore_per_hour": null,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 81,
+     "rock": "Red sandstone (Oo'glog)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": null,
+     "ore_per_hour": 456.4,
+     "ore_value": 6820441.6,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 6820441.6
+    },
+    {
+     "level": 81,
+     "rock": "Red sandstone (Sophanem)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": null,
+     "ore_per_hour": 491.5,
+     "ore_value": 7344976,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 7344976
+    },
+    {
+     "level": 85,
+     "rock": "Meteorite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 94650,
+      "avg": 120000,
+      "max": 145500
+     },
+     "spirits_used": null,
+     "ore_per_hour": 532.5,
+     "ore_value": 1195462.5,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1195462.5
+    },
+    {
+     "level": 81,
+     "rock": "Crystal-flecked sandstone (Ithell)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": null,
+     "ore_per_hour": 399.3,
+     "ore_value": 3057440.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 3057440.1
+    },
+    {
+     "level": 81,
+     "rock": "Crystal-flecked sandstone (Meilyr)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": null,
+     "ore_per_hour": 425.9,
+     "ore_value": 3261116.3,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 3261116.3
+    },
+    {
+     "level": 89,
+     "rock": "Seren stone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 120899,
+      "avg": 153300,
+      "max": 185700
+     },
+     "spirits_used": null,
+     "ore_per_hour": 159.7,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 90,
+     "rock": "Light animica",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 89700,
+      "avg": 112350,
+      "max": 135000
+     },
+     "spirits_used": null,
+     "ore_per_hour": 183.9,
+     "ore_value": 908649.9,
+     "geode_chance": "15%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 987646.9
+    },
+    {
+     "level": 90,
+     "rock": "Dark animica",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 89700,
+      "avg": 112350,
+      "max": 135000
+     },
+     "spirits_used": null,
+     "ore_per_hour": 183.9,
+     "ore_value": 937890,
+     "geode_chance": "15%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1016887
+    },
+    {
+     "level": 90,
+     "rock": "Salty crabletine",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": null,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 90,
+     "rock": "Salty crablet",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": null,
+     "ore_per_hour": 266.2,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 97,
+     "rock": "Alaea crablet",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 151200,
+      "avg": 191700,
+      "max": 232200
+     },
+     "spirits_used": null,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 88,
+     "rock": "Calcified fungus",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": null,
+     "ore_per_hour": 177.5,
+     "ore_value": 411090,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 411090
+    },
+    {
+     "level": 92,
+     "rock": "Enriched calcified fungus",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 84600,
+      "avg": 107250,
+      "max": 129899
+     },
+     "spirits_used": null,
+     "ore_per_hour": 168.1,
+     "ore_value": 316196.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 316196.1
+    }
+   ]
+  },
+  {
+   "id": "varrock_3_spirits",
+   "page": "Calculator:Mining/Rate/template",
+   "page_id": 733056,
+   "revision_id": 29781213,
+   "module_page": "Module:Mining Rate Calculator Module",
+   "module_revision_id": 37179407,
+   "params": "mining_level=99|str_level=99|pickaxe=Earth and Song|method=4-Ticking|spirits=1|varrock=Varrock armour 3",
+   "row_count": 51,
+   "records": [
+    {
+     "level": 1,
+     "rock": "Copper",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "14%",
+     "xp_per_hour": {
+      "min": 70350,
+      "avg": 88200,
+      "max": 106050
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3420,
+     "ore_value": 1409040,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 1510440
+    },
+    {
+     "level": 1,
+     "rock": "Tin",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "14%",
+     "xp_per_hour": {
+      "min": 70350,
+      "avg": 88200,
+      "max": 106050
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3420,
+     "ore_value": 1904940,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 1898340
+    },
+    {
+     "level": 1,
+     "rock": "Clay",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 630000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 630000
+    },
+    {
+     "level": 1,
+     "rock": "Rune essence",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 6000,
+     "ore_value": 1248000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1248000
+    },
+    {
+     "level": 1,
+     "rock": "Shooting Star",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 100800,
+      "avg": 127800,
+      "max": 154800
+     },
+     "spirits_used": 0,
+     "ore_per_hour": null,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 1,
+     "rock": "Common gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 2741325,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2741325
+    },
+    {
+     "level": 10,
+     "rock": "Iron",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "9%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 88800,
+      "max": 107250
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3270,
+     "ore_value": 1520550,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 1647450
+    },
+    {
+     "level": 10,
+     "rock": "Limestone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 68400,
+      "avg": 86850,
+      "max": 105149
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 2016000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2016000
+    },
+    {
+     "level": 10,
+     "rock": "Blurite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 20,
+     "rock": "Coal",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "9%",
+     "xp_per_hour": {
+      "min": 72600,
+      "avg": 91500,
+      "max": 110399
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3270,
+     "ore_value": 654000,
+     "geode_chance": "10%",
+     "geodes_per_hour": 150,
+     "gp_per_hour": 774900
+    },
+    {
+     "level": 20,
+     "rock": "Silver",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3000,
+     "ore_value": 1608000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1507500
+    },
+    {
+     "level": 20,
+     "rock": "Daeyalt",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 72450,
+      "avg": 91950,
+      "max": 111450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 20,
+     "rock": "Uncommon gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 70500,
+      "avg": 89400,
+      "max": 108300
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 412800,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 412800
+    },
+    {
+     "level": 23,
+     "rock": "Rare gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 245.7,
+     "ore_value": 258820.38,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 258820.38
+    },
+    {
+     "level": 25,
+     "rock": "Precious gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 840.7,
+     "ore_value": 391429.92,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 391429.92
+    },
+    {
+     "level": 30,
+     "rock": "Mithril",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "8%",
+     "xp_per_hour": {
+      "min": 76800,
+      "avg": 96300,
+      "max": 115649
+     },
+     "spirits_used": 1394,
+     "ore_per_hour": 3010.5,
+     "ore_value": 2179602,
+     "geode_chance": "15%",
+     "geodes_per_hour": 209.06,
+     "gp_per_hour": 1996811
+    },
+    {
+     "level": 35,
+     "rock": "Sandstone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 72450,
+      "avg": 91950,
+      "max": 111450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 1006500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1006500
+    },
+    {
+     "level": 40,
+     "rock": "Adamantite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "8%",
+     "xp_per_hour": {
+      "min": 78900,
+      "avg": 99000,
+      "max": 118950
+     },
+     "spirits_used": 881,
+     "ore_per_hour": 1901.3,
+     "ore_value": 3296854.2,
+     "geode_chance": "15%",
+     "geodes_per_hour": 132.03,
+     "gp_per_hour": 3387397.2
+    },
+    {
+     "level": 40,
+     "rock": "Luminite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "8%",
+     "xp_per_hour": {
+      "min": 78900,
+      "avg": 99000,
+      "max": 118950
+     },
+     "spirits_used": 881,
+     "ore_per_hour": 1901.3,
+     "ore_value": 3612470,
+     "geode_chance": "15%",
+     "geodes_per_hour": 132.03,
+     "gp_per_hour": 3163841
+    },
+    {
+     "level": 40,
+     "rock": "Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": 1500,
+     "ore_per_hour": 3000,
+     "ore_value": 2727000,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1590000
+    },
+    {
+     "level": 40,
+     "rock": "Perfect Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 10050,
+      "avg": 12750,
+      "max": 15450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 45,
+     "rock": "Granite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 798.7,
+     "ore_value": 4634856.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 4634856.1
+    },
+    {
+     "level": 46,
+     "rock": "Rubium",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 74550,
+      "avg": 94500,
+      "max": 114450
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 50,
+     "rock": "Runite",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "7%",
+     "xp_per_hour": {
+      "min": 81150,
+      "avg": 101550,
+      "max": 122100
+     },
+     "spirits_used": 558,
+     "ore_per_hour": 1193,
+     "ore_value": 2663969,
+     "geode_chance": "15%",
+     "geodes_per_hour": 83.62,
+     "gp_per_hour": 1753741
+    },
+    {
+     "level": 50,
+     "rock": "Mineral deposit",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 76500,
+      "avg": 97050,
+      "max": 117600
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 1006500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1006500
+    },
+    {
+     "level": 60,
+     "rock": "Orichalcite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "7%",
+     "xp_per_hour": {
+      "min": 80850,
+      "avg": 102000,
+      "max": 123000
+     },
+     "spirits_used": 327,
+     "ore_per_hour": 699.7,
+     "ore_value": 2316007,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2341028
+    },
+    {
+     "level": 60,
+     "rock": "Drakolith",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "7%",
+     "xp_per_hour": {
+      "min": 80850,
+      "avg": 102000,
+      "max": 123000
+     },
+     "spirits_used": 327,
+     "ore_per_hour": 699.7,
+     "ore_value": 2707139.3,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2612478.3
+    },
+    {
+     "level": 68,
+     "rock": "Lava Flow Mine",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1.5,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 70,
+     "rock": "Necrite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "7%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": 252,
+     "ore_per_hour": 538.2,
+     "ore_value": 2591433,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2599669
+    },
+    {
+     "level": 70,
+     "rock": "Phasmatite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "7%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": 252,
+     "ore_per_hour": 538.2,
+     "ore_value": 2323947.6,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2330419.6
+    },
+    {
+     "level": 70,
+     "rock": "Concentrated Coal",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "9%",
+     "xp_per_hour": {
+      "min": 82950,
+      "avg": 104550,
+      "max": 126149
+     },
+     "spirits_used": 3270,
+     "ore_per_hour": 6657.7,
+     "ore_value": 1331540,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1497825
+    },
+    {
+     "level": 73,
+     "rock": "Living rock remains",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 2703.4,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 75,
+     "rock": "Soft clay",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 66450,
+      "avg": 84300,
+      "max": 102149
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 1500,
+     "ore_value": 820500,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 820500
+    },
+    {
+     "level": 75,
+     "rock": "Solid crystal",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 75,
+     "rock": "Prifddinas gem rock",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 80550,
+      "avg": 102149,
+      "max": 123750
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 277.8,
+     "ore_value": 277074.39,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 277074.39
+    },
+    {
+     "level": 80,
+     "rock": "Banite",
+     "hardness_penalty": "",
+     "crit_chance": "15%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 85050,
+      "avg": 107250,
+      "max": 129300
+     },
+     "spirits_used": 193,
+     "ore_per_hour": 423.1,
+     "ore_value": 2202658.6,
+     "geode_chance": "10%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2133700.6
+    },
+    {
+     "level": 80,
+     "rock": "Concentrated Gold",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": 2130,
+     "ore_per_hour": 4259.9,
+     "ore_value": 3872249.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 2257709.1
+    },
+    {
+     "level": 80,
+     "rock": "Lava Flow Mine Geyser",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": 0,
+     "ore_per_hour": null,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 81,
+     "rock": "Red sandstone (Oo'glog)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 456.4,
+     "ore_value": 6820441.6,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 6820441.6
+    },
+    {
+     "level": 81,
+     "rock": "Red sandstone (Sophanem)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 491.5,
+     "ore_value": 7344976,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 7344976
+    },
+    {
+     "level": 85,
+     "rock": "Meteorite",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 94650,
+      "avg": 120000,
+      "max": 145500
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 532.5,
+     "ore_value": 1195462.5,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1195462.5
+    },
+    {
+     "level": 81,
+     "rock": "Crystal-flecked sandstone (Ithell)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 399.3,
+     "ore_value": 3057440.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 3057440.1
+    },
+    {
+     "level": 81,
+     "rock": "Crystal-flecked sandstone (Meilyr)",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 50400,
+      "avg": 63900,
+      "max": 77400
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 425.9,
+     "ore_value": 3261116.3,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 3261116.3
+    },
+    {
+     "level": 89,
+     "rock": "Seren stone",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 120899,
+      "avg": 153300,
+      "max": 185700
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 159.7,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 90,
+     "rock": "Light animica",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 89700,
+      "avg": 112350,
+      "max": 135000
+     },
+     "spirits_used": 168,
+     "ore_per_hour": 367.9,
+     "ore_value": 1817793.9,
+     "geode_chance": "15%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1805398.9
+    },
+    {
+     "level": 90,
+     "rock": "Dark animica",
+     "hardness_penalty": "",
+     "crit_chance": "20%",
+     "double_ore_chance": "10%",
+     "xp_per_hour": {
+      "min": 89700,
+      "avg": 112350,
+      "max": 135000
+     },
+     "spirits_used": 168,
+     "ore_per_hour": 367.9,
+     "ore_value": 1876290,
+     "geode_chance": "15%",
+     "geodes_per_hour": null,
+     "gp_per_hour": 1867759
+    },
+    {
+     "level": 90,
+     "rock": "Salty crabletine",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 78600,
+      "avg": 99600,
+      "max": 120600
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 90,
+     "rock": "Salty crablet",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 266.2,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 97,
+     "rock": "Alaea crablet",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 151200,
+      "avg": 191700,
+      "max": 232200
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 399.3,
+     "ore_value": 0,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 0
+    },
+    {
+     "level": 88,
+     "rock": "Calcified fungus",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 82650,
+      "avg": 104700,
+      "max": 126899
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 177.5,
+     "ore_value": 411090,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 411090
+    },
+    {
+     "level": 92,
+     "rock": "Enriched calcified fungus",
+     "hardness_penalty": "",
+     "crit_chance": "10%",
+     "double_ore_chance": "0%",
+     "xp_per_hour": {
+      "min": 84600,
+      "avg": 107250,
+      "max": 129899
+     },
+     "spirits_used": 0,
+     "ore_per_hour": 168.1,
+     "ore_value": 316196.1,
+     "geode_chance": "",
+     "geodes_per_hour": null,
+     "gp_per_hour": 316196.1
+    }
+   ]
+  }
+ ],
+ "prices_at_record_time": {
+  "Adamantite ore": 1734,
+  "Adamantite stone spirit": 36,
+  "Argonite ore": 12018,
+  "Banite ore": 5206,
+  "Banite stone spirit": 669,
+  "Bathus ore": 10906,
+  "Calcified fungus": 2316,
+  "Clay": 420,
+  "Coal": 200,
+  "Coal stone spirit": 12,
+  "Copper ore": 412,
+  "Copper stone spirit": 25,
+  "Crystal flask": 7657,
+  "Dark animica": 5100,
+  "Dark animica stone spirit": 521,
+  "Drakolith": 3869,
+  "Drakolith stone spirit": 600,
+  "Enriched calcified fungus": 1881,
+  "Fractite ore": 12579,
+  "Gold ore": 909,
+  "Gold stone spirit": 758,
+  "Gorgonite ore": 12763,
+  "Granite (2kg)": 5323,
+  "Granite (500g)": 2169,
+  "Granite (5kg)": 9917,
+  "Iron ore": 465,
+  "Iron stone spirit": 8,
+  "Katagon ore": 12449,
+  "Kratonium ore": 11486,
+  "Light animica": 4941,
+  "Light animica stone spirit": 544,
+  "Limestone": 1344,
+  "Luminite": 1900,
+  "Luminite stone spirit": 648,
+  "Marmaros ore": 12143,
+  "Meteorite chunk": 2245,
+  "Mithril ore": 724,
+  "Mithril stone spirit": 270,
+  "Necrite ore": 4815,
+  "Necrite stone spirit": 281,
+  "Novite ore": 13024,
+  "Orichalcite ore": 3310,
+  "Orichalcite stone spirit": 234,
+  "Phasmatite": 4318,
+  "Phasmatite stone spirit": 288,
+  "Platinum ore": 6494,
+  "Platinum stone spirit": 3329,
+  "Porcelain clay": 12096,
+  "Potion flask": 14944,
+  "Primal stone spirit": 14595,
+  "Promethium ore": 11908,
+  "Rune essence": 208,
+  "Runite ore": 2233,
+  "Runite stone spirit": 1770,
+  "Sandstone (10kg)": 1982,
+  "Sandstone (1kg)": 23,
+  "Sandstone (2kg)": 57,
+  "Sandstone (5kg)": 622,
+  "Silver ore": 536,
+  "Silver stone spirit": 67,
+  "Soft clay": 547,
+  "Soft porcelain clay": 13546,
+  "Tin ore": 557,
+  "Tin stone spirit": 97,
+  "Uncut diamond": 1003,
+  "Uncut dragonstone": 5187,
+  "Uncut emerald": 329,
+  "Uncut jade": 4693,
+  "Uncut opal": 560,
+  "Uncut red topaz": 2424,
+  "Uncut ruby": 335,
+  "Uncut sapphire": 219,
+  "Zephyrium ore": 12859
+ },
+ "sample_rows": [
+  {
+   "answer": "default",
+   "query": {},
+   "rock": "Copper",
+   "label": "Copper ore (Copper)",
+   "output": "Copper ore",
+   "revision_id": 37179407,
+   "calculator_row": {
+    "level": 1,
+    "crit_chance": "20%",
+    "double_ore_chance": "10%",
+    "xp_per_hour": {
+     "min": 70350,
+     "avg": 88200,
+     "max": 106050
+    },
+    "ore_per_hour": 1650,
+    "ore_value": 679800,
+    "geode_chance": "10%",
+    "geodes_per_hour": 150,
+    "gp_per_hour": 818700
+   },
+   "rendered": {
+    "level": 1,
+    "double_ore_chance": 0.1,
+    "expected_ore_per_rock": 1.1,
+    "xp_per_swing": 58.8,
+    "xp_per_action": 58.8,
+    "crit_chance": 0.2,
+    "output_price": 412,
+    "revenue_per_action": 453.2,
+    "cost": 0,
+    "profit_per_action": 453.2,
+    "profit_per_xp": 7.71,
+    "prices_known": true
+   }
+  },
+  {
+   "answer": "varrock_1",
+   "query": {
+    "varrock_armour": "1"
+   },
+   "rock": "Iron",
+   "label": "Iron ore (Iron)",
+   "output": "Iron ore",
+   "revision_id": 37179407,
+   "calculator_row": {
+    "level": 10,
+    "crit_chance": "15%",
+    "double_ore_chance": "9%",
+    "xp_per_hour": {
+     "min": 70500,
+     "avg": 88800,
+     "max": 107250
+    },
+    "ore_per_hour": 1635,
+    "ore_value": 760275,
+    "geode_chance": "10%",
+    "geodes_per_hour": 150,
+    "gp_per_hour": 899175
+   },
+   "rendered": {
+    "level": 10,
+    "double_ore_chance": 0.09,
+    "expected_ore_per_rock": 1.09,
+    "xp_per_swing": 59.2,
+    "xp_per_action": 59.2,
+    "crit_chance": 0.15,
+    "output_price": 465,
+    "revenue_per_action": 506.85,
+    "cost": 0,
+    "profit_per_action": 506.85,
+    "profit_per_xp": 8.56,
+    "prices_known": true
+   }
+  },
+  {
+   "answer": "spirits",
+   "query": {
+    "stone_spirits": "true"
+   },
+   "rock": "Gold",
+   "label": "Gold ore (Gold)",
+   "output": "Gold ore",
+   "revision_id": 37179407,
+   "calculator_row": {
+    "level": 40,
+    "crit_chance": "10%",
+    "double_ore_chance": "0%",
+    "xp_per_hour": {
+     "min": 74550,
+     "avg": 94500,
+     "max": 114450
+    },
+    "ore_per_hour": 3000,
+    "ore_value": 2727000,
+    "geode_chance": "",
+    "geodes_per_hour": null,
+    "gp_per_hour": 1590000
+   },
+   "rendered": {
+    "level": 40,
+    "double_ore_chance": 0,
+    "expected_ore_per_rock": 2,
+    "xp_per_swing": 63,
+    "xp_per_action": 63,
+    "crit_chance": 0.1,
+    "output_price": 909,
+    "revenue_per_action": 1818,
+    "cost": 758,
+    "profit_per_action": 1060,
+    "profit_per_xp": 16.83,
+    "prices_known": true
+   }
+  },
+  {
+   "answer": "default",
+   "query": {},
+   "rock": "Rune essence",
+   "label": "Rune essence (Rune essence)",
+   "output": "Rune essence",
+   "revision_id": 37179407,
+   "calculator_row": {
+    "level": 1,
+    "crit_chance": "10%",
+    "double_ore_chance": "0%",
+    "xp_per_hour": {
+     "min": 66450,
+     "avg": 84300,
+     "max": 102149
+    },
+    "ore_per_hour": 6000,
+    "ore_value": 1248000,
+    "geode_chance": "",
+    "geodes_per_hour": null,
+    "gp_per_hour": 1248000
+   },
+   "rendered": {
+    "level": 1,
+    "double_ore_chance": 0,
+    "expected_ore_per_rock": 4,
+    "xp_per_swing": 56.2,
+    "xp_per_action": 56.2,
+    "crit_chance": 0.1,
+    "output_price": 208,
+    "revenue_per_action": 832,
+    "cost": 0,
+    "profit_per_action": 832,
+    "profit_per_xp": 14.8,
+    "prices_known": true
+   }
+  },
+  {
+   "answer": "varrock_3_spirits",
+   "query": {
+    "stone_spirits": "true",
+    "varrock_armour": "3"
+   },
+   "rock": "Runite",
+   "label": "Runite ore (Runite)",
+   "output": "Runite ore",
+   "revision_id": 37179407,
+   "calculator_row": {
+    "level": 50,
+    "crit_chance": "20%",
+    "double_ore_chance": "7%",
+    "xp_per_hour": {
+     "min": 81150,
+     "avg": 101550,
+     "max": 122100
+    },
+    "ore_per_hour": 1193,
+    "ore_value": 2663969,
+    "geode_chance": "15%",
+    "geodes_per_hour": 83.62,
+    "gp_per_hour": 1753741
+   },
+   "rendered": {
+    "level": 50,
+    "double_ore_chance": 0.07,
+    "expected_ore_per_rock": 2.14,
+    "xp_per_swing": 67.7,
+    "xp_per_action": 182.15246636771303,
+    "crit_chance": 0.2,
+    "output_price": 2233,
+    "revenue_per_action": 4778.62,
+    "cost": 1770,
+    "profit_per_action": 3008.62,
+    "profit_per_xp": 16.52,
+    "prices_known": true
+   }
+  },
+  {
+   "answer": "spirits",
+   "query": {
+    "stone_spirits": "true"
+   },
+   "rock": "Concentrated Gold",
+   "label": "Gold ore (Concentrated Gold)",
+   "output": "Gold ore",
+   "revision_id": 37179407,
+   "calculator_row": {
+    "level": 80,
+    "crit_chance": "10%",
+    "double_ore_chance": "0%",
+    "xp_per_hour": {
+     "min": 82650,
+     "avg": 104700,
+     "max": 126899
+    },
+    "ore_per_hour": 4259.9,
+    "ore_value": 3872249.1,
+    "geode_chance": "",
+    "geodes_per_hour": null,
+    "gp_per_hour": 2257709.1
+   },
+   "rendered": {
+    "level": 80,
+    "double_ore_chance": 0,
+    "expected_ore_per_rock": 10,
+    "xp_per_swing": 69.8,
+    "xp_per_action": 245.77464788732394,
+    "crit_chance": 0.1,
+    "output_price": 909,
+    "revenue_per_action": 9090,
+    "cost": 3790,
+    "profit_per_action": 5300,
+    "profit_per_xp": 21.56,
+    "prices_known": true
+   }
+  },
+  {
+   "answer": "default",
+   "query": {},
+   "rock": "Light animica",
+   "label": "Light animica (Light animica)",
+   "output": "Light animica",
+   "revision_id": 37179407,
+   "calculator_row": {
+    "level": 90,
+    "crit_chance": "20%",
+    "double_ore_chance": "10%",
+    "xp_per_hour": {
+     "min": 89700,
+     "avg": 112350,
+     "max": 135000
+    },
+    "ore_per_hour": 183.9,
+    "ore_value": 908649.9,
+    "geode_chance": "15%",
+    "geodes_per_hour": null,
+    "gp_per_hour": 987646.9
+   },
+   "rendered": {
+    "level": 90,
+    "double_ore_chance": 0.1,
+    "expected_ore_per_rock": 1.1,
+    "xp_per_swing": 74.9,
+    "xp_per_action": 671.7488789237668,
+    "crit_chance": 0.2,
+    "output_price": 4941,
+    "revenue_per_action": 5435.1,
+    "cost": 0,
+    "profit_per_action": 5435.1,
+    "profit_per_xp": 8.09,
+    "prices_known": true
+   }
+  }
+ ]
+}

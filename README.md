@@ -201,6 +201,30 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   annotates every row — bought bars and from scratch alike — with what a stored
   character can do and `&can_do=1` keeps
   only the rows it can smith (see Player profile).
+- **Mining money-maker** — `GET
+  /api/calculators/skill/mining?mining_level=&pickaxe=&stone_spirits=&varrock_armour=&actions_per_hour=`
+  transcribes the wiki's own mining rate calculator (Calculator:Mining/Rate over its template,
+  `Module:Mining Rate Calculator Module` and `Module:MS Data`, each with its recorded revision)
+  and prices the single-output rocks live: one row per rock the calculator documents - the ore
+  it yields, the wiki-stated Mining level, the rock's HP, XP multiplier, hardness, ores per rock
+  and stone spirit - through the calculator's own damage-based XP and yield arithmetic at the
+  route's inputs, applied per rock mined, ranked best-first by profit per XP. The boost toggles
+  are the effects the pages state quantities for: `stone_spirits` (the module's stated doubling
+  of the ore yield, with the rock's spirit priced as the input at its per-rock count),
+  `varrock_armour=1|2|3|4` (the data's 4%/3%/2%/1% double-ore potencies, applied through the
+  calculator's own gate at the rock's own weakest-working-tier potency) and `pickaxe` (the tier
+  enters the damage arithmetic; a chosen tier above the level answers 422, the defaulted tier
+  substitutes the best usable one, the calculator's own rule). `mining_level=` drives the
+  level-threshold chances (default 99, the calculator form's own; with a profile, the
+  character's Mining level). The calculator's rate-side machinery is not transcribed (the rate
+  is the player's `?actions_per_hour=` assumption) and the geodes' average reward value, the
+  urn costs and the double-ore boosts the armour toggle does not serve are named in not_covered,
+  beside the ore→bar rule (the Smithing calculator's from-scratch complement) and the rocks not
+  served (the multi-output gem rocks and sandstone/granite deposits, the rocks with no Grand
+  Exchange item). Rows Methods already prices (the Mining coal seed's Coal) are dropped from the
+  list. An unknown price answers `prices_known: false` with null figures, never 0.
+  `?profile=<name>` checks each rock's wiki-stated Mining level against a stored character and
+  `&can_do=1` keeps only what it can mine. No screen yet. Data from the RuneScape Wiki.
 - **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
   monster page's harvested drop table at live prices: expected value per kill over the
   exactly-known lines, and value per hour at the player's own kill rate. Each line
@@ -301,11 +325,11 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   parent labels spanning their subquests), so a method behind an uncompleted quest is
   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
   character can do; an unknown profile is 404. The guides list, the machine calculators
-  and the four skill money-makers take the same parameters (see Guides, Calculators):
+  and the five skill money-makers take the same parameters (see Guides, Calculators):
   the drop calculator's monster versions (a members-only monster is one the profile
   cannot check — membership is not stored — so it is reported, never filtered), the
   farming seed's stored level (the character's own level then defaults the yield
-  input), the archaeology collections and the smithing rows. Item-possession filtering
+  input), the archaeology collections, the smithing rows and the mining rows. Item-possession filtering
   is out of scope: the app holds no inventory data. The profile's screen waits for the
   design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a
