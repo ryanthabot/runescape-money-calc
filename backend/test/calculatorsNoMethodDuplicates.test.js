@@ -35,6 +35,7 @@ const dropHarvest = require('../src/services/dropHarvest');
 const archaeologyHarvest = require('../src/services/archaeologyHarvest');
 const disassemblyHarvest = require('../src/services/disassemblyHarvest');
 const archaeologyDisassembly = require('../src/services/archaeologyDisassembly');
+const woodcuttingProfit = require('../src/services/woodcuttingProfit');
 const wikiHarvest = require('../src/services/wikiHarvest');
 const methodsSeed = require('../src/services/methodsSeed');
 const { decodeWikiPageFromUrl } = methodsSeed;
@@ -174,6 +175,7 @@ function calculatorRows() {
   return [
     ...inventionMachines.listRows(),
     ...smithingProfit.listRows(),
+    ...woodcuttingProfit.listRows(),
     ...farmingSeedHarvest.listRows(),
     ...dropHarvest.listRows(),
     ...archaeologyHarvest.listRows(),
@@ -257,6 +259,7 @@ describe('the fixture set is really there', () => {
       0
     );
     expect(byCalculator.get('smithing')).toBe(smithingRows);
+    expect(byCalculator.get('woodcutting')).toBe(woodcuttingProfit.listRows().length);
     // The drops row is the recorded page, and carries no Slayer skill — the
     // recorded monster states no Slayer level for it.
     const dropsRow = rows.find((row) => row.calculator === 'drops');

@@ -1,0 +1,143 @@
+{
+  "source": {
+    "accessed": "2027-01-01",
+    "note": "The Woodcutting money-maker transcribes the wiki's own static Woodcutting chance calculator: Calculator:Woodcutting/Chance (its form, defaults and stated exclusions) backed by Module:Woodcutting chance calculator (the per-tree chance, logs-per-hour and GP-per-hour formula), whose tree table is Module:SkillUtils/TreeData and whose hatchet table is Module:SkillUtils/HatchetData. One row per tree that yields a logs item: the output log, the wiki-stated Woodcutting level and XP per cut log, the tree's chance/ratio pair and its crystallise flag. The calculator's GP/hr column prices each tree's logs sold at the wiki's own GEPrices module at render time; this route prices the same figure live instead, and never stores a price. The template Woodcutting chance calculator is the #invoke that renders the calculator's default table (level 99, the Bronze hatchet, no boosts) — the recorded render the fixture's sample rows pin.",
+    "pages": [
+      {
+        "page": "Calculator:Woodcutting/Chance",
+        "page_id": 787293,
+        "revision_id": 37206536,
+        "revision_timestamp": "2026-10-13T17:08:41Z",
+        "url": "https://runescape.wiki/w/Calculator:Woodcutting/Chance"
+      },
+      {
+        "page": "Module:Woodcutting chance calculator",
+        "page_id": 787290,
+        "revision_id": 37206741,
+        "revision_timestamp": "2026-10-13T20:45:21Z",
+        "url": "https://runescape.wiki/w/Module:Woodcutting_chance_calculator"
+      },
+      {
+        "page": "Module:SkillUtils/TreeData",
+        "page_id": 787286,
+        "revision_id": 36706827,
+        "revision_timestamp": "2025-04-26T18:08:42Z",
+        "url": "https://runescape.wiki/w/Module:SkillUtils/TreeData"
+      },
+      {
+        "page": "Module:SkillUtils/HatchetData",
+        "page_id": 1034128,
+        "revision_id": 37345023,
+        "revision_timestamp": "2026-12-15T18:17:20Z",
+        "url": "https://runescape.wiki/w/Module:SkillUtils/HatchetData"
+      },
+      {
+        "page": "Template:Woodcutting chance calculator",
+        "page_id": 787292,
+        "revision_id": 35238218,
+        "revision_timestamp": "2020-12-07T05:16:26Z",
+        "url": "https://runescape.wiki/w/Template:Woodcutting_chance_calculator",
+        "cited_for": "the calculator's rendered default table (level 99, the Bronze hatchet, no boosts), which the fixture's sample rows pin"
+      }
+    ]
+  },
+  "constants": {
+    "ticks_per_hour": 6000,
+    "chop_delay_ticks": 4,
+    "default_actions_per_hour": 1500,
+    "woodcutting_mult": 10000,
+    "default_chop_ratio": 31250,
+    "note": "The calculator's own constants: a chop attempt takes 4 ticks, so its rate is 6000 ticks an hour over 4 (1500 attempts an hour at the recorded module); the success chance divides the interpolated roll by 256 x the Woodcutting mult 10000; a tree without its own ratio uses 31250."
+  },
+  "boosts": {
+    "outfit": {
+      "none": 1,
+      "sentinel": 1.05,
+      "natures_sentinel": 1.07,
+      "note": "The calculator's own outfit multipliers: the Nature's sentinel outfit (the form's 'Sentinel' option) multiplies the chance's high roll by 1.05 and its elite form (the form's 'Nature's sentinel' option) by 1.07, floored the way the module's multifloor applies them. The XP-boost Lumberjack outfits of the level calculator (Calculator:Woodcutting) are a different outfit and are not modelled here.",
+      "wiki": {
+        "page": "Module:Woodcutting chance calculator",
+        "page_id": 787290,
+        "revision_id": 37206741,
+        "revision_timestamp": "2026-10-13T20:45:21Z",
+        "url": "https://runescape.wiki/w/Module:Woodcutting_chance_calculator"
+      }
+    },
+    "beaver": {
+      "note": "The calculator's own beaver formula: the familiar's additive chance bonus is floor(2 x floor(10 x (high - low) / 98) / 10), added to the row's low and high rolls before the success chance.",
+      "wiki": {
+        "page": "Module:Woodcutting chance calculator",
+        "page_id": 787290,
+        "revision_id": 37206741,
+        "revision_timestamp": "2026-10-13T20:45:21Z",
+        "url": "https://runescape.wiki/w/Module:Woodcutting_chance_calculator"
+      }
+    },
+    "crystallise": {
+      "none": 1,
+      "crystallise": 1.2,
+      "crystallise_and_light_form": 1.4,
+      "runes_required": true,
+      "note": "The calculator's own crystallise multipliers: casting Crystallise on a tree it can be cast on multiplies the tree's XP by 1.2, and Crystallise with Light Form by 1.4 (the Light Form half of the spell's stated effect). The recorded module changes the XP only: its logs-per-hour and GP-per-hour columns are unchanged, though in game a crystallised tree yields no logs at all — the calculator's own behaviour is transcribed, and the in-game XP-only mode is not modelled. The spell's own rune cost is not priced.",
+      "wiki": {
+        "page": "Module:Woodcutting chance calculator",
+        "page_id": 787290,
+        "revision_id": 37206741,
+        "revision_timestamp": "2026-10-13T20:45:21Z",
+        "url": "https://runescape.wiki/w/Module:Woodcutting_chance_calculator"
+      }
+    }
+  },
+  "methods_outputs": [
+    "Magic logs"
+  ],
+  "hatchets": [
+    { "short": "bronze", "label": "Bronze", "level": 1, "power": 100 },
+    { "short": "iron", "label": "Iron", "level": 10, "power": 200 },
+    { "short": "steel", "label": "Steel", "level": 20, "power": 300 },
+    { "short": "black", "label": "Black", "level": 25, "power": 350 },
+    { "short": "mithril", "label": "Mithril", "level": 30, "power": 420 },
+    { "short": "adamant", "label": "Adamant", "level": 40, "power": 525 },
+    { "short": "rune", "label": "Rune", "level": 50, "power": 630 },
+    { "short": "orikalkum", "label": "Orikalkum", "level": 60, "power": 770 },
+    { "short": "dragon", "label": "Dragon", "level": 60, "power": 800, "augmentable": true },
+    { "short": "necronium", "label": "Necronium", "level": 70, "power": 880 },
+    { "short": "crystal", "label": "Crystal", "level": 70, "power": 910, "augmentable": true },
+    { "short": "bane", "label": "Bane", "level": 80, "power": 990 },
+    { "short": "imcando", "label": "Imcando", "level": 80, "power": 1070, "augmentable": true },
+    { "short": "elder_rune", "label": "Elder rune", "level": 90, "power": 1150 },
+    { "short": "ember_and_glade", "label": "Ember and glade", "level": 90, "power": 1185, "augmentable": true },
+    { "short": "primal", "label": "Primal", "level": 100, "power": 1265, "proficiency": { "level": 106, "power": 20 } },
+    { "short": "bloom_and_blight", "label": "Bloom and blight", "level": 100, "power": 1300, "proficiency": { "level": 106, "power": 20 }, "augmentable": true }
+  ],
+  "trees": [
+    { "name": "Tree", "logs": "Logs", "level": 1, "xp": 25, "chance": 64, "ratio": 31250, "can_crystallise": true },
+    { "name": "Achey Tree", "logs": "Achey tree logs", "level": 1, "xp": 25, "chance": 64, "ratio": 31250, "can_crystallise": true },
+    { "name": "Oak", "logs": "Oak logs", "level": 10, "xp": 37.5, "chance": 32, "ratio": 31250, "can_crystallise": true },
+    { "name": "Willow", "logs": "Willow logs", "level": 20, "xp": 67.5, "chance": 16, "ratio": 31250, "can_crystallise": true },
+    { "name": "Teak", "logs": "Teak logs", "level": 30, "xp": 85, "chance": 15, "ratio": 31250, "can_crystallise": true },
+    { "name": "Maple Tree", "logs": "Maple logs", "level": 40, "xp": 100, "chance": 12.5, "ratio": 31250, "can_crystallise": true },
+    { "name": "Hollow tree", "logs": "Bark", "level": 45, "xp": 82.5, "chance": 12, "ratio": 31250, "can_crystallise": true },
+    { "name": "Acadia tree", "logs": "Acadia logs", "level": 50, "xp": 80, "chance": 16, "ratio": 31250, "can_crystallise": true, "is_menaphos": true },
+    { "name": "Mahogany", "logs": "Mahogany logs", "level": 60, "xp": 125, "chance": 9.5, "ratio": 31250, "can_crystallise": true },
+    { "name": "Arctic Pine", "logs": "Arctic pine logs", "level": 54, "xp": 145, "chance": 8, "ratio": 31250, "can_crystallise": true },
+    { "name": "Eucalyptus tree", "logs": "Eucalyptus logs", "level": 58, "xp": 165, "chance": 7, "ratio": 31250, "can_crystallise": true },
+    { "name": "Yew", "logs": "Yew logs", "level": 70, "xp": 187.5, "chance": 6, "ratio": 31250, "can_crystallise": true },
+    { "name": "Ivy", "logs": null, "level": 68, "xp": 332.5, "chance": 7, "ratio": 18500, "can_crystallise": false },
+    { "name": "Magic tree", "logs": "Magic logs", "level": 80, "xp": 365, "chance": 3, "ratio": 31250, "can_crystallise": true },
+    { "name": "Blisterwood Tree", "logs": "Blisterwood logs", "level": 76, "xp": 265, "chance": 4, "ratio": 31250, "can_crystallise": false },
+    { "name": "Jade root (straight)", "logs": "Straight root", "level": 83, "xp": 80.8, "chance": 15, "ratio": 31250, "can_crystallise": false },
+    { "name": "Jade root (curly)", "logs": "Curly root", "level": 83, "xp": 80.8, "chance": 15, "ratio": 31250, "can_crystallise": false },
+    { "name": "Jade root (mutated)", "logs": "Mutated vine", "level": 83, "xp": 161.6, "chance": 8, "ratio": 31250, "can_crystallise": false },
+    { "name": "Bloodwood tree", "logs": "Bloodwood logs", "level": 85, "xp": 320, "chance": 12, "ratio": 31250, "can_crystallise": false },
+    { "name": "Elder tree", "logs": "Elder logs", "level": 90, "xp": 425, "chance": 2.5, "ratio": 31250, "can_crystallise": true },
+    { "name": "Bamboo (tree)", "logs": "Bamboo", "level": 90, "xp": 202.5, "chance": 9, "ratio": 15000, "can_crystallise": false },
+    { "name": "Crystal tree", "logs": null, "level": 94, "xp": 350, "chance": 7, "ratio": 18500, "can_crystallise": false },
+    { "name": "Golden Bamboo (tree)", "logs": "Golden bamboo", "level": 96, "xp": 655.5, "chance": 3.6, "ratio": 31250, "can_crystallise": false },
+    { "name": "Branching crystal", "logs": "Crystal fragment", "level": 80, "xp": 160, "chance": 7, "ratio": 31250, "can_crystallise": false },
+    { "name": "Overgrown idol", "logs": null, "level": 81, "xp": 315, "chance": 4, "ratio": 31250, "can_crystallise": false },
+    { "name": "Tree (Big Game Hunter)", "logs": "Jungle logs", "level": 1, "xp": 1, "chance": 14, "ratio": 31250, "can_crystallise": false, "is_bgh_tree": true },
+    { "name": "Jungle vines", "logs": "Vine", "level": 1, "xp": 1, "chance": 7, "ratio": 18000, "can_crystallise": false, "is_bgh_tree": true },
+    { "name": "Eternal magic tree", "logs": "Eternal magic logs", "level": 100, "xp": 635, "chance": 3.2, "ratio": 31250, "can_crystallise": true }
+  ]
+}

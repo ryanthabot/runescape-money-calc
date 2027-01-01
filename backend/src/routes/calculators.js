@@ -12,6 +12,7 @@ const { badRequest, parseIntParam } = require('../middleware/queryParams');
 const { taxOnSale } = require('../services/geTax');
 const archaeologyCost = require('../services/archaeologyCost');
 const archaeologyDisassembly = require('../services/archaeologyDisassembly');
+const woodcuttingProfit = require('../services/woodcuttingProfit');
 const { compareCodeUnits } = require('../services/compareCodeUnits');
 const { ensureSeeded } = require('../services/methodsSeed');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
@@ -2260,6 +2261,281 @@ router.get('/smithing', async (req, res, next) => {
       }
       body.profile = { name: profileState.profile.name };
     }
+    res.json(body);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Woodcutting money-maker -----------------------------------------------
+//
+// GET /api/calculators/skill/woodcutting?hatchet=&outfit=&beaver=&crystallise=&level=&actions_per_hour=&profile=&can_do=
+//
+// The wiki's own static Woodcutting chance calculator
+// (Calculator:Woodcutting/Chance) transcribed in
+// backend/src/data/woodcutting-calculator.json and priced live: one row per
+// tree that yields a logs item — the output log, the wiki-stated Woodcutting
+// level and XP per cut log, the row's success chance from the module's own
+// low/high roll formula over the chosen hatchet's power, and the logs per
+// hour and profit per hour the calculator states as its Logs/hr and GP/hr
+// columns — at current catalogue prices through the drops calculator's path.
+// One action is one chop attempt at the calculator's own rate (6000 ticks an
+// hour over the 4-tick chop delay); ?actions_per_hour= replaces it with the
+// player's own assumption. The boost toggles are the effects the recorded
+// module states quantities for: ?hatchet= (its power, and the proficiency
+// hatchets' +20 from level 106), ?outfit= (the Nature's sentinel outfit's
+// 1.05 high-roll multiplier, its elite form's 1.07), ?beaver= (the familiar's
+// additive chance bonus, the module's own formula) and ?crystallise= (the XP
+// multiplier on the trees it can be cast on — the module changes XP only). It
+// complements Methods and never duplicates one: the Magic tree's row is
+// Methods' own chopping-magic-logs money-maker and is never served (the
+// transcription keeps it), and the sawmill step (logs to planks) is not
+// covered — the wiki's own calculator for it no longer exists (not_covered
+// states it).
+
+const WOODCUTTING_WIKI = {
+  pages: woodcuttingProfit.data.source.pages
+    .filter((page) => !page.cited_for)
+    .map((page) => ({
+      page: page.page,
+      url: page.url,
+      revision_id: page.revision_id,
+      revision_timestamp: page.revision_timestamp,
+      accessed: woodcuttingProfit.data.source.accessed
+    }))
+};
+
+const MAX_WC_ACTIONS_PER_HOUR = 1000000;
+
+function parseWcActionsPerHour(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(str)) {
+    return { ok: false, message: 'actions_per_hour must be a positive number' };
+  }
+  const value = Number(str);
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_WC_ACTIONS_PER_HOUR) {
+    return {
+      ok: false,
+      message: `actions_per_hour must be greater than 0 and at most ${MAX_WC_ACTIONS_PER_HOUR}`
+    };
+  }
+  return { ok: true, value };
+}
+
+// One figure's view from the price view that answered it (the fletching
+// route's shape): the value with its own kind and the age of its source; an
+// unknown price keeps its kind and answers no instant.
+function woodcuttingFigure(view, value) {
+  if (value === null || value === undefined) {
+    return {
+      value: null,
+      kind: view ? view.kind : 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    };
+  }
+  return { value, kind: view.kind, fetched_at: view.fetched_at, age_seconds: view.age_seconds };
+}
+
+router.get('/skill/woodcutting', async (req, res, next) => {
+  try {
+    const hatchetParam = parseFarmingChoice(req.query.hatchet, woodcuttingProfit.HATCHETS.map((h) => h.short), 'hatchet');
+    if (!hatchetParam.ok) return badRequest(res, hatchetParam.message);
+    const outfitParam = parseFarmingChoice(req.query.outfit, woodcuttingProfit.OUTFITS, 'outfit');
+    if (!outfitParam.ok) return badRequest(res, outfitParam.message);
+    const beaverParam = parseFarmingToggle(req.query.beaver, 'beaver');
+    if (!beaverParam.ok) return badRequest(res, beaverParam.message);
+    const crystalliseParam = parseFarmingChoice(req.query.crystallise, woodcuttingProfit.CRYSTALLISE_CHOICES, 'crystallise');
+    if (!crystalliseParam.ok) return badRequest(res, crystalliseParam.message);
+    const levelParam = parseIntParam(req.query.level, 'level', {
+      min: woodcuttingProfit.LEVEL_MIN,
+      max: woodcuttingProfit.LEVEL_MAX
+    });
+    if (!levelParam.ok) return badRequest(res, levelParam.message);
+    const rateParam = parseWcActionsPerHour(req.query.actions_per_hour);
+    if (!rateParam.ok) return badRequest(res, rateParam.message);
+
+    // The profile is local data: an unknown name answers 404 before the
+    // catalogue is read (the machines' order).
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
+
+    const hatchet = woodcuttingProfit.hatchetFor(hatchetParam.value);
+    const options = {
+      level: levelParam.value === undefined ? 99 : levelParam.value,
+      hatchet: hatchet.short,
+      outfit: outfitParam.value === undefined ? 'none' : outfitParam.value,
+      beaver: beaverParam.value === undefined ? false : beaverParam.value,
+      crystallise: crystalliseParam.value === undefined ? 'none' : crystalliseParam.value,
+      actionsPerHour:
+        rateParam.value === undefined
+          ? woodcuttingProfit.DEFAULT_ACTIONS_PER_HOUR
+          : rateParam.value
+    };
+
+    // The names the served rows price: the rows are composed once with a
+    // collecting lookup so the /latest call covers exactly them, whatever
+    // the level and boost choices (the fletching route's pattern).
+    const wanted = new Set();
+    for (const computed of woodcuttingProfit.computeRows((name) => {
+      wanted.add(name);
+      return null;
+    }, options)) {
+      wanted.add(computed.output_name);
+    }
+
+    // The catalogue and one cached /latest call for every priced log: the
+    // route's only upstream work (the price path, nothing else).
+    const mapping = await weirdgloop.getItemMapping();
+    const byName = new Map();
+    for (const item of mapping) {
+      if (item && item.name) byName.set(String(item.name).trim().toLowerCase(), item);
+    }
+    const itemsByName = new Map();
+    const ids = [];
+    for (const name of wanted) {
+      const item = byName.get(String(name).trim().toLowerCase()) || null;
+      itemsByName.set(name, item);
+      if (item) ids.push(String(item.id));
+    }
+    const latestById = await weirdgloop.getLatestPrices(ids);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
+
+    // One price view per priced log, kept beside its value: each computed
+    // profit below ages by the stalest instant among the views that entered
+    // it (the farming profits' rule — here the log's own view).
+    const viewsByName = new Map();
+    for (const [name, item] of itemsByName) {
+      viewsByName.set(
+        name,
+        item
+          ? priceView(item, latestById[String(item.id)], fetchedAt, latestTimestamps[String(item.id)])
+          : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' }
+      );
+    }
+    const priceFor = (name) => {
+      const view = viewsByName.get(name);
+      return view ? view.value : null;
+    };
+
+    let rows = [];
+    for (const computed of woodcuttingProfit.computeRows(priceFor, options)) {
+      const outputItem = itemsByName.get(computed.output_name) || null;
+      const outputView = viewsByName.get(computed.output_name) || null;
+      rows.push({
+        tree: computed.tree,
+        label: computed.label,
+        level: computed.level,
+        output: {
+          id: outputItem ? outputItem.id : null,
+          name: computed.output_name,
+          icon: getIconUrl(outputItem && outputItem.icon, computed.output_name),
+          wiki_url: pageUrl(computed.output_name),
+          price: woodcuttingFigure(outputView, computed.output_price)
+        },
+        // The tree is the row's only "input" and it is free: no purchased
+        // inputs to price (the assumptions state it).
+        inputs: [],
+        xp_per_action: {
+          value: round2(computed.xp_per_action),
+          base_xp: computed.base_xp,
+          kind: 'live-computed (chance-weighted wiki-stated XP)'
+        },
+        success_chance: {
+          value: computed.chance,
+          kind: 'live-computed (the calculator\'s own formula)'
+        },
+        logs_per_hour: {
+          value: round2(computed.logs_per_hour),
+          kind: 'live-computed'
+        },
+        xp_per_hour: {
+          value: round2(computed.xp_per_hour),
+          kind: 'live-computed'
+        },
+        profit_per_action: {
+          value: computed.profit_per_action === null ? null : round2(computed.profit_per_action),
+          kind: 'live-computed (chance-weighted log sale)',
+          ...totalAgeMeta(computed.profit_per_action, [outputView])
+        },
+        profit_per_hour: {
+          value: computed.profit_per_hour === null ? null : round2(computed.profit_per_hour),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.profit_per_hour, [outputView])
+        },
+        crystallisable: computed.crystallisable,
+        crystallised: computed.crystallised,
+        prices_known: computed.prices_known,
+        unpriced_reason: computed.unpriced_reason
+      });
+    }
+
+    // Each row's verdict reads the tree's own Woodcutting level; can_do=1
+    // keeps only what the character can chop, best-first order preserved.
+    if (profileState.profile) {
+      rows = profileVerdicts(rows, profileState.profile, (row) =>
+        skillRequirements('Woodcutting', row.level)
+      );
+      if (profileState.canDo) rows = rows.filter((row) => row.can_do);
+    }
+
+    // The applied boosts, each with the effect the recorded module states
+    // for it (empty when the answer is the calculator's own default state).
+    const boostEffects = [];
+    if (options.outfit !== 'none') {
+      boostEffects.push({
+        boost: 'outfit',
+        choice: options.outfit,
+        multiplier: woodcuttingProfit.data.boosts.outfit[options.outfit],
+        kind: 'wiki-stated'
+      });
+    }
+    if (options.beaver) {
+      boostEffects.push({ boost: 'beaver', kind: 'wiki-stated (the module\'s additive formula)' });
+    }
+    if (options.crystallise !== 'none') {
+      boostEffects.push({
+        boost: 'crystallise',
+        choice: options.crystallise,
+        multiplier: woodcuttingProfit.data.boosts.crystallise[options.crystallise],
+        kind: 'wiki-stated'
+      });
+    }
+
+    const body = {
+      skill: 'Woodcutting',
+      hatchet: {
+        short: hatchet.short,
+        label: hatchet.label,
+        level: hatchet.level,
+        power: hatchet.power,
+        proficiency: hatchet.proficiency || null,
+        kind: 'wiki-stated'
+      },
+      outfit: options.outfit,
+      beaver: options.beaver,
+      crystallise: options.crystallise,
+      level: options.level,
+      actions_per_hour: options.actionsPerHour,
+      rows,
+      count: rows.length,
+      ranked_by: 'profit_per_hour',
+      prices_known: rows.length > 0 && rows.every((row) => row.prices_known),
+      boost_effects: boostEffects,
+      assumptions: [
+        ...woodcuttingProfit.ASSUMPTIONS,
+        PRICE_AGE_NOTE,
+        ...(options.outfit !== 'none' ? [woodcuttingProfit.OUTFIT_ASSUMPTION] : []),
+        ...(options.beaver ? [woodcuttingProfit.BEAVER_ASSUMPTION] : []),
+        ...(options.crystallise !== 'none' ? [woodcuttingProfit.CRYSTALLISE_ASSUMPTION] : [])
+      ],
+      not_covered: woodcuttingProfit.NOT_COVERED,
+      wiki: WOODCUTTING_WIKI
+    };
+    if (profileState.profile) body.profile = { name: profileState.profile.name };
     res.json(body);
   } catch (error) {
     next(error);
