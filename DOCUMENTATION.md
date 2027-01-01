@@ -1623,6 +1623,53 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
   the rows the character can smith (best-first order preserved), and an unknown
   profile answers 404 before the catalogue is read.
+- **Calculators: Fishing money-maker** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/fishingProfit.js`): `GET /api/calculators/skill/fishing?level=&rod=&harpoon=&cage=&net=&skillchompa=&outfit=&honed=&item_level_20=&ring=&juju=&deep_sea_buff=&menaphos=&familiar=&gws=&actions_per_hour=`
+  transcribes the wiki's own catch-chance calculator (Calculator:Fishing/Chance, backed by
+  `Module:Fishing chance calculator` and its data page, transcribed with their revisions in
+  `backend/src/data/fishing-calculator.json`): one row per fishing spot — the spot's fish
+  with the wiki-stated level and XP per catch, each fish's chance per attempt the module's
+  own arithmetic (the interpolation of its stated low and high chance at the chosen level —
+  the module's jagexInterpolation — the boost and tool multipliers floor after each, and the
+  rolling share the spot's earlier fish leave it), the Nothing remainder, and the spot's
+  expected raw-fish sale per hour at its back-to-back attempt rate
+  (3600/((delay or 4)×0.6)) — the calculator's Overall GP/hr column, gross of bait — at
+  live catalogue prices through the drops calculator's path (`/latest` first, then the
+  catalogue, then the item's value, then an honest unknown) with each figure's kind and the
+  age of the source that answered it; every computed total ages by the stalest instant among
+  the priced inputs that entered it (the farming profits' rule). The boost toggles are the
+  effects the module's formula distinguishes (its own form fields): the four tool selects
+  (rod — one select for the Fishing/Fly/Barbarian rod family —, harpoon, cage, net, each
+  defaulting to the standard tool), the skillchompa, the shark/fury-shark outfit, the Honed
+  perk (the only both-chance multiplier, its rank raised ×1.1 at item level 20), the Ring of
+  Whispers and the familiars' virtual levels and catch chances, the perfect juju fishing
+  potion and the Deep Sea Fishing chance buff, the Menaphos tier-8 reputation (its flagged
+  spots only) and the great-white toggle at the shark spot. Profit beside the calculator's
+  gross column subtracts the bait the wiki states for the spot — the bait/lure spot names
+  the data carries, the barbarian rod's feathers and karambwan's karambwanji the Fishing
+  page states — at one item per caught fish; the calculator itself excludes bait from its
+  GP/hr. `actions_per_hour=` states the figures at the player's own attempt rate; without
+  it each spot sits at its wiki rate (labelled). XP per action is the fish's stated XP
+  weighted by its chance; XP multipliers (the calculator states it supports none) are not
+  modelled. An unknown price answers null figures with `prices_known: false` and the
+  reason, never the 0 the wiki's own GP/hr cell prices a fish its price module lacks as
+  (the recorded Frogspawn cell is the swamp weed's contribution alone; the route refuses
+  that fold). Rows rank priced-best-first by profit per hour with unpriced spots last in
+  the calculator's own order; the GET starts no harvest, only the cached pricing path.
+  With `?profile=` each spot gains its verdict from its lowest fish level (the shared
+  requirement matcher's `can_do`/`missing_requirements`/`uncheckable_requirements`),
+  `can_do=1` keeps only the spots the character can fish, and an unknown profile answers
+  404 before the catalogue is read. `assumptions` and `not_covered` are served (the
+  calculator's own exclusions — spot moving time, banking time, signs of the porter,
+  divine charge —, the boosts nothing states an effect for (a tackle box, "spirit
+  flakes"), the waterfall's activity rewards, the fish → cooked pairs cooking's
+  money-maker prices, the sale tax). The recorded fixture
+  `backend/test/fixtures/fishing-calculator.json` (the calculator's answer at revisions
+  37011171 / 37011173 / 37333686, read through the app's wiki client under the politeness
+  budget, priced with its own price source Module:GEPrices/data.json's recorded snapshot)
+  reproduces one cage, harpoon and bait spot's rendered cells in
+  `backend/test/fishingCalculator.test.js`, red when any recorded price changes by one
+  coin. Data from the RuneScape Wiki.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
@@ -1641,10 +1688,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   calculator page waits for the design lead.
 - **Calculators: no duplicate of Methods, checked structurally**
   (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
-  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
-  and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
+  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`,
+  `services/smithingProfit.js` and `services/fishingProfit.js` for the data files; `listRows()`
+  on the four harvest
   services for their stored rows), each row naming the calculator, its label, the wiki page
-  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  it cites, its one skill and the items it produces. The test loads all seven calculators' rows
   and the seed + `wiki-mmg` methods the recorded harvest fixtures
   (`backend/test/fixtures/`) produce through the app's own services, and fails when a
   calculator row and a method share a wiki page (compared by the canonical title — the
@@ -2270,6 +2318,7 @@ from documented RuneScape Wiki sources
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
 | Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
 | Archaeology disassembly money-maker | `https://runescape.wiki/w/Calculator:Archaeology/Disassembly_profit` — `Module:Restoration profit` (read 2026-12-29): the material-crate valuation (crate price less the Padded parts and Protective components a made crate costs, per the crate's component count, better crate winning) and the band rounding transcribed in `services/archaeologyDisassembly.js`, the crate sizes and auxiliary-part quantities in `backend/src/data/archaeology-crate-components.json`; served by `GET /api/calculators/archaeology/disassembly` over the `archaeology_*` and `disassembly_items` stores; recorded pins at calculator revision 37207467 |
+| Fishing money-maker | `https://runescape.wiki/w/Calculator:Fishing/Chance` — `Module:Fishing chance calculator` and its data page (read 2027-01-01, each page's revision recorded): the spots' fish, levels, XP, low/high chances, tools and delays and the calculator's own multipliers (the four tool selects, the shark/fury-shark outfit, the skillchompa, Honed's both-chance boost, the juju and Deep Sea Fishing buffs, the Menaphos reputation, the familiars and the Ring of Whispers) transcribed row for row into `backend/src/data/fishing-calculator.json`; each spot's stated bait from the Fishing page's stated per-catch consumption (read 2027-01-01). Served by `GET /api/calculators/skill/fishing`; the recorded pins cite the calculator's revisions in `backend/test/fishingCalculator.test.js` |
 | community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
