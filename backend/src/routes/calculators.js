@@ -2266,6 +2266,390 @@ router.get('/smithing', async (req, res, next) => {
   }
 });
 
+// --- Mining money-maker ------------------------------------------------------
+//
+// GET /api/calculators/skill/mining
+//   ?mining_level=&pickaxe=&stone_spirits=&varrock_armour=&actions_per_hour=
+//   &profile=&can_do=
+//
+// The wiki's own mining rate calculator transcribed in
+// backend/src/data/mining-calculator.json and priced live:
+// Calculator:Mining/Rate over its template, Module:Mining Rate Calculator
+// Module and the module's data (Module:MS Data's rocks and pickaxes tables
+// and mining constants), each with its recorded revision. One row per rock
+// the calculator documents with a single Grand Exchange output: the ore it
+// yields, the wiki-stated Mining level and per-rock data (HP, XP multiplier,
+// hardness, ores per rock, stone spirit, Varrock armour tiers, the
+// double-ore and geode and crit chance thresholds), and the calculator's own
+// damage-based XP and yield arithmetic at the route's inputs, applied per
+// rock mined. Per row: the output ore, its stone-spirit input when the
+// toggle is on, the XP per action, and the revenue, cost, profit per action
+// and per XP at current catalogue prices through the drops calculator's
+// path. The boost toggles are the effects the recorded pages state
+// quantities for: stone_spirits (the module's stated doubling of the ore
+// yield, with the rock's spirit priced as the input) and varrock_armour
+// (Module:MS Data's stated 4%/3%/2%/1% double-ore potencies on the rocks
+// the data marks at that tier); the pickaxe tier enters the damage
+// arithmetic and its stated level must be met. The calculator's rate-side
+// machinery (the mining methods, rockertunities, the familiars' damage, the
+// outfits' bonuses) is not transcribed - the rate is the player's own
+// actions_per_hour assumption - and the geodes' average reward value and
+// the urn costs the calculator's GP/hour column folds in are named in
+// not_covered. It complements Methods and never duplicates one: the rows
+// whose outputs Methods already prices (the Mining coal seed's Coal) are
+// dropped from the list, and not_covered names them.
+
+const miningProfit = require('../services/miningProfit');
+
+const MINING_WIKI = {
+  page: miningProfit.WIKI_PAGE,
+  url: 'https://runescape.wiki/w/Calculator:Mining/Rate',
+  pages: miningProfit.data.source.pages.map((page) => ({
+    page: page.page,
+    page_id: page.page_id,
+    url: page.url,
+    revision_id: page.revision_id,
+    revision_timestamp: page.revision_timestamp
+  })),
+  accessed: miningProfit.data.source.accessed
+};
+
+// Optional actions-per-hour assumption: a positive number (decimals are a
+// real assumption, like the methods' actions per hour and the drops
+// calculator's kills per hour). Absent means no per-hour figure at all.
+const MAX_MINING_ACTIONS_PER_HOUR = 1000000;
+
+function parseMiningActionsPerHour(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(str)) {
+    return { ok: false, message: 'actions_per_hour must be a positive number' };
+  }
+  const value = Number(str);
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_MINING_ACTIONS_PER_HOUR) {
+    return {
+      ok: false,
+      message: `actions_per_hour must be greater than 0 and at most ${MAX_MINING_ACTIONS_PER_HOUR}`
+    };
+  }
+  return { ok: true, value };
+}
+
+// One figure's view from the price view that answered it: the value with its
+// own kind and the age of its source; an unknown price keeps its kind and
+// answers no instant (the unknown price's own shape).
+function miningFigure(view, value) {
+  if (value === null || value === undefined) {
+    return {
+      value: null,
+      kind: view ? view.kind : 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    };
+  }
+  return { value, kind: view.kind, fetched_at: view.fetched_at, age_seconds: view.age_seconds };
+}
+
+router.get('/skill/mining', async (req, res, next) => {
+  try {
+    const levelParam = parseIntParam(req.query.mining_level, 'mining_level', { min: 1, max: 150 });
+    if (!levelParam.ok) return badRequest(res, levelParam.message);
+    const pickaxeParam = parseFarmingChoice(req.query.pickaxe, miningProfit.pickaxes(), 'pickaxe');
+    if (!pickaxeParam.ok) return badRequest(res, pickaxeParam.message);
+    const spirits = parseFarmingToggle(req.query.stone_spirits, 'stone_spirits');
+    if (!spirits.ok) return badRequest(res, spirits.message);
+    const armourParam = parseFarmingChoice(req.query.varrock_armour, miningProfit.varrockChoices(), 'varrock_armour');
+    if (!armourParam.ok) return badRequest(res, armourParam.message);
+    const actionsPerHour = parseMiningActionsPerHour(req.query.actions_per_hour);
+    if (!actionsPerHour.ok) return badRequest(res, actionsPerHour.message);
+
+    // The profile is local data: an unknown name answers 404 before the
+    // catalogue is read.
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
+
+    // The level input: an explicit ?mining_level= wins; with a profile, the
+    // character's own Mining level is the default figure (the farming
+    // route's rule), else the calculator form's default level (99).
+    let level = levelParam.value;
+    let levelKind = levelParam.value !== undefined ? 'user-entered' : null;
+    if (level === undefined && profileState.profile) {
+      const profileSkill = profileState.profile.skills.find(
+        (entry) => entry && entry.skill && String(entry.skill).toLowerCase() === 'mining'
+      );
+      const profileLevel = profileSkill && Number.isFinite(profileSkill.level) ? profileSkill.level : null;
+      if (profileLevel !== null) {
+        level = profileLevel;
+        levelKind = 'profile';
+      }
+    }
+    if (level === undefined) {
+      level = miningProfit.CONSTANTS.default_mining_level;
+      levelKind = "the calculator form's default";
+    }
+
+    // The pickaxe: the form's default when absent. A tier above the level is
+    // refused when it was asked for; the defaulted tier is substituted for
+    // the best usable one, the wiki calculator's own rule.
+    const pickaxeName = pickaxeParam.value === undefined ? miningProfit.CONSTANTS.default_pickaxe : pickaxeParam.value;
+    const requestedPick = miningProfit.getPickaxe(pickaxeName);
+    let effectivePickName = pickaxeName;
+    let pickaxeKind = 'wiki-stated (Module:MS Data picks table)';
+    if (requestedPick.level > level) {
+      if (pickaxeParam.value !== undefined) {
+        return unprocessable(
+          res,
+          `The ${pickaxeName} pickaxe needs Mining ${requestedPick.level}, above the ${level} the figures are computed at; the wiki calculator substitutes the best usable pickaxe in this case`
+        );
+      }
+      const substitute = miningProfit.bestUsablePickaxe(level);
+      effectivePickName = miningProfit.pickaxeName(substitute);
+      pickaxeKind = 'substituted (the defaulted tier is above the level, the calculator\'s own rule)';
+    }
+
+    const options = {
+      miningLevel: level,
+      pickaxe: effectivePickName,
+      stoneSpirits: spirits.value === undefined ? false : spirits.value,
+      varrockArmour: armourParam.value === undefined ? 'none' : armourParam.value,
+      actionsPerHour: actionsPerHour.value
+    };
+
+    // The names the served rows price: the rows are composed once with a
+    // collecting lookup so the /latest call covers exactly them, whatever
+    // the boost choices.
+    const wanted = new Set();
+    for (const rock of miningProfit.servedRocks()) {
+      miningProfit.computeRow(rock, {
+        ...options,
+        priceForName: (name) => {
+          wanted.add(name);
+          return null;
+        }
+      });
+    }
+
+    // The catalogue and one cached /latest call for every priced item: the
+    // route's only upstream work (the price path, nothing else).
+    const mapping = await weirdgloop.getItemMapping();
+    const byName = new Map();
+    for (const item of mapping) {
+      if (item && item.name) byName.set(String(item.name).trim().toLowerCase(), item);
+    }
+    const itemsByName = new Map();
+    const ids = [];
+    for (const name of wanted) {
+      const item = byName.get(String(name).trim().toLowerCase()) || null;
+      itemsByName.set(name, item);
+      if (item) ids.push(String(item.id));
+    }
+    const latestById = await weirdgloop.getLatestPrices(ids);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
+
+    // One price view per priced name, kept beside its value: each computed
+    // figure below ages by the stalest instant among the views that entered
+    // it (the farming profits' rule), never by the catalogue's unconditionally.
+    const viewsByName = new Map();
+    for (const [name, item] of itemsByName) {
+      viewsByName.set(
+        name,
+        item
+          ? priceView(item, latestById[String(item.id)], fetchedAt, latestTimestamps[String(item.id)])
+          : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' }
+      );
+    }
+    const viewForName = (name) =>
+      viewsByName.get(name) || { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
+    // Why a name has no price: the catalogue does not know the item at all,
+    // or it knows it and the item carries no price (the wiki's N/A items).
+    const unpricedReason = (name) =>
+      itemsByName.get(name) ? 'no Grand Exchange price' : 'not in the item catalogue';
+
+    const rows = [];
+    for (const rock of miningProfit.servedRocks()) {
+      const computed = miningProfit.computeRow(rock, {
+        ...options,
+        priceForName: (name) => {
+          const view = viewForName(name);
+          return view.value;
+        }
+      });
+
+      const outputItem = itemsByName.get(computed.output_name) || null;
+      const outputView = viewForName(computed.output_name);
+      const inputViews = computed.inputs.map((input) => viewForName(input.name));
+      // The priced views each total ages by.
+      const ageViews = [...inputViews, outputView].filter(Boolean);
+
+      const unpriced = computed.unpriced.map((name) => ({
+        name,
+        reason: unpricedReason(name)
+      }));
+
+      rows.push({
+        label: computed.label,
+        level: computed.level,
+        rock: {
+          name: computed.rock_label,
+          rock_hp: computed.rock_hp,
+          xp_multiplier: computed.xp_multiplier,
+          hardness: computed.hardness,
+          hardness_penalty: computed.hardness_penalty,
+          core: rock.core,
+          geode: rock.geode,
+          geode_chance: computed.geode_chance,
+          bars: computed.bars,
+          ores_per_rock: rock.ore_per_rock
+        },
+        pickaxe: {
+          name: computed.pickaxe.name,
+          level: computed.pickaxe.level,
+          kind: pickaxeKind,
+          average_damage: computed.pickaxe.average_damage,
+          hardness_penetration: computed.pickaxe.hardness_penetration
+        },
+        crit_chance: computed.crit_chance,
+        damage: computed.damage,
+        xp_per_swing: computed.xp_per_swing,
+        xp_per_action: {
+          value: computed.xp_per_action,
+          kind: 'wiki-calculator at these inputs'
+        },
+        double_ore_chance: computed.double_ore_chance,
+        expected_ore_per_rock: computed.expected_ore_per_rock,
+        spirit_multiplier: computed.spirit_multiplier,
+        output: {
+          id: outputItem ? outputItem.id : null,
+          name: computed.output_name,
+          icon: getIconUrl(outputItem && outputItem.icon, computed.output_name),
+          wiki_url: pageUrl(computed.output_name),
+          price: miningFigure(outputView, computed.output_price)
+        },
+        inputs: computed.inputs.map((input, i) => {
+          const item = itemsByName.get(input.name) || null;
+          return {
+            role: input.role,
+            name: input.name,
+            id: item ? item.id : null,
+            icon: getIconUrl(item && item.icon, input.name),
+            wiki_url: pageUrl(input.name),
+            quantity: input.quantity,
+            price: miningFigure(inputViews[i], input.price),
+            cost: input.cost === null ? null : round2(input.cost)
+          };
+        }),
+        revenue_per_action: {
+          value: computed.revenue === null ? null : round2(computed.revenue),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.revenue, [outputView])
+        },
+        cost: {
+          value: computed.cost === null ? null : round2(computed.cost),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.cost, ageViews)
+        },
+        profit_per_action: {
+          value: computed.profit === null ? null : round2(computed.profit),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.profit, ageViews)
+        },
+        profit_per_xp: {
+          value: computed.profit_per_xp === null ? null : round2(computed.profit_per_xp),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.profit_per_xp, ageViews)
+        },
+        profit_per_hour:
+          actionsPerHour.value === undefined
+            ? null
+            : {
+                value: computed.profit_per_hour === null ? null : round2(computed.profit_per_hour),
+                actions_per_hour: actionsPerHour.value,
+                kind: 'live-computed (assumed actions per hour)',
+                ...totalAgeMeta(computed.profit_per_hour, ageViews)
+              },
+        prices_known: computed.prices_known,
+        unpriced
+      });
+    }
+
+    // One ranked list: priced rows before unpriced ones, best profit per XP
+    // first (the money-maker lists' convention); labels break ties in the
+    // one machine-read string order (services/compareCodeUnits.js - never
+    // localeCompare).
+    rows.sort((a, b) => {
+      if (a.prices_known !== b.prices_known) return a.prices_known ? -1 : 1;
+      const aKey = a.prices_known ? a.profit_per_xp.value : null;
+      const bKey = b.prices_known ? b.profit_per_xp.value : null;
+      if (aKey === null && bKey === null) return compareCodeUnits(a.label, b.label);
+      if (aKey === null) return 1;
+      if (bKey === null) return -1;
+      return bKey - aKey || compareCodeUnits(a.label, b.label);
+    });
+
+    // The boost state's own stated effects, served beside the rows (an empty
+    // list is the plain state).
+    const boostEffects = [];
+    if (options.stoneSpirits) {
+      boostEffects.push({
+        boost: 'stone_spirits',
+        multiplier: miningProfit.STONE_SPIRIT_MULTIPLIER,
+        kind: 'wiki-stated'
+      });
+    }
+    if (options.varrockArmour !== 'none') {
+      boostEffects.push({
+        boost: 'varrock_armour',
+        tier: options.varrockArmour,
+        double_ore_chance: miningProfit.VARROCK_TIERS[options.varrockArmour],
+        kind: 'wiki-stated'
+      });
+    }
+
+    const body = {
+      skill: 'Mining',
+      inputs: {
+        mining_level: level,
+        mining_level_kind: levelKind,
+        pickaxe: effectivePickName,
+        pickaxe_kind: pickaxeKind,
+        stone_spirits: options.stoneSpirits,
+        varrock_armour: options.varrockArmour
+      },
+      boost_effects: boostEffects,
+      actions_per_hour: actionsPerHour.value === undefined ? null : actionsPerHour.value,
+      rows,
+      count: rows.length,
+      ranked_by: 'profit_per_xp',
+      prices_known: rows.length > 0 && rows.every((row) => row.prices_known),
+      assumptions: [
+        ...miningProfit.ASSUMPTIONS,
+        PRICE_AGE_NOTE,
+        ...(options.stoneSpirits ? [miningProfit.SPIRITS_ASSUMPTION] : []),
+        ...(options.varrockArmour !== 'none' ? [miningProfit.VARROCK_ASSUMPTION] : [])
+      ],
+      not_covered: miningProfit.NOT_COVERED,
+      wiki: MINING_WIKI
+    };
+    // Each row's verdict reads its own stored Mining level (the rock's stated
+    // level); can_do=1 keeps only what the character can mine, best-first
+    // order preserved.
+    if (profileState.profile) {
+      body.rows = profileVerdicts(body.rows, profileState.profile, (row) =>
+        skillRequirements('Mining', row.level)
+      );
+      if (profileState.canDo) body.rows = body.rows.filter((row) => row.can_do);
+      body.count = body.rows.length;
+      body.prices_known = body.rows.length > 0 && body.rows.every((row) => row.prices_known);
+      body.profile = { name: profileState.profile.name };
+    }
+    res.json(body);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET /api/calculators/machines?profile=&can_do=1
 // The machines family as a list: each machine's name and Invention level. A
 // stored profile annotates each with requirements:{met, missing} and can_do=1

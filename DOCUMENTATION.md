@@ -1623,6 +1623,58 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
   the rows the character can smith (best-first order preserved), and an unknown
   profile answers 404 before the catalogue is read.
+- **Calculators: Mining money-maker** (`backend/src/routes/calculators.js`, arithmetic in the
+  pure `services/miningProfit.js`): `GET /api/calculators/skill/mining?mining_level=&pickaxe=&stone_spirits=&varrock_armour=&actions_per_hour=`
+  transcribes the wiki's own mining rate calculator - Calculator:Mining/Rate (its form and
+  explanatory notes), the template that invokes it, Module:Mining Rate Calculator Module (the
+  per-rock arithmetic the calculator renders) and the module's data (Module:MS Data's rocks,
+  pickaxes and mining constants), each with its recorded revision in
+  `backend/src/data/mining-calculator.json` - and prices the single-output rocks live: the ore
+  each rock yields, the wiki-stated Mining level and per-rock data (HP, XP multiplier, hardness,
+  ores per rock, stone spirit, Varrock armour tiers, the double-ore, geode and crit chance
+  thresholds), and the calculator's own damage-based XP and yield arithmetic at the route's
+  inputs, applied per rock mined (one action is one rock): the damage average from the mining
+  level, the form's default Strength term, the pickaxe's hardness penetration and average damage
+  and the crit ladder, XP per swing `floor(10 × damage × the rock's XP multiplier × 0.4)/10`,
+  swings per rock `max(rock HP ÷ damage, 1)`, expected ore per rock `ores-per-rock + the
+  double-ore chance`, revenue, spirit cost, profit per action and per XP, ranked best-first by
+  profit per XP with unpriced rows last (`prices_known: false`, the unknown names beside them,
+  never a folded 0). Prices ride the drops calculator's path (/latest first, then the catalogue
+  price, then the item's value, then an honest unknown, never a 0), and each live-computed total
+  ages by the stalest instant among the priced inputs that entered it. The boost toggles are the
+  effects the recorded pages state quantities for: `stone_spirits` - the module's own rule that
+  stone spirits double the ore yield, with the rock's spirit consumed at its spirits-per-rock
+  count and priced as the row's input; `varrock_armour=1|2|3|4` - Module:MS Data's potencies
+  (4%/3%/2%/1% double-ore chance) applied through the calculator's own gate (the selected tier
+  only marks which core rocks it reaches; the potency added is the rock's own weakest-working
+  tier); and `pickaxe` - the tier enters the damage arithmetic and its stated level must be met
+  (an explicitly chosen tier above the level answers 422 where the wiki calculator substitutes
+  the best usable one; the defaulted tier substitutes, stated). `mining_level=` is an explicit
+  input with the calculator form's 99 as the default and, with `?profile=`, the character's own
+  Mining level defaulting the yield inputs like the farming route's. The calculator's rate-side
+  machinery (the five mining methods, rockertunities, the familiars' damage, the outfits'
+  critical and XP bonuses, the strength and potion terms) is not transcribed - profit per hour
+  is stated only against the player's own `?actions_per_hour=` assumption - and the geodes'
+  average reward value and the urn costs the calculator's GP/hour column folds in, the
+  double-ore boosts the armour toggle does not serve (honed, fortune, the Mining skillcape, the
+  perfect juju potion, the Waterfiend familiars, Trah hour, the star sprite) and the rocks the
+  route does not serve (the multi-output gem rocks and sandstone/granite deposits, the rocks
+  with no Grand Exchange item) are named in `not_covered`, beside the ore→bar rule: the
+  calculator prices mining the ore, and the ore→bar smelting step is the Smithing calculator's
+  from-scratch complement. The rows whose outputs Methods already prices (the Mining coal seed's
+  Coal, at the coal rock and the concentrated deposit) are dropped from the served list and
+  named there; the transcription keeps them. The recorded fixture
+  `backend/test/fixtures/mining-calculator.json` holds the four recorded calculator answers
+  (the template rendered at four parameter states through the wiki's own form mechanism), the
+  record-instant prices and the rendered figures of seven sample rows (one per family the
+  toggles reach; the recorded read went through the app's own wiki client under the shared
+  politeness budget, and tests never call the live wiki);
+  `backend/test/miningCalculator.test.js` pins the route to them - the pins are red when an
+  input's price moves by one coin. With `?profile=` every row gains its verdict from its
+  wiki-stated Mining level (the shared requirement matcher's
+  `can_do`/`missing_requirements`/`uncheckable_requirements`); `can_do=1` keeps only the rocks
+  the character can mine (best-first order preserved), and an unknown profile answers 404
+  before the catalogue is read.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
@@ -1641,10 +1693,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   calculator page waits for the design lead.
 - **Calculators: no duplicate of Methods, checked structurally**
   (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
-  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
-  and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
-  services for their stored rows), each row naming the calculator, its label, the wiki page
-  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`,
+  `services/smithingProfit.js` and `services/miningProfit.js` for the data files; `listRows()`
+  on the harvest services for their stored rows), each row naming the calculator, its label, the wiki page
+  it cites, its one skill and the items it produces. The test loads all seven calculators' rows
   and the seed + `wiki-mmg` methods the recorded harvest fixtures
   (`backend/test/fixtures/`) produce through the app's own services, and fails when a
   calculator row and a method share a wiki page (compared by the canonical title — the
@@ -2269,7 +2321,8 @@ from documented RuneScape Wiki sources
 | Smithing profit calculator | `https://runescape.wiki/w/Module:Smithing_profit_calculator` and `/Data` (read 2026-12-20): per-metal tables; stored in `backend/src/data/smithing-profit.json`, served by `GET /api/calculators/smithing?metal=` |
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
 | Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
-| Archaeology disassembly money-maker | `https://runescape.wiki/w/Calculator:Archaeology/Disassembly_profit` — `Module:Restoration profit` (read 2026-12-29): the material-crate valuation (crate price less the Padded parts and Protective components a made crate costs, per the crate's component count, better crate winning) and the band rounding transcribed in `services/archaeologyDisassembly.js`, the crate sizes and auxiliary-part quantities in `backend/src/data/archaeology-crate-components.json`; served by `GET /api/calculators/archaeology/disassembly` over the `archaeology_*` and `disassembly_items` stores; recorded pins at calculator revision 37207467 |
+| Archaeology disassembly money-maker | `https://runescape.wiki/w/Calculator:Archaeology/Disassembly_profit` - `Module:Restoration profit` (read 2026-12-29): the material-crate valuation (crate price less the Padded parts and Protective components a made crate costs, per the crate's component count, better crate winning) and the band rounding transcribed in `services/archaeologyDisassembly.js`, the crate sizes and auxiliary-part quantities in `backend/src/data/archaeology-crate-components.json`; served by `GET /api/calculators/archaeology/disassembly` over the `archaeology_*` and `disassembly_items` stores; recorded pins at calculator revision 37207467 |
+| Mining money-maker calculator | `https://runescape.wiki/w/Calculator:Mining/Rate` - its template, `Module:Mining Rate Calculator Module` and `Module:MS Data` (read 2027-01-01, each page's revision recorded): the rate calculator's per-rock arithmetic and data transcribed - one row per single-output rock (the ore its `name_GrandExchange` names, the level, HP, XP multiplier, hardness, ores per rock, stone spirit and Varrock armour fields, the double-ore, geode and crit chance thresholds, the pickaxes table and the mining constants) - into `backend/src/data/mining-calculator.json`; the stone spirits' stated doubling and the Varrock armour potencies from the module's own rules, the Varrock armour, Magic golem outfit, Obsidian golem and Stone spirits pages (read 2027-01-01) beside the not_covered statements they support. Served by `GET /api/calculators/skill/mining`; the recorded pins cite the template and module revisions in `backend/test/miningCalculator.test.js` |
 | community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one

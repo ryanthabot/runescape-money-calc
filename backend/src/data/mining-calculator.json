@@ -1,0 +1,2537 @@
+{
+  "source": {
+    "accessed": "2027-01-01",
+    "note": "The Mining money-maker transcribes the wiki's own mining rate calculator: Calculator:Mining/Rate (its form and explanatory notes), Calculator:Mining/Rate/template (the template that invokes the module), Module:Mining Rate Calculator Module (the per-rock arithmetic the calculator renders) and Module:MS Data (the module's data: the rocks table, the pickaxe table and the mining constants). One row per rock the calculator documents: the ore it yields, the wiki-stated Mining level and per-rock data (rock HP, XP multiplier, hardness, ores per rock, stone spirit, Varrock armour tiers, the double-ore and geode and crit chance level thresholds). Names are the data's own name_GrandExchange entries; prices are never stored here. The per-rock XP and yield figures are the module's own arithmetic at the route's level and pickaxe inputs, applied per rock mined; the module's rate-side machinery (the mining methods, rockertunities, urns, geode reward tables, porters, the strength and potion boosts) is not transcribed — the route leaves the rate to the player's own actions-per-hour assumption.",
+    "pages": [
+      {
+        "page": "Calculator:Mining",
+        "page_id": 171467,
+        "revision_id": 37190363,
+        "revision_timestamp": "2026-09-28T19:36:28Z",
+        "url": "https://runescape.wiki/w/Calculator:Mining"
+      },
+      {
+        "page": "Calculator:Mining/Rate",
+        "page_id": 733051,
+        "revision_id": 37179406,
+        "revision_timestamp": "2026-09-18T15:34:56Z",
+        "url": "https://runescape.wiki/w/Calculator:Mining/Rate"
+      },
+      {
+        "page": "Calculator:Mining/Rate/template",
+        "page_id": 733056,
+        "revision_id": 29781213,
+        "revision_timestamp": "2019-09-19T08:50:33Z",
+        "url": "https://runescape.wiki/w/Calculator:Mining/Rate/template"
+      },
+      {
+        "page": "Module:Mining Rate Calculator Module",
+        "page_id": 733057,
+        "revision_id": 37179407,
+        "revision_timestamp": "2026-09-18T15:37:18Z",
+        "url": "https://runescape.wiki/w/Module:Mining_Rate_Calculator_Module"
+      },
+      {
+        "page": "Module:MS Data",
+        "page_id": 733060,
+        "revision_id": 37368565,
+        "revision_timestamp": "2026-12-30T06:57:29Z",
+        "url": "https://runescape.wiki/w/Module:MS_Data"
+      }
+    ]
+  },
+  "constants": {
+    "base_xp": 0.4,
+    "swing_hr": 1500,
+    "swing_note": "The module's 6000 ticks per hour at 4 ticks per swing (p.swing = 4).",
+    "strength_level": 99,
+    "strength_note": "The calculator form's default Strength level (99); its floor(99/10) = 9 damage term enters every row's XP figure.",
+    "default_mining_level": 99,
+    "default_pickaxe": "Earth and Song",
+    "crit_chance_base": 0.1,
+    "crit_chances": [
+      0.15,
+      0.2
+    ],
+    "crit_bonus_levels": [
+      1,
+      3,
+      9,
+      11,
+      17,
+      22,
+      24,
+      32,
+      34,
+      43,
+      44,
+      52,
+      59,
+      61,
+      65,
+      74,
+      79,
+      84,
+      87,
+      99,
+      105
+    ],
+    "crit_bonus_values": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100,
+      105
+    ],
+    "crit_loop_bound": 20,
+    "crit_loop_note": "The module reads the first 20 (level, bonus) pairs in a 1..20 loop: the 21st pair (level 105, bonus 105) is dead data in the recorded revision and the loop is transcribed as written.",
+    "double_ore_chances": [
+      0.05,
+      0.1
+    ],
+    "geode_chances": [
+      0.05,
+      0.1,
+      0.15
+    ],
+    "stone_spirit_multiplier": 2,
+    "stone_spirit_note": "The module's own rule when the stone-spirits input is on: \"Stone spirits double the ore yield - each ore mined gives 2 ores instead of 1\" (a true 2x multiplier on the final ore count), priced with the rock's stone spirit consumed at its spirits-per-rock count."
+  },
+  "varrock_armour": {
+    "tiers": {
+      "1": 0.04,
+      "2": 0.03,
+      "3": 0.02,
+      "4": 0.01
+    },
+    "note": "Module:MS Data's Varrock armour table (p.varrock) and the rocks' per-rock fields. The module's rule: the selected armour tier only gates the rock - the bonus is applied when the rock is a core rock whose varrock tiers mark a 1 at the selected tier - and the potency added is the ROCK's own varrock_no field's tier potency (the weakest armour that works on that rock: 4% where the first tier works, 3%, 2%, then 1%). The module multiplies the potency by the Varrock diary-completion input (newvar), which the calculator defaults to 1; this transcription keeps the potency at that default."
+  },
+  "picks": {
+    "Bronze": {
+      "level": 1,
+      "min": 3,
+      "max": 7,
+      "avg": 5,
+      "pen": 0
+    },
+    "Iron": {
+      "level": 10,
+      "min": 5,
+      "max": 15,
+      "avg": 10,
+      "pen": 5
+    },
+    "Iron+1": {
+      "level": 10,
+      "min": 6,
+      "max": 16,
+      "avg": 11,
+      "pen": 5
+    },
+    "Steel": {
+      "level": 20,
+      "min": 10,
+      "max": 30,
+      "avg": 20,
+      "pen": 15
+    },
+    "Steel+1": {
+      "level": 20,
+      "min": 11,
+      "max": 31,
+      "avg": 21,
+      "pen": 15
+    },
+    "Mithril": {
+      "level": 30,
+      "min": 15,
+      "max": 45,
+      "avg": 30,
+      "pen": 30
+    },
+    "Mithril+1": {
+      "level": 30,
+      "min": 16,
+      "max": 46,
+      "avg": 31,
+      "pen": 30
+    },
+    "Mithril+2": {
+      "level": 30,
+      "min": 17,
+      "max": 47,
+      "avg": 32,
+      "pen": 30
+    },
+    "Adamant": {
+      "level": 40,
+      "min": 20,
+      "max": 60,
+      "avg": 40,
+      "pen": 50
+    },
+    "Adamant+1": {
+      "level": 40,
+      "min": 21,
+      "max": 61,
+      "avg": 41,
+      "pen": 50
+    },
+    "Adamant+2": {
+      "level": 40,
+      "min": 22,
+      "max": 62,
+      "avg": 42,
+      "pen": 50
+    },
+    "Rune": {
+      "level": 50,
+      "min": 25,
+      "max": 75,
+      "avg": 50,
+      "pen": 75
+    },
+    "Rune+1": {
+      "level": 50,
+      "min": 26,
+      "max": 76,
+      "avg": 51,
+      "pen": 75
+    },
+    "Rune+2": {
+      "level": 50,
+      "min": 27,
+      "max": 77,
+      "avg": 52,
+      "pen": 75
+    },
+    "Rune+3": {
+      "level": 50,
+      "min": 28,
+      "max": 78,
+      "avg": 53,
+      "pen": 75
+    },
+    "Inferno adze": {
+      "level": 50,
+      "min": 28,
+      "max": 78,
+      "avg": 53,
+      "pen": 75
+    },
+    "Orikalkum": {
+      "level": 60,
+      "min": 30,
+      "max": 90,
+      "avg": 60,
+      "pen": 105
+    },
+    "Orikalkum+1": {
+      "level": 60,
+      "min": 31,
+      "max": 91,
+      "avg": 61,
+      "pen": 105
+    },
+    "Orikalkum+2": {
+      "level": 60,
+      "min": 32,
+      "max": 92,
+      "avg": 62,
+      "pen": 105
+    },
+    "Orikalkum+3": {
+      "level": 60,
+      "min": 33,
+      "max": 93,
+      "avg": 63,
+      "pen": 105
+    },
+    "Dragon": {
+      "level": 60,
+      "min": 33,
+      "max": 93,
+      "avg": 63,
+      "pen": 105
+    },
+    "Necronium": {
+      "level": 70,
+      "min": 35,
+      "max": 105,
+      "avg": 70,
+      "pen": 140
+    },
+    "Necronium+1": {
+      "level": 70,
+      "min": 36,
+      "max": 106,
+      "avg": 71,
+      "pen": 140
+    },
+    "Necronium+2": {
+      "level": 70,
+      "min": 37,
+      "max": 107,
+      "avg": 72,
+      "pen": 140
+    },
+    "Necronium+3": {
+      "level": 70,
+      "min": 38,
+      "max": 108,
+      "avg": 73,
+      "pen": 140
+    },
+    "Necronium+4": {
+      "level": 70,
+      "min": 39,
+      "max": 109,
+      "avg": 74,
+      "pen": 140
+    },
+    "Crystal": {
+      "level": 70,
+      "min": 39,
+      "max": 109,
+      "avg": 74,
+      "pen": 140
+    },
+    "Bane": {
+      "level": 80,
+      "min": 40,
+      "max": 120,
+      "avg": 80,
+      "pen": 180
+    },
+    "Bane+1": {
+      "level": 80,
+      "min": 41,
+      "max": 121,
+      "avg": 81,
+      "pen": 180
+    },
+    "Bane+2": {
+      "level": 80,
+      "min": 42,
+      "max": 122,
+      "avg": 82,
+      "pen": 180
+    },
+    "Bane+3": {
+      "level": 80,
+      "min": 43,
+      "max": 123,
+      "avg": 83,
+      "pen": 180
+    },
+    "Bane+4": {
+      "level": 80,
+      "min": 44,
+      "max": 124,
+      "avg": 84,
+      "pen": 180
+    },
+    "Imcando": {
+      "level": 80,
+      "min": 44,
+      "max": 124,
+      "avg": 84,
+      "pen": 180
+    },
+    "Elder rune": {
+      "level": 90,
+      "min": 45,
+      "max": 135,
+      "avg": 90,
+      "pen": 225
+    },
+    "Elder rune+1": {
+      "level": 90,
+      "min": 46,
+      "max": 136,
+      "avg": 91,
+      "pen": 225
+    },
+    "Elder rune+2": {
+      "level": 90,
+      "min": 47,
+      "max": 137,
+      "avg": 92,
+      "pen": 225
+    },
+    "Elder rune+3": {
+      "level": 90,
+      "min": 48,
+      "max": 138,
+      "avg": 93,
+      "pen": 225
+    },
+    "Elder rune+4": {
+      "level": 90,
+      "min": 49,
+      "max": 139,
+      "avg": 94,
+      "pen": 225
+    },
+    "Elder rune+5": {
+      "level": 90,
+      "min": 50,
+      "max": 140,
+      "avg": 95,
+      "pen": 225
+    },
+    "Earth and Song": {
+      "level": 90,
+      "min": 50,
+      "max": 140,
+      "avg": 95,
+      "pen": 225
+    },
+    "Primal": {
+      "level": 100,
+      "min": 50,
+      "max": 150,
+      "avg": 100,
+      "pen": 275
+    },
+    "Primal+1": {
+      "level": 100,
+      "min": 51,
+      "max": 151,
+      "avg": 101,
+      "pen": 275
+    },
+    "Primal+2": {
+      "level": 100,
+      "min": 52,
+      "max": 152,
+      "avg": 102,
+      "pen": 275
+    },
+    "Primal+3": {
+      "level": 100,
+      "min": 53,
+      "max": 153,
+      "avg": 103,
+      "pen": 275
+    },
+    "Primal+4": {
+      "level": 100,
+      "min": 54,
+      "max": 154,
+      "avg": 104,
+      "pen": 275
+    },
+    "Primal+5": {
+      "level": 100,
+      "min": 55,
+      "max": 155,
+      "avg": 105,
+      "pen": 275
+    },
+    "Life and Death": {
+      "level": 100,
+      "min": 55,
+      "max": 160,
+      "avg": 107.5,
+      "pen": 275
+    }
+  },
+  "methods_outputs": [
+    "Coal"
+  ],
+  "rocks": [
+    {
+      "wiki_label": "Copper",
+      "output": "Copper ore",
+      "ge_names": [
+        "Copper ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 1,
+      "rock_hp": 40,
+      "xp_multiplier": 0.66,
+      "hardness": 0,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        2,
+        8
+      ],
+      "double_ore_levels": [
+        4,
+        5
+      ],
+      "geode": "Sedimentary",
+      "geode_chance_levels": [
+        5,
+        8
+      ],
+      "spirit_name": "Copper stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 1,
+      "bars": {
+        "Bronze bar": 1
+      }
+    },
+    {
+      "wiki_label": "Tin",
+      "output": "Tin ore",
+      "ge_names": [
+        "Tin ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 1,
+      "rock_hp": 40,
+      "xp_multiplier": 0.66,
+      "hardness": 0,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        2,
+        8
+      ],
+      "double_ore_levels": [
+        4,
+        5
+      ],
+      "geode": "Sedimentary",
+      "geode_chance_levels": [
+        5,
+        8
+      ],
+      "spirit_name": "Tin stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 1,
+      "bars": {
+        "Bronze bar": 1
+      }
+    },
+    {
+      "wiki_label": "Clay",
+      "output": "Clay",
+      "ge_names": [
+        "Clay"
+      ],
+      "avg_value_is_computed": false,
+      "level": 1,
+      "rock_hp": 50,
+      "xp_multiplier": 0.66,
+      "hardness": 0,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Rune essence",
+      "output": "Rune essence",
+      "ge_names": [
+        "Rune essence"
+      ],
+      "avg_value_is_computed": false,
+      "level": 1,
+      "rock_hp": 50,
+      "xp_multiplier": 0.66,
+      "hardness": 0,
+      "ore_per_rock": 4,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Shooting Star",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 1,
+      "rock_hp": 1,
+      "xp_multiplier": 1,
+      "hardness": 0,
+      "ore_per_rock": 0,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Common gem rock",
+      "output": null,
+      "ge_names": [
+        "Uncut opal",
+        "Uncut jade",
+        "Uncut red topaz"
+      ],
+      "avg_value_is_computed": true,
+      "level": 1,
+      "rock_hp": 50,
+      "xp_multiplier": 0.66,
+      "hardness": 0,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Iron",
+      "output": "Iron ore",
+      "ge_names": [
+        "Iron ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 10,
+      "rock_hp": 120,
+      "xp_multiplier": 0.68,
+      "hardness": 5,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        12
+      ],
+      "double_ore_levels": [
+        13
+      ],
+      "geode": "Sedimentary",
+      "geode_chance_levels": [
+        10,
+        12
+      ],
+      "spirit_name": "Iron stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 1,
+      "bars": {
+        "Iron bar": 2,
+        "Steel bar": 1
+      }
+    },
+    {
+      "wiki_label": "Limestone",
+      "output": "Limestone",
+      "ge_names": [
+        "Limestone"
+      ],
+      "avg_value_is_computed": false,
+      "level": 10,
+      "rock_hp": 150,
+      "xp_multiplier": 0.68,
+      "hardness": 5,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Blurite",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 10,
+      "rock_hp": 150,
+      "xp_multiplier": 0.7,
+      "hardness": 15,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Blurite bar": 1
+      }
+    },
+    {
+      "wiki_label": "Coal",
+      "output": "Coal",
+      "ge_names": [
+        "Coal"
+      ],
+      "avg_value_is_computed": false,
+      "level": 20,
+      "rock_hp": 140,
+      "xp_multiplier": 0.7,
+      "hardness": 15,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        25
+      ],
+      "double_ore_levels": [
+        27
+      ],
+      "geode": "Sedimentary",
+      "geode_chance_levels": [
+        20,
+        25
+      ],
+      "spirit_name": "Coal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 1,
+      "bars": {
+        "Steel bar": 1,
+        "Mithril bar": 1
+      }
+    },
+    {
+      "wiki_label": "Silver",
+      "output": "Silver ore",
+      "ge_names": [
+        "Silver ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 20,
+      "rock_hp": 140,
+      "xp_multiplier": 0.7,
+      "hardness": 15,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": "Silver stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Silver bar": 1
+      }
+    },
+    {
+      "wiki_label": "Daeyalt",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 20,
+      "rock_hp": 200,
+      "xp_multiplier": 0.72,
+      "hardness": 0,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Uncommon gem rock",
+      "output": null,
+      "ge_names": [
+        "Uncut emerald",
+        "Uncut ruby",
+        "Uncut sapphire"
+      ],
+      "avg_value_is_computed": true,
+      "level": 20,
+      "rock_hp": 140,
+      "xp_multiplier": 0.7,
+      "hardness": 15,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Rare gem rock",
+      "output": null,
+      "ge_names": [
+        "Uncut emerald",
+        "Uncut ruby",
+        "Uncut diamond",
+        "Uncut dragonstone"
+      ],
+      "avg_value_is_computed": true,
+      "level": 23,
+      "rock_hp": 1300,
+      "xp_multiplier": 0.8,
+      "hardness": 140,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Precious gem rock",
+      "output": null,
+      "ge_names": [
+        "Uncut emerald",
+        "Uncut ruby",
+        "Uncut diamond"
+      ],
+      "avg_value_is_computed": true,
+      "level": 25,
+      "rock_hp": 380,
+      "xp_multiplier": 0.74,
+      "hardness": 50,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Mithril",
+      "output": "Mithril ore",
+      "ge_names": [
+        "Mithril ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 30,
+      "rock_hp": 240,
+      "xp_multiplier": 0.72,
+      "hardness": 30,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        31,
+        35
+      ],
+      "double_ore_levels": [
+        36
+      ],
+      "geode": "Sedimentary",
+      "geode_chance_levels": [
+        30,
+        31,
+        35
+      ],
+      "spirit_name": "Mithril stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 2,
+      "bars": {
+        "Mithril bar": 1
+      }
+    },
+    {
+      "wiki_label": "Sandstone",
+      "output": null,
+      "ge_names": [
+        "Sandstone (1kg)",
+        "Sandstone (2kg)",
+        "Sandstone (5kg)",
+        "Sandstone (10kg)"
+      ],
+      "avg_value_is_computed": false,
+      "level": 35,
+      "rock_hp": 150,
+      "xp_multiplier": 0.72,
+      "hardness": 30,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Adamantite",
+      "output": "Adamantite ore",
+      "ge_names": [
+        "Adamantite ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 40,
+      "rock_hp": 380,
+      "xp_multiplier": 0.74,
+      "hardness": 50,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        45,
+        48
+      ],
+      "double_ore_levels": [
+        49
+      ],
+      "geode": "Sedimentary",
+      "geode_chance_levels": [
+        40,
+        45,
+        48
+      ],
+      "spirit_name": "Adamantite stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 2,
+      "bars": {
+        "Adamant bar": 1
+      }
+    },
+    {
+      "wiki_label": "Luminite",
+      "output": "Luminite",
+      "ge_names": [
+        "Luminite"
+      ],
+      "avg_value_is_computed": false,
+      "level": 40,
+      "rock_hp": 380,
+      "xp_multiplier": 0.74,
+      "hardness": 50,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        45,
+        48
+      ],
+      "double_ore_levels": [
+        49
+      ],
+      "geode": "Sedimentary",
+      "geode_chance_levels": [
+        40,
+        45,
+        48
+      ],
+      "spirit_name": "Luminite stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 2,
+      "bars": {
+        "Adamant bar": 1,
+        "Rune bar": 1
+      }
+    },
+    {
+      "wiki_label": "Gold",
+      "output": "Gold ore",
+      "ge_names": [
+        "Gold ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 40,
+      "rock_hp": 200,
+      "xp_multiplier": 0.74,
+      "hardness": 50,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": "Gold stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Gold bar": 1
+      }
+    },
+    {
+      "wiki_label": "Perfect Gold",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 40,
+      "rock_hp": 200,
+      "xp_multiplier": 0.1,
+      "hardness": 0,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Gold bar": 1
+      }
+    },
+    {
+      "wiki_label": "Granite",
+      "output": null,
+      "ge_names": [
+        "Granite (5kg)",
+        "Granite (2kg)",
+        "Granite (500g)"
+      ],
+      "avg_value_is_computed": false,
+      "level": 45,
+      "rock_hp": 400,
+      "xp_multiplier": 0.74,
+      "hardness": 50,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Rubium",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 46,
+      "rock_hp": 100,
+      "xp_multiplier": 0.74,
+      "hardness": 0,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Runite",
+      "output": "Runite ore",
+      "ge_names": [
+        "Runite ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 50,
+      "rock_hp": 600,
+      "xp_multiplier": 0.76,
+      "hardness": 75,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        56,
+        58
+      ],
+      "double_ore_levels": [
+        53
+      ],
+      "geode": "Sedimentary",
+      "geode_chance_levels": [
+        50,
+        56,
+        58
+      ],
+      "spirit_name": "Runite stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 3,
+      "bars": {
+        "Rune bar": 1
+      }
+    },
+    {
+      "wiki_label": "Mineral deposit",
+      "output": null,
+      "ge_names": [
+        "Sandstone (1kg)",
+        "Sandstone (2kg)",
+        "Sandstone (5kg)",
+        "Sandstone (10kg)"
+      ],
+      "avg_value_is_computed": false,
+      "level": 50,
+      "rock_hp": 150,
+      "xp_multiplier": 0.76,
+      "hardness": 75,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Orichalcite",
+      "output": "Orichalcite ore",
+      "ge_names": [
+        "Orichalcite ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 60,
+      "rock_hp": 1000,
+      "xp_multiplier": 0.78,
+      "hardness": 105,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        64
+      ],
+      "double_ore_levels": [
+        62
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        60,
+        64
+      ],
+      "spirit_name": "Orichalcite stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 3,
+      "bars": {
+        "Orikalkum bar": 1
+      }
+    },
+    {
+      "wiki_label": "Drakolith",
+      "output": "Drakolith",
+      "ge_names": [
+        "Drakolith"
+      ],
+      "avg_value_is_computed": false,
+      "level": 60,
+      "rock_hp": 1000,
+      "xp_multiplier": 0.78,
+      "hardness": 105,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        64
+      ],
+      "double_ore_levels": [
+        62
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        60,
+        64
+      ],
+      "spirit_name": "Drakolith stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 3,
+      "bars": {
+        "Orikalkum bar": 1
+      }
+    },
+    {
+      "wiki_label": "Lava Flow Mine",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 68,
+      "rock_hp": 200000,
+      "xp_multiplier": 0.78,
+      "hardness": 105,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Necrite",
+      "output": "Necrite ore",
+      "ge_names": [
+        "Necrite ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 70,
+      "rock_hp": 1300,
+      "xp_multiplier": 0.8,
+      "hardness": 140,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        75
+      ],
+      "double_ore_levels": [
+        76
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        70,
+        75
+      ],
+      "spirit_name": "Necrite stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 3,
+      "bars": {
+        "Necronium bar": 1
+      }
+    },
+    {
+      "wiki_label": "Phasmatite",
+      "output": "Phasmatite",
+      "ge_names": [
+        "Phasmatite"
+      ],
+      "avg_value_is_computed": false,
+      "level": 70,
+      "rock_hp": 1300,
+      "xp_multiplier": 0.8,
+      "hardness": 140,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        75
+      ],
+      "double_ore_levels": [
+        76
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        70,
+        75
+      ],
+      "spirit_name": "Phasmatite stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 3,
+      "bars": {
+        "Necronium bar": 1
+      }
+    },
+    {
+      "wiki_label": "Concentrated Coal",
+      "output": "Coal",
+      "ge_names": [
+        "Coal"
+      ],
+      "avg_value_is_computed": false,
+      "level": 70,
+      "rock_hp": 500,
+      "xp_multiplier": 0.8,
+      "hardness": 140,
+      "ore_per_rock": 5,
+      "core": true,
+      "crit_chance_levels": [
+        25
+      ],
+      "double_ore_levels": [
+        27
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        23,
+        70
+      ],
+      "spirit_name": "Coal stone spirit",
+      "spirits_per_rock": 5,
+      "varrock_tiers": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "varrock_potency_tier": 1,
+      "bars": {
+        "Steel bar": 1,
+        "Mithril bar": 1
+      }
+    },
+    {
+      "wiki_label": "Living rock remains",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 73,
+      "rock_hp": 1300,
+      "xp_multiplier": 0.8,
+      "hardness": 140,
+      "ore_per_rock": 11,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Soft clay",
+      "output": "Soft clay",
+      "ge_names": [
+        "Soft clay"
+      ],
+      "avg_value_is_computed": false,
+      "level": 75,
+      "rock_hp": 75,
+      "xp_multiplier": 0.66,
+      "hardness": 0,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Solid crystal",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 75,
+      "rock_hp": 800,
+      "xp_multiplier": 0.8,
+      "hardness": 105,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Prifddinas gem rock",
+      "output": null,
+      "ge_names": [
+        "Uncut sapphire",
+        "Uncut emerald",
+        "Uncut ruby",
+        "Uncut diamond",
+        "Uncut dragonstone"
+      ],
+      "avg_value_is_computed": true,
+      "level": 75,
+      "rock_hp": 1150,
+      "xp_multiplier": 0.8,
+      "hardness": 140,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Banite",
+      "output": "Banite ore",
+      "ge_names": [
+        "Banite ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 80,
+      "rock_hp": 1700,
+      "xp_multiplier": 0.82,
+      "hardness": 180,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        81
+      ],
+      "double_ore_levels": [
+        82,
+        86
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        80,
+        81
+      ],
+      "spirit_name": "Banite stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "varrock_potency_tier": 4,
+      "bars": {
+        "Bane bar": 2
+      }
+    },
+    {
+      "wiki_label": "Concentrated Gold",
+      "output": "Gold ore",
+      "ge_names": [
+        "Gold ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 80,
+      "rock_hp": 750,
+      "xp_multiplier": 0.82,
+      "hardness": 180,
+      "ore_per_rock": 5,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": "Gold stone spirit",
+      "spirits_per_rock": 5,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Gold bar": 1
+      }
+    },
+    {
+      "wiki_label": "Lava Flow Mine Geyser",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 80,
+      "rock_hp": 1,
+      "xp_multiplier": 0.78,
+      "hardness": 185,
+      "ore_per_rock": 0,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Red sandstone (Oo'glog)",
+      "output": "Potion flask",
+      "ge_names": [
+        "Potion flask"
+      ],
+      "avg_value_is_computed": false,
+      "level": 81,
+      "rock_hp": 700,
+      "xp_multiplier": 0.5,
+      "hardness": 180,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Red sandstone (Sophanem)",
+      "output": "Potion flask",
+      "ge_names": [
+        "Potion flask"
+      ],
+      "avg_value_is_computed": false,
+      "level": 81,
+      "rock_hp": 650,
+      "xp_multiplier": 0.5,
+      "hardness": 180,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Meteorite",
+      "output": "Meteorite chunk",
+      "ge_names": [
+        "Meteorite chunk"
+      ],
+      "avg_value_is_computed": false,
+      "level": 85,
+      "rock_hp": 600,
+      "xp_multiplier": 0.94,
+      "hardness": 125,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Crystal-flecked sandstone (Ithell)",
+      "output": "Crystal flask",
+      "ge_names": [
+        "Crystal flask"
+      ],
+      "avg_value_is_computed": false,
+      "level": 81,
+      "rock_hp": 800,
+      "xp_multiplier": 0.5,
+      "hardness": 180,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Crystal-flecked sandstone (Meilyr)",
+      "output": "Crystal flask",
+      "ge_names": [
+        "Crystal flask"
+      ],
+      "avg_value_is_computed": false,
+      "level": 81,
+      "rock_hp": 750,
+      "xp_multiplier": 0.5,
+      "hardness": 180,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Seren stone",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 89,
+      "rock_hp": 2000,
+      "xp_multiplier": 1.2,
+      "hardness": 140,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Light animica",
+      "output": "Light animica",
+      "ge_names": [
+        "Light animica"
+      ],
+      "avg_value_is_computed": false,
+      "level": 90,
+      "rock_hp": 2000,
+      "xp_multiplier": 0.84,
+      "hardness": 225,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        91,
+        97
+      ],
+      "double_ore_levels": [
+        92,
+        98
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        90,
+        91,
+        97
+      ],
+      "spirit_name": "Light animica stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "varrock_potency_tier": 4,
+      "bars": {
+        "Elder rune bar": 1
+      }
+    },
+    {
+      "wiki_label": "Dark animica",
+      "output": "Dark animica",
+      "ge_names": [
+        "Dark animica"
+      ],
+      "avg_value_is_computed": false,
+      "level": 90,
+      "rock_hp": 2000,
+      "xp_multiplier": 0.84,
+      "hardness": 225,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        91,
+        97
+      ],
+      "double_ore_levels": [
+        92,
+        98
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        90,
+        91,
+        97
+      ],
+      "spirit_name": "Dark animica stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "varrock_potency_tier": 4,
+      "bars": {
+        "Elder rune bar": 1
+      }
+    },
+    {
+      "wiki_label": "Salty crabletine",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 90,
+      "rock_hp": 800,
+      "xp_multiplier": 0.78,
+      "hardness": 185,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Salty crablet",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 90,
+      "rock_hp": 1200,
+      "xp_multiplier": 0.82,
+      "hardness": 185,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Alaea crablet",
+      "output": null,
+      "ge_names": [],
+      "avg_value_is_computed": false,
+      "level": 97,
+      "rock_hp": 800,
+      "xp_multiplier": 1.5,
+      "hardness": 185,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Novite",
+      "output": "Novite ore",
+      "ge_names": [
+        "Novite ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 100,
+      "rock_hp": 3000,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        104,
+        109
+      ],
+      "double_ore_levels": [
+        103,
+        107
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        100,
+        108
+      ],
+      "spirit_name": "Primal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Primal bar": 1
+      }
+    },
+    {
+      "wiki_label": "Bathus",
+      "output": "Bathus ore",
+      "ge_names": [
+        "Bathus ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 100,
+      "rock_hp": 3000,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        104,
+        109
+      ],
+      "double_ore_levels": [
+        103,
+        107
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        100,
+        108
+      ],
+      "spirit_name": "Primal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Primal bar": 1
+      }
+    },
+    {
+      "wiki_label": "Marmaros",
+      "output": "Marmaros ore",
+      "ge_names": [
+        "Marmaros ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 100,
+      "rock_hp": 3000,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        104,
+        109
+      ],
+      "double_ore_levels": [
+        103,
+        107
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        100,
+        108
+      ],
+      "spirit_name": "Primal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Primal bar": 1
+      }
+    },
+    {
+      "wiki_label": "Kratonium",
+      "output": "Kratonium ore",
+      "ge_names": [
+        "Kratonium ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 100,
+      "rock_hp": 3000,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        104,
+        109
+      ],
+      "double_ore_levels": [
+        103,
+        107
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        100,
+        108
+      ],
+      "spirit_name": "Primal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Primal bar": 1
+      }
+    },
+    {
+      "wiki_label": "Fractite",
+      "output": "Fractite ore",
+      "ge_names": [
+        "Fractite ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 100,
+      "rock_hp": 3000,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        104,
+        109
+      ],
+      "double_ore_levels": [
+        103,
+        107
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        100,
+        108
+      ],
+      "spirit_name": "Primal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Primal bar": 1
+      }
+    },
+    {
+      "wiki_label": "Zephyrium",
+      "output": "Zephyrium ore",
+      "ge_names": [
+        "Zephyrium ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 100,
+      "rock_hp": 3000,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        104,
+        109
+      ],
+      "double_ore_levels": [
+        103,
+        107
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        100,
+        108
+      ],
+      "spirit_name": "Primal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Primal bar": 1
+      }
+    },
+    {
+      "wiki_label": "Argonite",
+      "output": "Argonite ore",
+      "ge_names": [
+        "Argonite ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 100,
+      "rock_hp": 3000,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        104,
+        109
+      ],
+      "double_ore_levels": [
+        103,
+        107
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        100,
+        108
+      ],
+      "spirit_name": "Primal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Primal bar": 1
+      }
+    },
+    {
+      "wiki_label": "Katagon",
+      "output": "Katagon ore",
+      "ge_names": [
+        "Katagon ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 100,
+      "rock_hp": 3000,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        104,
+        109
+      ],
+      "double_ore_levels": [
+        103,
+        107
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        100,
+        108
+      ],
+      "spirit_name": "Primal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Primal bar": 1
+      }
+    },
+    {
+      "wiki_label": "Gorgonite",
+      "output": "Gorgonite ore",
+      "ge_names": [
+        "Gorgonite ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 100,
+      "rock_hp": 3000,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        104,
+        109
+      ],
+      "double_ore_levels": [
+        103,
+        107
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        100,
+        108
+      ],
+      "spirit_name": "Primal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Primal bar": 1
+      }
+    },
+    {
+      "wiki_label": "Promethium",
+      "output": "Promethium ore",
+      "ge_names": [
+        "Promethium ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 100,
+      "rock_hp": 3000,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": true,
+      "crit_chance_levels": [
+        104,
+        109
+      ],
+      "double_ore_levels": [
+        103,
+        107
+      ],
+      "geode": "Igneous",
+      "geode_chance_levels": [
+        100,
+        108
+      ],
+      "spirit_name": "Primal stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Primal bar": 1
+      }
+    },
+    {
+      "wiki_label": "Calcified fungus",
+      "output": "Calcified fungus",
+      "ge_names": [
+        "Calcified fungus"
+      ],
+      "avg_value_is_computed": false,
+      "level": 88,
+      "rock_hp": 1800,
+      "xp_multiplier": 0.82,
+      "hardness": 140,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Enriched calcified fungus",
+      "output": "Enriched calcified fungus",
+      "ge_names": [
+        "Enriched calcified fungus"
+      ],
+      "avg_value_is_computed": false,
+      "level": 92,
+      "rock_hp": 1900,
+      "xp_multiplier": 0.84,
+      "hardness": 225,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Platinum",
+      "output": "Platinum ore",
+      "ge_names": [
+        "Platinum ore"
+      ],
+      "avg_value_is_computed": false,
+      "level": 104,
+      "rock_hp": 1900,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": "Platinum stone spirit",
+      "spirits_per_rock": 1,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": {
+        "Platinum bar": 1
+      }
+    },
+    {
+      "wiki_label": "Porcelain clay",
+      "output": "Porcelain clay",
+      "ge_names": [
+        "Porcelain clay"
+      ],
+      "avg_value_is_computed": false,
+      "level": 102,
+      "rock_hp": 1800,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 1,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    },
+    {
+      "wiki_label": "Soft porcelain clay",
+      "output": "Soft porcelain clay",
+      "ge_names": [
+        "Soft porcelain clay"
+      ],
+      "avg_value_is_computed": false,
+      "level": 102,
+      "rock_hp": 1800,
+      "xp_multiplier": 0.86,
+      "hardness": 275,
+      "ore_per_rock": 2,
+      "core": false,
+      "crit_chance_levels": [],
+      "double_ore_levels": [],
+      "geode": null,
+      "geode_chance_levels": [],
+      "spirit_name": null,
+      "spirits_per_rock": 0,
+      "varrock_tiers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "varrock_potency_tier": null,
+      "bars": null
+    }
+  ]
+}
