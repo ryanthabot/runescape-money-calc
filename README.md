@@ -262,6 +262,35 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   artefacts cannot be priced, and an artefact with no disassembly profile is listed
   with its reason. Chronotes, excavation-speed mechanics and damaged artefacts are
   not covered. No screen yet. Data from the RuneScape Wiki.
+- **Woodcutting money-maker** — `GET
+  /api/calculators/skill/woodcutting?hatchet=&outfit=&beaver=&crystallise=&level=&actions_per_hour=`
+  prices every tree's logs sold at live prices, one row per tree that yields a logs
+  item: the wiki's own Woodcutting chance calculator (Calculator:Woodcutting/Chance with
+  Module:Woodcutting chance calculator and its TreeData/HatchetData tables, each recorded
+  with its revision in `backend/src/data/woodcutting-calculator.json`) gives the row's
+  success chance from its own low/high roll formula over the chosen hatchet's power, the
+  wiki-stated level and XP per cut log, and the Logs/hr, XP/hr and GP/hr columns at the
+  calculator's own rate (6000 ticks an hour over the 4-tick chop delay, 1500 attempts) —
+  `?actions_per_hour=` replaces the rate with the player's own assumption, and the
+  expected profit per action (the chance-weighted log sale) multiplies it. The boost
+  toggles are the effects the recorded module states quantities for: `hatchet=` (17
+  primary tiers, the proficiency hatchets' +20 from level 106), `outfit=` (the Nature's
+  sentinel outfit's 1.05 high-roll multiplier, its elite form's 1.07), `beaver=` (the
+  familiar's additive chance bonus, the module's own formula) and `crystallise=` (the
+  1.2 — or 1.4 with Light Form — XP multiplier on the trees it reaches; the module
+  changes XP only, and the transcription keeps that and names it). `level=` filters by
+  each tree's own requirement (the calculator's 1-110 range, default its own 99, so the
+  Eternal magic tree joins from 100). An unknown price answers `prices_known: false`
+  with null figures, never 0. Rows Methods already prices (the Magic tree's
+  chopping-magic-logs row) are never served and named in not_covered beside the sawmill
+  step (logs to planks) whose own wiki calculator no longer exists — the wiki answered
+  missingtitle at the record instant — and the form's other boosts (the Honed perk,
+  skillchompas, the Ring of Whispers, the Overgrown idol, the Menaphos reputation,
+  Sana's fyrtorch, the Perfect juju potion, the incense sticks). `?profile=<name>`
+  checks each tree's wiki-stated Woodcutting level against a stored character and
+  `&can_do=1` keeps only what it can chop. Its rendered sample rows are pinned in
+  `backend/test/fixtures/woodcutting-calculator.json` (calculator revision 37206536).
+  No screen yet. Data from the RuneScape Wiki.
 - **Skill XP calculator** — `GET /api/calculators/xp?skill=&from=&to=` answers what
   reaching a level range in one skill costs and how long it takes. It takes a skill and
   a level range, converts it to XP with the shared XP curve, and ranks that skill's
@@ -301,11 +330,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   parent labels spanning their subquests), so a method behind an uncompleted quest is
   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
   character can do; an unknown profile is 404. The guides list, the machine calculators
-  and the four skill money-makers take the same parameters (see Guides, Calculators):
+  and the five skill money-makers take the same parameters (see Guides, Calculators):
   the drop calculator's monster versions (a members-only monster is one the profile
   cannot check — membership is not stored — so it is reported, never filtered), the
   farming seed's stored level (the character's own level then defaults the yield
-  input), the archaeology collections and the smithing rows. Item-possession filtering
+  input), the archaeology collections, the smithing rows and the woodcutting tree
+  rows. Item-possession filtering
   is out of scope: the app holds no inventory data. The profile's screen waits for the
   design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a

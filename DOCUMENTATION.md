@@ -1623,6 +1623,53 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
   the rows the character can smith (best-first order preserved), and an unknown
   profile answers 404 before the catalogue is read.
+- **Calculators: Woodcutting money-maker** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/woodcuttingProfit.js`): `GET /api/calculators/skill/woodcutting?hatchet=&outfit=&beaver=&crystallise=&level=&actions_per_hour=`
+  transcribes the wiki's own static Woodcutting chance calculator — Calculator:Woodcutting/Chance
+  backed by Module:Woodcutting chance calculator, whose tree table is Module:SkillUtils/TreeData and
+  whose hatchet table is Module:SkillUtils/HatchetData, each with its recorded revision in
+  `backend/src/data/woodcutting-calculator.json` — and prices every tree's logs sold live: one row
+  per tree that yields a logs item (the output log, the wiki-stated Woodcutting level and XP per cut
+  log, and the row's success chance from the module's own low/high roll formula over the chosen
+  hatchet's power), with the calculator's own Logs/hr, XP/hr and GP/hr columns computed at the
+  calculator's own rate (6000 ticks an hour over the 4-tick chop delay) and the live catalogue price.
+  One action is one chop attempt: the row's expected profit per action is the success chance times
+  the log's sale price, and its per-hour figure is that times the rate — `?actions_per_hour=` replaces
+  the calculator's own 1500 with the player's assumption, never a measured rate. The boost toggles
+  are the effects the recorded module states quantities for: `hatchet=` (one of the form's 17 primary
+  tiers; the Primal and Bloom and blight proficiency hatchets gain their stated +20 power from level
+  106), `outfit=` (the Nature's sentinel outfit's stated 1.05 high-roll multiplier, its elite form's
+  1.07, floored the way the module applies it), `beaver=` (the familiar's additive chance bonus, the
+  module's own `floor(2 × floor(10 × (high − low) / 98) / 10)`) and `crystallise=` (the stated 1.2,
+  or 1.4 with Light Form, XP multiplier on the trees it can be cast on — the recorded module changes
+  XP only, and its GP/hr column is unchanged, which the transcription keeps and names). `level=`
+  filters the rows by the tree's own requirement like the calculator does (its 1-110 range, default
+  its own 99, so the Eternal magic tree joins from 100) and feeds the interpolation and the
+  proficiency rule. Rows rank best-first by profit per hour with unpriced last (`prices_known:
+  false`, the reason beside them, never a folded 0 — the catalogue's 0 "no price" encoding included).
+  It complements Methods and never duplicates one: the Magic tree's row is Methods' own
+  chopping-magic-logs money-maker and is never served (the transcription keeps it, and `not_covered`
+  names it), and the sawmill step (logs to planks) is not covered — the wiki's own calculator for it
+  (Calculator:Woodcutting/Special logs) no longer exists, the wiki answering missingtitle when the
+  route's sources were recorded on 2027-01-01, so there is no recorded calculator to transcribe; the
+  log-consuming steps the Fletching money-maker prices stay that route's. The calculator's XP-only
+  trees (Ivy, the Crystal tree, the Overgrown idol) produce no logs item and are priced by nothing
+  here; the boosts the form offers beyond the route's toggles (the Honed perk ranks, the skillchompa
+  tiers, the Ring of Whispers, the Overgrown idol boost, the Menaphos reputation, Sana's fyrtorch,
+  the Perfect juju potion, the incense sticks' potencies) and the page's own exclusions (felling,
+  moving and banking time, Signs of the Porter, Divine charge, non-chance passives) are named in
+  `not_covered`. With `?profile=` every row gains its verdict from its wiki-stated Woodcutting level
+  (the shared requirement matcher's `can_do`/`missing_requirements`/`uncheckable_requirements`);
+  `can_do=1` keeps only the trees the character can chop (best-first order preserved), and an
+  unknown profile answers 404 before the catalogue is read. The recorded fixture
+  `backend/test/fixtures/woodcutting-calculator.json` holds the four recorded sources and the
+  calculator's own rendered default table (level 99, the Bronze hatchet, no boosts) as sample rows —
+  the per-log prices the wiki's own GEPrices module answered the rendered GP/hr cells at the record
+  instant, derived from the render — and `backend/test/woodcuttingCalculator.test.js` pins the route
+  to them (the pins are red when an input's price moves by one coin); the recorded read went through
+  the app's own wiki client under the shared politeness budget, and tests never call the live wiki.
+  No screen yet. The GET starts no harvest, only the cached pricing path. Data from the RuneScape
+  Wiki.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
@@ -1641,10 +1688,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   calculator page waits for the design lead.
 - **Calculators: no duplicate of Methods, checked structurally**
   (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
-  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
-  and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
-  services for their stored rows), each row naming the calculator, its label, the wiki page
-  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`,
+  `services/smithingProfit.js` and `services/woodcuttingProfit.js` for the data files; `listRows()`
+  on the harvest services for their stored rows — farming seeds, drops, archaeology,
+  disassembly and the archaeology disassembly), each row naming the calculator, its label, the wiki page
+  it cites, its one skill and the items it produces. The test loads all eight calculators' rows
   and the seed + `wiki-mmg` methods the recorded harvest fixtures
   (`backend/test/fixtures/`) produce through the app's own services, and fails when a
   calculator row and a method share a wiki page (compared by the canonical title — the
@@ -2200,7 +2248,7 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   Without profile parameters every response is exactly as before; the list reads no
   catalogue, and a rejected or filtered-out request reads none either (the priced
   routes keep their normal catalogue price path, starting no harvest or wiki work).
-  The four skill money-makers take the same `?profile=<name>` and `&can_do=1` through
+  The five skill money-makers take the same `?profile=<name>` and `&can_do=1` through
   the same extracted path, their verdicts from the shared `requirementLevels.matchRequirements`
   over the skill level each row store already carries, stated as the wiki label shape
   ("Farming 64") and spread into each annotated row exactly as the methods list does
@@ -2220,8 +2268,10 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `GET /api/calculators/archaeology` and `GET /api/calculators/smithing` annotate
   every collection and smithing row from its stored level; `can_do=1` keeps only the
   can-do rows, with the archaeology `count` and `prices_known` recomputed over the
-  survivors. A profile without the skill row reports the requirement uncheckable
-  (`unknown skill`) and never filters, on all four.
+  survivors. `GET /api/calculators/skill/woodcutting` annotates every tree row from
+  its wiki-stated Woodcutting level the same way. A profile without the skill row reports
+  the requirement uncheckable
+  (`unknown skill`) and never filters, on all five.
 - **Guides filtered by the player profile** (`backend/src/routes/guides.js`, the loading
   path shared with Methods in `backend/src/services/profileFilter.js` and the answers
   built by `backend/src/services/requirementLevels.js`): `GET /api/guides?profile=<name>`
@@ -2270,6 +2320,7 @@ from documented RuneScape Wiki sources
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
 | Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
 | Archaeology disassembly money-maker | `https://runescape.wiki/w/Calculator:Archaeology/Disassembly_profit` — `Module:Restoration profit` (read 2026-12-29): the material-crate valuation (crate price less the Padded parts and Protective components a made crate costs, per the crate's component count, better crate winning) and the band rounding transcribed in `services/archaeologyDisassembly.js`, the crate sizes and auxiliary-part quantities in `backend/src/data/archaeology-crate-components.json`; served by `GET /api/calculators/archaeology/disassembly` over the `archaeology_*` and `disassembly_items` stores; recorded pins at calculator revision 37207467 |
+| Woodcutting money-maker calculator | `https://runescape.wiki/w/Calculator:Woodcutting/Chance` — `Module:Woodcutting chance calculator` with `Module:SkillUtils/TreeData` and `Module:SkillUtils/HatchetData` (read 2027-01-01, each page's revision recorded): the chance calculator's per-tree rows and its formula transcribed whole — the low/high roll interpolation (`woodcutting_low_high`, `jagex_interpolate`, `stat_roll` at the Woodcutting mult 10000), the 6000-ticks-over-4 rate, the trees' chance/ratio pairs and XP per cut log (the Big Game Hunter trees' level-for-XP rule included), and the 17 primary hatchet tiers with the proficiency hatchets' +20 from level 106 — into `backend/src/data/woodcutting-calculator.json`; the outfit multipliers (Nature's sentinel 1.05, elite 1.07), the beaver's additive formula and the crystallise XP multipliers (1.2, 1.4 with Light Form) from the recorded module's own boost tables; the sample rows are the calculator's rendered default table (level 99, the Bronze hatchet) recorded with the per-log prices its GEPrices module answered the rendered GP/hr cells. Served by `GET /api/calculators/skill/woodcutting`; recorded pins at calculator revision 37206536 in `backend/test/fixtures/woodcutting-calculator.json` |
 | community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one
