@@ -201,6 +201,32 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   annotates every row — bought bars and from scratch alike — with what a stored
   character can do and `&can_do=1` keeps
   only the rows it can smith (see Player profile).
+- **Fishing money-maker** — `GET
+  /api/calculators/skill/fishing?level=&rod=&harpoon=&cage=&net=&skillchompa=&outfit=&honed=&item_level_20=&ring=&juju=&deep_sea_buff=&menaphos=&familiar=&gws=&actions_per_hour=`
+  transcribes the wiki's own catch-chance calculator (Calculator:Fishing/Chance, its backing
+  module and data page recorded with their revisions in
+  `backend/src/data/fishing-calculator.json`) and prices every fishing spot live: each
+  spot's fish with their wiki-stated level and XP per catch, each fish's chance per attempt
+  from the calculator's own arithmetic (the low/high chance interpolated at the chosen
+  level, the boost and tool multipliers, and the rolling share the spot's earlier fish
+  leave), and the spot's expected raw-fish sale per hour at its back-to-back attempt rate —
+  the calculator's Overall GP/hr column — with profit beside it, net of the bait the wiki
+  states for the spot (fishing bait, feathers, karambwanji; one per caught fish). The
+  toggles are the boosts the calculator's formula distinguishes: the rod/harpoon/cage/net
+  upgrades (rod-o-matic, enhanced, crystal rod, Tavia's rod, dragon harpoon), the
+  shark/fury-shark outfit, a skillchompa, the Honed perk (with item level 20), the Ring of
+  Whispers, familiars, the perfect juju fishing potion, the Deep Sea Fishing buff, the
+  Menaphos reputation and the great-white toggle at the shark spot. `?level=` interpolates
+  the chances (1–104, the calculator's own range) and `?actions_per_hour=` prices at the
+  player's own attempt rate (the default is each spot's wiki rate, labelled). An unknown
+  price answers null figures with `prices_known: false` and the reason — never the 0 the
+  wiki's own GP/hr cell prices a missing fish as. Rows rank best-first by profit per hour;
+  `assumptions` and `not_covered` state the rest (the calculator's own exclusions, the
+  boosts nothing states an effect for, the waterfall's activity rewards, the fish → cooked
+  pairs cooking prices, the sale tax). `?profile=<name>` checks each spot's lowest fish
+  level against a stored character and `&can_do=1` keeps only what it can fish. The
+  rendered sample rows are pinned in `backend/test/fixtures/fishing-calculator.json`
+  (revision 37011171). No screen yet. Data from the RuneScape Wiki.
 - **PvM drop value** — `GET /api/calculators/drops?monster=&kills_per_hour=` prices a
   monster page's harvested drop table at live prices: expected value per kill over the
   exactly-known lines, and value per hour at the player's own kill rate. Each line

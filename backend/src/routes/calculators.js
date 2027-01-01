@@ -12,6 +12,7 @@ const { badRequest, parseIntParam } = require('../middleware/queryParams');
 const { taxOnSale } = require('../services/geTax');
 const archaeologyCost = require('../services/archaeologyCost');
 const archaeologyDisassembly = require('../services/archaeologyDisassembly');
+const fishingProfit = require('../services/fishingProfit');
 const { compareCodeUnits } = require('../services/compareCodeUnits');
 const { ensureSeeded } = require('../services/methodsSeed');
 const { decorateMethod, loadItemIndex } = require('../services/methodView');
@@ -2717,6 +2718,395 @@ router.get('/disassembly', async (req, res, next) => {
         'A special material\'s materials per hour extrapolates the wiki module\'s 3000 disassemblies an hour.'
       ]
     });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Fishing money-maker ---------------------------------------------------
+//
+// GET /api/calculators/skill/fishing?level=&rod=&harpoon=&cage=&net=
+//   &skillchompa=&outfit=&honed=&item_level_20=&ring=&juju=&deep_sea_buff=
+//   &menaphos=&familiar=&gws=&actions_per_hour=
+//
+// The wiki's own catch-chance calculator (Calculator:Fishing/Chance, backed
+// by Module:Fishing chance calculator and its data page) transcribed in
+// backend/src/data/fishing-calculator.json and priced live: one row per
+// fishing spot, each fish's chance per attempt the module's own arithmetic
+// (the interpolation of its stated low/high chance at the chosen level, the
+// boost and tool multipliers, the rolling share the spot's earlier fish
+// leave it), the spot's expected raw-fish sale per hour at its back-to-back
+// attempt rate — the calculator's Overall GP/hr column, gross of bait — and
+// profit beside it, net of the bait the wiki states for the spot.
+//
+// The boost toggles are the effects the module's formula distinguishes
+// (its own form fields); bait cost is the Fishing page's stated per-catch
+// consumption. An unknown price answers null figures with prices_known:
+// false, never the 0 the wiki's own GP/hr cell folds a missing price into.
+
+const FISHING_WIKI = {
+  page: fishingProfit.WIKI_PAGE,
+  url: 'https://runescape.wiki/w/Calculator:Fishing%2FChance',
+  module: 'Module:Fishing chance calculator',
+  module_url: 'https://runescape.wiki/w/Module:Fishing%20chance%20calculator',
+  data: 'Module:Fishing chance calculator/data',
+  data_url: 'https://runescape.wiki/w/Module:Fishing_chance_calculator/data',
+  revision_id: fishingProfit.data.source.revision_id,
+  revision_timestamp: fishingProfit.data.source.revision_timestamp,
+  module_revision_id: fishingProfit.data.source.module_revision_id,
+  data_revision_id: fishingProfit.data.source.data_revision_id,
+  accessed: fishingProfit.data.source.accessed
+};
+
+// The calculator form's own choice fields (the option slugs the
+// transcription's multiplier tables key on; 'standard'/'none' add nothing).
+const FISHING_CHOICES = {
+  rod: ['standard', 'rod_o_matic', 'enhanced_rod_o_matic', 'crystal_rod', 'tavias_rod'],
+  harpoon: ['standard', 'rod_o_matic', 'enhanced_rod_o_matic', 'dragon_harpoon'],
+  cage: ['standard', 'rod_o_matic', 'enhanced_rod_o_matic'],
+  net: ['standard', 'rod_o_matic', 'enhanced_rod_o_matic'],
+  skillchompa: ['none', 'cobalt', 'viridian', 'azure', 'crimson', 'crystal'],
+  outfit: ['none', 'shark', 'fury_shark'],
+  familiar: ['none', 'granite_crab', 'ibis', 'granite_lobster']
+};
+
+const FISHING_DEFAULTS = {
+  rod: 'standard',
+  harpoon: 'standard',
+  cage: 'standard',
+  net: 'standard',
+  skillchompa: 'none',
+  outfit: 'none',
+  familiar: 'none',
+  honed: 0
+};
+
+// Optional actions-per-hour assumption: a positive number (decimals are a
+// real assumption, like the drops calculator's kills per hour). Absent means
+// each spot's own back-to-back wiki rate.
+function parseFishingActionsPerHour(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(str)) {
+    return { ok: false, message: 'actions_per_hour must be a positive number' };
+  }
+  const value = Number(str);
+  if (!Number.isFinite(value) || value <= 0 || value > fishingProfit.MAX_ACTIONS_PER_HOUR) {
+    return {
+      ok: false,
+      message: `actions_per_hour must be greater than 0 and at most ${fishingProfit.MAX_ACTIONS_PER_HOUR}`
+    };
+  }
+  return { ok: true, value };
+}
+
+// One figure's view from the price view that answered it: the value with its
+// own kind and the age of its source; an unknown price keeps its kind and
+// answers no instant (the unknown price's own shape).
+function fishingFigure(view, value) {
+  if (value === null || value === undefined) {
+    return {
+      value: null,
+      kind: view ? view.kind : 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    };
+  }
+  return { value, kind: view.kind, fetched_at: view.fetched_at, age_seconds: view.age_seconds };
+}
+
+// One computed spot into the served row shape: the fish with their catalogue
+// items, chances and per-hour rates, the Nothing remainder, the bait the
+// wiki states, and the expected XP and money figures — each money total
+// aged by the stalest instant among the priced inputs that entered it (the
+// farming profits' rule).
+function decorateFishingSpot(computed, itemsByName, viewsByName) {
+  const viewFor = (name) => viewsByName.get(name) || null;
+  const itemFor = (name) => itemsByName.get(name) || null;
+  const ageViews = [
+    ...computed.fish.map((fish) => viewFor(fish.item_name)),
+    ...(computed.bait ? [viewFor(computed.bait.name)] : [])
+  ].filter(Boolean);
+
+  const bait =
+    computed.bait === null
+      ? null
+      : (() => {
+          const item = itemFor(computed.bait.name);
+          return {
+            role: 'bait',
+            name: computed.bait.name,
+            id: item ? item.id : null,
+            icon: getIconUrl(item && item.icon, computed.bait.name),
+            wiki_url: pageUrl(computed.bait.name),
+            quantity_per_catch: computed.bait.quantity_per_catch,
+            price: fishingFigure(viewFor(computed.bait.name), computed.bait.price),
+            cost_per_hour:
+              computed.bait.cost_per_hour === null
+                ? null
+                : {
+                    value: round2(computed.bait.cost_per_hour),
+                    kind: 'live-computed',
+                    ...totalAgeMeta(computed.bait.cost_per_hour, ageViews)
+                  }
+          };
+        })();
+
+  return {
+    spot: computed.spot,
+    tool: computed.tool,
+    level: computed.level,
+    fish: computed.fish.map((fish) => {
+      const item = itemFor(fish.item_name);
+      const view = viewFor(fish.item_name);
+      return {
+        name: fish.text,
+        item: {
+          id: item ? item.id : null,
+          name: fish.item_name,
+          icon: getIconUrl(item && item.icon, fish.item_name),
+          wiki_url: pageUrl(fish.item_name)
+        },
+        level: fish.level,
+        xp_per_catch: { value: fish.xp, kind: 'wiki-stated' },
+        price: fishingFigure(view, fish.price),
+        chance_per_attempt: {
+          value: Math.round(fish.share * 1000000) / 1000000,
+          kind: "live-computed (the calculator's chance at the chosen level)"
+        },
+        catches_per_hour: Math.round(fish.fph * 100) / 100,
+        revenue_per_hour:
+          fish.revenue_per_hour === null
+            ? null
+            : {
+                value: round2(fish.revenue_per_hour),
+                kind: 'live-computed',
+                ...totalAgeMeta(fish.revenue_per_hour, view ? [view] : [])
+              }
+      };
+    }),
+    nothing:
+      computed.nothing === null
+        ? null
+        : {
+            chance_per_attempt: Math.round(computed.nothing.share * 1000000) / 1000000,
+            catches_per_hour: Math.round(computed.nothing.fph * 100) / 100
+          },
+    bait,
+    actions_per_hour: {
+      value: computed.attempts_per_hour,
+      kind: computed.actions_overridden ? 'user-entered' : 'wiki ticks assumed back-to-back'
+    },
+    xp_per_action: {
+      value: round2(computed.xp_per_attempt),
+      kind: 'live-computed (expected Fishing XP per attempt)'
+    },
+    xp_per_hour: { value: round2(computed.xp_per_hour), kind: 'live-computed' },
+    revenue_per_hour:
+      computed.revenue_per_hour === null
+        ? null
+        : {
+            value: round2(computed.revenue_per_hour),
+            kind: 'live-computed',
+            ...totalAgeMeta(computed.revenue_per_hour, ageViews)
+          },
+    bait_cost_per_hour:
+      computed.bait === null || computed.bait.cost_per_hour === null
+        ? null
+        : {
+            value: round2(computed.bait.cost_per_hour),
+            kind: 'live-computed',
+            ...totalAgeMeta(computed.bait.cost_per_hour, ageViews)
+          },
+    profit_per_action:
+      computed.profit_per_attempt === null
+        ? null
+        : {
+            value: round2(computed.profit_per_attempt),
+            kind: 'live-computed',
+            ...totalAgeMeta(computed.profit_per_attempt, ageViews)
+          },
+    profit_per_hour:
+      computed.profit_per_hour === null
+        ? null
+        : {
+            value: round2(computed.profit_per_hour),
+            kind: computed.actions_overridden
+              ? 'live-computed (assumed actions per hour)'
+              : 'live-computed',
+            ...totalAgeMeta(computed.profit_per_hour, ageViews)
+          },
+    prices_known: computed.prices_known,
+    unpriced_reason: computed.unpriced_reason
+  };
+}
+
+router.get('/skill/fishing', async (req, res, next) => {
+  try {
+    const levelParam = parseIntParam(req.query.level, 'level', {
+      min: fishingProfit.LEVEL_MIN,
+      max: fishingProfit.LEVEL_MAX
+    });
+    if (!levelParam.ok) return badRequest(res, levelParam.message);
+    const rod = parseFarmingChoice(req.query.rod, FISHING_CHOICES.rod, 'rod');
+    if (!rod.ok) return badRequest(res, rod.message);
+    const harpoon = parseFarmingChoice(req.query.harpoon, FISHING_CHOICES.harpoon, 'harpoon');
+    if (!harpoon.ok) return badRequest(res, harpoon.message);
+    const cage = parseFarmingChoice(req.query.cage, FISHING_CHOICES.cage, 'cage');
+    if (!cage.ok) return badRequest(res, cage.message);
+    const net = parseFarmingChoice(req.query.net, FISHING_CHOICES.net, 'net');
+    if (!net.ok) return badRequest(res, net.message);
+    const skillchompa = parseFarmingChoice(req.query.skillchompa, FISHING_CHOICES.skillchompa, 'skillchompa');
+    if (!skillchompa.ok) return badRequest(res, skillchompa.message);
+    const outfit = parseFarmingChoice(req.query.outfit, FISHING_CHOICES.outfit, 'outfit');
+    if (!outfit.ok) return badRequest(res, outfit.message);
+    const familiar = parseFarmingChoice(req.query.familiar, FISHING_CHOICES.familiar, 'familiar');
+    if (!familiar.ok) return badRequest(res, familiar.message);
+    const honed = parseIntParam(req.query.honed, 'honed', { min: 0, max: fishingProfit.HONED_MAX });
+    if (!honed.ok) return badRequest(res, honed.message);
+    const itemLevel20 = parseFarmingToggle(req.query.item_level_20, 'item_level_20');
+    if (!itemLevel20.ok) return badRequest(res, itemLevel20.message);
+    const ring = parseFarmingToggle(req.query.ring, 'ring');
+    if (!ring.ok) return badRequest(res, ring.message);
+    const juju = parseFarmingToggle(req.query.juju, 'juju');
+    if (!juju.ok) return badRequest(res, juju.message);
+    const deepSeaBuff = parseFarmingToggle(req.query.deep_sea_buff, 'deep_sea_buff');
+    if (!deepSeaBuff.ok) return badRequest(res, deepSeaBuff.message);
+    const menaphos = parseFarmingToggle(req.query.menaphos, 'menaphos');
+    if (!menaphos.ok) return badRequest(res, menaphos.message);
+    const gws = parseFarmingToggle(req.query.gws, 'gws');
+    if (!gws.ok) return badRequest(res, gws.message);
+    const actionsPerHour = parseFishingActionsPerHour(req.query.actions_per_hour);
+    if (!actionsPerHour.ok) return badRequest(res, actionsPerHour.message);
+
+    // The profile is local data: an unknown name answers 404 before any
+    // catalogue work, as the other calculators do.
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
+
+    const options = {
+      level: levelParam.value === undefined ? fishingProfit.LEVEL_DEFAULT : levelParam.value,
+      rod: rod.value === undefined ? FISHING_DEFAULTS.rod : rod.value,
+      harpoon: harpoon.value === undefined ? FISHING_DEFAULTS.harpoon : harpoon.value,
+      cage: cage.value === undefined ? FISHING_DEFAULTS.cage : cage.value,
+      net: net.value === undefined ? FISHING_DEFAULTS.net : net.value,
+      skillchompa: skillchompa.value === undefined ? FISHING_DEFAULTS.skillchompa : skillchompa.value,
+      outfit: outfit.value === undefined ? FISHING_DEFAULTS.outfit : outfit.value,
+      familiar: familiar.value === undefined ? FISHING_DEFAULTS.familiar : familiar.value,
+      honed: honed.value === undefined ? FISHING_DEFAULTS.honed : honed.value,
+      itemLevel20: itemLevel20.value === undefined ? false : itemLevel20.value,
+      ring: ring.value === undefined ? false : ring.value,
+      juju: juju.value === undefined ? false : juju.value,
+      deepSeaBuff: deepSeaBuff.value === undefined ? false : deepSeaBuff.value,
+      menaphos: menaphos.value === undefined ? false : menaphos.value,
+      gws: gws.value === undefined ? false : gws.value,
+      actionsPerHour: actionsPerHour.value
+    };
+
+    // The names the served rows price: the rows are composed once with a
+    // collecting lookup so the /latest call covers exactly them, whatever
+    // the toggle choices.
+    const wanted = new Set();
+    for (const label of fishingProfit.spots()) {
+      fishingProfit.computeSpot(label, (name) => {
+        wanted.add(name);
+        return null;
+      }, options);
+    }
+
+    // The catalogue and one cached /latest call for every priced item: the
+    // route's only upstream work (the price path, nothing else).
+    const mapping = await weirdgloop.getItemMapping();
+    const byName = new Map();
+    for (const item of mapping) {
+      if (item && item.name) byName.set(String(item.name).trim().toLowerCase(), item);
+    }
+    const itemsByName = new Map();
+    const ids = [];
+    for (const name of wanted) {
+      const item = byName.get(String(name).trim().toLowerCase()) || null;
+      itemsByName.set(name, item);
+      if (item) ids.push(String(item.id));
+    }
+    const latestById = await weirdgloop.getLatestPrices(ids);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
+
+    // One price view per priced name, kept beside its value: each computed
+    // figure below ages by the stalest instant among the views that entered
+    // it, never by the catalogue's unconditionally.
+    const viewsByName = new Map();
+    for (const [name, item] of itemsByName) {
+      viewsByName.set(
+        name,
+        item
+          ? priceView(item, latestById[String(item.id)], fetchedAt, latestTimestamps[String(item.id)])
+          : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' }
+      );
+    }
+    const priceFor = (name) => {
+      const view = viewsByName.get(name);
+      return view ? view.value : null;
+    };
+
+    const rows = [];
+    for (const label of fishingProfit.spots()) {
+      const computed = fishingProfit.computeSpot(label, priceFor, options);
+      if (computed) rows.push(decorateFishingSpot(computed, itemsByName, viewsByName));
+    }
+
+    // One ranked list: priced spots before unpriced ones, best profit per
+    // hour first among the priced; the rest keep the calculator's own order.
+    rows.sort((a, b) => {
+      if (a.prices_known !== b.prices_known) return a.prices_known ? -1 : 1;
+      if (!a.prices_known) return 0;
+      return (b.profit_per_hour ? b.profit_per_hour.value : 0) - (a.profit_per_hour ? a.profit_per_hour.value : 0);
+    });
+
+    // Each row's verdict reads its own lowest fish level; can_do=1 keeps
+    // only the spots the character can fish, best-first order preserved.
+    let decorated = rows;
+    if (profileState.profile) {
+      decorated = profileVerdicts(decorated, profileState.profile, (row) =>
+        skillRequirements('Fishing', row.level)
+      );
+      if (profileState.canDo) decorated = decorated.filter((row) => row.can_do);
+    }
+
+    const body = {
+      skill: 'Fishing',
+      level: options.level,
+      rod: options.rod,
+      harpoon: options.harpoon,
+      cage: options.cage,
+      net: options.net,
+      skillchompa: options.skillchompa,
+      outfit: options.outfit,
+      familiar: options.familiar,
+      honed: options.honed,
+      item_level_20: options.itemLevel20,
+      ring: options.ring,
+      juju: options.juju,
+      deep_sea_buff: options.deepSeaBuff,
+      menaphos: options.menaphos,
+      gws: options.gws,
+      actions_per_hour: actionsPerHour.value === undefined ? null : actionsPerHour.value,
+      rows: decorated,
+      count: decorated.length,
+      ranked_by: 'profit_per_hour',
+      prices_known: decorated.length > 0 && decorated.every((row) => row.prices_known),
+      assumptions: [...fishingProfit.ASSUMPTIONS, PRICE_AGE_NOTE],
+      not_covered: fishingProfit.NOT_COVERED,
+      wiki: FISHING_WIKI
+    };
+    // The verdict's own fields (can_do, missing_requirements,
+    // uncheckable_requirements) ride at the top level, the methods row's
+    // shape; the profile's name answers beside them.
+    if (profileState.profile) {
+      body.profile = { name: profileState.profile.name };
+    }
+    res.json(body);
   } catch (error) {
     next(error);
   }

@@ -1,0 +1,783 @@
+{
+  "source": {
+    "page": "Calculator:Fishing/Chance",
+    "page_id": 786689,
+    "namespace": "Calculator",
+    "revision_id": 37011171,
+    "revision_timestamp": "2026-04-15T10:51:12Z",
+    "accessed": "2027-01-01",
+    "url": "https://runescape.wiki/w/Calculator:Fishing%2FChance",
+    "module": "Module:Fishing chance calculator",
+    "module_page_id": 784793,
+    "module_revision_id": 37011173,
+    "module_revision_timestamp": "2026-04-15T10:52:36Z",
+    "data_page": "Module:Fishing chance calculator/data",
+    "data_page_id": 784791,
+    "data_revision_id": 37333686,
+    "data_revision_timestamp": "2026-12-08T19:33:14Z",
+    "how_recorded": "One-off reads through the app's own wiki client (backend/src/services/wiki.js, apiGet action=parse / action=query prop=revisions, fetchRawPage for the data module) under the shared politeness budget; the rendered figures recorded in backend/test/fixtures/fishing-calculator.json are the calculator's own answer parsed from Template:Fishing chance calculator with the form's default inputs at the recorded revisions. Tests never call the live wiki."
+  },
+  "formula": {
+    "chance_denominator": 256,
+    "interpolation": "floor(((99 - level) * low + (level - 1) * high) / 98) — the module's jagexInterpolation: the low chance at level 1, the high chance at level 99, extrapolated beyond.",
+    "rolling_chance": "Each fish at a spot takes (1 - the earlier fish's shares) * clamp(rawChance / 256, 0, 1); the Nothing remainder is what is left.",
+    "fish_per_hour": "3600 / ((delay or 4) * 0.6) * chance — the spot's back-to-back attempts at one 0.6 s game tick per delay tick, times the fish's share.",
+    "default_delay_ticks": 4
+  },
+  "multipliers": {
+    "high_chance": {
+      "skillchompa": {
+        "cobalt": 1.01,
+        "viridian": 1.02,
+        "azure": 1.03,
+        "crimson": 1.04,
+        "crystal": 1.05
+      },
+      "outfit": {
+        "shark": 1.05,
+        "fury_shark": 1.07
+      },
+      "rod": {
+        "rod_o_matic": 1.03,
+        "enhanced_rod_o_matic": 1.04,
+        "crystal_rod": 1.08,
+        "tavias_rod": 1.14
+      },
+      "harpoon": {
+        "rod_o_matic": 1.03,
+        "enhanced_rod_o_matic": 1.04,
+        "dragon_harpoon": 1.09
+      },
+      "cage": {
+        "rod_o_matic": 1.03,
+        "enhanced_rod_o_matic": 1.04
+      },
+      "net": {
+        "rod_o_matic": 1.03,
+        "enhanced_rod_o_matic": 1.04
+      },
+      "juju": 1.1,
+      "deep_sea_buff": 1.1,
+      "menaphos": 1.1,
+      "notes": [
+        "Applied to the high chance only, floor after each, in the module's own order: skillchompa, outfit, familiar, then the juju and Deep Sea Fishing buffs, then Honed; the Menaphos reputation and the tool multipliers apply conditionally per spot after them (Menaphos first, then the tool).",
+        "The rod select reaches every rod-family tool (Fishing rod, Fly fishing rod, Barbarian rod); the harpoon select reaches Harpoon; the cage select reaches Crayfish cage and Lobster pot; the net select reaches Small and Big fishing net. The oily fishing rod and the karambwan vessel are in no tool group, so no tool multiplier ever reaches them.",
+        "Menaphos tier 8 Port district reputation reaches only the spots whose fish the data flags is_menaphos."
+      ]
+    },
+    "high_and_low_chance": {
+      "honed_per_rank": 0.02,
+      "item_level_20_factor": 1.1,
+      "note": "The Honed perk (rank 0-6) is the only low-chance multiplier: 1 + 0.02 * rank, with the rank multiplied by 1.1 first when the perk's item is level 20."
+    },
+    "virtual_levels": {
+      "ring_of_whispers": 3,
+      "familiar": {
+        "granite_crab": 1,
+        "ibis": 3,
+        "granite_lobster": 4
+      }
+    },
+    "catch_chance": {
+      "familiar": {
+        "granite_crab": 1.01,
+        "ibis": 1.02,
+        "granite_lobster": 1.03
+      },
+      "note": "The familiar also multiplies the high chance, in the skillchompa/outfit/familiar group's order."
+    }
+  },
+  "bait": {
+    "quantity_per_catch": 1,
+    "by_spot": {
+      "Net/bait: bait": "Fishing bait",
+      "Lure/bait: bait": "Fishing bait",
+      "Lure/bait: lure": "Feather",
+      "Menaphos bait": "Fishing bait",
+      "Barbarian fishing": "Feather",
+      "Karambwan": "Raw karambwanji"
+    },
+    "notes": [
+      "The Fishing page (read 2027-01-01) states the consumption: bait-fishing rods need fishing bait, 'with each fish caught using up one bait'; lure fishing needs feathers, 'each fish caught uses one feather'; and 'Fishing karambwan requires karambwanji as bait'.",
+      "The bait spots are the ones the calculator's own spot names distinguish (Net/bait: bait, Lure/bait: bait, Lure/bait: lure, Menaphos bait) plus the two the page states directly (the barbarian rod's feathers, karambwan's karambwanji). The calculator itself excludes bait from its GP/hr column; the route's profit column subtracts it."
+    ]
+  },
+  "spots": [
+    {
+      "spot": "Minnow",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Minnow",
+          "item": "Raw minnow",
+          "level": 1,
+          "xp": 12,
+          "low": 200,
+          "high": 256
+        }
+      ]
+    },
+    {
+      "spot": "Crayfish",
+      "tool": "Crayfish cage",
+      "fish": [
+        {
+          "text": "Crayfish",
+          "item": "Raw crayfish",
+          "level": 1,
+          "xp": 10,
+          "low": 64,
+          "high": 256
+        }
+      ]
+    },
+    {
+      "spot": "Net/bait: net",
+      "tool": "Small fishing net",
+      "fish": [
+        {
+          "text": "Anchovies",
+          "item": "Raw anchovies",
+          "level": 15,
+          "xp": 40,
+          "low": 24,
+          "high": 128
+        },
+        {
+          "text": "Shrimps",
+          "item": "Raw shrimps",
+          "level": 1,
+          "xp": 10,
+          "low": 64,
+          "high": 256
+        }
+      ]
+    },
+    {
+      "spot": "Net/bait: bait",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Herring",
+          "item": "Raw herring",
+          "level": 10,
+          "xp": 30,
+          "low": 24,
+          "high": 128
+        },
+        {
+          "text": "Sardine",
+          "item": "Raw sardine",
+          "level": 5,
+          "xp": 20,
+          "low": 48,
+          "high": 192
+        }
+      ]
+    },
+    {
+      "spot": "Lure/bait: lure",
+      "tool": "Fly fishing rod",
+      "fish": [
+        {
+          "text": "Salmon",
+          "item": "Raw salmon",
+          "level": 30,
+          "xp": 70,
+          "low": 16,
+          "high": 96
+        },
+        {
+          "text": "Trout",
+          "item": "Raw trout",
+          "level": 20,
+          "xp": 50,
+          "low": 32,
+          "high": 192
+        }
+      ]
+    },
+    {
+      "spot": "Lure/bait: bait",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Pike",
+          "item": "Raw pike",
+          "level": 25,
+          "xp": 60,
+          "low": 16,
+          "high": 96
+        }
+      ]
+    },
+    {
+      "spot": "Frogspawn",
+      "tool": "Small fishing net",
+      "fish": [
+        {
+          "text": "Frog spawn",
+          "item": "Frog spawn",
+          "level": 33,
+          "xp": 75,
+          "low": 16,
+          "high": 96
+        },
+        {
+          "text": "Swamp weed",
+          "item": "Swamp weed",
+          "level": 33,
+          "xp": 1,
+          "low": 10,
+          "high": 10
+        }
+      ]
+    },
+    {
+      "spot": "Cave eel",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Slimy eel",
+          "item": "Slimy eel",
+          "level": 28,
+          "xp": 65,
+          "low": 10,
+          "high": 80
+        },
+        {
+          "text": "Cave eel",
+          "item": "Raw cave eel",
+          "level": 38,
+          "xp": 80,
+          "low": 10,
+          "high": 80
+        }
+      ]
+    },
+    {
+      "spot": "Cavefish",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Cavefish",
+          "item": "Raw cavefish",
+          "level": 85,
+          "xp": 300,
+          "low": 1,
+          "high": 36,
+          "delay": 5
+        }
+      ]
+    },
+    {
+      "spot": "Rocktail",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Rocktail",
+          "item": "Raw rocktail",
+          "level": 90,
+          "xp": 380,
+          "low": 1,
+          "high": 32,
+          "delay": 5
+        }
+      ]
+    },
+    {
+      "spot": "Lobster",
+      "tool": "Lobster pot",
+      "fish": [
+        {
+          "text": "Lobster",
+          "item": "Raw lobster",
+          "level": 40,
+          "xp": 90,
+          "low": 6,
+          "high": 95
+        }
+      ]
+    },
+    {
+      "spot": "Cage/harpoon: harpoon",
+      "tool": "Harpoon",
+      "fish": [
+        {
+          "text": "Swordfish",
+          "item": "Raw swordfish",
+          "level": 50,
+          "xp": 100,
+          "low": 4,
+          "high": 48,
+          "delay": 5
+        },
+        {
+          "text": "Tuna",
+          "item": "Raw tuna",
+          "level": 35,
+          "xp": 80,
+          "low": 8,
+          "high": 64,
+          "delay": 5
+        }
+      ]
+    },
+    {
+      "spot": "Rainbow fish",
+      "tool": "Fly fishing rod",
+      "fish": [
+        {
+          "text": "Rainbow fish",
+          "item": "Raw rainbow fish",
+          "level": 38,
+          "xp": 80,
+          "low": 8,
+          "high": 64
+        }
+      ]
+    },
+    {
+      "spot": "Karambwanji",
+      "tool": "Small fishing net",
+      "fish": [
+        {
+          "text": "Karambwanji",
+          "item": "Raw karambwanji",
+          "level": 5,
+          "xp": 5,
+          "low": 100,
+          "high": 250
+        }
+      ]
+    },
+    {
+      "spot": "Karambwan",
+      "tool": "Karambwan vessel (full)",
+      "fish": [
+        {
+          "text": "Karambwan",
+          "item": "Raw karambwan",
+          "level": 65,
+          "xp": 105,
+          "low": 100,
+          "high": 250
+        }
+      ]
+    },
+    {
+      "spot": "Net/harpoon: harpoon",
+      "tool": "Harpoon",
+      "fish": [
+        {
+          "text": "Shark",
+          "item": "Raw shark",
+          "level": 76,
+          "xp": 110,
+          "low": 3,
+          "high": 40,
+          "delay": 5
+        },
+        {
+          "text": "Great white shark (shark spot)",
+          "item": "Raw great white shark",
+          "level": 80,
+          "xp": 130,
+          "low": 3,
+          "high": 40,
+          "delay": 5,
+          "is_gws_toggle": true
+        }
+      ]
+    },
+    {
+      "spot": "Big net",
+      "tool": "Big fishing net",
+      "fish": [
+        {
+          "text": "Leather boots",
+          "item": "Leather boots",
+          "level": 16,
+          "xp": 1,
+          "low": 10,
+          "high": 10
+        },
+        {
+          "text": "Seaweed",
+          "item": "Seaweed",
+          "level": 16,
+          "xp": 1,
+          "low": 10,
+          "high": 10
+        },
+        {
+          "text": "Leather gloves",
+          "item": "Leather gloves",
+          "level": 16,
+          "xp": 1,
+          "low": 10,
+          "high": 10
+        },
+        {
+          "text": "Mackerel",
+          "item": "Raw mackerel",
+          "level": 16,
+          "xp": 20,
+          "low": 46,
+          "high": 65
+        },
+        {
+          "text": "Oyster",
+          "item": "Oyster",
+          "level": 16,
+          "xp": 10,
+          "low": 3,
+          "high": 7
+        },
+        {
+          "text": "Casket",
+          "item": "Casket",
+          "level": 16,
+          "xp": 0,
+          "low": 1,
+          "high": 2
+        },
+        {
+          "text": "Cod",
+          "item": "Raw cod",
+          "level": 23,
+          "xp": 45,
+          "low": 8,
+          "high": 55
+        },
+        {
+          "text": "Bass",
+          "item": "Raw bass",
+          "level": 46,
+          "xp": 100,
+          "low": 3,
+          "high": 40
+        }
+      ]
+    },
+    {
+      "spot": "Barbarian fishing",
+      "tool": "Barbarian rod",
+      "fish": [
+        {
+          "text": "Leaping sturgeon",
+          "item": "Leaping sturgeon",
+          "level": 70,
+          "xp": 80,
+          "low": 8,
+          "high": 64
+        },
+        {
+          "text": "Leaping salmon",
+          "item": "Leaping salmon",
+          "level": 58,
+          "xp": 70,
+          "low": 16,
+          "high": 96
+        },
+        {
+          "text": "Leaping trout",
+          "item": "Leaping trout",
+          "level": 48,
+          "xp": 50,
+          "low": 32,
+          "high": 192
+        }
+      ]
+    },
+    {
+      "spot": "Lava eel",
+      "tool": "Oily fishing rod",
+      "fish": [
+        {
+          "text": "Lava eel",
+          "item": "Raw lava eel",
+          "level": 53,
+          "xp": 30,
+          "low": 16,
+          "high": 96,
+          "delay": 5
+        }
+      ]
+    },
+    {
+      "spot": "Monkfish",
+      "tool": "Small fishing net",
+      "fish": [
+        {
+          "text": "Monkfish",
+          "item": "Raw monkfish",
+          "level": 62,
+          "xp": 120,
+          "low": 48,
+          "high": 90,
+          "delay": 5
+        }
+      ]
+    },
+    {
+      "spot": "Floating crystals",
+      "tool": "Small fishing net",
+      "fish": [
+        {
+          "text": "Crystal fragment",
+          "item": "Crystal fragment",
+          "level": 75,
+          "xp": 120,
+          "low": 10,
+          "high": 70
+        }
+      ]
+    },
+    {
+      "spot": "Small crystal urchin",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Small crystal urchin",
+          "item": "Small crystal urchin",
+          "level": 93,
+          "xp": 310,
+          "low": 10,
+          "high": 55
+        }
+      ]
+    },
+    {
+      "spot": "Medium crystal urchin",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Medium crystal urchin",
+          "item": "Medium crystal urchin",
+          "level": 95,
+          "xp": 330,
+          "low": 10,
+          "high": 55
+        }
+      ]
+    },
+    {
+      "spot": "Large crystal urchin",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Large crystal urchin",
+          "item": "Large crystal urchin",
+          "level": 97,
+          "xp": 350,
+          "low": 10,
+          "high": 55
+        }
+      ]
+    },
+    {
+      "spot": "Arc rod",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Tarpon",
+          "item": "Raw tarpon",
+          "level": 90,
+          "xp": 132.5,
+          "low": 46,
+          "high": 51
+        },
+        {
+          "text": "Seerfish (rod)",
+          "item": "Raw seerfish",
+          "level": 91,
+          "xp": 145.5,
+          "low": 37,
+          "high": 40
+        }
+      ]
+    },
+    {
+      "spot": "Arc net",
+      "tool": "Big fishing net",
+      "fish": [
+        {
+          "text": "Seerfish (net)",
+          "item": "Raw seerfish",
+          "level": 91,
+          "xp": 145.5,
+          "low": 37,
+          "high": 40
+        },
+        {
+          "text": "Sillago",
+          "item": "Raw sillago",
+          "level": 92,
+          "xp": 365,
+          "low": 14,
+          "high": 17
+        }
+      ]
+    },
+    {
+      "spot": "Wobbegong",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Wobbegong",
+          "item": "Raw wobbegong",
+          "level": 96,
+          "xp": 682.5,
+          "low": 24,
+          "high": 34
+        }
+      ]
+    },
+    {
+      "spot": "Menaphos bait",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Beltfish",
+          "item": "Raw beltfish",
+          "level": 72,
+          "xp": 92,
+          "low": 7,
+          "high": 62,
+          "is_menaphos": true
+        },
+        {
+          "text": "Catfish",
+          "item": "Raw catfish",
+          "level": 60,
+          "xp": 85,
+          "low": 18,
+          "high": 80,
+          "is_menaphos": true
+        },
+        {
+          "text": "Desert sole",
+          "item": "Raw desert sole",
+          "level": 52,
+          "xp": 60,
+          "low": 28,
+          "high": 170,
+          "is_menaphos": true
+        }
+      ]
+    },
+    {
+      "spot": "Magnetic minnow",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Magnetic minnow",
+          "item": "Magnetic minnow",
+          "level": 68,
+          "xp": 140,
+          "low": -5,
+          "high": 92
+        }
+      ]
+    },
+    {
+      "spot": "Green blubber jellyfish",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Green blubber jellyfish",
+          "item": "Raw green blubber jellyfish",
+          "level": 68,
+          "xp": 165,
+          "low": 23,
+          "high": 71
+        }
+      ]
+    },
+    {
+      "spot": "Blue blubber jellyfish",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Blue blubber jellyfish",
+          "item": "Raw blue blubber jellyfish",
+          "level": 91,
+          "xp": 390,
+          "low": 1,
+          "high": 34
+        }
+      ]
+    },
+    {
+      "spot": "Sailfish",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Sailfish",
+          "item": "Raw sailfish",
+          "level": 97,
+          "xp": 400,
+          "low": 1,
+          "high": 32
+        }
+      ]
+    },
+    {
+      "spot": "Sea turtle",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Sea turtle (Deep Sea Fishing)",
+          "item": "Raw sea turtle",
+          "level": 79,
+          "xp": 240,
+          "low": -11,
+          "high": 59
+        }
+      ]
+    },
+    {
+      "spot": "Manta ray",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Manta ray (Deep Sea Fishing)",
+          "item": "Raw manta ray",
+          "level": 81,
+          "xp": 200,
+          "low": -11,
+          "high": 59
+        }
+      ]
+    },
+    {
+      "spot": "Great white shark (dsf)",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Great white shark (Deep Sea Fishing)",
+          "item": "Raw great white shark",
+          "level": 80,
+          "xp": 200,
+          "low": -11,
+          "high": 59
+        }
+      ]
+    },
+    {
+      "spot": "Ghostly sole",
+      "tool": "Fishing rod",
+      "fish": [
+        {
+          "text": "Ghostly Sole",
+          "item": "Raw ghostly sole",
+          "level": 66,
+          "xp": 130,
+          "low": 48,
+          "high": 90
+        }
+      ]
+    }
+  ]
+}
