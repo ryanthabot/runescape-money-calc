@@ -1,0 +1,134 @@
+{
+  "source": {
+    "accessed": "2027-01-01",
+    "how_recorded": "One-off reads through the app's own wiki client (backend/src/services/wiki.js: apiGet action=parse prop=wikitext|text, fetchRawPage, and action=query prop=revisions) under the shared politeness budget. The sample rows are the calculator's own rendered default table — the #invoke render of Template:Woodcutting chance calculator at the module's own defaults (Woodcutting level 99, the Bronze hatchet, no boosts), whose Chance column, Logs/hr, XP/hr and GP/hr cells are the wiki's own figures at the record instant. Tests never call the live wiki.",
+    "pages": [
+      {
+        "page": "Calculator:Woodcutting/Chance",
+        "page_id": 787293,
+        "revision_id": 37206536,
+        "revision_timestamp": "2026-10-13T17:08:41Z",
+        "url": "https://runescape.wiki/w/Calculator:Woodcutting/Chance"
+      },
+      {
+        "page": "Module:Woodcutting chance calculator",
+        "page_id": 787290,
+        "revision_id": 37206741,
+        "revision_timestamp": "2026-10-13T20:45:21Z",
+        "url": "https://runescape.wiki/w/Module:Woodcutting_chance_calculator"
+      },
+      {
+        "page": "Module:SkillUtils/TreeData",
+        "page_id": 787286,
+        "revision_id": 36706827,
+        "revision_timestamp": "2025-04-26T18:08:42Z",
+        "url": "https://runescape.wiki/w/Module:SkillUtils/TreeData"
+      },
+      {
+        "page": "Module:SkillUtils/HatchetData",
+        "page_id": 1034128,
+        "revision_id": 37345023,
+        "revision_timestamp": "2026-12-15T18:17:20Z",
+        "url": "https://runescape.wiki/w/Module:SkillUtils/HatchetData"
+      },
+      {
+        "page": "Template:Woodcutting chance calculator",
+        "page_id": 787292,
+        "revision_id": 35238218,
+        "revision_timestamp": "2020-12-07T05:16:26Z",
+        "url": "https://runescape.wiki/w/Template:Woodcutting_chance_calculator",
+        "cited_for": "the calculator's rendered default table (level 99, the Bronze hatchet, no boosts), which the sample rows pin"
+      }
+    ]
+  },
+  "prices_at_record_time": {
+    "Logs": 937,
+    "Achey tree logs": 2415,
+    "Oak logs": 1040,
+    "Willow logs": 1274,
+    "Teak logs": 305,
+    "Maple logs": 289,
+    "Bark": 4385,
+    "Acadia logs": 962,
+    "Mahogany logs": 331,
+    "Arctic pine logs": 1887,
+    "Eucalyptus logs": 936,
+    "Yew logs": 460,
+    "Magic logs": 780,
+    "Mutated vine": 12,
+    "Elder logs": 5989
+  },
+  "prices_note": "Each figure is the per-log Grand Exchange price the wiki's own Module:GEPrices/data.json answered the calculator's GP/hr cell at the record instant, derived from the rendered table: the module computes GP/hr = floor(logs-per-hour x price + 0.5) at its own rate (6000 ticks an hour over the 4-tick chop delay, so 1500 attempts an hour at the recorded module), and exactly one integer price reproduces each recorded cell. The trees whose GP/hr the wiki renders as 0 (Blisterwood logs, the Jade roots' straight and curly roots, Bloodwood logs, Bamboo, Golden bamboo, Crystal fragment, Jungle logs, Vine) are the wiki's own no-price encoding — the wiki's price module had no entry for them at the record instant — and are recorded by their absence here, so the route prices them as the honest unknown.",
+  "sample_rows": [
+    {
+      "tree": "Tree",
+      "logs": "Logs",
+      "level": 1,
+      "xp": 25,
+      "chance": 64,
+      "ratio": 31250,
+      "rendered": {
+        "chance_percent": 78.1,
+        "logs_per_hour": 1172,
+        "xp_per_hour": 29296,
+        "gp_per_hour": 1098047
+      }
+    },
+    {
+      "tree": "Hollow tree",
+      "logs": "Bark",
+      "level": 45,
+      "xp": 82.5,
+      "chance": 12,
+      "ratio": 31250,
+      "rendered": {
+        "chance_percent": 14.6,
+        "logs_per_hour": 220,
+        "xp_per_hour": 18127,
+        "gp_per_hour": 963504
+      }
+    },
+    {
+      "tree": "Elder tree",
+      "logs": "Elder logs",
+      "level": 90,
+      "xp": 425,
+      "chance": 2.5,
+      "ratio": 31250,
+      "rendered": {
+        "chance_percent": 3.1,
+        "logs_per_hour": 46,
+        "xp_per_hour": 19455,
+        "gp_per_hour": 274158
+      }
+    },
+    {
+      "tree": "Blisterwood Tree",
+      "logs": "Blisterwood logs",
+      "level": 76,
+      "xp": 265,
+      "chance": 4,
+      "ratio": 31250,
+      "rendered": {
+        "chance_percent": 4.9,
+        "logs_per_hour": 73,
+        "xp_per_hour": 19409,
+        "gp_per_hour": 0
+      }
+    },
+    {
+      "tree": "Magic tree",
+      "logs": "Magic logs",
+      "level": 80,
+      "xp": 365,
+      "chance": 3,
+      "ratio": 31250,
+      "rendered": {
+        "chance_percent": 3.7,
+        "logs_per_hour": 55,
+        "xp_per_hour": 20050,
+        "gp_per_hour": 42847
+      }
+    }
+  ]
+}
