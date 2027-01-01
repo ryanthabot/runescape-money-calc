@@ -1,0 +1,156 @@
+{
+  "source": {
+    "accessed": "2027-01-01",
+    "note": "The Firemaking money-maker transcribes the wiki's own static Firemaking calculators: Calculator:Firemaking/Burning logs (its Normal logs table — one row per log burned on a bonfire with the dwarven army axe equipped, the wiki-stated XP and the cell's own Coins per XP arithmetic, the price over the XP) and the pyre-log table its Pyre logs tab transcludes from Template:Pyre log cremation (one row per pyre log, with the remains it can cremate), plus Calculator:Firemaking/Incense sticks (its four tables: cutting a stick from two logs, coating a stick with two of its ashes, and adding a clean or a grimy herb to an ashy stick). The cutting table's XP is the calculator's own; the coating and herb steps state no XP there, so those rows carry the Firemaking and Prayer XP the Incense sticks page states beside each step. One row per calculator cell: the wiki-stated level and XP, and the names the cell's own price references name. Prices are never stored here.",
+    "pages": [
+      {
+        "page": "Calculator:Firemaking/Burning logs",
+        "page_id": 95686,
+        "revision_id": 37206483,
+        "revision_timestamp": "2026-10-13T16:09:19Z",
+        "url": "https://runescape.wiki/w/Calculator:Firemaking/Burning_logs"
+      },
+      {
+        "page": "Template:Pyre log cremation",
+        "page_id": 618470,
+        "revision_id": 36270000,
+        "revision_timestamp": "2024-01-05T16:53:49Z",
+        "url": "https://runescape.wiki/w/Template:Pyre_log_cremation"
+      },
+      {
+        "page": "Calculator:Firemaking/Incense sticks",
+        "page_id": 715448,
+        "revision_id": 35589814,
+        "revision_timestamp": "2021-10-05T07:48:39Z",
+        "url": "https://runescape.wiki/w/Calculator:Firemaking/Incense_sticks"
+      },
+      {
+        "page": "Incense sticks",
+        "page_id": 714822,
+        "revision_id": 37335258,
+        "revision_timestamp": "2026-12-09T10:39:30Z",
+        "url": "https://runescape.wiki/w/Incense_sticks"
+      }
+    ]
+  },
+  "boosts": {
+    "fired_up_pieces": {
+      "per_piece_factor": 0.02,
+      "full_set_bonus_factor": 0.01,
+      "factors": {
+        "0": 1,
+        "1": 1.02,
+        "2": 1.05
+      },
+      "note": "The hub form's own Outfit Bonus (pieces) choice, stated by the Fired up set page: each worn piece (the ring of fire, the flame gloves) adds 2% Firemaking experience, and wearing both adds a 1% set bonus, so the full set multiplies the row's stated XP by 1.05. The Burning logs page's cremation table states the same effect in its footnote ('Wearing All Fired Up set pieces will increase Firemaking experience').",
+      "wiki": {
+        "page": "Fired up set",
+        "page_id": 79176,
+        "revision_id": 36662917,
+        "revision_timestamp": "2025-02-22T22:26:38Z",
+        "url": "https://runescape.wiki/w/Fired_up_set"
+      }
+    },
+    "pyrelord": {
+      "bonus_xp": 10,
+      "tables": ["logs"],
+      "note": "The Firemaking page's stated Pyrelord effect (its Temporary boosts table and Experience boosts section): the level-46 Summoning familiar counts as a tinderbox with an additional 10 XP bonus to every log, and its boost table prices the familiar's +10 XP added after the percentage boosts (its '+5% +10 XP' column is base x 1.05 + 10). The route adds it to the burning-logs rows' stated XP only: the cremation table's own footnote names only the All Fired Up set pieces, and the incense steps state no familiar effect.",
+      "wiki": {
+        "page": "Firemaking",
+        "page_id": 269,
+        "revision_id": 37362047,
+        "revision_timestamp": "2026-12-23T08:19:30Z",
+        "url": "https://runescape.wiki/w/Firemaking"
+      }
+    }
+  },
+  "methods_outputs": ["Infernal magic incense sticks"],
+  "tables": {
+    "logs": [
+      { "log": "Logs", "level": 1, "xp": 53 },
+      { "log": "Achey tree logs", "level": 1, "xp": 53 },
+      { "log": "Oak logs", "level": 15, "xp": 88 },
+      { "log": "Willow logs", "level": 30, "xp": 105 },
+      { "log": "Teak logs", "level": 35, "xp": 120 },
+      { "log": "Maple logs", "level": 45, "xp": 135, "xp_note": "The calculator states 135 to 175 XP, dependent on the player's Firemaking level; its own Coins per XP cell divides the low end, and so does this row." },
+      { "log": "Acadia logs", "level": 47, "xp": 180 },
+      { "log": "Arctic pine logs", "level": 47, "xp": 130 },
+      { "log": "Mahogany logs", "level": 50, "xp": 180 },
+      { "log": "Eucalyptus logs", "level": 58, "xp": 195 },
+      { "log": "Yew logs", "level": 60, "xp": 220, "xp_note": "The calculator states 220 to 260 XP, dependent on the player's Firemaking level; its own Coins per XP cell divides the low end, and so does this row." },
+      { "log": "Magic logs", "level": 75, "xp": 309.5 },
+      { "log": "Corrupted magic logs", "level": 75, "xp": 319 },
+      { "log": "Elder logs", "level": 90, "xp": 450 },
+      { "log": "Eternal magic logs", "level": 100, "xp": 553 }
+    ],
+    "pyre_logs": [
+      { "log": "Pyre logs", "level": 5, "xp": 50, "remains": ["Loar remains", "Phrin remains"] },
+      { "log": "Oak pyre logs", "level": 20, "xp": 70, "remains": ["Loar remains", "Phrin remains"] },
+      { "log": "Willow pyre logs", "level": 35, "xp": 100, "remains": ["Loar remains", "Phrin remains", "Riyl remains"] },
+      { "log": "Teak pyre logs", "level": 40, "xp": 120, "remains": ["Loar remains", "Phrin remains", "Riyl remains", "Vyre corpse"] },
+      { "log": "Arctic pyre logs", "level": 47, "xp": 158, "remains": ["Loar remains", "Phrin remains", "Riyl remains", "Vyre corpse"] },
+      { "log": "Maple pyre logs", "level": 50, "xp": 175, "remains": ["Loar remains", "Phrin remains", "Riyl remains", "Vyre corpse"] },
+      { "log": "Mahogany pyre logs", "level": 55, "xp": 210, "remains": ["Loar remains", "Phrin remains", "Riyl remains", "Vyre corpse"] },
+      { "log": "Eucalyptus pyre logs", "level": 63, "xp": 246.5, "remains": ["Loar remains", "Phrin remains", "Riyl remains", "Vyre corpse", "Asyn remains"] },
+      { "log": "Yew pyre logs", "level": 65, "xp": 255, "remains": ["Loar remains", "Phrin remains", "Riyl remains", "Vyre corpse", "Asyn remains"] },
+      { "log": "Magic pyre logs", "level": 80, "xp": 404.5, "remains": ["Loar remains", "Phrin remains", "Riyl remains", "Vyre corpse", "Asyn remains", "Fiyr remains"] },
+      { "log": "Elder pyre logs", "level": 95, "xp": 450, "remains": ["Loar remains", "Phrin remains", "Riyl remains", "Vyre corpse", "Asyn remains", "Fiyr remains", "Tortured soul"] }
+    ],
+    "incense_sticks": [
+      { "log": "Logs", "log_quantity": 2, "level": 1, "xp": 16, "stick": "Wooden incense sticks" },
+      { "log": "Oak logs", "log_quantity": 2, "level": 20, "xp": 24, "stick": "Oak incense sticks" },
+      { "log": "Willow logs", "log_quantity": 2, "level": 30, "xp": 36, "stick": "Willow incense sticks" },
+      { "log": "Maple logs", "log_quantity": 2, "level": 40, "xp": 54, "stick": "Maple incense sticks" },
+      { "log": "Acadia logs", "log_quantity": 2, "level": 48, "xp": 56, "stick": "Acadia incense sticks" },
+      { "log": "Yew logs", "log_quantity": 2, "level": 65, "xp": 81, "stick": "Yew incense sticks" },
+      { "log": "Magic logs", "log_quantity": 2, "level": 75, "xp": 121, "stick": "Magic incense sticks" }
+    ],
+    "incense_ashing": [
+      { "level": 1, "stick": "Wooden incense sticks", "ash": "Impious ashes", "ash_quantity": 2, "ashed_stick": "Impious incense sticks", "xp": 16, "prayer_xp": 8 },
+      { "level": 20, "stick": "Oak incense sticks", "ash": "Impious ashes", "ash_quantity": 2, "ashed_stick": "Impious oak incense sticks", "xp": 24, "prayer_xp": 10 },
+      { "level": 30, "stick": "Willow incense sticks", "ash": "Impious ashes", "ash_quantity": 2, "ashed_stick": "Impious willow incense sticks", "xp": 36, "prayer_xp": 12 },
+      { "level": 40, "stick": "Maple incense sticks", "ash": "Accursed ashes", "ash_quantity": 2, "ashed_stick": "Accursed maple incense sticks", "xp": 54.2, "prayer_xp": 20 },
+      { "level": 48, "stick": "Acadia incense sticks", "ash": "Accursed ashes", "ash_quantity": 2, "ashed_stick": "Accursed acadia incense sticks", "xp": 56, "prayer_xp": 22.5 },
+      { "level": 65, "stick": "Yew incense sticks", "ash": "Infernal ashes", "ash_quantity": 2, "ashed_stick": "Infernal yew incense sticks", "xp": 81, "prayer_xp": 100 },
+      { "level": 75, "stick": "Magic incense sticks", "ash": "Infernal ashes", "ash_quantity": 2, "ashed_stick": "Infernal magic incense sticks", "xp": 121.5, "prayer_xp": 125 }
+    ],
+    "incense_herbing": [
+      { "level": 1, "herb_form": "clean", "stick": "Impious incense sticks", "herb": "Clean guam", "herbed_stick": "Guam incense sticks", "xp": 24 },
+      { "level": 5, "herb_form": "clean", "stick": "Impious incense sticks", "herb": "Clean tarromin", "herbed_stick": "Tarromin incense sticks", "xp": 24 },
+      { "level": 9, "herb_form": "clean", "stick": "Impious incense sticks", "herb": "Clean marrentill", "herbed_stick": "Marrentill incense sticks", "xp": 24 },
+      { "level": 20, "herb_form": "clean", "stick": "Impious oak incense sticks", "herb": "Clean harralander", "herbed_stick": "Harralander incense sticks", "xp": 36, "note": "The page renders 'Guam incense sticks' in this row's output cell; its own price references read the Harralander stick, and the row prices those." },
+      { "level": 25, "herb_form": "clean", "stick": "Impious oak incense sticks", "herb": "Clean ranarr", "herbed_stick": "Ranarr incense sticks", "xp": 36, "note": "The page renders 'Guam incense sticks' in this row's output cell; its own price references read the Ranarr stick, and the row prices those." },
+      { "level": 30, "herb_form": "clean", "stick": "Impious willow incense sticks", "herb": "Clean toadflax", "herbed_stick": "Toadflax incense sticks", "xp": 54, "note": "The page's cost cell for this row reads the plain Impious incense sticks; its profit cell reads the Impious willow stick, and the row prices the willow stick on both sides." },
+      { "level": 35, "herb_form": "clean", "stick": "Impious willow incense sticks", "herb": "Clean spirit weed", "herbed_stick": "Spirit weed incense sticks", "xp": 54 },
+      { "level": 40, "herb_form": "clean", "stick": "Accursed maple incense sticks", "herb": "Clean irit", "herbed_stick": "Irit incense sticks", "xp": 81.3 },
+      { "level": 41, "herb_form": "clean", "stick": "Accursed maple incense sticks", "herb": "Clean wergali", "herbed_stick": "Wergali incense sticks", "xp": 81.3 },
+      { "level": 48, "herb_form": "clean", "stick": "Accursed acadia incense sticks", "herb": "Clean avantoe", "herbed_stick": "Avantoe incense sticks", "xp": 84 },
+      { "level": 54, "herb_form": "clean", "stick": "Accursed acadia incense sticks", "herb": "Clean kwuarm", "herbed_stick": "Kwuarm incense sticks", "xp": 84 },
+      { "level": 57, "herb_form": "clean", "stick": "Accursed acadia incense sticks", "herb": "Clean bloodweed", "herbed_stick": "Bloodweed incense sticks", "xp": 84 },
+      { "level": 59, "herb_form": "clean", "stick": "Accursed acadia incense sticks", "herb": "Clean snapdragon", "herbed_stick": "Snapdragon incense sticks", "xp": 84 },
+      { "level": 65, "herb_form": "clean", "stick": "Infernal yew incense sticks", "herb": "Clean cadantine", "herbed_stick": "Cadantine incense sticks", "xp": 121.5 },
+      { "level": 67, "herb_form": "clean", "stick": "Infernal yew incense sticks", "herb": "Clean lantadyme", "herbed_stick": "Lantadyme incense sticks", "xp": 121.5 },
+      { "level": 70, "herb_form": "clean", "stick": "Infernal yew incense sticks", "herb": "Clean dwarf weed", "herbed_stick": "Dwarf weed incense sticks", "xp": 121.5 },
+      { "level": 75, "herb_form": "clean", "stick": "Infernal magic incense sticks", "herb": "Clean torstol", "herbed_stick": "Torstol incense sticks", "xp": 182.2 },
+      { "level": 91, "herb_form": "clean", "stick": "Infernal magic incense sticks", "herb": "Clean fellstalk", "herbed_stick": "Fellstalk incense sticks", "xp": 182.2 },
+      { "level": 1, "herb_form": "grimy", "stick": "Impious incense sticks", "herb": "Grimy guam", "herbed_stick": "Guam incense sticks", "xp": 24 },
+      { "level": 5, "herb_form": "grimy", "stick": "Impious incense sticks", "herb": "Grimy tarromin", "herbed_stick": "Tarromin incense sticks", "xp": 24 },
+      { "level": 9, "herb_form": "grimy", "stick": "Impious incense sticks", "herb": "Grimy marrentill", "herbed_stick": "Marrentill incense sticks", "xp": 24 },
+      { "level": 20, "herb_form": "grimy", "stick": "Impious oak incense sticks", "herb": "Grimy harralander", "herbed_stick": "Harralander incense sticks", "xp": 36 },
+      { "level": 25, "herb_form": "grimy", "stick": "Impious oak incense sticks", "herb": "Grimy ranarr", "herbed_stick": "Ranarr incense sticks", "xp": 36 },
+      { "level": 30, "herb_form": "grimy", "stick": "Impious willow incense sticks", "herb": "Grimy toadflax", "herbed_stick": "Toadflax incense sticks", "xp": 54 },
+      { "level": 35, "herb_form": "grimy", "stick": "Impious willow incense sticks", "herb": "Grimy spirit weed", "herbed_stick": "Spirit weed incense sticks", "xp": 54 },
+      { "level": 40, "herb_form": "grimy", "stick": "Accursed maple incense sticks", "herb": "Grimy irit", "herbed_stick": "Irit incense sticks", "xp": 81.3 },
+      { "level": 41, "herb_form": "grimy", "stick": "Accursed maple incense sticks", "herb": "Grimy wergali", "herbed_stick": "Wergali incense sticks", "xp": 81.3 },
+      { "level": 48, "herb_form": "grimy", "stick": "Accursed acadia incense sticks", "herb": "Grimy avantoe", "herbed_stick": "Avantoe incense sticks", "xp": 84 },
+      { "level": 54, "herb_form": "grimy", "stick": "Accursed acadia incense sticks", "herb": "Grimy kwuarm", "herbed_stick": "Kwuarm incense sticks", "xp": 84 },
+      { "level": 57, "herb_form": "grimy", "stick": "Accursed acadia incense sticks", "herb": "Grimy bloodweed", "herbed_stick": "Bloodweed incense sticks", "xp": 84 },
+      { "level": 59, "herb_form": "grimy", "stick": "Accursed acadia incense sticks", "herb": "Grimy snapdragon", "herbed_stick": "Snapdragon incense sticks", "xp": 84 },
+      { "level": 65, "herb_form": "grimy", "stick": "Infernal yew incense sticks", "herb": "Grimy cadantine", "herbed_stick": "Cadantine incense sticks", "xp": 121.5 },
+      { "level": 67, "herb_form": "grimy", "stick": "Infernal yew incense sticks", "herb": "Grimy lantadyme", "herbed_stick": "Lantadyme incense sticks", "xp": 121.5 },
+      { "level": 70, "herb_form": "grimy", "stick": "Infernal yew incense sticks", "herb": "Grimy dwarf weed", "herbed_stick": "Dwarf weed incense sticks", "xp": 121.5 },
+      { "level": 75, "herb_form": "grimy", "stick": "Infernal magic incense sticks", "herb": "Grimy torstol", "herbed_stick": "Torstol incense sticks", "xp": 182.2 },
+      { "level": 91, "herb_form": "grimy", "stick": "Infernal magic incense sticks", "herb": "Grimy fellstalk", "herbed_stick": "Fellstalk incense sticks", "xp": 182.2 }
+    ]
+  }
+}

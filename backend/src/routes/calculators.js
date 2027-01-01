@@ -2266,6 +2266,353 @@ router.get('/smithing', async (req, res, next) => {
   }
 });
 
+// --- Firemaking money-maker -------------------------------------------------
+//
+// GET /api/calculators/skill/firemaking
+//   ?table=&fired_up_pieces=&pyrelord=&actions_per_hour=&profile=&can_do=
+//
+// The wiki's own static Firemaking calculators transcribed in
+// backend/src/data/firemaking-calculator.json and priced live:
+// Calculator:Firemaking/Burning logs (its Normal logs table — one row per log
+// burned on a bonfire with the dwarven army axe equipped, the wiki-stated XP
+// and the cell's own Coins per XP arithmetic) and the pyre-log table its Pyre
+// logs tab transcludes from Template:Pyre log cremation, plus
+// Calculator:Firemaking/Incense sticks (a stick cut from two logs, a stick
+// coated with two of its ashes, and a clean or a grimy herb added to an ashy
+// stick). Per row: the inputs, the wiki-stated level and XP per action, and
+// the cost, profit per action, per XP and per hour at current catalogue
+// prices through the drops calculator's path.
+//
+// Burning logs is a cost, not a profit: those rows produce no item, so the
+// row answers a cost per XP (its price over its stated XP) beside the
+// negative profit per XP — the calculator's own Coins per XP reading — and
+// the body's assumptions and not_covered say so. The boost toggles are the
+// effects the recorded pages state quantities for: fired_up_pieces (0|1|2 —
+// the hub form's own Outfit Bonus choice; the Fired up set page states each
+// piece at +2% Firemaking XP and both at +5% with the set bonus) and
+// pyrelord (the Firemaking page's stated tinderbox familiar: an additional
+// +10 XP per log on the burning-logs rows, added after the percentage like
+// the page's own "+5% +10 XP" column prices it). A "Prifddinas fire pit" and
+// the Firemaker's Curse artefacts name no stated effect on any recorded page
+// — not_covered says so. It complements Methods and never duplicates one:
+// the ashing row Methods already prices (the infernal magic incense sticks
+// seed coats 2 infernal ashes onto magic incense sticks) is dropped from the
+// list, and not_covered names it.
+
+const firemakingProfit = require('../services/firemakingProfit');
+
+const FIREMAKING_WIKI = {
+  page: 'Calculator:Firemaking',
+  url: 'https://runescape.wiki/w/Calculator:Firemaking',
+  pages: firemakingProfit.data.source.pages.map((page) => ({
+    page: page.page,
+    page_id: page.page_id,
+    url: page.url,
+    revision_id: page.revision_id,
+    revision_timestamp: page.revision_timestamp
+  })),
+  accessed: firemakingProfit.data.source.accessed
+};
+
+// Optional actions-per-hour assumption: a positive number (decimals are a
+// real assumption, like the methods' actions per hour and the drops
+// calculator's kills per hour). Absent means no per-hour figure at all.
+const MAX_FIREMAKING_ACTIONS_PER_HOUR = 1000000;
+
+function parseFiremakingActionsPerHour(raw) {
+  if (raw === undefined) return { ok: true, value: undefined };
+  const str = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(str)) {
+    return { ok: false, message: 'actions_per_hour must be a positive number' };
+  }
+  const value = Number(str);
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_FIREMAKING_ACTIONS_PER_HOUR) {
+    return {
+      ok: false,
+      message: `actions_per_hour must be greater than 0 and at most ${MAX_FIREMAKING_ACTIONS_PER_HOUR}`
+    };
+  }
+  return { ok: true, value };
+}
+
+// One figure's view from the price view that answered it: the value with its
+// own kind and the age of its source; an unknown price keeps its kind and
+// answers no instant (the unknown price's own shape).
+function firemakingFigure(view, value) {
+  if (value === null || value === undefined) {
+    return {
+      value: null,
+      kind: view ? view.kind : 'unknown',
+      fetched_at: null,
+      age_seconds: null
+    };
+  }
+  return { value, kind: view.kind, fetched_at: view.fetched_at, age_seconds: view.age_seconds };
+}
+
+router.get('/skill/firemaking', async (req, res, next) => {
+  try {
+    const tableParam = parseFarmingChoice(req.query.table, firemakingProfit.tables(), 'table');
+    if (!tableParam.ok) return badRequest(res, tableParam.message);
+    const firedUp = parseFarmingChoice(
+      req.query.fired_up_pieces,
+      firemakingProfit.FIRED_UP_CHOICES,
+      'fired_up_pieces'
+    );
+    if (!firedUp.ok) return badRequest(res, firedUp.message);
+    const pyrelord = parseFarmingToggle(req.query.pyrelord, 'pyrelord');
+    if (!pyrelord.ok) return badRequest(res, pyrelord.message);
+    const actionsPerHour = parseFiremakingActionsPerHour(req.query.actions_per_hour);
+    if (!actionsPerHour.ok) return badRequest(res, actionsPerHour.message);
+
+    // The profile is local data: an unknown name answers 404 before the
+    // catalogue is read.
+    const profileState = readProfile(req, res);
+    if (profileState.handled) return;
+
+    const options = {
+      firedUpPieces: firedUp.value === undefined ? 0 : Number(firedUp.value),
+      pyrelord: pyrelord.value === undefined ? false : pyrelord.value,
+      actionsPerHour: actionsPerHour.value
+    };
+
+    // The names the served rows price: the rows are composed once with a
+    // collecting lookup so the /latest call covers exactly them, whatever the
+    // table and boost choices.
+    const transcribed = firemakingProfit.servedRows().filter(
+      (row) => tableParam.value === undefined || row.table === tableParam.value
+    );
+    const wanted = new Set();
+    for (const row of transcribed) {
+      firemakingProfit.computeRow(row, {
+        ...options,
+        priceFor: (name) => {
+          wanted.add(name);
+          return null;
+        }
+      });
+    }
+
+    // The catalogue and one cached /latest call for every priced item: the
+    // route's only upstream work (the price path, nothing else).
+    const mapping = await weirdgloop.getItemMapping();
+    const byName = new Map();
+    for (const item of mapping) {
+      if (item && item.name) byName.set(String(item.name).trim().toLowerCase(), item);
+    }
+    const itemsByName = new Map();
+    const ids = [];
+    for (const name of wanted) {
+      const item = byName.get(String(name).trim().toLowerCase()) || null;
+      itemsByName.set(name, item);
+      if (item) ids.push(String(item.id));
+    }
+    const latestById = await weirdgloop.getLatestPrices(ids);
+    const fetchedAt = weirdgloop.getCatalogueFetchedAt();
+    // The feed's own instants beside the prices (a warm cache read).
+    const latestTimestamps = weirdgloop.getLatestTimestamps(ids);
+
+    // One price view per priced name, kept beside its value: each computed
+    // figure below ages by the stalest instant among the views that entered
+    // it (the farming profits' rule), never by the catalogue's unconditionally.
+    const viewsByName = new Map();
+    for (const [name, item] of itemsByName) {
+      viewsByName.set(
+        name,
+        item
+          ? priceView(item, latestById[String(item.id)], fetchedAt, latestTimestamps[String(item.id)])
+          : { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' }
+      );
+    }
+    const viewForName = (name) =>
+      viewsByName.get(name) || { ...UNKNOWN_PRICE_META, value: null, kind: 'unknown' };
+    // Why a name has no price: the catalogue does not know the item at all,
+    // or it knows it and the item carries no price (the wiki's N/A items).
+    const unpricedReason = (name) =>
+      itemsByName.get(name) ? 'no Grand Exchange price' : 'not in the item catalogue';
+
+    const rows = [];
+    for (const row of transcribed) {
+      const computed = firemakingProfit.computeRow(row, {
+        ...options,
+        priceFor: (name) => {
+          const view = viewForName(name);
+          return view.value;
+        }
+      });
+
+      const outputItem = computed.output_name
+        ? itemsByName.get(computed.output_name) || null
+        : null;
+      const outputView = computed.output_name ? viewForName(computed.output_name) : null;
+      const inputViews = computed.inputs.map((input) => viewForName(input.name));
+      // The priced views each total ages by.
+      const ageViews = [...inputViews, outputView].filter(Boolean);
+
+      const unpriced = computed.unpriced.map((name) => ({
+        name,
+        reason: unpricedReason(name)
+      }));
+
+      const boosted = options.firedUpPieces !== 0 || (options.pyrelord && computed.table === 'logs');
+
+      rows.push({
+        table: computed.table,
+        label: computed.label,
+        economics: computed.economics,
+        level: computed.level,
+        note: computed.note,
+        remains: computed.remains,
+        output:
+          computed.output_name === null
+            ? null
+            : {
+                id: outputItem ? outputItem.id : null,
+                name: computed.output_name,
+                icon: getIconUrl(outputItem && outputItem.icon, computed.output_name),
+                wiki_url: pageUrl(computed.output_name),
+                price: firemakingFigure(outputView, computed.output_price)
+              },
+        inputs: computed.inputs.map((input, i) => {
+          const item = itemsByName.get(input.name) || null;
+          return {
+            role: input.role,
+            name: input.name,
+            id: item ? item.id : null,
+            icon: getIconUrl(item && item.icon, input.name),
+            wiki_url: pageUrl(input.name),
+            quantity: input.quantity,
+            price: firemakingFigure(inputViews[i], input.price),
+            cost: input.cost === null ? null : round2(input.cost)
+          };
+        }),
+        xp_per_action:
+          boosted && computed.xp !== null
+            ? {
+                value: computed.xp,
+                base_xp: computed.base_xp,
+                kind: computed.xp_kind
+              }
+            : {
+                value: computed.base_xp,
+                kind: computed.base_xp === null ? null : computed.xp_kind
+              },
+        prayer_xp:
+          computed.prayer_xp === null
+            ? null
+            : { value: computed.prayer_xp, kind: 'wiki-stated (the Incense sticks page)' },
+        revenue_per_action:
+          computed.economics === 'cost'
+            ? null
+            : {
+                value: computed.revenue === null ? null : round2(computed.revenue),
+                kind: 'live-computed',
+                ...totalAgeMeta(computed.revenue, [outputView].filter(Boolean))
+              },
+        cost: {
+          value: computed.cost === null ? null : round2(computed.cost),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.cost, ageViews)
+        },
+        cost_per_xp:
+          computed.economics === 'cost'
+            ? {
+                value: computed.cost_per_xp === null ? null : round2(computed.cost_per_xp),
+                kind: 'live-computed (the row\'s cost over its XP)',
+                ...totalAgeMeta(computed.cost_per_xp, ageViews)
+              }
+            : null,
+        profit_per_action: {
+          value: computed.profit === null ? null : round2(computed.profit),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.profit, ageViews)
+        },
+        profit_per_xp: {
+          value: computed.profit_per_xp === null ? null : round2(computed.profit_per_xp),
+          kind: 'live-computed',
+          ...totalAgeMeta(computed.profit_per_xp, ageViews)
+        },
+        profit_per_hour:
+          actionsPerHour.value === undefined
+            ? null
+            : {
+                value: computed.profit_per_hour === null ? null : round2(computed.profit_per_hour),
+                actions_per_hour: actionsPerHour.value,
+                kind: 'live-computed (assumed actions per hour)',
+                ...totalAgeMeta(computed.profit_per_hour, ageViews)
+              },
+        prices_known: computed.prices_known,
+        unpriced
+      });
+    }
+
+    // One ranked list across the served tables: priced rows before unpriced
+    // ones, best profit per XP first (the money-maker lists' convention).
+    // Every row states an XP, so the priced keys are all numbers; for the
+    // cost rows the negative key orders the cheapest XP first, which is the
+    // calculator's own reading of its Coins per XP column.
+    rows.sort((a, b) => {
+      if (a.prices_known !== b.prices_known) return a.prices_known ? -1 : 1;
+      if (!a.prices_known) return 0;
+      return b.profit_per_xp.value - a.profit_per_xp.value;
+    });
+
+    // The boost effects the answer applied, beside their stated quantities.
+    const boostEffects = [];
+    if (options.firedUpPieces !== 0) {
+      boostEffects.push({
+        boost: 'fired_up_pieces',
+        pieces: options.firedUpPieces,
+        xp_factor: firemakingProfit.FIRED_UP_FACTORS[String(options.firedUpPieces)],
+        kind: 'wiki-stated'
+      });
+    }
+    if (options.pyrelord) {
+      boostEffects.push({
+        boost: 'pyrelord',
+        bonus_xp: firemakingProfit.PYRELORD_BONUS_XP,
+        tables: firemakingProfit.PYRELORD_TABLES,
+        kind: 'wiki-stated'
+      });
+    }
+
+    const body = {
+      skill: 'Firemaking',
+      table: tableParam.value === undefined ? 'all' : tableParam.value,
+      fired_up_pieces: options.firedUpPieces,
+      pyrelord: options.pyrelord,
+      actions_per_hour: actionsPerHour.value === undefined ? null : actionsPerHour.value,
+      boost_effects: boostEffects,
+      rows,
+      count: rows.length,
+      ranked_by: 'profit_per_xp',
+      prices_known: rows.length > 0 && rows.every((row) => row.prices_known),
+      assumptions: [
+        ...firemakingProfit.ASSUMPTIONS,
+        PRICE_AGE_NOTE,
+        ...(options.firedUpPieces !== 0 ? [firemakingProfit.FIRED_UP_ASSUMPTION] : []),
+        ...(options.pyrelord ? [firemakingProfit.PYRELORD_ASSUMPTION] : [])
+      ],
+      not_covered: firemakingProfit.NOT_COVERED,
+      wiki: FIREMAKING_WIKI
+    };
+    // Each row's verdict reads its wiki-stated Firemaking level; can_do=1
+    // keeps only what the character can burn, best-first order preserved.
+    if (profileState.profile) {
+      body.rows = profileVerdicts(body.rows, profileState.profile, (row) =>
+        skillRequirements('Firemaking', row.level)
+      );
+      if (profileState.canDo) body.rows = body.rows.filter((row) => row.can_do);
+      body.count = body.rows.length;
+      body.prices_known = body.rows.length > 0 && body.rows.every((row) => row.prices_known);
+      body.profile = { name: profileState.profile.name };
+    }
+    res.json(body);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET /api/calculators/machines?profile=&can_do=1
 // The machines family as a list: each machine's name and Invention level. A
 // stored profile annotates each with requirements:{met, missing} and can_do=1

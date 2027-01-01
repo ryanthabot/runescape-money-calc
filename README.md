@@ -227,6 +227,27 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   seed's stored Farming level against a stored character (`&can_do=1` answers 404 for a
   seed the character cannot grow yet) and defaults the yield input to the character's
   own level, an explicit `?level=` still winning over it. Data from the RuneScape Wiki.
+- **Firemaking money-maker** — `GET
+  /api/calculators/skill/firemaking?table=&fired_up_pieces=&pyrelord=&actions_per_hour=`
+  transcribes the wiki's own Firemaking calculators (Calculator:Firemaking/Burning logs, the
+  pyre-log table its Pyre logs tab transcludes from Template:Pyre log cremation, and
+  Calculator:Firemaking/Incense sticks, each with its recorded revision) and prices every
+  row live: the logs burned on a bonfire with the dwarven army axe, the pyre logs with the
+  remains they cremate, and the incense sticks cut from two logs, coated with two of their
+  ashes, or herbed with a clean or a grimy herb — with the wiki-stated level and XP per
+  action, ranked best-first by profit per XP. Burning a log is a cost, not a profit: those
+  rows answer a cost per XP (the calculator's own Coins-per-XP cell) beside a negative
+  profit per XP under the same `prices_known` rule, and an unknown price answers null
+  figures, never 0. The boost toggles are the effects the pages state quantities for:
+  `fired_up_pieces` 0/1/2 (the Fired up set: each piece +2% Firemaking XP, both +5% with the
+  set bonus) and `pyrelord` (the stated +10 XP per log on the burning-logs rows). The
+  boosts no page states a quantity for (a "Prifddinas fire pit", the Firemaker's Curse quest
+  items, the bonfire's other-players bonus, bonus-XP pools) are named in not_covered beside
+  the coating and herb steps' stated-XP source and the wiki cells that render from a
+  different name than they display. The incense-ashing row Methods already prices (the
+  infernal magic incense sticks seed) is dropped from the list. `?profile=<name>` checks
+  each row's wiki-stated Firemaking level against a stored character and `&can_do=1` keeps
+  only what it can burn. No screen yet. Data from the RuneScape Wiki.
 - **Archaeology collections** — `GET /api/calculators/archaeology?collection=` transcribes the
   wiki's own collection-cost table (`Module:Archaeology collection costs`, the cost table on
   the Chronotes page) over the harvested `archaeology_*` store: per collection the materials
@@ -301,11 +322,12 @@ The same two files land in `dist-desktop/`, next to `latest.yml` (the update fee
   parent labels spanning their subquests), so a method behind an uncompleted quest is
   reported and, with `&can_do=1`, dropped. Adding `&can_do=1` keeps only the methods the
   character can do; an unknown profile is 404. The guides list, the machine calculators
-  and the four skill money-makers take the same parameters (see Guides, Calculators):
+  and the five skill money-makers take the same parameters (see Guides, Calculators):
   the drop calculator's monster versions (a members-only monster is one the profile
   cannot check — membership is not stored — so it is reported, never filtered), the
   farming seed's stored level (the character's own level then defaults the yield
-  input), the archaeology collections and the smithing rows. Item-possession filtering
+  input), the archaeology collections, the smithing rows and the firemaking rows.
+  Item-possession filtering
   is out of scope: the app holds no inventory data. The profile's screen waits for the
   design lead.
 - **What to offer** — `GET /api/market/offer_hint?itemId=` turns the live feed into a

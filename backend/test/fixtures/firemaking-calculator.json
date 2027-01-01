@@ -1,0 +1,303 @@
+{
+  "source": {
+    "how_recorded": "One-off read through the app's own wiki client (backend/src/services/wiki.js, apiGet action=query prop=revisions) under the shared politeness budget, the catalogue prices through services/weirdgloop.js's getItemMapping; the rendered figures are the calculators' own cells at the record instant, computed by services/firemakingProfit.js at those prices. Tests never call the live wiki.",
+    "accessed": "2027-01-01",
+    "pages": [
+      {
+        "page": "Calculator:Firemaking/Burning logs",
+        "page_id": 95686,
+        "revision_id": 37206483,
+        "revision_timestamp": "2026-10-13T16:09:19Z",
+        "url": "https://runescape.wiki/w/Calculator:Firemaking/Burning_logs"
+      },
+      {
+        "page": "Template:Pyre log cremation",
+        "page_id": 618470,
+        "revision_id": 36270000,
+        "revision_timestamp": "2024-01-05T16:53:49Z",
+        "url": "https://runescape.wiki/w/Template:Pyre_log_cremation"
+      },
+      {
+        "page": "Calculator:Firemaking/Incense sticks",
+        "page_id": 715448,
+        "revision_id": 35589814,
+        "revision_timestamp": "2021-10-05T07:48:39Z",
+        "url": "https://runescape.wiki/w/Calculator:Firemaking/Incense_sticks"
+      },
+      {
+        "page": "Incense sticks",
+        "page_id": 714822,
+        "revision_id": 37335258,
+        "revision_timestamp": "2026-12-09T10:39:30Z",
+        "url": "https://runescape.wiki/w/Incense_sticks"
+      },
+      {
+        "page": "Calculator:Firemaking",
+        "page_id": 175444,
+        "revision_id": 37365719,
+        "revision_timestamp": "2026-12-27T00:11:17Z",
+        "url": "https://runescape.wiki/w/Calculator:Firemaking",
+        "cited_for": "the hub calculator the not_covered line names: a goal solver pulling the player's HiScores experience, whose Outfit Bonus (pieces) choice is the fired_up_pieces toggle and whose avatar, custom-boost and bonus-XP inputs are the player's own"
+      },
+      {
+        "page": "Fired up set",
+        "page_id": 79176,
+        "revision_id": 36662917,
+        "revision_timestamp": "2025-02-22T22:26:38Z",
+        "url": "https://runescape.wiki/w/Fired_up_set",
+        "cited_for": "the set boost's stated quantities the fired_up_pieces toggle applies: each piece +2% Firemaking experience, both together +1% set bonus (5%)"
+      },
+      {
+        "page": "Firemaking",
+        "page_id": 269,
+        "revision_id": 37362047,
+        "revision_timestamp": "2026-12-23T08:19:30Z",
+        "url": "https://runescape.wiki/w/Firemaking",
+        "cited_for": "the Pyrelord's stated +10 XP per log the pyrelord toggle applies (its Temporary boosts table and Experience boosts section, whose '+5% +10 XP' column prices the flat after the percentage), the bonfire's unstated other-players bonus, and the Incomplete flag on eternal magic logs"
+      },
+      {
+        "page": "The Firemaker's Curse",
+        "page_id": 321098,
+        "revision_id": 37341981,
+        "revision_timestamp": "2026-12-12T22:20:54Z",
+        "url": "https://runescape.wiki/w/The_Firemaker%27s_Curse",
+        "cited_for": "the not_covered line: the Firemaker's Curse is the 2012 quest, and its pitch can, fire powders and journal are untradeable quest items no Firemaking calculator prices"
+      }
+    ]
+  },
+  "prices_at_record_time": {
+    "Logs": 937,
+    "Achey tree logs": 2415,
+    "Oak logs": 1040,
+    "Willow logs": 1274,
+    "Teak logs": 305,
+    "Maple logs": 289,
+    "Acadia logs": 962,
+    "Arctic pine logs": 1887,
+    "Mahogany logs": 331,
+    "Eucalyptus logs": 936,
+    "Yew logs": 460,
+    "Magic logs": 780,
+    "Corrupted magic logs": 738,
+    "Elder logs": 5989,
+    "Eternal magic logs": 7632,
+    "Pyre logs": 13543,
+    "Oak pyre logs": 6434,
+    "Willow pyre logs": 8817,
+    "Teak pyre logs": 34443,
+    "Arctic pyre logs": 34421,
+    "Maple pyre logs": 32559,
+    "Mahogany pyre logs": 34278,
+    "Eucalyptus pyre logs": 29048,
+    "Yew pyre logs": 36797,
+    "Magic pyre logs": 34062,
+    "Elder pyre logs": 47034,
+    "Wooden incense sticks": 1996,
+    "Oak incense sticks": 751,
+    "Willow incense sticks": 1768,
+    "Maple incense sticks": 1089,
+    "Acadia incense sticks": 5436,
+    "Yew incense sticks": 3146,
+    "Magic incense sticks": 3157,
+    "Impious ashes": 1644,
+    "Accursed ashes": 150,
+    "Infernal ashes": 286,
+    "Impious incense sticks": 6754,
+    "Impious oak incense sticks": 5704,
+    "Impious willow incense sticks": 8943,
+    "Accursed maple incense sticks": 3257,
+    "Accursed acadia incense sticks": 11308,
+    "Infernal yew incense sticks": 7448,
+    "Infernal magic incense sticks": 7434,
+    "Clean guam": 393,
+    "Clean tarromin": 306,
+    "Clean marrentill": 850,
+    "Clean harralander": 3037,
+    "Clean ranarr": 1529,
+    "Clean toadflax": 2576,
+    "Clean spirit weed": 3906,
+    "Clean irit": 726,
+    "Clean wergali": 946,
+    "Clean avantoe": 485,
+    "Clean kwuarm": 3686,
+    "Clean bloodweed": 8307,
+    "Clean snapdragon": 1039,
+    "Clean cadantine": 1011,
+    "Clean lantadyme": 2729,
+    "Clean dwarf weed": 3225,
+    "Clean torstol": 2672,
+    "Clean fellstalk": 2227,
+    "Grimy guam": 346,
+    "Grimy tarromin": 269,
+    "Grimy marrentill": 448,
+    "Grimy harralander": 2600,
+    "Grimy ranarr": 1044,
+    "Grimy toadflax": 1968,
+    "Grimy spirit weed": 3640,
+    "Grimy irit": 429,
+    "Grimy wergali": 1393,
+    "Grimy avantoe": 228,
+    "Grimy kwuarm": 3014,
+    "Grimy bloodweed": 8183,
+    "Grimy snapdragon": 631,
+    "Grimy cadantine": 670,
+    "Grimy lantadyme": 2131,
+    "Grimy dwarf weed": 2658,
+    "Grimy torstol": 2395,
+    "Grimy fellstalk": 1963,
+    "Guam incense sticks": 7245,
+    "Tarromin incense sticks": 13066,
+    "Marrentill incense sticks": 3628,
+    "Harralander incense sticks": 4287,
+    "Ranarr incense sticks": 18281,
+    "Toadflax incense sticks": 20587,
+    "Spirit weed incense sticks": 16558,
+    "Irit incense sticks": 10527,
+    "Wergali incense sticks": 7269,
+    "Avantoe incense sticks": 10712,
+    "Kwuarm incense sticks": 19501,
+    "Bloodweed incense sticks": 19864,
+    "Snapdragon incense sticks": 12774,
+    "Cadantine incense sticks": 12268,
+    "Lantadyme incense sticks": 14129,
+    "Dwarf weed incense sticks": 15410,
+    "Torstol incense sticks": 13445,
+    "Fellstalk incense sticks": 14902
+  },
+  "sample_rows": [
+    {
+      "page": "Calculator:Firemaking/Burning logs",
+      "revision_id": 37206483,
+      "table": "logs",
+      "log": "Elder logs",
+      "inputs": { "Elder logs": 1 },
+      "level": 90,
+      "xp": 450,
+      "rendered": {
+        "economics": "cost",
+        "cost": 5989,
+        "cost_per_xp": 13.31,
+        "profit": -5989,
+        "profit_per_xp": -13.31
+      }
+    },
+    {
+      "page": "Calculator:Firemaking/Burning logs",
+      "revision_id": 37206483,
+      "table": "logs",
+      "log": "Maple logs",
+      "inputs": { "Maple logs": 1 },
+      "level": 45,
+      "xp": 135,
+      "xp_note": "the calculator states 135 to 175 XP by the player's Firemaking level; its own Coins per XP cell divides the low end",
+      "rendered": {
+        "economics": "cost",
+        "cost": 289,
+        "cost_per_xp": 2.14,
+        "profit": -289,
+        "profit_per_xp": -2.14
+      }
+    },
+    {
+      "page": "Calculator:Firemaking/Burning logs",
+      "revision_id": 37206483,
+      "table": "logs",
+      "log": "Oak logs",
+      "boosts": { "fired_up_pieces": 2, "pyrelord": true },
+      "inputs": { "Oak logs": 1 },
+      "level": 15,
+      "xp": 88,
+      "rendered": {
+        "economics": "cost",
+        "xp": 102.4,
+        "cost": 1040,
+        "cost_per_xp": 10.16,
+        "profit": -1040,
+        "profit_per_xp": -10.16
+      }
+    },
+    {
+      "page": "Template:Pyre log cremation",
+      "revision_id": 36270000,
+      "table": "pyre_logs",
+      "log": "Elder pyre logs",
+      "inputs": { "Elder pyre logs": 1 },
+      "level": 95,
+      "xp": 450,
+      "rendered": {
+        "economics": "cost",
+        "cost": 47034,
+        "cost_per_xp": 104.52,
+        "profit": -47034,
+        "profit_per_xp": -104.52
+      }
+    },
+    {
+      "page": "Calculator:Firemaking/Incense sticks",
+      "revision_id": 35589814,
+      "table": "incense_sticks",
+      "stick": "Magic incense sticks",
+      "inputs": { "Magic logs": 2 },
+      "level": 75,
+      "xp": 121,
+      "rendered": {
+        "economics": "profit",
+        "cost": 1560,
+        "revenue": 3157,
+        "profit": 1597,
+        "profit_per_xp": 13.2
+      }
+    },
+    {
+      "page": "Calculator:Firemaking/Incense sticks",
+      "revision_id": 35589814,
+      "table": "incense_ashing",
+      "ashed_stick": "Infernal yew incense sticks",
+      "inputs": { "Yew incense sticks": 1, "Infernal ashes": 2 },
+      "level": 65,
+      "xp": 81,
+      "prayer_xp": 100,
+      "rendered": {
+        "economics": "profit",
+        "cost": 3718,
+        "revenue": 7448,
+        "profit": 3730,
+        "profit_per_xp": 46.05
+      }
+    },
+    {
+      "page": "Calculator:Firemaking/Incense sticks",
+      "revision_id": 35589814,
+      "table": "incense_herbing",
+      "herb_form": "clean",
+      "herb": "Clean torstol",
+      "inputs": { "Infernal magic incense sticks": 1, "Clean torstol": 1 },
+      "level": 75,
+      "xp": 182.2,
+      "rendered": {
+        "economics": "profit",
+        "cost": 10106,
+        "revenue": 13445,
+        "profit": 3339,
+        "profit_per_xp": 18.33
+      }
+    },
+    {
+      "page": "Calculator:Firemaking/Incense sticks",
+      "revision_id": 35589814,
+      "table": "incense_herbing",
+      "herb_form": "grimy",
+      "herb": "Grimy guam",
+      "inputs": { "Impious incense sticks": 1, "Grimy guam": 1 },
+      "level": 1,
+      "xp": 24,
+      "rendered": {
+        "economics": "profit",
+        "cost": 7100,
+        "revenue": 7245,
+        "profit": 145,
+        "profit_per_xp": 6.04
+      }
+    }
+  ]
+}

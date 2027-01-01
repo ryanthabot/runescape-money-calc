@@ -35,6 +35,7 @@ const dropHarvest = require('../src/services/dropHarvest');
 const archaeologyHarvest = require('../src/services/archaeologyHarvest');
 const disassemblyHarvest = require('../src/services/disassemblyHarvest');
 const archaeologyDisassembly = require('../src/services/archaeologyDisassembly');
+const firemakingProfit = require('../src/services/firemakingProfit');
 const wikiHarvest = require('../src/services/wikiHarvest');
 const methodsSeed = require('../src/services/methodsSeed');
 const { decodeWikiPageFromUrl } = methodsSeed;
@@ -178,7 +179,8 @@ function calculatorRows() {
     ...dropHarvest.listRows(),
     ...archaeologyHarvest.listRows(),
     ...disassemblyHarvest.listRows(),
-    ...archaeologyDisassembly.listRows()
+    ...archaeologyDisassembly.listRows(),
+    ...firemakingProfit.listRows()
   ];
 }
 
@@ -257,6 +259,22 @@ describe('the fixture set is really there', () => {
       0
     );
     expect(byCalculator.get('smithing')).toBe(smithingRows);
+    // The firemaking transcription is covered whole: its loader serves the
+    // data file's rows minus only the row whose output Methods already
+    // features (the infernal magic incense sticks seed — the METHODS_OUTPUTS
+    // complement rule), and never a row more or less. The burning-logs and
+    // cremation rows produce no item, so they ride in the checked set with
+    // an empty outputs list.
+    const firemakingDataRows = firemakingProfit
+      .tables()
+      .flatMap((table) => firemakingProfit.getRows(table));
+    const firemakingDropped = firemakingDataRows.filter(
+      (row) =>
+        (row.ashed_stick && firemakingProfit.METHOD_OUTPUTS.includes(row.ashed_stick)) ||
+        (row.herbed_stick && firemakingProfit.METHOD_OUTPUTS.includes(row.herbed_stick))
+    ).length;
+    expect(firemakingDropped).toBe(1);
+    expect(byCalculator.get('firemaking')).toBe(firemakingDataRows.length - firemakingDropped);
     // The drops row is the recorded page, and carries no Slayer skill — the
     // recorded monster states no Slayer level for it.
     const dropsRow = rows.find((row) => row.calculator === 'drops');
