@@ -1623,6 +1623,54 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   `can_do`/`missing_requirements`/`uncheckable_requirements`), `can_do=1` keeps only
   the rows the character can smith (best-first order preserved), and an unknown
   profile answers 404 before the catalogue is read.
+- **Calculators: Firemaking money-maker** (`backend/src/routes/calculators.js`, arithmetic in
+  the pure `services/firemakingProfit.js`): `GET /api/calculators/skill/firemaking?table=&fired_up_pieces=&pyrelord=&actions_per_hour=`
+  transcribes the wiki's own static Firemaking calculators — Calculator:Firemaking/Burning
+  logs (its Normal logs table: one row per log burned on a bonfire with the dwarven army axe
+  equipped, the wiki-stated XP per log and the cell's own Coins-per-XP arithmetic, with the
+  level-dependent Maple and Yew ranges priced at their low end like the cells do) and the
+  pyre-log table its Pyre logs tab transcludes from Template:Pyre log cremation (one row per
+  pyre log with the remains it can cremate), plus Calculator:Firemaking/Incense sticks (a
+  stick cut from two logs, a stick coated with two of its ashes, and a clean or a grimy herb
+  added to an ashy stick), each with its recorded revision in
+  `backend/src/data/firemaking-calculator.json` — and prices every row live: its inputs, the
+  wiki-stated level and XP per action, and the cost, revenue, profit per action and per XP,
+  ranked best-first by profit per XP with unpriced rows last (`prices_known: false`, the
+  unknown names beside them, never a folded 0). Burning a log is a cost, not a profit: the
+  burning-logs and cremation rows produce no item, so each answers a `cost_per_xp` (its price
+  over its stated XP) beside the negative `profit_per_xp` — the calculator's own Coins-per-XP
+  cell read both ways — under the same `prices_known` rule, and the body's `assumptions` and
+  `not_covered` say so. The coating and herb steps state no XP on the calculator, so those
+  rows carry the Firemaking XP (and the coating's Prayer XP) the Incense sticks page states
+  beside each step (its recorded December 2026 revision), labelled in the figure's kind. The
+  boost toggles are the effects the recorded pages state quantities for: `fired_up_pieces`
+  (0|1|2 — the hub form's own Outfit Bonus choice; the Fired up set page states each piece at
+  +2% Firemaking XP and both together at +5% with the set bonus, applied to the row's stated
+  XP) and `pyrelord` (the Firemaking page's stated level-46 Summoning tinderbox: an
+  additional +10 XP per log on the burning-logs rows, added after the percentage like the
+  page's own "+5% +10 XP" column prices it). A "Prifddinas fire pit" and the Firemaker's
+  Curse artefacts name no stated effect on any recorded page, and the boosts the pages state
+  no quantity for (the bonfire's other-players bonus, a bonus-XP pool, the book of char, the
+  Reborn phoenix's chance) stand outside the tables — `not_covered` names each. It
+  complements Methods and never duplicates one: the ashing row Methods already prices (the
+  built-in infernal magic incense sticks seed coats 2 infernal ashes onto magic incense
+  sticks) is dropped from the list — its wiki row stays in the transcription — and
+  `not_covered` names it. The recorded fixture
+  `backend/test/fixtures/firemaking-calculator.json` holds the four transcription pages and
+  the pages the not_covered statements lean on, with their revisions, and the rendered
+  figures of eight sample rows (one per family: an Elder logs cost row, the Maple logs range,
+  both stated boosts stacked on an Oak logs row, an Elder pyre logs cremation with its
+  remains, the Magic incense cutting row, the Infernal yew coating row with its Prayer XP,
+  and a clean and a grimy herbing row; the recorded read went through the app's own wiki
+  client under the shared politeness budget, and tests never call the live wiki);
+  `backend/test/firemakingCalculator.test.js` pins the route to them — the pins are red when
+  an input's price moves by one coin. Profit per hour is stated only against the player's own
+  `?actions_per_hour=` assumption. Each figure ages by the stalest instant among the priced
+  inputs that entered it. With `?profile=` every row gains its verdict from its wiki-stated
+  Firemaking level (the shared requirement matcher's
+  `can_do`/`missing_requirements`/`uncheckable_requirements`); `can_do=1` keeps only the rows
+  the character can burn (best-first order preserved), and an unknown profile answers 404
+  before the catalogue is read.
 - **Calculators: skill XP** (`backend/src/routes/calculators.js`, arithmetic in
   `services/xpCalculator.js`, XP-to-target from `shared/xpCurve.js`):
   `GET /api/calculators/xp?skill=&from=&to=` answers what reaching a level range in one
@@ -1641,10 +1689,11 @@ desktop money-making calculator. Baseline tag: `baseline-pre-rebuild`. Build com
   calculator page waits for the design lead.
 - **Calculators: no duplicate of Methods, checked structurally**
   (`backend/test/calculatorsNoMethodDuplicates.test.js`): every money-maker calculator
-  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`
-  and `services/smithingProfit.js` for the data files; `listRows()` on the four harvest
+  exposes its rows through a `listRows()` export on its module (`services/inventionMachines.js`,
+  `services/smithingProfit.js` and `services/firemakingProfit.js` for the data files;
+  `listRows()` on the four harvest
   services for their stored rows), each row naming the calculator, its label, the wiki page
-  it cites, its one skill and the items it produces. The test loads all six calculators' rows
+  it cites, its one skill and the items it produces. The test loads all seven calculators' rows
   and the seed + `wiki-mmg` methods the recorded harvest fixtures
   (`backend/test/fixtures/`) produce through the app's own services, and fails when a
   calculator row and a method share a wiki page (compared by the canonical title — the
@@ -2270,6 +2319,7 @@ from documented RuneScape Wiki sources
 | Farming yield formulation | `https://runescape.wiki/w/Farming` (read 2026-12-20): the full formulation (StatRandom, ChanceToSave, ExpectedYield) and its three tables — harvest lives, low/high pair bonuses, outfit saves — transcribed in `services/farmingYield.js` and pinned to the page's worked example in `backend/test/farmingYield.test.js`; the per-seed low/high pair from `Module:SkillUtils/SeedData` (read 2026-12-20) in `backend/src/data/farming-seed-yields.json`; served by `GET /api/calculators/farming` over the `infobox_seed` store |
 | Invention disassembly calculator | `https://runescape.wiki/w/Module:Disassembly_material_calculator` and `/data` plus `Module:Disassemble/matinfo` (read 2026-12-20): the junk table, expected materials, cost per material, materials per hour and special-material parsing transcribed in `services/disassemblyCost.js`, the per-category chance table in `backend/src/data/disassembly-chances.json`; served by `GET /api/calculators/disassembly` over the `disassembly_items` store |
 | Archaeology disassembly money-maker | `https://runescape.wiki/w/Calculator:Archaeology/Disassembly_profit` — `Module:Restoration profit` (read 2026-12-29): the material-crate valuation (crate price less the Padded parts and Protective components a made crate costs, per the crate's component count, better crate winning) and the band rounding transcribed in `services/archaeologyDisassembly.js`, the crate sizes and auxiliary-part quantities in `backend/src/data/archaeology-crate-components.json`; served by `GET /api/calculators/archaeology/disassembly` over the `archaeology_*` and `disassembly_items` stores; recorded pins at calculator revision 37207467 |
+| Firemaking money-maker calculators | `https://runescape.wiki/w/Calculator:Firemaking/Burning_logs`, the `Template:Pyre_log_cremation` table its Pyre logs tab transcludes, and `https://runescape.wiki/w/Calculator:Firemaking/Incense_sticks` (read 2027-01-01, each page's revision recorded): the static calculators' cells transcribed row for row — one row per log burned on a bonfire with the dwarven army axe (the wiki-stated XP and the cell's own Coins-per-XP arithmetic), per pyre log with its remains, per incense stick cut from two logs, coated with two of its ashes, or herbed clean or grimy — into `backend/src/data/firemaking-calculator.json`; the coating and herb steps' Firemaking and Prayer XP from the Incense sticks page (read 2027-01-01), the Fired up set's +2%/+5% and the Pyrelord's stated +10 XP per log from the Fired up set and Firemaking pages (read 2027-01-01). Served by `GET /api/calculators/skill/firemaking`; the recorded pins cite the revisions in `backend/test/firemakingCalculator.test.js` |
 | community item nicknames | repository data, not an upstream call: `backend/src/data/item-nicknames.json` (item id + exact catalogue name + canonical nicknames + wiki page address per entry), verified against the live catalogue by `npm run verify:nicknames --prefix backend`; the player's own nicknames are stored locally in the `item_nicknames` table (schema `012_item_nicknames.sql`) and never leave the machine |
 
 All requests carry the descriptive `User-Agent`, are cached, and draw their starts from one

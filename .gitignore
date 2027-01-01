@@ -59,6 +59,7 @@ features.db
 .codeden/notes.md
 
 # Local agent-run artifacts (kept on disk, not published)
+/.scratch-data/
 /.playwright-mcp/
 /claude-progress*.txt
 /app_spec.txt
